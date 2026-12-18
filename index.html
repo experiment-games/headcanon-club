@@ -54,6 +54,17 @@ button{cursor:pointer}
 #chatForm{display:flex;gap:6px;padding:6px;flex:1;min-width:220px;max-width:460px}
 #chat{flex:1;min-width:0;background:#0f0d24;border:2px solid #0b0920;border-radius:8px;padding:0 11px;height:36px;box-shadow:inset 0 0 0 1px var(--line)}
 #chat::placeholder{color:#7d77a6}
+#chatForm{position:relative}
+#say{position:absolute;left:0;right:0;bottom:calc(100% + 8px);padding:8px;display:none;flex-direction:column;gap:6px}
+#say.open{display:flex}
+#say p{margin:0;padding:0 4px;color:var(--muted);font-size:13px}
+#sayList{display:flex;flex-direction:column;gap:2px;max-height:min(216px,38vh);overflow-y:auto}
+#sayList:empty,#sayTopics:empty{display:none}
+#sayList div{flex:none;padding:6px 10px;border-radius:7px;cursor:pointer}
+#sayList div:hover{background:#2e2958}
+#sayList div[aria-selected="true"]{background:var(--sun);color:#1b1730}
+#sayTopics{display:flex;flex-wrap:wrap;gap:6px}
+#dock #sayTopics .ib{height:30px;padding:0 10px;font-size:13px}
 #toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);padding:8px 14px;font-size:13px;color:var(--paper);text-align:center;max-width:calc(100% - 32px);transition:opacity .8s}
 #toast b{color:var(--sun);font-weight:700}
 </style>
@@ -71,7 +82,7 @@ button{cursor:pointer}
     <div class="chip" id="toast"><b>Click a tile</b> to walk · <b>click a seat</b> to sit · click the <b>jukebox</b> on the back wall</div>
     <div id="dock">
       <div class="grp chip"><button class="ib" id="waveBtn">Wave</button><button class="ib" id="danceBtn" aria-pressed="false">Dance</button></div>
-      <form class="chip" id="chatForm" autocomplete="off"><input id="chat" maxlength="80" placeholder="Say something… (Enter)" aria-label="Chat message"><button class="ib" id="sendBtn" type="submit">Send</button></form>
+      <form class="chip" id="chatForm" autocomplete="off"><div class="chip" id="say"><p id="sayMsg" role="status"></p><div id="sayList" role="listbox" aria-label="Things you can say"></div><div id="sayTopics"></div></div><input id="chat" maxlength="80" placeholder="Type to find something to say…" aria-label="Find something to say" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sayList"><button class="ib" id="sendBtn" type="submit">Send</button></form>
       <div class="grp chip"><button class="ib" id="buildBtn" aria-pressed="false">Build</button><button class="ib" id="lookBtn" aria-pressed="false">Wardrobe</button></div>
     </div>
   </main>
@@ -95,7 +106,7 @@ button{cursor:pointer}
 #selName{font:700 15px var(--display)}
 #prevWrap{display:flex;gap:14px;align-items:center}
 #prev{image-rendering:pixelated;width:120px;height:180px;background:var(--ink-2);border-radius:10px;box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}
-#nameIn{background:#0f0d24;border:2px solid #0b0920;border-radius:8px;padding:0 10px;height:34px;width:100%;box-shadow:inset 0 0 0 1px var(--line)}
+.nameSel{font:inherit;color:inherit;background:#0f0d24;border:2px solid #0b0920;border-radius:8px;padding:0 8px;height:34px;width:100%;box-shadow:inset 0 0 0 1px var(--line)}
 @media (max-width:760px){
   #app{flex-direction:column}
   #panel{width:auto;height:44%;border-left:0;border-top:2px solid #0b0920}
@@ -117,7 +128,7 @@ button{cursor:pointer}
     <section id="lookPane">
       <div class="phead"><h2>Wardrobe</h2><button class="ib" id="closeLook">Done</button></div>
       <div id="prevWrap"><canvas id="prev" width="40" height="60" title="Click to turn around"></canvas>
-        <div style="flex:1;display:flex;flex-direction:column;gap:8px"><label for="nameIn" style="font-size:13px;color:var(--muted)">Name</label><input id="nameIn" maxlength="14"><button class="ib" id="randBtn">Randomise</button></div></div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;color:var(--muted)">Name</span><select id="nameA" class="nameSel" aria-label="First part of your name"></select><select id="nameB" class="nameSel" aria-label="Second part of your name"></select><button class="ib" id="randBtn">Randomise</button></div></div>
       <h3>Skin</h3><div class="row" id="swSkin"></div>
       <h3>Hair style</h3><div class="row" id="swStyle"></div>
       <h3>Hair colour</h3><div class="row" id="swHair"></div>
@@ -338,10 +349,64 @@ function stepEnt(e,dt){
 const pos=e=>[e.x+(e.to?(e.to.x-e.x)*e.prog:0),e.y+(e.to?(e.to.y-e.y)*e.prog:0)];
 function entScreen(e){const[rx,ry]=pos(e);return iso(rx+.5,ry+.5)}
 
+/* ---------- phrases: the only things a player can say. Typed text is just a local search over this list ---------- */
+// 'id|text|extra search words'. Ids are permanent (a server would receive the id, never text), so don't reuse or rename them.
+const TOPICS={
+ hello:['Hello',['hi|Hi!|hey hello hoi hallo yo hiya','hi_all|Hi everyone!|hey hello all guys people','hey|Hey there!|hi hello','morning|Good morning!|','evening|Good evening!|','welcome|Welcome!|','welcome_back|Welcome back!|','meet|Nice to meet you!|','see_again|Good to see you again!|','how_are|How are you?|sup whats up doing','how_day|How\'s your day going?|was','im_great|I\'m doing great!|good fine well','tired|I\'m a bit tired today.|sleepy exhausted','new_here|I\'m new here!|first time','you_new|Are you new here?|first time']],
+ bye:['Goodbye',['bye|Bye!|cya goodbye doei later','see_you|See you later!|bye cya','night|Good night!|sleep','brb|Be right back!|brb wait','back|I\'m back!|returned','go|I have to go now.|gtg leaving bye','had_fun|That was fun, thanks!|','break|Time for a break.|pause rest tired','care|Take care!|bye']],
+ reply:['Reply',['yes|Yes!|yeah yep yup ja ok sure','no|No.|','no_thanks|No, thanks.|','maybe|Maybe later.|perhaps','okay|Okay!|ok k alright fine','sure|Sure, why not?|yes','of_course|Of course!|yes definitely','dont_know|I don\'t know.|unsure clue','not_sure|I\'m not sure.|unsure know','me_too|Me too!|same also','agree|I agree!|true right exactly','good_idea|Good idea!|smart plan','not_now|Not right now.|busy','think_so|I think so.|','dont_think|I don\'t think so.|doubt','really|Really?|seriously','confused|I don\'t understand.|confused huh mean get','rephrase|Can you say that another way?|repeat huh what again']],
+ kind:['Be kind',['thanks|Thank you!|bedankt','youre_welcome|You\'re welcome!|yw','no_problem|No problem!|worries','sorry|Sorry!|oops my bad','its_okay|That\'s okay!|ok fine','yes_please|Yes, please!|','well_done|Well done!|good job congrats','team_job|Great job, everyone!|team','you_can|You can do it!|believe','good_luck|Good luck!|','take_time|Take your time!|slow rush hurry','stop|Please stop that.|annoying quit dont','dislike|I don\'t like that.|stop mean rude','be_kind|Let\'s all be kind.|mean rude friendly','space|I\'d like some space, please.|go away','help_me|Can someone help me?|stuck need','can_help|Can I help?|you need','happy|I\'m happy!|glad yay','excited|I\'m so excited!|hyped']],
+ fun:['Silly',['haha|Haha!|funny','so_funny|That\'s so funny!|haha hilarious','wow|Wow!|whoa','oops|Oops!|whoops mistake','yay|Yay!|woo hooray','cool|That\'s cool!|','surprise|What a surprise!|','three_fish|I\'m three fish in a coat.|joke silly','robot|Beep boop. I am a robot.|joke silly','sofa_did_it|The sofa started it.|couch blame joke silly','lamp_knows|That lamp knows something.|light joke silly','potato|I am a potato today.|joke silly','entrance|That was my most dramatic entrance.|joke silly']],
+ dance:['Music',['want_dance|Want to dance?|dancing with me','dance_party|Let\'s start a dance party!|dancing','love_song|I love this song!|music tune track banger','not_my_song|This song isn\'t for me.|music nice','play_music|Can someone start the jukebox?|music song play put on','start_jukebox|I\'ll start the jukebox!|music song play','one_more|One more song!|another again music','moves|Great dance moves!|dancing your','cant_dance|I can\'t dance, but I\'ll try!|dancing','to_floor|To the dance floor!|go dancing','everybody|Everybody dance!|all everyone dancing','feet|My feet need a rest.|tired dancing break','copy|Copy my dance!|dancing moves','what_next|What should we play next?|music song']],
+ room:['The room',['love_room|I love this room!|place lobby house','your_room|I love your room!|place house','who_built|Who built this?|made room','i_built|I built this myself!|made room','look|Look at this!|see check','plants|The plants look great!|monstera','cosy|It\'s so cosy in here.|comfy cozy warm room','comfy_sofa|This sofa is so comfy.|couch seat','rug|I love that rug!|carpet','light|The light looks lovely right now.|sunset sun','lamp|Can someone turn on a lamp?|light dark','dark|It\'s getting dark.|night','fish_hello|The fish say hello.|tank hi','look_fish|Look at the fish!|tank see','move|Should we move the furniture?|sofa chair change','put_here|Let\'s put it here!|place','more_plants|We need more plants.|','redecorate|Let\'s redecorate!|build decorate paint wall floor room','colours|I like the colours!|colors','try_build|Try build mode!|furniture place','seat_free|Is this seat free?|can sit here chair taken','have_seat|Have a seat!|sit chair down']],
+ play:['Play',['want_play|Want to play something?|game with me','lets_play|Let\'s play!|game start','hide_seek|Let\'s play hide and seek!|game','hide|I\'ll hide!|','count|I\'ll count!|seek','found|Found you!|caught','arcade_free|Is the arcade free?|game machine','try_arcade|I want to try the arcade!|game machine play','my_turn|My turn!|me','your_turn|Your turn!|you','you_ready|Are you ready?|','im_ready|I\'m ready!|','wait|Wait for me!|slow','ready_go|Ready, set, go!|start race','again|Let\'s play again!|another game','good_game|Good game!|well played','i_won|I won!|win','you_won|You won!|win','close_one|That was close!|nearly almost','build_together|Let\'s build something together!|make','teams|Let\'s make teams!|','guess|Guess what I am!|game']],
+ cafe:['Café',['lemonade|A lemonade, please!|drink order','cocoa|A hot chocolate, please!|cocoa drink order','tea|A cup of tea, please!|drink order','cake|A slice of cake, please!|food order eat','sandwich|A sandwich, please!|food order eat','cafe_open|Is the café open?|bar','recommend|What do you recommend?|menu order','looks_tasty|That looks tasty!|delicious yummy yum food','delicious|That was delicious!|tasty yummy yum food','thirsty|I\'m thirsty.|drink','hungry|I\'m hungry.|food eat','busy|It\'s busy in here today!|crowded','love_cafe|What a lovely café!|coffee bar','thanks_bram|Thank you, Bram!|','coming_up|Coming right up!|order serve','enjoy|Enjoy!|','get_you|What can I get you?|order serve','sold_out|Sorry, we\'re out of that.|sold']],
+ style:['Style',['outfit|Cool outfit!|clothes look shirt top your','hair|Great hair!|hairstyle your','hat|I like your hat!|beanie','my_look|What do you think of my new look?|outfit clothes','new_look|Time for a new look!|outfit clothes wardrobe','name|Great name!|your','match|We match!|same outfit twins','that_colour|That colour is great!|color']],
+ dusty:['Dusty',['dusty_hi|Hello, Dusty!|hi hey robot vacuum','dusty_go|Go, Dusty, go!|robot vacuum','dusty_job|Dusty is doing a great job.|robot vacuum clean good','dusty_spot|Dusty missed a spot!|robot vacuum clean dirt']]};
+// Searches touching these never get a suggestion, not even a harmless-looking near miss that could work as a wink.
+const OFF_TOPIC=new Set('old age aged year years birthday born school class grade teacher where live address street city town country phone number call text snap snapchat discord insta instagram whatsapp tiktok telegram email mail skype link url alone lonely parent parents mom mum mommy mummy dad daddy mother father home secret secrets private dm pic pics picture pictures photo photos selfie camera cam webcam video kiss sexy sex body naked nude boy boys girl girls boyfriend girlfriend gf bf date dating irl single bed marry money buy pay'.split(' '));
+const OFF_PAIRS=/\b(meet up|meet me|meet irl|come over|real life|real name|turn around|take off|(love|like|want|need|miss) (u|you))\b/;
+// Shorthand and near-synonyms, applied to searches and phrases alike. Anything negative becomes 'not', so "i hate this" never finds "I love this".
+const ALIAS={u:'you',ur:'your',nite:'night',r:'are',w:'with',wanna:'want to',gonna:'go',thx:'thank',thanks:'thank',ty:'thank',tysm:'thank',np:'not problem',gl:'nice luck',gj:'nice job',gg:'nice game',idk:'i not know',omg:'wow',lol:'haha',lmao:'haha',hihi:'haha',pls:'please',plz:'please',im:'i',ill:'i',id:'i',ive:'i',youre:'you are',were:'we',lets:'let',thats:'that',its:'it',hows:'how is',whats:'what is',couch:'sofa',music:'song',colors:'colour',color:'colour',
+ no:'not',nope:'not',nah:'not',nee:'not',never:'not',dont:'not',doesnt:'not',didnt:'not',cant:'not can',cannot:'not can',wont:'not',isnt:'not',arent:'not',hate:'not nice',bad:'not nice',boring:'not nice',ugly:'not nice',awful:'not nice',terrible:'not nice'};
+for(const w of 'love like liked cool awesome great amazing sick fire lit dope best pretty beautiful lovely good epic neat sweet wonderful'.split(' '))ALIAS[w]='nice';
+const FILLER=new Set('i a an the is am are to it this that you your my me we do does so of in on at and be for with can have here there really very let want just some hot'.split(' '));
+const wordW=w=>FILLER.has(w)?.15:w==='nice'?.6:1;
+const plain=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const words=s=>plain(s).split(' ').filter(Boolean).flatMap(w=>(Object.hasOwn(ALIAS,w)?ALIAS[w]:w).split(' ')).map(w=>w.length>3&&!FILLER.has(w)?w.replace(/([^s])s$/,'$1'):w);
+const PHRASES=new Map();
+for(const topic in TOPICS)for(const row of TOPICS[topic][1]){const[id,text,more]=row.split('|');PHRASES.set(id,{id,topic,text,key:plain(text),own:new Set(words(text)),more:new Set(words(more))})}
+const VOCAB=new Set([...PHRASES.values()].flatMap(p=>[...p.own,...p.more]));
+const unstretch=w=>{if(!/(.)\1\1/.test(w))return w;const two=w.replace(/(.)\1{2,}/g,'$1$1'),one=w.replace(/(.)\1{2,}/g,'$1');return VOCAB.has(words(two)[0])||Object.hasOwn(ALIAS,two)?two:one}; // heyyyy -> hey, coool -> cool
+function oneTypo(a,b){if(a===b||Math.abs(a.length-b.length)>1)return a===b;let i=0;while(i<a.length&&a[i]===b[i])i++;
+  return a.slice(i+1)===b.slice(i+1)||a.slice(i)===b.slice(i+1)||a.slice(i+1)===b.slice(i)||(a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2))}
+function wordHit(w,set,typing){if(set.has(w))return 1;if(typing&&w.length>1)for(const v of set)if(v.startsWith(w))return .8;
+  if(w.length>4)for(const v of set)if(v.length>4&&oneTypo(w,v))return .7;return 0}
+// Best approved phrases for what was typed. Returns [] unless most of the meaning is covered: no match beats a misleading one.
+function suggest(text,max=5){
+  const raw=plain(text).replace(/\bleave me alone\b/,'space please').split(' ').filter(Boolean).map(unstretch),q=words(raw.join(' '));
+  if(/\d/.test(raw.join(''))||raw.some(w=>OFF_TOPIC.has(w))||OFF_PAIRS.test(raw.join(' ')))return[];
+  if(q.every(w=>FILLER.has(w))){const p=exactPhrase(text);return p?[p]:[]}
+  const typing=!/[\s.!?]$/.test(text),asks=/\?\s*$/.test(text)||/^(do|are|is|can|want|how|what|who|should)$/.test(q[0]),neg=q.includes('not'),out=[];
+  for(const p of PHRASES.values()){
+    if(neg&&!p.own.has('not')&&!p.more.has('not'))continue;
+    let got=0,total=0;const used=new Set();
+    q.forEach((w,i)=>{const last=typing&&i===q.length-1,h=Math.max(wordHit(w,p.own,last),wordHit(w,p.more,last)*.85);
+      total+=!h&&last&&w.length<3?.15:wordW(w);got+=h*wordW(w);if(h)for(const v of p.own)if(v===w||(last&&v.startsWith(w)))used.add(v)});
+    const cover=got/total;if(cover<.6)continue;
+    let own=0,hit=0;for(const v of p.own){own+=wordW(v);if(used.has(v))hit+=wordW(v)}
+    out.push([cover+.4*hit/own+(asks===p.text.endsWith('?')?.1:0)+(p.key===raw.join(' ')?1:0),p])}
+  return out.sort((a,b)=>b[0]-a[0]).slice(0,max).map(o=>o[1])}
+const exactPhrase=text=>{const k=plain(text);return k?[...PHRASES.values()].find(p=>p.key===k):null};
+// Names are two picked words, for the same reason.
+const NAME_A=['Brave','Breezy','Clever','Cosmic','Curious','Dizzy','Gentle','Jolly','Lucky','Mellow','Merry','Mighty','Nimble','Quiet','Sleepy','Snowy','Sparkly','Speedy','Sunny','Wandering'];
+const NAME_B=['Axolotl','Badger','Bumblebee','Capybara','Fox','Gecko','Hedgehog','Heron','Koala','Llama','Moose','Otter','Owl','Panda','Penguin','Puffin','Rabbit','Raccoon','Turtle','Walrus'];
+const validName=n=>{const[a,b,c]=String(n).split(' ');return c===undefined&&NAME_A.includes(a)&&NAME_B.includes(b)};
+
 /* ---------- bots ---------- */
 const LINES={gen:["anyone tried build mode yet? you can redo the whole lobby","the light in here at sunset is unreal","who keeps moving the sofa","someone start the jukebox!","Dusty has cleaned this tile nine times today","brb, checking on the fish","is the arcade free?","this lamp is doing a lot of work tonight","new floor when?"],
  music:["THIS SONG","dance floor, now","ok this one slaps","turn it up!"],bar:["One sparkling lemonade, coming up.","Stools are free if you want one.","We close when the sun comes up.","Mind the robot."],
- react:["haha","true","100%","say more","lol"],ask:["no idea, ask Bram","I think so?","only on weekends","depends who's asking"],greet:["hey {n}!","hi {n}, welcome in","oh hey {n}"]};
+ react:["haha","true","100%","say more","lol"],ask:["no idea, ask Bram","I think so?","only on weekends","depends who's asking"],greet:["hey {n}!","hi {n}, welcome in","oh hey {n}"],bye:["see you, {n}!","bye {n}!","come back soon"]};
 function botThink(e){
   if(e.kind==='vac'){const o=DIRS.slice(0,4).filter(([dx,dy])=>inb(e.x+dx,e.y+dy)&&!solid[e.y+dy][e.x+dx]);if(o.length){const d=(e.ld&&Math.random()<.7&&o.some(p=>p===e.ld))?e.ld:pick1(o);e.ld=d;e.path=[{x:e.x+d[0],y:e.y+d[1]}]}e.think=.75+Math.random()*.6;return}
   if(e.role==='bar'){if(Math.random()<.35)say(e,pick1(LINES.bar));e.think=9+Math.random()*10;return}
@@ -364,13 +429,13 @@ function say(e,text){
   bubbles.push(nb);if(e.isMe)blip(740,.05,.05);else blip(520,.04,.025)}
 function stepBubbles(dt){for(let i=bubbles.length-1;i>=0;i--){const b=bubbles[i];b.y-=dt*7;const age=now-b.born;
   b.el.style.left=Math.max(60,Math.min(cw*S-60,b.x))+'px';b.el.style.top=Math.max(22,b.y)+'px';if(age>5.5)b.el.style.opacity=0;if(age>6.3){b.el.remove();bubbles.splice(i,1)}}}
-function playerSay(text){
-  text=text.trim();if(!text)return;
-  if(text==='/dance'){toggleDance();return}if(text==='/wave'){wave(me);return}
-  say(me,text);const b=nearestBot();if(!b)return;const t=text.toLowerCase();
-  if(/\b(hi|hey|hello|hoi|hallo|yo|hiya)\b/.test(t))setTimeout(()=>{say(b,pick1(LINES.greet).replace('{n}',me.name));wave(b)},700);
-  else if(t.includes('?'))setTimeout(()=>say(b,pick1(LINES.ask)),900);
-  else if(Math.random()<.5)setTimeout(()=>say(b,pick1(LINES.react)),900)}
+function playerSay(id){ // takes a phrase id, never text
+  const p=PHRASES.get(id);if(!p)return;
+  say(me,p.text);const b=nearestBot();if(!b)return;const reply=k=>say(b,pick1(LINES[k]).replace('{n}',me.name));
+  if(p.topic==='bye')setTimeout(()=>{reply('bye');wave(b)},700);
+  else if(p.text.endsWith('?'))setTimeout(()=>reply('ask'),900);
+  else if(p.topic==='hello')setTimeout(()=>{reply('greet');wave(b)},700);
+  else if(Math.random()<.5)setTimeout(()=>reply('react'),900)}
 
 /* ---------- sound: a tiny chiptune sequencer for the jukebox ---------- */
 let AC=null,master=null,muted=false,nextNote=0,stepN=0,musicT0=0,schedId=0,noiseBuf=null;const BPM=116;
@@ -544,12 +609,37 @@ function toggleDance(){if(me.sit)standUp(me);me.action=me.action==='dance'?null:
 function syncDance(){$('danceBtn').setAttribute('aria-pressed',me.action==='dance')}
 $('waveBtn').onclick=()=>{audio();if(me.sit)standUp(me);wave(me);syncDance();const b=nearestBot();if(b&&Math.hypot(b.x-me.x,b.y-me.y)<5)setTimeout(()=>wave(b),600)};
 $('danceBtn').onclick=()=>{audio();toggleDance()};
-$('chatForm').addEventListener('submit',ev=>{ev.preventDefault();audio();playerSay($('chat').value);$('chat').value=''});
+/* chat box: typing searches, picking sends */
+let found=[],pick=-1;
+function showSay(msg,list,topics){found=list;pick=-1;$('sayMsg').textContent=msg;
+  $('sayList').replaceChildren(...list.map((p,i)=>{const o=document.createElement('div');o.id='say'+i;o.setAttribute('role','option');o.setAttribute('aria-selected',false);o.textContent=p.text;o.onclick=()=>sendPhrase(p);return o}));
+  $('sayList').scrollTop=0;
+  $('sayTopics').replaceChildren(...(topics?Object.keys(TOPICS):[]).map(k=>{const b=document.createElement('button');b.type='button';b.className='ib';b.textContent=TOPICS[k][0];
+    b.onclick=()=>{$('chat').value='';$('chat').focus();showSay(TOPICS[k][0],[...PHRASES.values()].filter(p=>p.topic===k),false)};return b}));
+  $('say').classList.add('open');$('chat').setAttribute('aria-expanded',true);$('chat').removeAttribute('aria-activedescendant')}
+function hideSay(){found=[];pick=-1;$('say').classList.remove('open');$('chat').setAttribute('aria-expanded',false);$('chat').removeAttribute('aria-activedescendant')}
+function searchSay(){const t=$('chat').value;if(plain(t).length<2){showSay('Type, or pick a topic',[],true);return}
+  const r=suggest(t);if(r.length)showSay('Pick what you want to say',r,false);else if(words(t).every(w=>FILLER.has(w)))showSay('Keep typing…',[],false);else showSay('No phrase for that. Try a topic:',[],true)}
+function movePick(d){if(!found.length)return;pick=pick<0?(d>0?0:found.length-1):(pick+d+found.length)%found.length;
+  [...$('sayList').children].forEach((o,i)=>o.setAttribute('aria-selected',i===pick));$('say'+pick).scrollIntoView({block:'nearest'});$('chat').setAttribute('aria-activedescendant','say'+pick)}
+function sendPhrase(p){audio();playerSay(p.id);$('chat').value='';hideSay()}
+$('chat').addEventListener('input',searchSay);
+$('chat').addEventListener('focus',()=>{if(!$('say').classList.contains('open'))searchSay()});
+$('chat').addEventListener('click',()=>{if(!$('say').classList.contains('open'))searchSay()});
+$('say').addEventListener('pointerdown',ev=>{if(ev.target.closest('[role=option],button'))ev.preventDefault()}); // keep the keyboard focus in the box
+$('chatForm').addEventListener('focusout',ev=>{if(!$('chatForm').contains(ev.relatedTarget))hideSay()});
+$('chatForm').addEventListener('keydown',ev=>{ev.stopPropagation();
+  if(ev.key==='Escape'){hideSay();ev.target.blur()}
+  else if(ev.target===$('chat')&&(ev.key==='ArrowDown'||ev.key==='ArrowUp')){ev.preventDefault();if(!$('say').classList.contains('open'))searchSay();movePick(ev.key==='ArrowDown'?1:-1)}});
+// Enter first highlights the best match and only then sends it, so nobody says something they haven't seen. An exact phrase goes straight out.
+$('chatForm').addEventListener('submit',ev=>{ev.preventDefault();const t=$('chat').value.trim();
+  if(t==='/dance'||t==='/wave'){$('chat').value='';hideSay();audio();if(t==='/dance')toggleDance();else wave(me);return}
+  const p=pick>=0?found[pick]:exactPhrase(t);if(p)sendPhrase(p);else if(found.length)movePick(1);else{$('chat').focus();if(t){audio();blip(180,.09)}}});
 $('tod').addEventListener('input',ev=>{room.tod=+ev.target.value%24;room.todRun=false;$('todBtn').setAttribute('aria-pressed',true);$('todBtn').textContent='Play';frameN=0});
 $('todBtn').onclick=()=>{room.todRun=!room.todRun;$('todBtn').setAttribute('aria-pressed',!room.todRun);$('todBtn').textContent=room.todRun?'Pause':'Play'};
 $('muteBtn').onclick=()=>{muted=!muted;$('muteBtn').setAttribute('aria-pressed',muted);if(master)master.gain.value=muted?0:.5};
 addEventListener('keydown',ev=>{
-  const inField=/INPUT|TEXTAREA/.test(ev.target.tagName);
+  const inField=/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName);
   if(ev.key==='Escape'){if(inField)ev.target.blur();else if(placing){cancelPlacing();syncBuildUI()}else if(mode)setMode(null);return}
   if(inField)return;
   if(ev.key==='Enter'){ev.preventDefault();$('chat').focus()}
@@ -591,8 +681,11 @@ function buildWardrobe(){
   for(const[id,key]of[['swSkin','skin'],['swHair','hair'],['swShirt','shirt'],['swPants','pants']])for(const v of LOOKS[key]){const b=document.createElement('button');b.type='button';b.className='sw';b.dataset.v=v;b.style.background=v;b.setAttribute('aria-label',key+' '+v);b.onclick=()=>{me.look[key]=v;drawPrev();save()};$(id).append(b)}
   STYLES.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.className='ib';b.dataset.v=i;b.textContent=n;b.onclick=()=>{me.look.style=i;drawPrev();save()};$('swStyle').append(b)});
   $('prev').onclick=()=>{prevFace=(prevFace+1)%8;drawPrev()};
-  $('randBtn').onclick=()=>{for(const k in LOOKS)me.look[k]=pick1(LOOKS[k]);me.look.style=Math.floor(Math.random()*6);drawPrev();save()};
-  $('nameIn').addEventListener('input',ev=>{me.name=ev.target.value.trim()||'Guest';save()})}
+  $('randBtn').onclick=()=>{for(const k in LOOKS)me.look[k]=pick1(LOOKS[k]);me.look.style=Math.floor(Math.random()*6);me.name=randomName();syncName();drawPrev();save()};
+  for(const[id,list]of[['nameA',NAME_A],['nameB',NAME_B]]){$(id).append(...list.map(w=>new Option(w,w)));$(id).onchange=()=>{me.name=$('nameA').value+' '+$('nameB').value;save()}}
+  syncName()}
+const randomName=()=>pick1(NAME_A)+' '+pick1(NAME_B);
+function syncName(){const[a,b]=me.name.split(' ');$('nameA').value=a;$('nameB').value=b}
 
 /* ---------- save / load ---------- */
 const snap=()=>({v:1,floor:room.floor,wall:room.wall,name:me.name,look:me.look,furni:room.furni.map(f=>({t:f.type,x:f.x,y:f.y,r:f.rot,s:f.state}))});
@@ -600,10 +693,10 @@ function save(){try{localStorage.setItem('lofty.room.v1',JSON.stringify(snap()))
 function start(d){
   if(!d||!d.furni){try{d=JSON.parse(localStorage.getItem('lofty.room.v1')||'null')}catch(err){d=null}}
   rebuildMaps();
-  try{if(d&&d.v===1&&Array.isArray(d.furni)){room.floor=d.floor%FLOORS.length||0;room.wall=d.wall%WALLS.length||0;if(d.name)me.name=String(d.name).slice(0,14);if(d.look)Object.assign(me.look,d.look);
+  try{if(d&&d.v===1&&Array.isArray(d.furni)){room.floor=d.floor%FLOORS.length||0;room.wall=d.wall%WALLS.length||0;if(validName(d.name))me.name=d.name;if(d.look)Object.assign(me.look,d.look);
     for(const f of d.furni)if(DEF[f.t]&&canPlace(DEF[f.t],f.x,f.y,f.r,null)){addFurni(f.t,f.x,f.y,f.r,f.s)}}
     else START.forEach(s=>{if(canPlace(DEF[s[0]],s[1],s[2],s[3],null))addFurni(...s)})}catch(err){room.furni=[];START.forEach(s=>addFurni(...s))}
-  rebuildMaps();placeEnts();$('nameIn').value=me.name;
+  rebuildMaps();placeEnts();if(!validName(me.name)){me.name=randomName();save()}
   buildCatalogue();buildWardrobe();setMode(null);resize();new ResizeObserver(resize).observe(stage);
   setTimeout(()=>say(ents[1],'hey, welcome in! click any tile to walk over'),1200);setTimeout(()=>say(ents[3],pick1(LINES.bar)),4200);setTimeout(()=>{$('toast').style.opacity=0},9000);
   requestAnimationFrame(tick)}
