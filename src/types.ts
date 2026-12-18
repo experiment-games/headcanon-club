@@ -10,6 +10,28 @@ export interface Point3D extends Point {
 /** An x and y pair, for drawing code that handles many of them. */
 export type Vector = [x: number, y: number];
 
+/** A place for furniture. The rotation is 0-3, in steps of 90 degrees. */
+export interface Spot extends Point {
+  rotation: number;
+}
+
+/** The left wall runs along the y axis, the right wall along the x axis. */
+export type WallSide = 'left' | 'right';
+
+/** A point on a wall: tiles from the back corner, and pixels above the floor. */
+export interface WallPoint {
+  side: WallSide;
+  distance: number;
+  height: number;
+}
+
+/** A part of a wall, in tiles from the back corner. */
+export interface WallSpan {
+  side: WallSide;
+  start: number;
+  end: number;
+}
+
 export type Context2D = CanvasRenderingContext2D;
 
 /** Corners of an isometric box: x and y in tiles, z in pixels. */
@@ -41,7 +63,7 @@ export interface Sprite {
   mask: Uint8Array;
 }
 
-/** A placed piece of furniture. */
+/** A placed piece of furniture. On a wall, x and y are where it starts, which can be halfway a tile. */
 export interface Furniture {
   id: number;
   /** Key in the furniture catalogue. */

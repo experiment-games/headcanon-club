@@ -1,8 +1,17 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { DOOR } from '../config';
+import { DOOR, ROOM_WIDTH } from '../config';
 import { CATALOGUE } from '../furniture/catalogue';
+import { getNearestWallSpot, getWallSpan } from '../furniture/wallSpots';
 import { player } from './characters';
-import { addFurniture, canPlace, furnishDefaultRoom, getSeatTiles, rebuildTileMaps, removeFurniture } from './room';
+import {
+  addFurniture,
+  canPlace,
+  findOnWall,
+  furnishDefaultRoom,
+  getSeatTiles,
+  rebuildTileMaps,
+  removeFurniture,
+} from './room';
 import { room, tileMaps } from './state';
 
 beforeEach(() => {
@@ -41,6 +50,66 @@ describe('canPlace', () => {
 
     expect(canPlace(CATALOGUE.chair, 2, 2, 1)).toBe(false);
     expect(canPlace(CATALOGUE.chair, 2, 2, 1, chair)).toBe(true);
+  });
+});
+
+describe('items on a wall', () => {
+  it('only hang on a wall, looking into the room', () => {
+    expect(canPlace(CATALOGUE.painting, 0, 2, 0)).toBe(true);
+    expect(canPlace(CATALOGUE.painting, 2.5, 0, 1)).toBe(true);
+    expect(canPlace(CATALOGUE.painting, 2, 2, 0)).toBe(false);
+    expect(canPlace(CATALOGUE.painting, 0, 2, 1)).toBe(false);
+    expect(canPlace(CATALOGUE.painting, 0, 2, 2)).toBe(false);
+  });
+
+  it('stay within the wall and snap to half tiles', () => {
+    expect(canPlace(CATALOGUE.painting, ROOM_WIDTH - 2, 0, 1)).toBe(true);
+    expect(canPlace(CATALOGUE.painting, ROOM_WIDTH - 1.5, 0, 1)).toBe(false);
+    expect(canPlace(CATALOGUE.painting, -0.5, 0, 1)).toBe(false);
+    expect(canPlace(CATALOGUE.painting, 2.3, 0, 1)).toBe(false);
+    expect(canPlace(CATALOGUE.painting, NaN, 0, 1)).toBe(false);
+  });
+
+  it('keep the door free', () => {
+    expect(canPlace(CATALOGUE.painting, 0, DOOR.y - 2, 0)).toBe(true);
+    expect(canPlace(CATALOGUE.painting, 0, DOOR.y - 1.5, 0)).toBe(false);
+    expect(canPlace(CATALOGUE.painting, 0, DOOR.y + 1, 0)).toBe(true);
+  });
+
+  it('do not overlap, except with the piece that is being moved', () => {
+    const painting = addFurniture('painting', 3, 0, 1);
+
+    expect(canPlace(CATALOGUE.window, 4.5, 0, 1)).toBe(false);
+    expect(canPlace(CATALOGUE.window, 5, 0, 1)).toBe(true);
+    expect(canPlace(CATALOGUE.window, 0, 2.5, 0)).toBe(true);
+    expect(canPlace(CATALOGUE.painting, 3.5, 0, 1, painting)).toBe(true);
+  });
+
+  it('leave the floor free', () => {
+    addFurniture('window', 1, 0, 1);
+
+    expect(canPlace(CATALOGUE.shelf, 1, 0, 1)).toBe(true);
+  });
+
+  it('can be found by a point on the wall', () => {
+    const painting = addFurniture('painting', 3, 0, 1);
+
+    expect(findOnWall({ side: 'right', distance: 4, height: 50 })).toBe(painting);
+    expect(findOnWall({ side: 'right', distance: 4, height: 10 })).toBeNull();
+    expect(findOnWall({ side: 'right', distance: 6, height: 50 })).toBeNull();
+    expect(findOnWall({ side: 'left', distance: 4, height: 50 })).toBeNull();
+  });
+
+  it('always snap to a spot that is on the wall', () => {
+    for (const side of ['left', 'right'] as const) {
+      for (const distance of [0, 0.7, 4.3, 8.9, 30]) {
+        for (const definition of [CATALOGUE.window, CATALOGUE.neonSign, CATALOGUE.painting]) {
+          const spot = getNearestWallSpot(definition, { side, distance, height: 50 });
+
+          expect(getWallSpan(definition, spot)?.side).toBe(side);
+        }
+      }
+    }
   });
 });
 

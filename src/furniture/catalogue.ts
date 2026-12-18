@@ -1,8 +1,11 @@
 import { mixColours, shadeColour } from '../drawing/colour';
 import { COLOURS, DANCE_COLOURS } from '../drawing/palette';
 import { fillPolygon, projectPoint } from '../drawing/pixels';
+import type { WallSurface } from '../drawing/walls';
 import { createRandom } from '../random';
+import type { Sky } from '../rendering/sky';
 import type { Context2D, Fill, Furniture, Point3D, Vector } from '../types';
+import { WALL_ITEMS } from './wallItems';
 
 /** Parts of a seat that are drawn in front of whoever is sitting, depending on the rotation. */
 export type SeatPart = 'back' | 'leftArm' | 'rightArm';
@@ -57,6 +60,17 @@ export interface Surroundings {
   beat: number;
 }
 
+/** Room conditions that change how items on a wall look. */
+export interface WallSurroundings {
+  /** The colour of painted wood in the current wall style. */
+  trim: string;
+  sky: Sky;
+  /** From 0 (day) to 1 (night). */
+  darkness: number;
+  /** Seconds since the start. */
+  now: number;
+}
+
 export interface FurnitureLight {
   /** Height above the floor. */
   z: number;
@@ -87,12 +101,14 @@ interface BaseDefinition {
 
 export interface SolidDefinition extends BaseDefinition {
   isFlat?: false;
+  isOnWall?: false;
   build: (shapes: ShapeBuilder, state: number, frame: number) => void;
 }
 
 /** Lies on the floor and can be walked over. */
 export interface FlatDefinition extends BaseDefinition {
   isFlat: true;
+  isOnWall?: false;
   /** Draws the item. The size is after rotation. Without furniture, draws a preview. */
   draw: (
     context: Context2D,
@@ -104,7 +120,21 @@ export interface FlatDefinition extends BaseDefinition {
   ) => void;
 }
 
-export type FurnitureDefinition = (SolidDefinition | FlatDefinition) & { id: string };
+/** Hangs on a wall, always at the same height. Its depth is how many tiles of the wall it covers. */
+export interface WallDefinition extends BaseDefinition {
+  isFlat?: false;
+  isOnWall: true;
+  /** It covers no floor. */
+  width: 0;
+  /** In pixels above the floor. */
+  bottom: number;
+  top: number;
+  /** The part that lets light through: across in tiles from its left edge, height in pixels above the floor. */
+  glass?: { left: number; right: number; bottom: number; top: number };
+  draw: (wall: WallSurface, surroundings: WallSurroundings) => void;
+}
+
+export type FurnitureDefinition = (SolidDefinition | FlatDefinition | WallDefinition) & { id: string };
 
 function getDanceTileColour(tile: Furniture, { musicOn, beat }: Surroundings): string {
   const step = musicOn ? Math.floor(beat) : 0;
@@ -139,7 +169,7 @@ function addCounter(addBox: AddBox): void {
 }
 
 // A box reads as: from corner (x, y, z), to corner (x, y, z), colour. x and y are in tiles, z is in pixels.
-const ITEMS: Record<string, SolidDefinition | FlatDefinition> = {
+const FLOOR_ITEMS: Record<string, SolidDefinition | FlatDefinition> = {
   chair: {
     name: 'Chair',
     width: 1,
@@ -515,5 +545,5 @@ const ITEMS: Record<string, SolidDefinition | FlatDefinition> = {
 };
 
 export const CATALOGUE: Record<string, FurnitureDefinition> = Object.fromEntries(
-  Object.entries(ITEMS).map(([id, item]) => [id, { ...item, id }]),
+  Object.entries({ ...FLOOR_ITEMS, ...WALL_ITEMS }).map(([id, item]) => [id, { ...item, id }]),
 );

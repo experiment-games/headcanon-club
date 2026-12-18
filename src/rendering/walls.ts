@@ -1,13 +1,24 @@
+import { TILE_HALF_HEIGHT, TILE_HALF_WIDTH } from '../config';
 import { fillPolygon } from '../drawing/pixels';
-import type { Context2D, Vector } from '../types';
-import { toScreen } from './view';
-
-/** The left wall runs along the y axis, the right wall along the x axis. */
-export type WallSide = 'left' | 'right';
+import { projectWallPoint } from '../drawing/walls';
+import type { Context2D, Vector, WallPoint, WallSide } from '../types';
+import { view } from './view';
 
 /** The screen position of a point on a wall: tiles from the back corner, and pixels above the floor. */
 export function toWallScreen(side: WallSide, distance: number, height: number): Vector {
-  return side === 'left' ? toScreen(0, distance, height) : toScreen(distance, 0, height);
+  return projectWallPoint([view.originX, view.originY], side, distance, height);
+}
+
+/** The point on the walls at a screen position. It may be above, below or past the end of the wall. */
+export function getWallPointAt(screenX: number, screenY: number): WallPoint {
+  const across = (screenX - view.originX) / TILE_HALF_WIDTH;
+  const distance = Math.abs(across);
+
+  return {
+    side: across < 0 ? 'left' : 'right',
+    distance,
+    height: view.originY + distance * TILE_HALF_HEIGHT - screenY,
+  };
 }
 
 /** Fills a rectangle on a wall. */

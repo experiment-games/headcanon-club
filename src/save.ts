@@ -2,23 +2,39 @@ import { createRandomName, isValidName } from './chat/names';
 import { FLOORS, WALLS } from './drawing/palette';
 import { CATALOGUE } from './furniture/catalogue';
 import { createWorkSave, restoreWork, type WorkSave } from './jobs/workState';
-import type { Look } from './types';
+import type { Furniture, Look } from './types';
 import { freeStuckCharacters, player } from './world/characters';
-import { addFurniture, canPlace, furnishDefaultRoom, rebuildTileMaps } from './world/room';
+import { addFurniture, canPlace, furnishDefaultRoom, hangDefaultWallItems, rebuildTileMaps } from './world/room';
 import { room } from './world/state';
 
 const STORAGE_KEY = 'lofty.room.v1';
 
-/** The stored format. Browsers already have saves with these short keys, so they can't simply be renamed. */
+// Browsers already have saves with these short keys, so they can't simply be renamed.
+
+interface FurnitureSave {
+  t: string;
+  x: number;
+  y: number;
+  r: number;
+  s: number;
+}
+
+/** The stored format. */
 export interface SaveData {
   v: 1;
   floor: number;
   wall: number;
   name: string;
   look: Partial<Look>;
-  furni: { t: string; x: number; y: number; r: number; s: number }[];
+  furni: FurnitureSave[];
+  /** What hangs on the walls. Not every save has it, and those without it get the default wall items. */
+  decor?: FurnitureSave[];
   /** Optional, because not every save has it. */
   work?: WorkSave;
+}
+
+function createFurnitureSaves(furniture: Furniture[]): FurnitureSave[] {
+  return furniture.map(({ type, x, y, rotation, state }) => ({ t: type, x, y, r: rotation, s: state }));
 }
 
 export function createSaveData(): SaveData {
@@ -28,7 +44,8 @@ export function createSaveData(): SaveData {
     wall: room.wall,
     name: player.name,
     look: player.look,
-    furni: room.furniture.map(({ type, x, y, rotation, state }) => ({ t: type, x, y, r: rotation, s: state })),
+    furni: createFurnitureSaves(room.furniture.filter(({ type }) => !CATALOGUE[type].isOnWall)),
+    decor: createFurnitureSaves(room.furniture.filter(({ type }) => CATALOGUE[type].isOnWall)),
     work: createWorkSave(),
   };
 }
@@ -49,6 +66,16 @@ export function readSavedGame(): SaveData | null {
   }
 }
 
+function restoreFurniture(saves: FurnitureSave[]): void {
+  for (const { t: type, x, y, r: rotation, s: state } of saves) {
+    const definition = CATALOGUE[type];
+
+    if (definition && canPlace(definition, x, y, rotation)) {
+      addFurniture(type, x, y, rotation, state);
+    }
+  }
+}
+
 function restoreRoom(saveData: SaveData): void {
   room.floor = saveData.floor % FLOORS.length || 0;
   room.wall = saveData.wall % WALLS.length || 0;
@@ -58,12 +85,12 @@ function restoreRoom(saveData: SaveData): void {
     player.name = saveData.name;
   }
 
-  for (const { t: type, x, y, r: rotation, s: state } of saveData.furni) {
-    const definition = CATALOGUE[type];
+  restoreFurniture(saveData.furni);
 
-    if (definition && canPlace(definition, x, y, rotation)) {
-      addFurniture(type, x, y, rotation, state);
-    }
+  if (Array.isArray(saveData.decor)) {
+    restoreFurniture(saveData.decor);
+  } else {
+    hangDefaultWallItems();
   }
 }
 

@@ -5,6 +5,7 @@ import { roomCanvas } from '../rendering/canvases';
 import { findItemAt } from '../rendering/drawList';
 import { findOrderAt, findStationTagAt } from '../rendering/jobMarkers';
 import { getTileAt, view } from '../rendering/view';
+import { getWallPointAt } from '../rendering/walls';
 import { saveGame } from '../save';
 import { unlockAudio } from '../sound';
 import type { Character, Furniture, Point, Vector } from '../types';
@@ -13,7 +14,7 @@ import { activateFurniture } from '../world/furnitureActions';
 import { getFacing } from '../world/pathfinding';
 import { isInsideRoom } from '../world/room';
 import { tileMaps } from '../world/state';
-import { cancelPlacement, placeAt, rotate, selectAt, updateBuildPanel } from './buildPanel';
+import { cancelPlacement, placeAtMouse, rotate, selectAt, updateBuildPanel } from './buildPanel';
 import { getElement } from './elements';
 import { setMode, toggleMode } from './sidePanel';
 import { uiState } from './uiState';
@@ -83,6 +84,7 @@ function goToTile({ x, y }: Point): void {
 function handlePointerDown(event: PointerEvent): void {
   const position = getPointerPosition(event);
   const tile = getTileAt(...position);
+  const wallPoint = getWallPointAt(...position);
   const item = findItemAt(...position);
   const clickedOrder = findOrderAt(position);
 
@@ -92,13 +94,14 @@ function handlePointerDown(event: PointerEvent): void {
   const clickedFurniture = clickedStation ?? item?.furniture;
   unlockAudio();
   uiState.hoveredTile = tile;
+  uiState.hoveredWallPoint = wallPoint;
   getElement('hint').style.opacity = '0';
 
   if (uiState.mode === 'build') {
     if (uiState.placement) {
-      placeAt(tile);
+      placeAtMouse();
     } else {
-      selectAt(item?.furniture, tile);
+      selectAt(item?.furniture, tile, wallPoint);
     }
   } else if (clickedCharacter && !clickedCharacter.isPlayer) {
     if (!clickCustomer(clickedCharacter)) {
@@ -173,11 +176,13 @@ export function setUpRoomInput(): void {
   roomCanvas.addEventListener('pointermove', (event) => {
     const position = getPointerPosition(event);
     uiState.hoveredTile = getTileAt(...position);
+    uiState.hoveredWallPoint = getWallPointAt(...position);
     uiState.hoveredItem = findItemAt(...position);
   });
 
   roomCanvas.addEventListener('pointerleave', () => {
     uiState.hoveredTile = null;
+    uiState.hoveredWallPoint = null;
     uiState.hoveredItem = null;
   });
 

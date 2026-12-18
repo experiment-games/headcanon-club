@@ -1,30 +1,16 @@
 import { ROOM_DEPTH, ROOM_WIDTH, WALL_HEIGHT } from '../config';
 import { shadeColour } from '../drawing/colour';
-import { COLOURS, type FloorStyle, FLOORS, WALLS, type WallStyle } from '../drawing/palette';
+import { type FloorStyle, FLOORS, WALLS, type WallStyle } from '../drawing/palette';
 import { drawLine, fillPolygon } from '../drawing/pixels';
-import type { Context2D, Vector } from '../types';
+import { shadeWall } from '../drawing/walls';
+import type { Context2D, Vector, WallSide } from '../types';
 import { room } from '../world/state';
 import { backgroundCanvas, backgroundContext } from './canvases';
 import { toScreen, view } from './view';
-import { fillWall, toWallScreen, type WallSide } from './walls';
-import { drawWindowFrames } from './windows';
+import { fillWall, toWallScreen } from './walls';
 
 const PANELLING_HEIGHT = 22;
 const FLOOR_THICKNESS = 6;
-
-/** Letters of the neon sign, with a 1 for every lit dot. */
-const NEON_LETTERS: Record<string, string[]> = {
-  L: ['1000', '1000', '1000', '1000', '1111'],
-  O: ['0110', '1001', '1001', '1001', '0110'],
-  F: ['1111', '1000', '1110', '1000', '1000'],
-  T: ['111', '010', '010', '010', '010'],
-  Y: ['101', '101', '010', '010', '010'],
-};
-
-/** The left wall gets less light than the right one. */
-function shadeWall(side: WallSide, colour: string): string {
-  return side === 'left' ? shadeColour(colour, -0.12) : colour;
-}
 
 function drawWall(context: Context2D, side: WallSide, style: WallStyle): void {
   const length = side === 'left' ? ROOM_DEPTH : ROOM_WIDTH;
@@ -90,39 +76,6 @@ function drawDoor(context: Context2D, style: WallStyle): void {
   fillWall(context, 'left', 5.05, 5.95, 0, 3, '#3a3566');
 }
 
-function drawNeonSign(context: Context2D): void {
-  fillWall(context, 'right', 4.55, 7.25, 45, 63, '#1d1938');
-  fillWall(context, 'right', 4.62, 7.18, 46, 62, '#2a2550');
-  let letterStart = 4.82;
-
-  for (const letter of 'LOFTY') {
-    const rows = NEON_LETTERS[letter];
-
-    rows.forEach((row, rowIndex) => {
-      [...row].forEach((dot, columnIndex) => {
-        if (dot === '1') {
-          const [x, y] = toWallScreen('right', letterStart + columnIndex * 0.125, 59 - rowIndex * 2);
-          context.fillStyle = '#b8336f';
-          context.fillRect(Math.round(x), Math.round(y) + 1, 2, 2);
-          context.fillStyle = '#ff8fc0';
-          context.fillRect(Math.round(x), Math.round(y), 2, 2);
-        }
-      });
-    });
-
-    letterStart += rows[0].length * 0.125 + 0.14;
-  }
-}
-
-function drawPainting(context: Context2D): void {
-  fillWall(context, 'left', 1.2, 3, 42, 66, COLOURS.darkWood);
-  fillWall(context, 'left', 1.3, 2.9, 44, 64, '#f6efe2');
-  fillWall(context, 'left', 1.4, 2.8, 46, 62, '#7fd0d8');
-  fillWall(context, 'left', 1.4, 2.8, 46, 52, '#2f6f8f');
-  fillWall(context, 'left', 1.4, 2.2, 46, 55, '#3f9a5a');
-  fillWall(context, 'left', 2.3, 2.55, 56, 60, '#ffc94d');
-}
-
 function drawFloorTile(context: Context2D, tileX: number, tileY: number, style: FloorStyle): void {
   const top = toScreen(tileX, tileY);
   const outline = [top, offsetPoint(top, 16, 8), offsetPoint(top, 0, 16), offsetPoint(top, -16, 8)];
@@ -167,8 +120,5 @@ export function drawBackground(): void {
   drawWall(context, 'right', wallStyle);
   drawWallEdges(context, wallStyle);
   drawDoor(context, wallStyle);
-  drawWindowFrames(context, wallStyle.trim);
-  drawNeonSign(context);
-  drawPainting(context);
   drawFloor(context, FLOORS[room.floor]);
 }

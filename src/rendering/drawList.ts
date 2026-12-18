@@ -49,7 +49,7 @@ function getFrame(definition: FurnitureDefinition): number {
 function createFurnitureItems(furniture: Furniture): DrawItem[] {
   const definition = CATALOGUE[furniture.type];
 
-  if (definition.isFlat) {
+  if (definition.isFlat || definition.isOnWall) {
     return [];
   }
 
@@ -144,7 +144,7 @@ function createPreviewItems(): DrawItem[] {
 
   const definition = CATALOGUE[placement.type];
 
-  if (definition.isFlat) {
+  if (definition.isFlat || definition.isOnWall) {
     return [];
   }
 

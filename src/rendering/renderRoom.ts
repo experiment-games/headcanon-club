@@ -1,10 +1,10 @@
 import { ROOM_DEPTH, ROOM_WIDTH, TILE_HALF_HEIGHT, WALL_HEIGHT } from '../config';
-import { WALLS } from '../drawing/palette';
 import { fillPolygon } from '../drawing/pixels';
 import { CATALOGUE } from '../furniture/catalogue';
 import { getCoveredTiles, getFootprint } from '../furniture/geometry';
-import type { Context2D, Point } from '../types';
+import type { Context2D, Furniture, Point } from '../types';
 import { getElement } from '../ui/elements';
+import { getPlacementSpot } from '../ui/placementSpot';
 import { uiState } from '../ui/uiState';
 import { player } from '../world/characters';
 import { canPlace, isInsideRoom } from '../world/room';
@@ -14,9 +14,9 @@ import { backgroundCanvas, lightCanvas, roomCanvas, roomContext } from './canvas
 import { drawStandingItems, getSeatHeight } from './drawList';
 import { drawJobMarkers } from './jobMarkers';
 import { drawLighting } from './lighting';
-import { getDarkness, getSky } from './sky';
+import { getDarkness } from './sky';
 import { getCharacterPosition, toScreen, view } from './view';
-import { drawWindows } from './windows';
+import { drawWallFurniture, drawWallPreview, highlightWallSpot } from './wallFurniture';
 
 /** Fills a diamond shape inside a tile. */
 function fillDiamond(context: Context2D, { x, y }: Point, halfWidth: number, halfHeight: number, colour: string): void {
@@ -66,16 +66,24 @@ function drawFlatFurniture(context: Context2D): void {
 
 /** Shows where a new or moved piece would go, and whether it fits. */
 function drawPlacement(context: Context2D): void {
-  const { placement, hoveredTile } = uiState;
+  const { placement } = uiState;
+  const spot = getPlacementSpot();
 
-  if (!placement || !hoveredTile) {
+  if (!placement || !spot) {
     return;
   }
 
-  const { type, rotation, movedFurniture } = placement;
-  const { x, y } = hoveredTile;
-  const definition = CATALOGUE[type];
-  const fits = canPlace(definition, x, y, rotation, movedFurniture);
+  const { x, y, rotation } = spot;
+  const definition = CATALOGUE[placement.type];
+  const fits = canPlace(definition, x, y, rotation, placement.movedFurniture);
+  const colour = fits ? 'rgba(79,209,184,.5)' : 'rgba(255,90,90,.55)';
+
+  if (definition.isOnWall) {
+    drawWallPreview(context, definition, spot);
+    highlightWallSpot(context, definition, spot, colour);
+
+    return;
+  }
 
   if (definition.isFlat) {
     const { width, depth } = getFootprint(definition, rotation);
@@ -85,19 +93,26 @@ function drawPlacement(context: Context2D): void {
     context.globalAlpha = 1;
   }
 
-  highlightTiles(
-    context,
-    getCoveredTiles(definition, x, y, rotation),
-    fits ? 'rgba(79,209,184,.5)' : 'rgba(255,90,90,.55)',
-  );
+  highlightTiles(context, getCoveredTiles(definition, x, y, rotation), colour);
 }
 
-function drawTileHighlights(context: Context2D): void {
+function highlightSelected(context: Context2D, furniture: Furniture): void {
+  const { type, x, y, rotation } = furniture;
+  const definition = CATALOGUE[type];
+  const colour = 'rgba(255,201,77,.45)';
+
+  if (definition.isOnWall) {
+    highlightWallSpot(context, definition, furniture, colour);
+  } else {
+    highlightTiles(context, getCoveredTiles(definition, x, y, rotation), colour);
+  }
+}
+
+function drawHighlights(context: Context2D): void {
   const { mode, placement, selectedFurniture, hoveredTile } = uiState;
 
   if (mode === 'build' && selectedFurniture) {
-    const { type, x, y, rotation } = selectedFurniture;
-    highlightTiles(context, getCoveredTiles(CATALOGUE[type], x, y, rotation), 'rgba(255,201,77,.45)');
+    highlightSelected(context, selectedFurniture);
   }
 
   if (placement) {
@@ -154,9 +169,9 @@ export function renderRoom(): void {
 
   context.clearRect(0, 0, view.width, view.height);
   context.drawImage(backgroundCanvas, 0, 0);
-  drawWindows(context, getSky(room.hour), darkness, WALLS[room.wall].trim, clock.now);
+  drawWallFurniture(context);
   drawFlatFurniture(context);
-  drawTileHighlights(context);
+  drawHighlights(context);
   drawDestination(context);
   drawShadows(context);
   drawStandingItems(context);

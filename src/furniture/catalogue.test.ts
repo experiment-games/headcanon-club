@@ -21,7 +21,7 @@ function buildTank(frame: number): { glass: BoxBounds; contents: BoxBounds[] } {
 
   const definition = CATALOGUE.tank;
 
-  if (!definition.isFlat) {
+  if (!definition.isFlat && !definition.isOnWall) {
     definition.build(shapes, 0, frame);
   }
 

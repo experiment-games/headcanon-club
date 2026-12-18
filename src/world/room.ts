@@ -1,7 +1,8 @@
 import { DOOR, ROOM_DEPTH, ROOM_WIDTH } from '../config';
-import { CATALOGUE, type FurnitureDefinition } from '../furniture/catalogue';
+import { CATALOGUE, type FurnitureDefinition, type WallDefinition } from '../furniture/catalogue';
 import { getCoveredTiles } from '../furniture/geometry';
-import type { Furniture, Point } from '../types';
+import { getWallSpan } from '../furniture/wallSpots';
+import type { Furniture, Point, Spot, WallPoint, WallSpan } from '../types';
 import { characters, room, tileMaps } from './state';
 
 type Placement = [type: string, x: number, y: number, rotation: number];
@@ -52,6 +53,16 @@ const DEFAULT_FURNITURE: Placement[] = [
   ['dance', 7, 7, 0],
   ['dance', 8, 7, 0],
 ];
+
+const DEFAULT_WALL_ITEMS: Placement[] = [
+  ['painting', 0, 1, 0],
+  ['window', 0, 7, 0],
+  ['window', 1, 0, 1],
+  ['neonSign', 4, 0, 1],
+  ['window', 7.5, 0, 1],
+];
+
+const DOOR_SPAN: WallSpan = { side: 'left', start: DOOR.y, end: DOOR.y + 1 };
 
 let nextFurnitureId = 1;
 
@@ -108,6 +119,49 @@ function isCharacterOn(tile: Point, ignoredFurniture: Furniture | null): boolean
   });
 }
 
+/** The part of a wall that a placed piece covers, or null if it stands on the floor. */
+function getCoveredSpan(furniture: Furniture): WallSpan | null {
+  const definition = CATALOGUE[furniture.type];
+
+  return definition.isOnWall ? getWallSpan(definition, furniture) : null;
+}
+
+function isOverlapping(first: WallSpan, second: WallSpan): boolean {
+  return first.side === second.side && first.start < second.end && second.start < first.end;
+}
+
+function canHang(definition: WallDefinition, spot: Spot, ignoredFurniture: Furniture | null): boolean {
+  const span = getWallSpan(definition, spot);
+
+  if (!span || isOverlapping(span, DOOR_SPAN)) {
+    return false;
+  }
+
+  return room.furniture.every((furniture) => {
+    const otherSpan = getCoveredSpan(furniture);
+
+    return furniture === ignoredFurniture || !otherSpan || !isOverlapping(span, otherSpan);
+  });
+}
+
+/** Finds what hangs at a point on the walls. */
+export function findOnWall({ side, distance, height }: WallPoint): Furniture | null {
+  const found = room.furniture.find((furniture) => {
+    const definition = CATALOGUE[furniture.type];
+    const span = getCoveredSpan(furniture);
+
+    if (!definition.isOnWall || span?.side !== side) {
+      return false;
+    }
+
+    const isInSpan = distance >= span.start && distance < span.end;
+
+    return isInSpan && height >= definition.bottom && height < definition.top;
+  });
+
+  return found ?? null;
+}
+
 /** Whether an item fits here. When moving a piece, pass it as the ignored furniture so it can't block itself. */
 export function canPlace(
   definition: FurnitureDefinition,
@@ -116,6 +170,10 @@ export function canPlace(
   rotation: number,
   ignoredFurniture: Furniture | null = null,
 ): boolean {
+  if (definition.isOnWall) {
+    return canHang(definition, { x, y, rotation }, ignoredFurniture);
+  }
+
   const tileMap = definition.isFlat ? tileMaps.flat : tileMaps.solid;
 
   return getCoveredTiles(definition, x, y, rotation).every((tile) => {
@@ -139,6 +197,12 @@ export function canPlace(
   });
 }
 
+export function hangDefaultWallItems(): void {
+  for (const placement of DEFAULT_WALL_ITEMS) {
+    addFurniture(...placement);
+  }
+}
+
 /** Replaces all furniture with the default layout. */
 export function furnishDefaultRoom(): void {
   room.furniture = [];
@@ -147,4 +211,6 @@ export function furnishDefaultRoom(): void {
   for (const placement of DEFAULT_FURNITURE) {
     addFurniture(...placement);
   }
+
+  hangDefaultWallItems();
 }

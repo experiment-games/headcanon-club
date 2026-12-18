@@ -32,7 +32,7 @@ npm run dev
 | `src/furniture/` | The furniture catalogue. Each item is built from isometric shapes, which become cached sprites |
 | `src/avatar/`    | Avatars and the vacuum, built from boxes for every facing                                      |
 | `src/drawing/`   | Colours and basic pixel shapes                                                                 |
-| `src/rendering/` | Draws the room: background, windows, depth-sorted items and lighting                           |
+| `src/rendering/` | Draws the room: background, wall items, depth-sorted items and lighting                        |
 | `src/chat/`      | The approved phrases, the search that suggests them, the chat box and speech bubbles           |
 | `src/ui/`        | Mouse and keyboard, build mode, wardrobe and the status bar                                    |
 | `src/sound.ts`   | Sound effects and the jukebox song                                                             |

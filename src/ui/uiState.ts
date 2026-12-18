@@ -1,5 +1,5 @@
 import type { DrawItem } from '../rendering/drawList';
-import type { Furniture, Point } from '../types';
+import type { Furniture, Point, WallPoint } from '../types';
 
 export type Mode = 'build' | 'wardrobe' | 'work' | null;
 
@@ -16,5 +16,6 @@ export const uiState = {
   placement: null as Placement | null,
   selectedFurniture: null as Furniture | null,
   hoveredTile: null as Point | null,
+  hoveredWallPoint: null as WallPoint | null,
   hoveredItem: null as DrawItem | null,
 };

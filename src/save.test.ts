@@ -11,6 +11,7 @@ const saveData: SaveData = {
   name: 'Sleepy Otter',
   look: { shirt: '#4fd1b8' },
   furni: [{ t: 'lamp', x: 2, y: 1, r: 0, s: 0 }],
+  decor: [{ t: 'painting', x: 2.5, y: 0, r: 1, s: 1 }],
 };
 
 describe('restoreGame', () => {
@@ -28,9 +29,25 @@ describe('restoreGame', () => {
 
   it('skips furniture that does not exist or does not fit', () => {
     const lamp = saveData.furni[0];
-    restoreGame({ ...saveData, furni: [lamp, lamp, { ...lamp, x: 99 }, { ...lamp, t: 'throne' }] });
+    restoreGame({ ...saveData, furni: [lamp, lamp, { ...lamp, x: 99 }, { ...lamp, t: 'throne' }], decor: [] });
 
     expect(room.furniture).toHaveLength(1);
+  });
+
+  it('hangs the default items on the walls if the save does not say what is on them', () => {
+    restoreGame({ ...saveData, decor: undefined });
+    const types = room.furniture.map(({ type }) => type);
+
+    expect(types.filter((type) => type === 'window')).toHaveLength(3);
+    expect(types).toContain('neonSign');
+    expect(types).toContain('painting');
+  });
+
+  it('keeps empty walls empty', () => {
+    restoreGame({ ...saveData, decor: [] });
+    restoreGame(createSaveData());
+
+    expect(room.furniture.map(({ type }) => type)).toEqual(['lamp']);
   });
 
   it('replaces a typed name, so that it cannot hold contact details', () => {

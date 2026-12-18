@@ -1,24 +1,34 @@
 import { TILE_HALF_HEIGHT, TILE_HALF_WIDTH } from '../config';
 import { getContext } from '../drawing/canvas';
 import { FLOORS, WALLS } from '../drawing/palette';
-import { CATALOGUE, type FlatDefinition, type FurnitureDefinition, type SolidDefinition } from '../furniture/catalogue';
+import { createWallSurface } from '../drawing/walls';
+import {
+  CATALOGUE,
+  type FlatDefinition,
+  type FurnitureDefinition,
+  type SolidDefinition,
+  type WallDefinition,
+} from '../furniture/catalogue';
 import { getFurnitureSprites } from '../furniture/furnitureSprites';
 import { drawBackground } from '../rendering/background';
+import { getDarkness, getSky } from '../rendering/sky';
 import { saveGame } from '../save';
 import { playBlip, playErrorBlip } from '../sound';
-import type { Furniture, Point } from '../types';
+import type { Furniture, Point, WallPoint } from '../types';
 import { characters, room, tileMaps } from '../world/state';
 import { freeStuckCharacters, updateSeatedCharacters, vacateFurniture } from '../world/characters';
 import { setMusic } from '../world/furnitureActions';
 import {
   addFurniture,
   canPlace,
+  findOnWall,
   furnishDefaultRoom,
   isInsideRoom,
   rebuildTileMaps,
   removeFurniture,
 } from '../world/room';
 import { getElement, setPressed } from './elements';
+import { getPlacementSpot } from './placementSpot';
 import { uiState } from './uiState';
 
 const catalogue = getElement('catalogue');
@@ -39,7 +49,9 @@ export function updateBuildPanel(): void {
   getElement('selectedFurniture').classList.toggle('visible', selectedFurniture !== null && !placement);
 
   if (selectedFurniture) {
-    getElement('selectedFurnitureName').textContent = CATALOGUE[selectedFurniture.type].name;
+    const { name, isOnWall } = CATALOGUE[selectedFurniture.type];
+    getElement('selectedFurnitureName').textContent = name;
+    getElement('rotateButton').style.display = isOnWall ? 'none' : '';
   }
 
   pressOnly(catalogue, (button) => button.dataset.type === newType);
@@ -60,14 +72,16 @@ export function cancelPlacement(): void {
 }
 
 /** Puts down the piece that follows the mouse, if it fits. */
-export function placeAt({ x, y }: Point): void {
+export function placeAtMouse(): void {
   const { placement } = uiState;
+  const spot = getPlacementSpot();
 
-  if (!placement) {
+  if (!placement || !spot) {
     return;
   }
 
-  const { type, rotation, movedFurniture } = placement;
+  const { type, movedFurniture } = placement;
+  const { x, y, rotation } = spot;
 
   if (!canPlace(CATALOGUE[type], x, y, rotation, movedFurniture)) {
     playErrorBlip();
@@ -87,10 +101,10 @@ export function placeAt({ x, y }: Point): void {
   updateBuildPanel();
 }
 
-/** Selects the clicked piece, or else whatever stands or lies on the clicked tile. */
-export function selectAt(furniture: Furniture | undefined, { x, y }: Point): void {
+/** Selects the clicked piece, or else whatever is on the clicked tile or part of the wall. */
+export function selectAt(furniture: Furniture | undefined, { x, y }: Point, wallPoint: WallPoint): void {
   const furnitureOnTile = isInsideRoom(x, y) ? (tileMaps.solid[y][x] ?? tileMaps.flat[y][x]) : null;
-  uiState.selectedFurniture = furniture ?? furnitureOnTile;
+  uiState.selectedFurniture = furniture ?? furnitureOnTile ?? findOnWall(wallPoint);
   updateBuildPanel();
 }
 
@@ -113,13 +127,13 @@ function rotateSelected(furniture: Furniture): void {
   saveGame();
 }
 
-/** Rotates the piece that is being placed, or else the selected one. */
+/** Rotates the piece that is being placed, or else the selected one. Items on a wall can't turn. */
 export function rotate(): void {
   const { placement, selectedFurniture } = uiState;
 
   if (placement) {
     placement.rotation = (placement.rotation + 1) % 4;
-  } else if (selectedFurniture) {
+  } else if (selectedFurniture && !CATALOGUE[selectedFurniture.type].isOnWall) {
     rotateSelected(selectedFurniture);
   }
 }
@@ -209,8 +223,28 @@ function createSolidThumbnail(definition: SolidDefinition & { id: string }): HTM
   return canvas;
 }
 
+function createWallThumbnail(definition: WallDefinition): HTMLCanvasElement {
+  const { depth, bottom, top } = definition;
+  const noon = 12;
+  const canvas = document.createElement('canvas');
+  canvas.width = depth * TILE_HALF_WIDTH;
+  canvas.height = top - bottom + depth * TILE_HALF_HEIGHT;
+  const surface = createWallSurface(getContext(canvas), [0, top], { side: 'right', start: 0, end: depth });
+  definition.draw(surface, { trim: WALLS[0].trim, sky: getSky(noon), darkness: getDarkness(noon), now: 0 });
+
+  return canvas;
+}
+
+function createThumbnail(definition: FurnitureDefinition): HTMLCanvasElement {
+  if (definition.isOnWall) {
+    return createWallThumbnail(definition);
+  }
+
+  return definition.isFlat ? createFlatThumbnail(definition) : createSolidThumbnail(definition);
+}
+
 function createCatalogueButton(definition: FurnitureDefinition): HTMLElement {
-  const thumbnail = definition.isFlat ? createFlatThumbnail(definition) : createSolidThumbnail(definition);
+  const thumbnail = createThumbnail(definition);
   const scale = Math.min(2, 84 / thumbnail.width, 56 / thumbnail.height);
   thumbnail.style.width = `${thumbnail.width * scale}px`;
   thumbnail.style.height = `${thumbnail.height * scale}px`;

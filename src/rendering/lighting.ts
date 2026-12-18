@@ -1,11 +1,12 @@
 import { withAlpha } from '../drawing/colour';
 import { CATALOGUE } from '../furniture/catalogue';
-import type { Context2D } from '../types';
+import { getWallSpan } from '../furniture/wallSpots';
+import type { Context2D, Furniture, Vector } from '../types';
 import { clock, room } from '../world/state';
 import { backgroundCanvas, lightCanvas, lightContext } from './canvases';
 import { toScreen, view } from './view';
+import { getGlassCorners } from './wallFurniture';
 import { toWallScreen } from './walls';
-import { getWindowCorners } from './windows';
 
 interface Light {
   x: number;
@@ -16,15 +17,24 @@ interface Light {
   glowOnly?: boolean;
 }
 
+/** The screen position of the middle of a piece, at a height above the floor. */
+function getMiddle(furniture: Furniture, height: number): Vector {
+  const definition = CATALOGUE[furniture.type];
+  const span = definition.isOnWall ? getWallSpan(definition, furniture) : null;
+
+  return span
+    ? toWallScreen(span.side, (span.start + span.end) / 2, height)
+    : toScreen(furniture.x + 0.5, furniture.y + 0.5, height);
+}
+
 function collectLights(): Light[] {
-  const [signX, signY] = toWallScreen('right', 5.9, 54);
-  const lights: Light[] = [{ x: signX, y: signY, radius: 46, colour: '#ff6fae', intensity: 0.7 }];
+  const lights: Light[] = [];
 
   for (const furniture of room.furniture) {
     const light = CATALOGUE[furniture.type].getLight?.(furniture, { musicOn: room.musicOn, beat: clock.beat });
 
     if (light) {
-      const [x, y] = toScreen(furniture.x + 0.5, furniture.y + 0.5, light.z);
+      const [x, y] = getMiddle(furniture, light.z);
       lights.push({ ...light, x, y });
     }
   }
@@ -67,7 +77,7 @@ function drawDarkness(context: Context2D, lights: Light[], darkness: number): vo
 
   context.fillStyle = 'rgba(0,0,0,.75)';
 
-  for (const corners of getWindowCorners()) {
+  for (const corners of getGlassCorners(context)) {
     context.beginPath();
     corners.forEach(([x, y]) => context.lineTo(x, y));
     context.fill();
