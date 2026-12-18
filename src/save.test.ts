@@ -5,13 +5,16 @@ import { player } from './world/characters';
 import { room } from './world/state';
 
 const saveData: SaveData = {
-  v: 1,
+  version: 1,
   floor: 2,
   wall: 1,
   name: 'Sleepy Otter',
   look: { shirt: '#4fd1b8' },
-  furni: [{ t: 'lamp', x: 2, y: 1, r: 0, s: 0 }],
-  decor: [{ t: 'painting', x: 2.5, y: 0, r: 1, s: 1 }],
+  furniture: [
+    { type: 'lamp', x: 2, y: 1, rotation: 0, state: 0 },
+    { type: 'painting', x: 2.5, y: 0, rotation: 1, state: 1 },
+  ],
+  work: { served: {} },
 };
 
 describe('restoreGame', () => {
@@ -28,26 +31,23 @@ describe('restoreGame', () => {
   });
 
   it('skips furniture that does not exist or does not fit', () => {
-    const lamp = saveData.furni[0];
-    restoreGame({ ...saveData, furni: [lamp, lamp, { ...lamp, x: 99 }, { ...lamp, t: 'throne' }], decor: [] });
+    const lamp = saveData.furniture[0];
+    restoreGame({ ...saveData, furniture: [lamp, lamp, { ...lamp, x: 99 }, { ...lamp, type: 'throne' }] });
 
     expect(room.furniture).toHaveLength(1);
   });
 
-  it('hangs the default items on the walls if the save does not say what is on them', () => {
-    restoreGame({ ...saveData, decor: undefined });
-    const types = room.furniture.map(({ type }) => type);
+  it.each(['version', 'furniture', 'work'])('uses the default room if a save has no %s', (key) => {
+    restoreGame({ ...saveData, [key]: undefined });
 
-    expect(types.filter((type) => type === 'window')).toHaveLength(3);
-    expect(types).toContain('neonSign');
-    expect(types).toContain('painting');
+    expect(room.furniture.length).toBeGreaterThan(20);
   });
 
-  it('keeps empty walls empty', () => {
-    restoreGame({ ...saveData, decor: [] });
+  it('keeps an empty room empty', () => {
+    restoreGame({ ...saveData, furniture: [] });
     restoreGame(createSaveData());
 
-    expect(room.furniture.map(({ type }) => type)).toEqual(['lamp']);
+    expect(room.furniture).toEqual([]);
   });
 
   it('replaces a typed name, so that it cannot hold contact details', () => {

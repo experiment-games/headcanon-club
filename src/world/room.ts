@@ -197,20 +197,12 @@ export function canPlace(
   });
 }
 
-export function hangDefaultWallItems(): void {
-  for (const placement of DEFAULT_WALL_ITEMS) {
-    addFurniture(...placement);
-  }
-}
-
 /** Replaces all furniture with the default layout. */
 export function furnishDefaultRoom(): void {
   room.furniture = [];
   rebuildTileMaps();
 
-  for (const placement of DEFAULT_FURNITURE) {
+  for (const placement of [...DEFAULT_FURNITURE, ...DEFAULT_WALL_ITEMS]) {
     addFurniture(...placement);
   }
-
-  hangDefaultWallItems();
 }

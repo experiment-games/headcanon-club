@@ -85,7 +85,7 @@ function welcomePlayer(): void {
 }
 
 function startGame(hotData?: SaveData): void {
-  restoreGame(hotData?.furni ? hotData : readSavedGame());
+  restoreGame(hotData?.furniture ? hotData : readSavedGame());
 
   setUpBuildPanel();
   setUpFurnitureTools();

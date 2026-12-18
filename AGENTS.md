@@ -13,7 +13,6 @@ Lofty is a browser game in TypeScript: an isometric pixel-art room where players
 
 - The game stays entirely singleplayer until it is fun. Don't add servers, accounts or networking yet, but don't make choices that would be unsafe in multiplayer either.
 - Check every feature against the safety and business rules in CONVENTIONS.md. If a request conflicts with them, say so instead of quietly building it.
-- Keep old saves working. They are in players' browsers.
 - Don't edit `.github/modernize`. A VS Code extension generates it.
 
 ## Writing code and docs
@@ -34,6 +33,10 @@ The game has no players yet. When it is released, this heading changes to **In P
 - Write no backwards compatibility: no defaults for missing fields, no reading of old formats or old names, and no migrations, for saves, settings, scenarios, models or sounds alike. Write each format as it is now.
 - Make a breaking change when it keeps the code clean, and say in your reply what it breaks, for example: "Saves from before this change no longer load."
 - Keep any format version number 1, even when a change breaks it.
+
+**In Production**
+
+- Keep old saves working. They are in players' browsers.
 
 ## Commits
 
