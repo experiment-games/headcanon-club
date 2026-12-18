@@ -61,4 +61,5 @@ Players may not read well yet.
 - A tile is 32 by 16 pixels. The canvas is drawn at low resolution and scaled up by a whole number, `view.scale`.
 - From room to screen: `screenX = originX + (x - y) * 16` and `screenY = originY + (x + y) * 8 - z`. The camera looks from +x +y.
 - Furniture `rotation` is 0-3, in steps of 90 degrees. Character `facing` is 0-7, in steps of 45 degrees. Someone seated gets `facing = rotation * 2`.
-- Things are drawn in order of `x + y`. On the same tile, small offsets put avatars after furniture, and the front of a seat after avatars.
+- Things are drawn in order of `x + y`. Furniture that covers several tiles has a sprite for each tile, because a single sprite can't be both behind and in front of someone.
+- On the same tile, small offsets put avatars after furniture, and the front of a seat after avatars. The lower legs of someone who faces away from the camera go before the seat.

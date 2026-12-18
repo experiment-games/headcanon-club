@@ -65,8 +65,11 @@ function drawTurnedBox(context: Context2D, origin: Vector, box: ColouredBox, ang
   fillPolygon(context, top, shadeColour(box.colour, 0.16));
 }
 
-/** Creates a sprite from boxes that look towards +x, turned to a facing (0-7). */
-export function createTurnedSprite(boxes: ColouredBox[], facing: number, size: SpriteSize): Sprite {
+/**
+ * Creates sprites from boxes that look towards +x, turned to a facing (0-7).
+ * Every layer becomes its own sprite, but they share one outline.
+ */
+export function createTurnedSprites(layers: ColouredBox[][], facing: number, size: SpriteSize): Sprite[] {
   const angle = (facing * Math.PI) / 4;
 
   // The direction towards the camera, seen from the boxes.
@@ -81,14 +84,19 @@ export function createTurnedSprite(boxes: ColouredBox[], facing: number, size: S
     box.maxZ <= other.minZ + TOLERANCE;
 
   const { width, height, feetX, feetY } = size;
-  const { canvas, context } = createSpriteCanvas(width, height);
   const origin: Vector = [feetX, feetY - TILE_HALF_HEIGHT];
 
-  for (const box of sortBackToFront(boxes, isBehind)) {
-    drawTurnedBox(context, origin, box, angle);
-  }
+  const canvases = layers.map((boxes) => {
+    const { canvas, context } = createSpriteCanvas(width, height);
 
-  const [mask] = outlineLayers([canvas]);
+    for (const box of sortBackToFront(boxes, isBehind)) {
+      drawTurnedBox(context, origin, box, angle);
+    }
 
-  return { canvas, mask, width, height };
+    return canvas;
+  });
+
+  const masks = outlineLayers(canvases);
+
+  return canvases.map((canvas, i) => ({ canvas, mask: masks[i], width, height }));
 }

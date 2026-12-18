@@ -1,4 +1,4 @@
-import { getAvatarSprite } from '../avatar/avatarSprites';
+import { getAvatarSprites } from '../avatar/avatarSprites';
 import { HAIR_STYLES, LOOK_COLOUR_KEYS, LOOK_COLOURS, type LookColour } from '../avatar/looks';
 import { createRandomName, FIRST_NAMES, LAST_NAMES } from '../chat/names';
 import { getContext } from '../drawing/canvas';
@@ -25,7 +25,7 @@ let previewFacing = 0;
 export function drawLookPreview(): void {
   const context = getContext(lookPreview);
   context.clearRect(0, 0, lookPreview.width, lookPreview.height);
-  context.drawImage(getAvatarSprite(player.look, previewFacing, 'stand', 0).canvas, 0, -4);
+  context.drawImage(getAvatarSprites(player.look, previewFacing, 'stand', 0).body.canvas, 0, -4);
 
   for (const key of LOOK_COLOUR_KEYS) {
     for (const button of colourContainers[key].querySelectorAll('button')) {

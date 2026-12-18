@@ -5,6 +5,12 @@ import { HAIR_STYLES } from './looks';
 
 export type Pose = 'stand' | 'walk' | 'dance' | 'wave' | 'sit';
 
+export interface AvatarParts {
+  body: ColouredBox[];
+  /** The lower legs of someone seated. These are behind the seat when the avatar faces away from the camera. */
+  hangingLegs: ColouredBox[];
+}
+
 type AddPart = (
   minX: number,
   minY: number,
@@ -72,10 +78,15 @@ function getPosture(pose: Pose, frame: number): Posture {
   return posture;
 }
 
-function addSittingLegs(addPart: AddPart, look: Look): void {
+function addHangingLegs(addPart: AddPart, look: Look): void {
   for (const [minY, maxY] of LEG_BOUNDS) {
     addPart(0.8, minY, -11, 0.98, maxY, -9, INK);
     addPart(0.8, minY, -9, 0.92, maxY, 0, look.pants);
+  }
+}
+
+function addThighs(addPart: AddPart, look: Look): void {
+  for (const [minY, maxY] of LEG_BOUNDS) {
     addPart(0.42, minY, 0, 0.92, maxY, 4, look.pants);
   }
 }
@@ -157,12 +168,16 @@ function addHair(addPart: AddPart, look: Look, headBottom: number, headTop: numb
   }
 }
 
-/** Builds an avatar from boxes. It looks towards +x, the facing only decides how much of the face is visible. */
-export function buildAvatar(look: Look, facing: number, pose: Pose, frame: number): ColouredBox[] {
-  const parts: ColouredBox[] = [];
-  const addPart: AddPart = (minX, minY, minZ, maxX, maxY, maxZ, colour) => {
+function createPartAdder(parts: ColouredBox[]): AddPart {
+  return (minX, minY, minZ, maxX, maxY, maxZ, colour) => {
     parts.push({ minX, minY, minZ, maxX, maxY, maxZ, colour });
   };
+}
+
+/** Builds an avatar from boxes. It looks towards +x, the facing only decides how much of the face is visible. */
+export function buildAvatar(look: Look, facing: number, pose: Pose, frame: number): AvatarParts {
+  const parts: AvatarParts = { body: [], hangingLegs: [] };
+  const addPart = createPartAdder(parts.body);
 
   const posture = getPosture(pose, frame);
   const bodyBottom = pose === 'sit' ? 4 : 13 + posture.bodyLift;
@@ -170,7 +185,8 @@ export function buildAvatar(look: Look, facing: number, pose: Pose, frame: numbe
   const headTop = headBottom + 10;
 
   if (pose === 'sit') {
-    addSittingLegs(addPart, look);
+    addHangingLegs(createPartAdder(parts.hangingLegs), look);
+    addThighs(addPart, look);
   } else {
     addStandingLegs(addPart, look, posture, bodyBottom);
   }

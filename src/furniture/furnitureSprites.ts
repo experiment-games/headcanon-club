@@ -1,22 +1,23 @@
 import { TILE_HALF_HEIGHT, TILE_HALF_WIDTH } from '../config';
-import { createSpriteCanvas } from '../drawing/canvas';
+import { createSpriteCanvas, getContext } from '../drawing/canvas';
 import { sortBackToFront } from '../drawing/depthSort';
 import { drawBox, drawLeaf, outlineLayers } from '../drawing/pixels';
-import type { BoxBounds, Fill, LeafShape, Point3D, Sprite, Vector } from '../types';
+import type { BoxBounds, Context2D, Fill, LeafShape, Point3D, Sprite, Vector } from '../types';
 import type { SeatPart, ShapeBuilder, SolidDefinition } from './catalogue';
-import { getFootprint, rotatePoint } from './geometry';
+import { cutToTile, getFootprint, listTiles, rotatePoint } from './geometry';
 
 /** Seats have a second layer that is drawn in front of whoever is sitting. */
-export const LAYERS = [0, 1] as const;
-export type Layer = (typeof LAYERS)[number];
+const LAYERS = [0, 1] as const;
+type Layer = (typeof LAYERS)[number];
 
+/** The part of an item that stands on one tile, in one layer. */
 export interface FurnitureSprite extends Sprite {
   /** Where the back corner of the item is inside the sprite. */
   originX: number;
   originY: number;
-  /** Size in tiles after rotation. */
-  footprintWidth: number;
-  footprintDepth: number;
+  /** How much closer to the camera its tile is than the back tile of the item: x + y in tiles. */
+  tileDepth: number;
+  layer: Layer;
 }
 
 type BoxPart = BoxBounds & { fill: Fill; taper: number; isGlass?: boolean; seatPart?: SeatPart; leaf?: undefined };
@@ -27,7 +28,7 @@ type Part = BoxPart | LeafPart;
 const MAXIMUM_HEIGHT = 62;
 const TOLERANCE = 1e-6;
 
-const spriteCache = new Map<string, FurnitureSprite | null>();
+const spriteCache = new Map<string, FurnitureSprite[]>();
 
 function getLayer(seatPart: SeatPart | undefined, rotation: number): Layer {
   switch (seatPart) {
@@ -124,75 +125,111 @@ function rotatePart(part: Part, definition: SolidDefinition, rotation: number): 
   };
 }
 
-function createSprites(
-  definition: SolidDefinition,
-  rotation: number,
-  state: number,
-  frame: number,
-): (FurnitureSprite | null)[] {
-  const parts = collectParts(definition, state, frame);
-  const { width, depth } = getFootprint(definition, rotation);
-  const origin: Vector = [depth * TILE_HALF_WIDTH + 1, MAXIMUM_HEIGHT + 1];
+/** The part that stands on one tile. Only plain boxes can be cut, so other shapes belong to the tile under their middle. */
+function getPartOnTile(part: Part, tile: Vector, footprint: { width: number; depth: number }): Part | null {
+  if (!part.leaf && !part.taper) {
+    return cutToTile(part, tile, footprint);
+  }
 
-  const sprites = LAYERS.map((layer): FurnitureSprite | null => {
-    const layerParts = parts
-      .filter((part) => getLayer(part.seatPart, rotation) === layer)
-      .map((part) => rotatePart(part, definition, rotation));
+  const middleX = (part.minX + part.maxX) / 2;
+  const middleY = (part.minY + part.maxY) / 2;
+  const middle: BoxBounds = {
+    ...part,
+    minX: middleX,
+    maxX: middleX + TOLERANCE,
+    minY: middleY,
+    maxY: middleY + TOLERANCE,
+  };
 
-    if (!layerParts.length) {
-      return null;
+  return cutToTile(middle, tile, footprint) && part;
+}
+
+function drawParts(context: Context2D, origin: Vector, parts: Part[]): void {
+  for (const part of sortBackToFront(parts, isBehind)) {
+    if (part.leaf) {
+      drawLeaf(context, origin, part.leaf, part.colour);
+    } else {
+      drawBox(context, origin, part, part.fill, part.taper);
+    }
+  }
+}
+
+/** Removes what is always covered by later sprites, so that it doesn't show through a see-through preview. */
+function eraseHiddenPixels(sprites: FurnitureSprite[]): void {
+  sprites.forEach((sprite, i) => {
+    const context = getContext(sprite.canvas);
+    context.globalCompositeOperation = 'destination-out';
+
+    for (const laterSprite of sprites.slice(i + 1)) {
+      context.drawImage(laterSprite.canvas, 0, 0);
     }
 
-    const { canvas, context } = createSpriteCanvas(
-      (width + depth) * TILE_HALF_WIDTH + 2,
-      MAXIMUM_HEIGHT + (width + depth) * TILE_HALF_HEIGHT + 3,
-    );
-
-    for (const part of sortBackToFront(layerParts, isBehind)) {
-      if (part.leaf) {
-        drawLeaf(context, origin, part.leaf, part.colour);
-      } else {
-        drawBox(context, origin, part, part.fill, part.taper);
-      }
-    }
-
-    return {
-      canvas,
-      width: canvas.width,
-      height: canvas.height,
-      mask: new Uint8Array(),
-      originX: origin[0],
-      originY: origin[1],
-      footprintWidth: width,
-      footprintDepth: depth,
-    };
+    context.globalCompositeOperation = 'source-over';
   });
+}
 
-  const visibleSprites = sprites.filter((sprite) => sprite !== null);
-  const masks = outlineLayers(visibleSprites.map((sprite) => sprite.canvas));
+function createSprites(definition: SolidDefinition, rotation: number, state: number, frame: number): FurnitureSprite[] {
+  const parts = collectParts(definition, state, frame);
+  const footprint = getFootprint(definition, rotation);
+  const { width, depth } = footprint;
+  const origin: Vector = [depth * TILE_HALF_WIDTH + 1, MAXIMUM_HEIGHT + 1];
+  const sprites: FurnitureSprite[] = [];
 
-  visibleSprites.forEach((sprite, i) => {
+  for (const tile of listTiles(footprint)) {
+    for (const layer of LAYERS) {
+      const spriteParts = parts
+        .filter((part) => getLayer(part.seatPart, rotation) === layer)
+        .map((part) => getPartOnTile(rotatePart(part, definition, rotation), tile, footprint))
+        .filter((part) => part !== null);
+
+      if (!spriteParts.length) {
+        continue;
+      }
+
+      const { canvas, context } = createSpriteCanvas(
+        (width + depth) * TILE_HALF_WIDTH + 2,
+        MAXIMUM_HEIGHT + (width + depth) * TILE_HALF_HEIGHT + 3,
+      );
+      drawParts(context, origin, spriteParts);
+
+      sprites.push({
+        canvas,
+        width: canvas.width,
+        height: canvas.height,
+        mask: new Uint8Array(),
+        originX: origin[0],
+        originY: origin[1],
+        tileDepth: tile[0] + tile[1],
+        layer,
+      });
+    }
+  }
+
+  sprites.sort((first, second) => first.tileDepth - second.tileDepth || first.layer - second.layer);
+  eraseHiddenPixels(sprites);
+  const masks = outlineLayers(sprites.map((sprite) => sprite.canvas));
+
+  sprites.forEach((sprite, i) => {
     sprite.mask = masks[i];
   });
 
   return sprites;
 }
 
-/** The sprite for one layer of a solid item, or null if that layer is empty. */
-export function getFurnitureSprite(
+/** The sprites that make up a solid item, from back to front. */
+export function getFurnitureSprites(
   definition: SolidDefinition & { id: string },
   rotation: number,
   state: number,
   frame: number,
-  layer: Layer,
-): FurnitureSprite | null {
+): FurnitureSprite[] {
   const key = [definition.id, rotation, state, frame].join('|');
+  let sprites = spriteCache.get(key);
 
-  if (!spriteCache.has(`${key}|${layer}`)) {
-    createSprites(definition, rotation, state, frame).forEach((sprite, i) => {
-      spriteCache.set(`${key}|${i}`, sprite);
-    });
+  if (!sprites) {
+    sprites = createSprites(definition, rotation, state, frame);
+    spriteCache.set(key, sprites);
   }
 
-  return spriteCache.get(`${key}|${layer}`) ?? null;
+  return sprites;
 }

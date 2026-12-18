@@ -2,7 +2,7 @@ import { TILE_HALF_HEIGHT, TILE_HALF_WIDTH } from '../config';
 import { getContext } from '../drawing/canvas';
 import { FLOORS, WALLS } from '../drawing/palette';
 import { CATALOGUE, type FlatDefinition, type FurnitureDefinition, type SolidDefinition } from '../furniture/catalogue';
-import { getFurnitureSprite, LAYERS } from '../furniture/furnitureSprites';
+import { getFurnitureSprites } from '../furniture/furnitureSprites';
 import { drawBackground } from '../rendering/background';
 import { saveGame } from '../save';
 import { playBlip, playErrorBlip } from '../sound';
@@ -190,9 +190,7 @@ function createFlatThumbnail(definition: FlatDefinition): HTMLCanvasElement {
 
 /** Draws both layers of an item, without the empty space above and below it. */
 function createSolidThumbnail(definition: SolidDefinition & { id: string }): HTMLCanvasElement {
-  const sprites = LAYERS.map((layer) => getFurnitureSprite(definition, 0, 1, 0, layer)).filter(
-    (sprite) => sprite !== null,
-  );
+  const sprites = getFurnitureSprites(definition, 0, 1, 0);
   const { width } = sprites[0];
   const firstPixel = Math.min(...sprites.map(({ mask }) => mask.findIndex((value) => value > 0)));
   const lastPixel = Math.max(...sprites.map(({ mask }) => mask.findLastIndex((value) => value > 0)));

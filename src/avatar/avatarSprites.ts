@@ -1,19 +1,39 @@
-import { createTurnedSprite, type SpriteSize } from '../drawing/turnedBoxes';
+import { createTurnedSprites, type SpriteSize } from '../drawing/turnedBoxes';
 import type { Look, Sprite } from '../types';
 import { buildAvatar, type Pose } from './avatarParts';
 
 export const AVATAR_SIZE: SpriteSize = { width: 40, height: 72, feetX: 20, feetY: 52 };
 
-const spriteCache = new Map<string, Sprite>();
+export interface AvatarSprites {
+  body: Sprite;
+  /** Only for someone seated. Drawn before the body. */
+  hangingLegs?: Sprite;
+}
 
-export function getAvatarSprite(look: Look, facing: number, pose: Pose, frame: number): Sprite {
-  const key = [look.skin, look.hair, look.style, look.shirt, look.pants, facing, pose, frame].join('|');
-  let sprite = spriteCache.get(key);
+const spriteCache = new Map<string, AvatarSprites>();
 
-  if (!sprite) {
-    sprite = createTurnedSprite(buildAvatar(look, facing, pose, frame), facing, AVATAR_SIZE);
-    spriteCache.set(key, sprite);
+function createAvatarSprites(look: Look, facing: number, pose: Pose, frame: number): AvatarSprites {
+  const { body, hangingLegs } = buildAvatar(look, facing, pose, frame);
+
+  if (!hangingLegs.length) {
+    const [bodySprite] = createTurnedSprites([body], facing, AVATAR_SIZE);
+
+    return { body: bodySprite };
   }
 
-  return sprite;
+  const [legsSprite, bodySprite] = createTurnedSprites([hangingLegs, body], facing, AVATAR_SIZE);
+
+  return { body: bodySprite, hangingLegs: legsSprite };
+}
+
+export function getAvatarSprites(look: Look, facing: number, pose: Pose, frame: number): AvatarSprites {
+  const key = [look.skin, look.hair, look.style, look.shirt, look.pants, facing, pose, frame].join('|');
+  let sprites = spriteCache.get(key);
+
+  if (!sprites) {
+    sprites = createAvatarSprites(look, facing, pose, frame);
+    spriteCache.set(key, sprites);
+  }
+
+  return sprites;
 }

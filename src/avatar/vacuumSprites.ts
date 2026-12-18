@@ -1,4 +1,4 @@
-import { type ColouredBox, createTurnedSprite, type SpriteSize } from '../drawing/turnedBoxes';
+import { type ColouredBox, createTurnedSprites, type SpriteSize } from '../drawing/turnedBoxes';
 import type { Sprite } from '../types';
 
 export const VACUUM_SIZE: SpriteSize = { width: 26, height: 22, feetX: 13, feetY: 15 };
@@ -55,7 +55,7 @@ export function getVacuumSprite(facing: number, frame: number): Sprite {
   let sprite = spriteCache.get(key);
 
   if (!sprite) {
-    sprite = createTurnedSprite(buildVacuum(frame), facing, VACUUM_SIZE);
+    [sprite] = createTurnedSprites([buildVacuum(frame)], facing, VACUUM_SIZE);
     spriteCache.set(key, sprite);
   }
 
