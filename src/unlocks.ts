@@ -1,4 +1,5 @@
-import { CATALOGUE, type FurnitureDefinition } from './furniture/catalogue';
+import { CATALOGUE } from './furniture/catalogue';
+import type { FurnitureDefinition } from './furniture/definition';
 
 export interface WalletSave {
   coins: number;

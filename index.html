@@ -82,7 +82,16 @@
             <button class="button" id="closeBuildButton">Done</button>
           </div>
           <p>Pick an item, then click where it goes. <b>R</b> rotates.</p>
-          <h3>Catalogue</h3>
+          <input
+            type="search"
+            id="catalogueSearch"
+            maxlength="40"
+            autocomplete="off"
+            placeholder="Search furniture…"
+            aria-label="Search furniture"
+          />
+          <div class="categories" id="catalogueCategories" role="group" aria-label="Categories"></div>
+          <p id="catalogueMessage" role="status"></p>
           <div class="catalogue" id="catalogue"></div>
           <h3>Floor</h3>
           <div class="row" id="floorStyles"></div>

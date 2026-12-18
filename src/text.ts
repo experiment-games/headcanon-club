@@ -1,0 +1,28 @@
+/** Turns text into lower case, without accents and punctuation. */
+export function simplify(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f'’]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+/** Whether two words differ by at most one missing, extra, wrong or swapped letter. */
+export function isWithinOneTypo(word: string, other: string): boolean {
+  let start = 0;
+
+  while (start < word.length && word[start] === other[start]) {
+    start++;
+  }
+
+  const wordRest = word.slice(start);
+  const otherRest = other.slice(start);
+  const hasWrongLetter = wordRest.slice(1) === otherRest.slice(1);
+  const hasMissingLetter = wordRest === otherRest.slice(1);
+  const hasExtraLetter = wordRest.slice(1) === otherRest;
+  const hasSwappedLetters =
+    wordRest[0] === otherRest[1] && wordRest[1] === otherRest[0] && wordRest.slice(2) === otherRest.slice(2);
+
+  return hasWrongLetter || hasMissingLetter || hasExtraLetter || hasSwappedLetters;
+}

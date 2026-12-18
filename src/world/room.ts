@@ -1,5 +1,7 @@
-import { CATALOGUE, type FurnitureDefinition, type WallDefinition } from '../furniture/catalogue';
+import { CATALOGUE } from '../furniture/catalogue';
+import type { FurnitureDefinition, WallDefinition } from '../furniture/definition';
 import { getCoveredTiles } from '../furniture/geometry';
+import { getInitialState } from '../furniture/states';
 import { getWallSpan, isSnapped } from '../furniture/wallSpots';
 import type { Furniture, Point, Room, Spot, WallPlane, WallPoint, WallSpan } from '../types';
 import { isInsideShape } from './roomShapes';
@@ -102,7 +104,13 @@ export function switchRoom(newRoom: Room): void {
   rebuildTileMaps();
 }
 
-export function addFurniture(type: string, x: number, y: number, rotation = 0, state = 1): Furniture {
+export function addFurniture(
+  type: string,
+  x: number,
+  y: number,
+  rotation = 0,
+  state = getInitialState(CATALOGUE[type]),
+): Furniture {
   const furniture: Furniture = { id: nextFurnitureId++, type, x, y, rotation, state, occupants: [] };
   room.furniture.push(furniture);
   rebuildTileMaps();

@@ -1,15 +1,17 @@
-import { WALLS } from '../drawing/palette';
 import { createWallSurface, type WallSurface } from '../drawing/walls';
-import { CATALOGUE, type WallDefinition, type WallSurroundings } from '../furniture/catalogue';
+import { CATALOGUE } from '../furniture/catalogue';
+import type { WallDefinition } from '../furniture/definition';
+import { getVariant } from '../furniture/states';
 import { getWallSpan } from '../furniture/wallSpots';
 import type { Context2D, Spot, Vector } from '../types';
-import { clock, room } from '../world/state';
-import { getDarkness, getSky } from './sky';
+import { room } from '../world/state';
+import { getSurroundings, getWallSurroundings } from './surroundings';
 import { view } from './view';
 
 interface HangingItem {
   definition: WallDefinition;
   surface: WallSurface;
+  state: number;
 }
 
 function createSurface(context: Context2D, definition: WallDefinition, spot: Spot): WallSurface | null {
@@ -23,34 +25,25 @@ function listHangingItems(context: Context2D): HangingItem[] {
     const definition = CATALOGUE[furniture.type];
     const surface = definition.isOnWall ? createSurface(context, definition, furniture) : null;
 
-    return definition.isOnWall && surface ? [{ definition, surface }] : [];
+    return definition.isOnWall && surface ? [{ definition, surface, state: furniture.state }] : [];
   });
 }
 
-export function getWallSurroundings(): WallSurroundings {
-  return {
-    trim: WALLS[room.wall].trim,
-    sky: getSky(clock.hour),
-    darkness: getDarkness(clock.hour),
-    now: clock.now,
-  };
+function drawHangingItem({ definition, surface, state }: HangingItem): void {
+  definition.draw(surface, getWallSurroundings(), getVariant(definition, state, getSurroundings()));
 }
 
 /** Draws everything that hangs on the walls. */
 export function drawWallFurniture(context: Context2D): void {
-  const surroundings = getWallSurroundings();
-
-  for (const { definition, surface } of listHangingItems(context)) {
-    definition.draw(surface, surroundings);
-  }
+  listHangingItems(context).forEach(drawHangingItem);
 }
 
-export function drawWallPreview(context: Context2D, definition: WallDefinition, spot: Spot): void {
+export function drawWallPreview(context: Context2D, definition: WallDefinition, spot: Spot, state: number): void {
   const surface = createSurface(context, definition, spot);
 
   if (surface) {
     context.globalAlpha = 0.7;
-    definition.draw(surface, getWallSurroundings());
+    drawHangingItem({ definition, surface, state });
     context.globalAlpha = 1;
   }
 }

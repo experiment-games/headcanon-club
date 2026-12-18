@@ -3,7 +3,7 @@ import { createSpriteCanvas, getContext } from '../drawing/canvas';
 import { sortBackToFront } from '../drawing/depthSort';
 import { drawBox, drawLeaf, outlineLayers } from '../drawing/pixels';
 import type { BoxBounds, Context2D, Fill, LeafShape, Point3D, Sprite, Vector } from '../types';
-import type { SeatPart, ShapeBuilder, SolidDefinition } from './catalogue';
+import type { SeatPart, ShapeBuilder, SolidDefinition } from './definition';
 import { cutToTile, getFootprint, listTiles, rotatePoint } from './geometry';
 
 /** Seats have a second layer that is drawn in front of whoever is sitting. */
@@ -79,7 +79,7 @@ function createLeafPart(leaf: LeafShape, colour: string): LeafPart {
   };
 }
 
-function collectParts(definition: SolidDefinition, state: number, frame: number): Part[] {
+function collectParts(definition: SolidDefinition, variant: number, frame: number): Part[] {
   const parts: Part[] = [];
 
   const shapes: ShapeBuilder = {
@@ -96,7 +96,7 @@ function collectParts(definition: SolidDefinition, state: number, frame: number)
       parts.push(createLeafPart({ stem, tip, width }, colour));
     },
   };
-  definition.build(shapes, state, frame);
+  definition.build(shapes, variant, frame);
 
   return parts;
 }
@@ -168,8 +168,13 @@ function eraseHiddenPixels(sprites: FurnitureSprite[]): void {
   });
 }
 
-function createSprites(definition: SolidDefinition, rotation: number, state: number, frame: number): FurnitureSprite[] {
-  const parts = collectParts(definition, state, frame);
+function createSprites(
+  definition: SolidDefinition,
+  rotation: number,
+  variant: number,
+  frame: number,
+): FurnitureSprite[] {
+  const parts = collectParts(definition, variant, frame);
   const footprint = getFootprint(definition, rotation);
   const { width, depth } = footprint;
   const origin: Vector = [depth * TILE_HALF_WIDTH + 1, MAXIMUM_HEIGHT + 1];
@@ -220,14 +225,14 @@ function createSprites(definition: SolidDefinition, rotation: number, state: num
 export function getFurnitureSprites(
   definition: SolidDefinition & { id: string },
   rotation: number,
-  state: number,
+  variant: number,
   frame: number,
 ): FurnitureSprite[] {
-  const key = [definition.id, rotation, state, frame].join('|');
+  const key = [definition.id, rotation, variant, frame].join('|');
   let sprites = spriteCache.get(key);
 
   if (!sprites) {
-    sprites = createSprites(definition, rotation, state, frame);
+    sprites = createSprites(definition, rotation, variant, frame);
     spriteCache.set(key, sprites);
   }
 

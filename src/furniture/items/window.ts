@@ -1,10 +1,10 @@
-import { mixColours, shadeColour, withAlpha } from '../drawing/colour';
-import { fillEllipse } from '../drawing/pixels';
-import { shadeWall, type WallSurface } from '../drawing/walls';
-import { createRandom } from '../random';
-import type { Sky } from '../rendering/sky';
-import type { Vector } from '../types';
-import type { WallDefinition, WallSurroundings } from './catalogue';
+import { mixColours, shadeColour, withAlpha } from '../../drawing/colour';
+import { fillEllipse } from '../../drawing/pixels';
+import { shadeWall, type WallSurface } from '../../drawing/walls';
+import { createRandom } from '../../random';
+import type { Sky } from '../../rendering/sky';
+import type { Vector } from '../../types';
+import type { WallDefinition, WallSurroundings } from '../definition';
 
 /** Across in tiles from the left edge of the item, height in pixels above the floor. */
 const GLASS = { left: 0.25, right: 2.25, bottom: 38, top: 66 };
@@ -103,8 +103,10 @@ function drawWindow(wall: WallSurface, { trim, sky, darkness, now }: WallSurroun
   drawCrossbars(wall, trim);
 }
 
-export const WINDOW: WallDefinition = {
+export default {
   name: 'Window',
+  category: 'walls',
+  searchWords: 'view outside',
   isOnWall: true,
   width: 0,
   depth: 2.5,
@@ -112,4 +114,4 @@ export const WINDOW: WallDefinition = {
   top: GLASS.top + 3,
   glass: GLASS,
   draw: drawWindow,
-};
+} satisfies WallDefinition;

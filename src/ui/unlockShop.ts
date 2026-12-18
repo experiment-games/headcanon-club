@@ -1,8 +1,8 @@
-import type { FurnitureDefinition } from '../furniture/catalogue';
+import type { FurnitureDefinition } from '../furniture/definition';
 import { saveGame } from '../save';
 import { playBlip, playErrorBlip } from '../sound';
 import { canUnlock, createWalletSave, getCoins, getUnlockPrice, isUnlocked, listUnlockables, unlock } from '../unlocks';
-import { fillCatalogue } from './buildPanel';
+import { showItems } from './cataloguePicker';
 import { createIcon, getElement } from './elements';
 import { createThumbnail } from './thumbnails';
 import { uiState } from './uiState';
@@ -43,7 +43,7 @@ function clickItem(definition: FurnitureDefinition): void {
   } else if (unlock(definition)) {
     chosenItem = null;
     playBlip(990, 0.15);
-    fillCatalogue();
+    showItems();
     saveGame();
   }
 }

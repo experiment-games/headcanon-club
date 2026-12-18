@@ -82,6 +82,17 @@ const ICONS = {
     '.yyyyyyy.',
     '..yyyyy..',
   ],
+  asterisk: [
+    '...www...',
+    '...www...',
+    'ww.www.ww',
+    'wwwwwwwww',
+    '..wwwww..',
+    'wwwwwwwww',
+    'ww.www.ww',
+    '...www...',
+    '...www...',
+  ],
   check: [
     '.........',
     '.......tt',

@@ -1,6 +1,7 @@
 import { createRandomName, isValidName } from './chat/names';
 import { FLOORS, WALLS } from './drawing/palette';
 import { CATALOGUE } from './furniture/catalogue';
+import { getInitialState, isValidState } from './furniture/states';
 import { createWorkSave, restoreWork, type WorkSave } from './jobs/workState';
 import type { Furniture, Look, Room } from './types';
 import { createWalletSave, isUsableWallet, restoreWallet, type WalletSave } from './unlocks';
@@ -96,7 +97,7 @@ function restoreRoom(saved: RoomSave): Room {
     const definition = CATALOGUE[type];
 
     if (definition && canPlace(definition, x, y, rotation)) {
-      addFurniture(type, x, y, rotation, state);
+      addFurniture(type, x, y, rotation, isValidState(definition, state) ? state : getInitialState(definition));
     }
   }
 

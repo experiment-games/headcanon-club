@@ -57,6 +57,23 @@ Jobs let players try out different work, without anything to lose.
 - Add a job to `src/jobs/jobList.ts`. Other code in `src/jobs/` has to work for every job, so extend `JobDefinition` when a job needs something special.
 - Workstations are furniture. In a player's own room, missing ones are added when the job starts. The lobby needs all of them in `src/world/room.ts`.
 
+## Furniture
+
+Every item has its own file in `src/furniture/items/`, which is all it takes to add one: the catalogue finds it there. Items are TypeScript and not JSON, because they draw themselves and can have logic.
+
+- The name of the file is the id of the item. Ids are in saved games, so don't rename them.
+- End the file with `satisfies SolidDefinition`, `FlatDefinition` or `WallDefinition`. Their options are in `src/furniture/definition.ts`. Only with that does the type checker look at the item.
+- Boxes go from a corner (x, y, z) to a corner (x, y, z). Here x and y are in tiles, and z is in pixels.
+- Give an item `searchWords` for other names that players may look for, such as "couch" for a sofa.
+- Categories are in `src/furniture/categories.ts`. Each needs a free item for its picture.
+
+### Logic
+
+- An item with an `interaction` does something when a player clicks it. Use `isAvailable` if it only works some of the time.
+- Keep what changes in `furniture.state`, a number that is saved, and set `stateCount`. It can't be text, because players could use that to send messages.
+- Logic belongs in the file of the item. Other code has to work for every item, so extend `definition.ts` instead of checking for an id.
+- Don't import from `src/world/` in an item, because that depends on the catalogue. Use the context that the logic receives, and extend it when an item needs more.
+
 ## Menus
 
 Players may not read well yet.

@@ -15,10 +15,10 @@ const saveData: SaveData = {
       wall: 1,
       furniture: [
         { type: 'lamp', x: 2, y: 1, rotation: 0, state: 0 },
-        { type: 'painting', x: 2.5, y: 0, rotation: 1, state: 1 },
+        { type: 'painting', x: 2.5, y: 0, rotation: 1, state: 0 },
       ],
     },
-    { shape: 'zigzag', floor: 0, wall: 3, furniture: [{ type: 'chair', x: 11, y: 0, rotation: 2, state: 1 }] },
+    { shape: 'zigzag', floor: 0, wall: 3, furniture: [{ type: 'chair', x: 11, y: 0, rotation: 2, state: 0 }] },
   ],
   currentRoom: 1,
   work: { served: {} },
@@ -68,6 +68,14 @@ describe('restoreGame', () => {
     restoreGame({ ...saveData, rooms: [{ ...firstRoom, furniture }] });
 
     expect(ownRooms[0].furniture).toHaveLength(1);
+  });
+
+  it.each([2, -1, 0.5, undefined])('replaces the unknown state %s of a piece', (state) => {
+    const [firstRoom] = saveData.rooms;
+    const lamp = { ...firstRoom.furniture[0], state: state as number };
+    restoreGame({ ...saveData, rooms: [{ ...firstRoom, furniture: [lamp] }] });
+
+    expect(ownRooms[0].furniture[0].state).toBe(1);
   });
 
   it.each([

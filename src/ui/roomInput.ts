@@ -10,9 +10,9 @@ import { saveGame } from '../save';
 import { unlockAudio } from '../sound';
 import type { Character, Furniture, Point, Vector, WallPoint } from '../types';
 import { findNearestBot, player, sitOn, standUp, togglePlayerDance, walkTo, wave } from '../world/characters';
-import { activateFurniture } from '../world/furnitureActions';
+import { useFurniture } from '../world/furnitureActions';
 import { getFacing } from '../world/pathfinding';
-import { isInsideRoom } from '../world/room';
+import { findOnWall, isInsideRoom } from '../world/room';
 import { tileMaps } from '../world/state';
 import { cancelPlacement, deselect, placeAtMouse, rotate, selectAt, updateBuildPanel } from './buildPanel';
 import { getElement } from './elements';
@@ -47,9 +47,20 @@ function greet(character: Character): void {
   }, 500);
 }
 
-/** Works with, sits on or uses a clicked piece. Returns false if it does nothing. */
-function useFurniture(furniture: Furniture): boolean {
+/** What was clicked: a piece that stands there, or else one that lies on the floor or hangs on the wall. */
+function findFurnitureAt(standing: Furniture | undefined, { x, y }: Point, wallPoint: WallPoint): Furniture | null {
+  return standing ?? (isInsideRoom(x, y) ? tileMaps.flat[y][x] : findOnWall(wallPoint));
+}
+
+/** Works with, uses or sits on a clicked piece. Returns false if it does nothing. */
+function clickFurniture(furniture: Furniture): boolean {
   if (clickStation(furniture)) {
+    return true;
+  }
+
+  if (useFurniture(furniture, player)) {
+    saveGame();
+
     return true;
   }
 
@@ -57,12 +68,6 @@ function useFurniture(furniture: Furniture): boolean {
     if (player.seat?.furniture !== furniture) {
       sitOn(player, furniture);
     }
-
-    return true;
-  }
-
-  if (activateFurniture(furniture)) {
-    saveGame();
 
     return true;
   }
@@ -105,7 +110,7 @@ function handlePointerDown(event: PointerEvent): void {
   // An order can cover the icon of a workstation. Then it depends on what the player is carrying which one is meant.
   const clickedStation = clickedOrder && isCarryingFor(clickedOrder) ? undefined : findStationTagAt(position);
   const clickedCharacter = clickedStation ? undefined : (clickedOrder ?? item?.character);
-  const clickedFurniture = clickedStation ?? item?.furniture;
+  const clickedFurniture = clickedStation ?? findFurnitureAt(item?.furniture, tile, wallPoint);
   unlockAudio();
   uiState.hoveredTile = tile;
   uiState.hoveredWallPoint = wallPoint;
@@ -117,7 +122,7 @@ function handlePointerDown(event: PointerEvent): void {
     if (!clickCustomer(clickedCharacter)) {
       greet(clickedCharacter);
     }
-  } else if (!clickedFurniture || !useFurniture(clickedFurniture)) {
+  } else if (!clickedFurniture || !clickFurniture(clickedFurniture)) {
     goToTile(tile);
   }
 }

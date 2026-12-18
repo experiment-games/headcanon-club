@@ -1,7 +1,8 @@
 import { showBotLine } from '../chat/bubbles';
+import { CATALOGUE } from '../furniture/catalogue';
 import { isWorking } from '../jobs/workState';
 import { pickRandom, randomBelow } from '../random';
-import type { Character } from '../types';
+import type { Character, Furniture } from '../types';
 import { sitOn, walkTo } from './characters';
 import { STRAIGHT_DIRECTIONS } from './pathfinding';
 import { getSeatTiles, isInsideRoom } from './room';
@@ -34,8 +35,12 @@ function tendBar(bartender: Character): void {
   bartender.thinkDelay = 9 + Math.random() * 10;
 }
 
+function isDanceFloor({ type }: Furniture): boolean {
+  return CATALOGUE[type].isDanceFloor ?? false;
+}
+
 function goDancing(guest: Character): void {
-  const tile = pickRandom(room.furniture.filter((furniture) => furniture.type === 'dance'));
+  const tile = pickRandom(room.furniture.filter(isDanceFloor));
 
   walkTo(guest, tile.x, tile.y, {
     onArrive: () => {
@@ -74,7 +79,7 @@ function makeConversation(guest: Character): void {
 
 function chooseGuestAction(guest: Character): void {
   const choice = Math.random();
-  const canDance = room.musicOn && room.furniture.some((furniture) => furniture.type === 'dance');
+  const canDance = room.musicOn && room.furniture.some(isDanceFloor);
 
   if (canDance && choice < 0.5) {
     goDancing(guest);

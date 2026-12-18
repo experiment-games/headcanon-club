@@ -1,28 +1,24 @@
-import { CATALOGUE, type FurnitureDefinition } from '../furniture/catalogue';
+import { CATALOGUE } from '../furniture/catalogue';
 import { saveGame } from '../save';
 import { playBlip, playErrorBlip } from '../sound';
 import type { Furniture, Point, WallPoint } from '../types';
-import { isUnlocked } from '../unlocks';
 import { room, tileMaps } from '../world/state';
 import { updateSeatedCharacters, vacateFurniture } from '../world/characters';
-import { setMusic } from '../world/furnitureActions';
+import { discardFurniture } from '../world/furnitureActions';
 import { addFurniture, canPlace, findOnWall, isInsideRoom, rebuildTileMaps, removeFurniture } from '../world/room';
-import { getElement, setPressed } from './elements';
+import { setPressedItem, setUpCataloguePicker } from './cataloguePicker';
+import { getElement } from './elements';
 import { getPlacementSpot } from './placementSpot';
 import { fillStylePicker, updateStylePicker } from './stylePicker';
-import { createThumbnail } from './thumbnails';
 import { uiState } from './uiState';
 
-const catalogue = getElement('catalogue');
 const floorStyles = getElement('floorStyles');
 const wallStyles = getElement('wallStyles');
 
 /** Shows which item and styles are in use. */
 export function updateBuildPanel(): void {
   const { placement } = uiState;
-  const newType = placement?.movedFurniture ? null : placement?.type;
-
-  catalogue.querySelectorAll('button').forEach((button) => setPressed(button, button.dataset.type === newType));
+  setPressedItem(placement && !placement.movedFurniture ? placement.type : null);
   updateStylePicker(floorStyles, 'floor');
   updateStylePicker(wallStyles, 'wall');
 }
@@ -133,14 +129,8 @@ export function removeSelected(): void {
     return;
   }
 
-  vacateFurniture(selectedFurniture);
-  removeFurniture(selectedFurniture);
+  discardFurniture(selectedFurniture);
   uiState.selectedFurniture = null;
-
-  if (selectedFurniture.type === 'jukebox' && !room.furniture.some((furniture) => furniture.type === 'jukebox')) {
-    setMusic(false);
-  }
-
   playBlip(300, 0.08);
   saveGame();
   updateBuildPanel();
@@ -148,42 +138,22 @@ export function removeSelected(): void {
 
 function emptyRoom(): void {
   cancelPlacement();
-
-  for (const furniture of [...room.furniture]) {
-    vacateFurniture(furniture);
-    removeFurniture(furniture);
-  }
-
+  [...room.furniture].forEach(discardFurniture);
   uiState.selectedFurniture = null;
-  setMusic(false);
   playBlip(300, 0.08);
   saveGame();
   updateBuildPanel();
 }
 
-function createCatalogueButton(definition: FurnitureDefinition): HTMLElement {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.dataset.type = definition.id;
-  button.append(createThumbnail(definition), definition.name);
-
-  button.onclick = () => {
-    cancelPlacement();
-    uiState.placement = { type: definition.id, rotation: 0 };
-    uiState.selectedFurniture = null;
-    updateBuildPanel();
-  };
-
-  return button;
-}
-
-/** Lists everything that the player can place. */
-export function fillCatalogue(): void {
-  catalogue.replaceChildren(...Object.values(CATALOGUE).filter(isUnlocked).map(createCatalogueButton));
+function startPlacing(type: string): void {
+  cancelPlacement();
+  uiState.placement = { type, rotation: 0 };
+  uiState.selectedFurniture = null;
+  updateBuildPanel();
 }
 
 export function setUpBuildPanel(): void {
-  fillCatalogue();
+  setUpCataloguePicker(startPlacing);
   fillStylePicker(floorStyles, 'floor');
   fillStylePicker(wallStyles, 'wall');
   getElement('emptyRoomButton').onclick = emptyRoom;

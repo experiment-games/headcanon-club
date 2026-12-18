@@ -1,13 +1,15 @@
 import { createSpriteCanvas } from '../drawing/canvas';
 import { outlineLayers } from '../drawing/pixels';
-import { CATALOGUE, type FurnitureDefinition } from '../furniture/catalogue';
+import { CATALOGUE } from '../furniture/catalogue';
+import type { FurnitureDefinition } from '../furniture/definition';
 import { getFurnitureSprites } from '../furniture/furnitureSprites';
 import { createFlatImage, createWallImage, type ItemImage } from '../furniture/itemImages';
+import { getVariant } from '../furniture/states';
 import type { Context2D, Furniture, Vector } from '../types';
 import { uiState } from '../ui/uiState';
-import { getDisplayState, getFrame } from './drawList';
+import { getFrame } from './drawList';
+import { getSurroundings, getWallSurroundings } from './surroundings';
 import { toScreen } from './view';
-import { getWallSurroundings } from './wallFurniture';
 
 const OUTLINE_COLOUR = '#ffc94d';
 
@@ -47,18 +49,18 @@ function createOutline(masks: Uint8Array[], { canvas, originX, originY }: ItemIm
 function createFurnitureOutline(
   definition: FurnitureDefinition,
   rotation: number,
-  state: number,
+  variant: number,
   frame: number,
 ): Outline {
   if (definition.isFlat || definition.isOnWall) {
     const image = definition.isFlat
-      ? createFlatImage(definition, rotation)
-      : createWallImage(definition, rotation === 0 ? 'left' : 'right', getWallSurroundings());
+      ? createFlatImage(definition, rotation, variant)
+      : createWallImage(definition, rotation === 0 ? 'left' : 'right', getWallSurroundings(), variant);
 
     return createOutline(outlineLayers([image.canvas]), image);
   }
 
-  const sprites = getFurnitureSprites(definition, rotation, state, frame);
+  const sprites = getFurnitureSprites(definition, rotation, variant, frame);
 
   return createOutline(
     sprites.map((sprite) => sprite.mask),
@@ -68,13 +70,13 @@ function createFurnitureOutline(
 
 function getOutline(furniture: Furniture): Outline {
   const definition = CATALOGUE[furniture.type];
-  const state = getDisplayState(furniture, definition);
+  const variant = getVariant(definition, furniture.state, getSurroundings());
   const frame = getFrame(definition);
-  const key = [furniture.type, furniture.rotation, state, frame].join('|');
+  const key = [furniture.type, furniture.rotation, variant, frame].join('|');
   let outline = outlineCache.get(key);
 
   if (!outline) {
-    outline = createFurnitureOutline(definition, furniture.rotation, state, frame);
+    outline = createFurnitureOutline(definition, furniture.rotation, variant, frame);
     outlineCache.set(key, outline);
   }
 

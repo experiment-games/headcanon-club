@@ -29,7 +29,7 @@ npm run dev
 | `src/main.ts`    | Starts the game and runs every frame                                                                   |
 | `src/world/`     | The rooms and their shapes, characters, pathfinding and bots. `state.ts` holds everything that changes |
 | `src/jobs/`      | Jobs that the player can do, listed in `jobList.ts`. The rest works for all of them                    |
-| `src/furniture/` | The furniture catalogue. Each item is built from isometric shapes, which become cached sprites         |
+| `src/furniture/` | The furniture catalogue, with a file for each item in `items/`. Shapes become cached sprites           |
 | `src/avatar/`    | Avatars and the vacuum, built from boxes for every facing                                              |
 | `src/drawing/`   | Colours and basic pixel shapes                                                                         |
 | `src/rendering/` | Draws the room: background, wall items, depth-sorted items and lighting                                |

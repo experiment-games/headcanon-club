@@ -1,7 +1,7 @@
 import { leaveJob } from '../jobs/runJob';
 import type { Room, RoomShape } from '../types';
 import { movePlayerTo } from './characters';
-import { setMusic } from './furnitureActions';
+import { setMusic } from './music';
 import { createRoom, lobby, ownRooms, room } from './state';
 
 export function listRooms(): Room[] {

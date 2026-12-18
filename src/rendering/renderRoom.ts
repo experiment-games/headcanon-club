@@ -1,7 +1,9 @@
 import { TILE_HALF_HEIGHT } from '../config';
+import { createFloorSurface } from '../drawing/floors';
 import { fillPolygon } from '../drawing/pixels';
 import { CATALOGUE } from '../furniture/catalogue';
 import { getCoveredTiles, getFootprint } from '../furniture/geometry';
+import { getInitialState, getVariant } from '../furniture/states';
 import type { Context2D, Point } from '../types';
 import { getElement } from '../ui/elements';
 import { getPlacementSpot } from '../ui/placementSpot';
@@ -16,6 +18,7 @@ import { drawJobMarkers } from './jobMarkers';
 import { drawLighting } from './lighting';
 import { drawSelection } from './selection';
 import { getDarkness } from './sky';
+import { getSurroundings } from './surroundings';
 import { getCharacterPosition, toScreen, view } from './view';
 import { drawWallFurniture, drawWallPreview, highlightWallSpot } from './wallFurniture';
 
@@ -45,7 +48,7 @@ function highlightTiles(context: Context2D, tiles: Point[], colour: string): voi
 }
 
 function drawFlatFurniture(context: Context2D): void {
-  const surroundings = { musicOn: room.musicOn, beat: clock.beat };
+  const surroundings = getSurroundings();
 
   // Larger items go underneath smaller ones.
   const flatFurniture = room.furniture
@@ -59,8 +62,9 @@ function drawFlatFurniture(context: Context2D): void {
     const definition = CATALOGUE[furniture.type];
 
     if (definition.isFlat) {
-      const { width, depth } = getFootprint(definition, furniture.rotation);
-      definition.draw(context, toScreen(furniture.x, furniture.y), width, depth, furniture, surroundings);
+      const { x, y, rotation, state } = furniture;
+      const floor = createFloorSurface(context, toScreen(x, y), getFootprint(definition, rotation), { x, y });
+      definition.draw(floor, surroundings, getVariant(definition, state, surroundings));
     }
   }
 }
@@ -77,20 +81,21 @@ function drawPlacement(context: Context2D): void {
   const { x, y, rotation } = spot;
   const definition = CATALOGUE[placement.type];
   const fits = canPlace(definition, x, y, rotation, placement.movedFurniture);
+  const state = placement.movedFurniture?.state ?? getInitialState(definition);
   const colour = fits ? 'rgba(79,209,184,.5)' : 'rgba(255,90,90,.55)';
 
   if (definition.isOnWall) {
-    drawWallPreview(context, definition, spot);
+    drawWallPreview(context, definition, spot, state);
     highlightWallSpot(context, definition, spot, colour);
 
     return;
   }
 
   if (definition.isFlat) {
-    const { width, depth } = getFootprint(definition, rotation);
-    const surroundings = { musicOn: room.musicOn, beat: clock.beat };
+    const surroundings = getSurroundings();
+    const floor = createFloorSurface(context, toScreen(x, y), getFootprint(definition, rotation), null);
     context.globalAlpha = 0.7;
-    definition.draw(context, toScreen(x, y), width, depth, null, surroundings);
+    definition.draw(floor, surroundings, getVariant(definition, state, surroundings));
     context.globalAlpha = 1;
   }
 

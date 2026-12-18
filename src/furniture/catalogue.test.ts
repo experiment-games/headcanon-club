@@ -1,60 +1,79 @@
 import { describe, expect, it } from 'vitest';
-import { TILE_HALF_HEIGHT } from '../config';
-import type { BoxBounds } from '../types';
-import { CATALOGUE, type ShapeBuilder } from './catalogue';
-import { rotatePoint } from './geometry';
+import { CATALOGUE } from './catalogue';
+import { CATEGORIES, CATEGORY_IDS } from './categories';
+import type { ShapeBuilder } from './definition';
+import { getInitialState, getVariant, isValidState } from './states';
 
-/** Builds the fish tank, and returns its glass and everything that was added between the water and the glass. */
-function buildTank(frame: number): { glass: BoxBounds; contents: BoxBounds[] } {
-  const boxes: BoxBounds[] = [];
-  const glasses: BoxBounds[] = [];
-  const shapes: ShapeBuilder = {
-    addBox(minX, minY, minZ, maxX, maxY, maxZ) {
-      boxes.push({ minX, minY, minZ, maxX, maxY, maxZ });
-    },
-    addGlass(minX, minY, minZ, maxX, maxY, maxZ) {
-      glasses.push({ minX, minY, minZ, maxX, maxY, maxZ });
-    },
-    addTaperedBox() {},
-    addLeaf() {},
+/** Counts how many shapes an item adds, and checks that none of them is inside out. */
+function createShapeCounter(): { shapes: ShapeBuilder; getCount: () => number } {
+  let count = 0;
+
+  const addBox = (minX: number, minY: number, minZ: number, maxX: number, maxY: number, maxZ: number) => {
+    expect([maxX > minX, maxY > minY, maxZ > minZ]).toEqual([true, true, true]);
+    count++;
   };
 
-  const definition = CATALOGUE.tank;
-
-  if (!definition.isFlat && !definition.isOnWall) {
-    definition.build(shapes, 0, frame);
-  }
-
-  // Leave out the base and the water at the start, and the lid at the end.
-  return { glass: glasses[0], contents: boxes.slice(2, -1) };
+  return {
+    shapes: {
+      addBox,
+      addTaperedBox: addBox,
+      addGlass: addBox,
+      addLeaf() {
+        count++;
+      },
+    },
+    getCount: () => count,
+  };
 }
 
-const frames = Array.from({ length: CATALOGUE.tank.frameCount ?? 1 }, (_value, i) => i);
+const items = Object.values(CATALOGUE);
 
-describe('the fish tank', () => {
-  it.each(frames)('keeps everything in the water in frame %i', (frame) => {
-    const { glass, contents } = buildTank(frame);
-    expect(contents.length).toBeGreaterThan(0);
-
-    for (const box of contents) {
-      expect(Math.min(box.minX - glass.minX, box.minY - glass.minY, box.minZ - glass.minZ)).toBeGreaterThanOrEqual(0);
-      expect(Math.min(glass.maxX - box.maxX, glass.maxY - box.maxY, glass.maxZ - box.maxZ)).toBeGreaterThanOrEqual(0);
-    }
+describe('the catalogue', () => {
+  it('has an item for every file, with the file name as its id', () => {
+    expect(CATALOGUE.sofa).toMatchObject({ id: 'sofa', name: 'Sofa' });
+    expect(CATALOGUE['tank.test']).toBeUndefined();
   });
 
-  it.each(frames)('keeps everything visible below the lid from every side in frame %i', (frame) => {
-    const { glass, contents } = buildTank(frame);
+  it('gives every item another name', () => {
+    expect(new Set(items.map(({ name }) => name)).size).toBe(items.length);
+  });
 
-    for (const box of contents) {
-      for (const rotation of [0, 1, 2, 3]) {
-        const [startX, startY] = rotatePoint(box.minX, box.minY, rotation, CATALOGUE.tank);
-        const [endX, endY] = rotatePoint(box.maxX, box.maxY, rotation, CATALOGUE.tank);
-        const nearestSide = Math.max(Math.min(startX, endX), Math.min(startY, endY));
+  it('is sorted by category', () => {
+    const categoryIndexes = items.map(({ category }) => CATEGORY_IDS.indexOf(category));
 
-        // The further something is from the front, the higher it appears on the screen.
-        const distanceFromFront = glass.maxX - nearestSide;
-        const heightOnScreen = box.maxZ + distanceFromFront * TILE_HALF_HEIGHT * 2;
-        expect(heightOnScreen).toBeLessThanOrEqual(glass.maxZ);
+    expect(categoryIndexes).toEqual(categoryIndexes.toSorted((first, second) => first - second));
+  });
+
+  it.each(CATEGORY_IDS)('has a free item for the picture of the category %s', (category) => {
+    const item = CATALOGUE[CATEGORIES[category].picture];
+
+    expect(item.category).toBe(category);
+    expect(item.unlockPrice).toBeUndefined();
+  });
+});
+
+describe.each(items)('$name', (item) => {
+  it('is complete', () => {
+    expect(item.name).toBeTruthy();
+    expect(CATEGORY_IDS).toContain(item.category);
+    expect(item.depth).toBeGreaterThan(0);
+    expect(isValidState(item, getInitialState(item))).toBe(true);
+    expect(item.seatHeight !== undefined).toBe(item.seats !== undefined);
+  });
+
+  it('can be built in every state and frame', () => {
+    if (item.isFlat || item.isOnWall) {
+      return;
+    }
+
+    for (let state = 0; state < (item.stateCount ?? 1); state++) {
+      for (const musicOn of [false, true]) {
+        for (let frame = 0; frame < (item.frameCount ?? 1); frame++) {
+          const { shapes, getCount } = createShapeCounter();
+          item.build(shapes, getVariant(item, state, { musicOn, beat: 0 }), frame);
+
+          expect(getCount()).toBeGreaterThan(0);
+        }
       }
     }
   });

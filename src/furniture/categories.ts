@@ -1,0 +1,14 @@
+/** The parts of the catalogue, in the order in which they are shown. The picture is the id of an item that shows what is in it. */
+export const CATEGORIES = {
+  seats: { name: 'Seats', picture: 'sofa' },
+  tables: { name: 'Tables', picture: 'table' },
+  lights: { name: 'Lights', picture: 'lamp' },
+  fun: { name: 'Fun', picture: 'jukebox' },
+  work: { name: 'Work', picture: 'coffeeMachine' },
+  decoration: { name: 'Cosy', picture: 'plant' },
+  walls: { name: 'Walls', picture: 'painting' },
+};
+
+export type Category = keyof typeof CATEGORIES;
+
+export const CATEGORY_IDS = Object.keys(CATEGORIES) as Category[];

@@ -1,9 +1,10 @@
 import { playErrorBlip, unlockAudio } from '../sound';
+import { simplify } from '../text';
 import { getElement } from '../ui/elements';
 import { player, togglePlayerDance, wave } from '../world/characters';
 import { TOPICS } from './phrases';
 import { playerSay } from './playerSay';
-import { findExactPhrase, hasOnlyFillerWords, type Phrase, PHRASES, simplify, suggestPhrases } from './suggest';
+import { findExactPhrase, hasOnlyFillerWords, type Phrase, PHRASES, suggestPhrases } from './suggest';
 
 // What is typed here only searches. Picking a phrase is what says something.
 

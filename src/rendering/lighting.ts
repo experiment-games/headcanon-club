@@ -2,8 +2,9 @@ import { withAlpha } from '../drawing/colour';
 import { CATALOGUE } from '../furniture/catalogue';
 import { getWallSpan } from '../furniture/wallSpots';
 import type { Context2D, Furniture, Vector } from '../types';
-import { clock, room } from '../world/state';
+import { room } from '../world/state';
 import { backgroundCanvas, lightCanvas, lightContext } from './canvases';
+import { getSurroundings } from './surroundings';
 import { toScreen, view } from './view';
 import { getGlassCorners } from './wallFurniture';
 import { toWallScreen } from './walls';
@@ -29,9 +30,10 @@ function getMiddle(furniture: Furniture, height: number): Vector {
 
 function collectLights(): Light[] {
   const lights: Light[] = [];
+  const surroundings = getSurroundings();
 
   for (const furniture of room.furniture) {
-    const light = CATALOGUE[furniture.type].getLight?.(furniture, { musicOn: room.musicOn, beat: clock.beat });
+    const light = CATALOGUE[furniture.type].getLight?.(furniture, surroundings);
 
     if (light) {
       const [x, y] = getMiddle(furniture, light.z);

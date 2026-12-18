@@ -1,48 +1,32 @@
 import { CATALOGUE } from '../furniture/catalogue';
-import { playBlip, startJukebox, stopJukebox } from '../sound';
-import type { Furniture } from '../types';
+import type { FurnitureContext } from '../furniture/definition';
+import type { Character, Furniture } from '../types';
+import { vacateFurniture } from './characters';
+import { setMusic } from './music';
+import { removeFurniture } from './room';
 import { room } from './state';
 
-export function setMusic(isOn: boolean): void {
-  room.musicOn = isOn;
-
-  if (isOn) {
-    startJukebox();
-  } else {
-    stopJukebox();
-  }
-
-  for (const character of room.characters) {
-    if (character.isPlayer) {
-      continue;
-    }
-
-    // Have the guests notice the music soon.
-    if (isOn && character.kind === 'avatar' && !character.role) {
-      character.thinkDelay = Math.min(character.thinkDelay, 0.4 + Math.random() * 2.5);
-    }
-
-    if (!isOn && character.gesture === 'dance') {
-      character.gesture = null;
-    }
-  }
+function createContext(furniture: Furniture): FurnitureContext {
+  return { furniture, room, setMusic };
 }
 
-/** Does what this piece does when clicked. Returns false if that is nothing. */
-export function activateFurniture(furniture: Furniture): boolean {
-  switch (CATALOGUE[furniture.type].action) {
-    case 'toggleLamp':
-      furniture.state = furniture.state ? 0 : 1;
-      playBlip(furniture.state ? 880 : 440);
+/** Does what this piece does when clicked. Returns false if that is nothing right now. */
+export function useFurniture(furniture: Furniture, user: Character): boolean {
+  const { interaction } = CATALOGUE[furniture.type];
+  const context = { ...createContext(furniture), user };
 
-      return true;
-
-    case 'toggleMusic':
-      setMusic(!room.musicOn);
-
-      return true;
-
-    default:
-      return false;
+  if (!interaction || interaction.isAvailable?.(context) === false) {
+    return false;
   }
+
+  interaction.use(context);
+
+  return true;
+}
+
+/** Removes a piece for good, after getting everyone off it. */
+export function discardFurniture(furniture: Furniture): void {
+  vacateFurniture(furniture);
+  removeFurniture(furniture);
+  CATALOGUE[furniture.type].onRemove?.(createContext(furniture));
 }

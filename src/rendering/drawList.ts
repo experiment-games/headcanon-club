@@ -1,13 +1,16 @@
 import type { Pose } from '../avatar/avatarParts';
 import { AVATAR_SIZE, getAvatarSprites } from '../avatar/avatarSprites';
 import { getVacuumSprite, VACUUM_FRAME_COUNT, VACUUM_SIZE } from '../avatar/vacuumSprites';
-import { CATALOGUE, type FurnitureDefinition } from '../furniture/catalogue';
+import { CATALOGUE } from '../furniture/catalogue';
+import type { FurnitureDefinition } from '../furniture/definition';
 import { getFurnitureSprites } from '../furniture/furnitureSprites';
 import { getFootprint } from '../furniture/geometry';
+import { getInitialState, getVariant } from '../furniture/states';
 import type { Character, Context2D, Furniture, Look, Sprite } from '../types';
 import { uiState } from '../ui/uiState';
 import { getPosition } from '../world/characters';
 import { clock, room } from '../world/state';
+import { getSurroundings } from './surroundings';
 import { getCharacterPosition, toScreen } from './view';
 
 /** A sprite with its place in the drawing order. */
@@ -31,19 +34,8 @@ const LAYER_DEPTH_OFFSET = 0.02;
 
 let lastDrawList: DrawItem[] = [];
 
-export function getDisplayState(furniture: Furniture, definition: FurnitureDefinition): number {
-  if (definition.action === 'toggleMusic') {
-    return room.musicOn ? 1 : 0;
-  }
-
-  return definition.hasState ? furniture.state : 0;
-}
-
-export function getFrame(definition: FurnitureDefinition): number {
-  const { frameCount, framesPerSecond = 0, action } = definition;
-  const isStill = !frameCount || (action === 'toggleMusic' && !room.musicOn);
-
-  return isStill ? 0 : Math.floor(clock.now * framesPerSecond) % frameCount;
+export function getFrame({ frameCount = 1, framesPerSecond = 0 }: FurnitureDefinition): number {
+  return Math.floor(clock.now * framesPerSecond) % frameCount;
 }
 
 function createFurnitureItems(furniture: Furniture): DrawItem[] {
@@ -55,10 +47,10 @@ function createFurnitureItems(furniture: Furniture): DrawItem[] {
 
   const { x, y, rotation } = furniture;
   const [screenX, screenY] = toScreen(x, y);
-  const state = getDisplayState(furniture, definition);
+  const variant = getVariant(definition, furniture.state, getSurroundings());
   const frame = getFrame(definition);
 
-  return getFurnitureSprites(definition, rotation, state, frame).map((sprite) => ({
+  return getFurnitureSprites(definition, rotation, variant, frame).map((sprite) => ({
     depth: x + y + sprite.tileDepth + sprite.layer * LAYER_DEPTH_OFFSET,
     sprite,
     x: screenX - sprite.originX,
@@ -150,9 +142,10 @@ function createPreviewItems(): DrawItem[] {
 
   const { width, depth } = getFootprint(definition, placement.rotation);
   const [screenX, screenY] = toScreen(hoveredTile.x, hoveredTile.y);
-  const state = definition.action === 'toggleMusic' ? 0 : 1;
+  const state = placement.movedFurniture?.state ?? getInitialState(definition);
+  const variant = getVariant(definition, state, getSurroundings());
 
-  return getFurnitureSprites(definition, placement.rotation, state, 0).map((sprite) => ({
+  return getFurnitureSprites(definition, placement.rotation, variant, 0).map((sprite) => ({
     depth: hoveredTile.x + hoveredTile.y + width + depth - 1.5,
     sprite,
     x: screenX - sprite.originX,

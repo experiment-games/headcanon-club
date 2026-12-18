@@ -354,6 +354,57 @@ button {
   justify-content: space-between;
   align-items: center;
 }
+#catalogueSearch {
+  flex: none;
+  background: #0f0d24;
+  border: 2px solid #0b0920;
+  border-radius: 8px;
+  padding: 0 11px;
+  height: 36px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+#catalogueSearch::placeholder {
+  color: #7d77a6;
+}
+#catalogueMessage:empty {
+  display: none;
+}
+.categories {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.categories button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  height: 60px;
+  padding: 4px 2px;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  font: 700 13px var(--display);
+}
+.categories button:hover {
+  background: var(--ink-2);
+}
+.categories button[aria-pressed='true'] {
+  background: var(--sun);
+  color: #1b1730;
+}
+.categories canvas {
+  image-rendering: pixelated;
+}
+.categories .icon {
+  width: 27px;
+  height: 27px;
+}
+/* White is hard to see on yellow. */
+.categories button[aria-pressed='true'] .icon {
+  filter: brightness(0);
+}
 .catalogue {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
