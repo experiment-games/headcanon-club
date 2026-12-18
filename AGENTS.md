@@ -25,6 +25,16 @@ Write code and docs as if they have always been the way they are now. Git is the
 - Only add to a README what can't be learned from the code, such as rationale, hidden constraints or non-obvious workflows. Don't describe individual changes or restate what the code does.
 - Only write comments that help a future reader understand the code as it is: intent that isn't obvious, constraints, gotchas. Keep the comment density of the surrounding code. A C# file's first comment says what it holds.
 
+## Release stage: In Pre-release Development
+
+The game has no players yet. When it is released, this heading changes to **In Production**. Follow the rules for the stage the heading names.
+
+**In Pre-release Development**
+
+- Write no backwards compatibility: no defaults for missing fields, no reading of old formats or old names, and no migrations, for saves, settings, scenarios, models or sounds alike. Write each format as it is now.
+- Make a breaking change when it keeps the code clean, and say in your reply what it breaks, for example: "Saves from before this change no longer load."
+- Keep any format version number 1, even when a change breaks it.
+
 ## Commits
 
 - Keep commit messages short.
