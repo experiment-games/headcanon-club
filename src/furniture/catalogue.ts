@@ -180,8 +180,8 @@ const ITEMS: Record<string, SolidDefinition | FlatDefinition> = {
       addBox(0.08, 0.08, 0, 0.92, 0.92, 8, shadeColour(fabric, -0.15));
       addBox(0.3, 0.24, 8, 0.92, 0.76, 11, shadeColour(fabric, 0.12));
       addBox(0.08, 0.08, 8, 0.3, 0.92, 25, fabric, 'back');
-      addBox(0.3, 0.08, 8, 0.92, 0.24, 16, fabric, 'leftArm');
-      addBox(0.3, 0.76, 8, 0.92, 0.92, 16, fabric, 'rightArm');
+      addBox(0.3, 0.08, 8, 0.92, 0.24, 15, fabric, 'leftArm');
+      addBox(0.3, 0.76, 8, 0.92, 0.92, 15, fabric, 'rightArm');
     },
   },
 
@@ -200,8 +200,8 @@ const ITEMS: Record<string, SolidDefinition | FlatDefinition> = {
       addBox(0.3, 0.24, 8, 0.92, 0.98, 11, shadeColour(fabric, 0.1));
       addBox(0.3, 1.02, 8, 0.92, 1.76, 11, shadeColour(fabric, 0.1));
       addBox(0.08, 0.08, 8, 0.3, 1.92, 25, fabric, 'back');
-      addBox(0.3, 0.08, 8, 0.92, 0.24, 16, fabric, 'leftArm');
-      addBox(0.3, 1.76, 8, 0.92, 1.92, 16, fabric, 'rightArm');
+      addBox(0.3, 0.08, 8, 0.92, 0.24, 15, fabric, 'leftArm');
+      addBox(0.3, 1.76, 8, 0.92, 1.92, 15, fabric, 'rightArm');
     },
   },
 
