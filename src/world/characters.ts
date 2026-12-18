@@ -1,5 +1,5 @@
 import { DOOR } from '../config';
-import type { Character, Furniture, Goal, Look, Vector } from '../types';
+import type { Character, Furniture, Goal, Look, Seat, Vector } from '../types';
 import { findPath, getFacing } from './pathfinding';
 import { getSeatTiles } from './room';
 import { characters, clock, room, tileMaps } from './state';
@@ -91,9 +91,13 @@ export function getPosition({ x, y, nextTile, stepProgress }: Character): Vector
   return [x + (nextTile.x - x) * stepProgress, y + (nextTile.y - y) * stepProgress];
 }
 
+function releaseSeat({ furniture, index }: Seat): void {
+  furniture.occupants[index] = null;
+}
+
 export function standUp(character: Character): void {
   if (character.seat) {
-    character.seat.furniture.occupants[character.seat.index] = null;
+    releaseSeat(character.seat);
     character.seat = null;
   }
 }
@@ -106,6 +110,12 @@ export function walkTo(character: Character, x: number, y: number, goal: Goal | 
   }
 
   standUp(character);
+
+  // Someone on their way to a seat has claimed it already.
+  if (character.goal?.seat) {
+    releaseSeat(character.goal.seat);
+  }
+
   character.path = path;
   character.goal = goal;
   character.gesture = null;
@@ -155,7 +165,7 @@ function startNextStep(character: Character): void {
     character.goal = null;
 
     if (seat) {
-      seat.furniture.occupants[seat.index] = null;
+      releaseSeat(seat);
     }
 
     return;
