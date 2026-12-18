@@ -27,7 +27,7 @@ function listHangingItems(context: Context2D): HangingItem[] {
   });
 }
 
-function getWallSurroundings(): WallSurroundings {
+export function getWallSurroundings(): WallSurroundings {
   return {
     trim: WALLS[room.wall].trim,
     sky: getSky(room.hour),

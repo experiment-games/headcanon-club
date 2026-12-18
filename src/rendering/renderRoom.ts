@@ -2,7 +2,7 @@ import { ROOM_DEPTH, ROOM_WIDTH, TILE_HALF_HEIGHT, WALL_HEIGHT } from '../config
 import { fillPolygon } from '../drawing/pixels';
 import { CATALOGUE } from '../furniture/catalogue';
 import { getCoveredTiles, getFootprint } from '../furniture/geometry';
-import type { Context2D, Furniture, Point } from '../types';
+import type { Context2D, Point } from '../types';
 import { getElement } from '../ui/elements';
 import { getPlacementSpot } from '../ui/placementSpot';
 import { uiState } from '../ui/uiState';
@@ -14,6 +14,7 @@ import { backgroundCanvas, lightCanvas, roomCanvas, roomContext } from './canvas
 import { drawStandingItems, getSeatHeight } from './drawList';
 import { drawJobMarkers } from './jobMarkers';
 import { drawLighting } from './lighting';
+import { drawSelection } from './selection';
 import { getDarkness } from './sky';
 import { getCharacterPosition, toScreen, view } from './view';
 import { drawWallFurniture, drawWallPreview, highlightWallSpot } from './wallFurniture';
@@ -96,24 +97,8 @@ function drawPlacement(context: Context2D): void {
   highlightTiles(context, getCoveredTiles(definition, x, y, rotation), colour);
 }
 
-function highlightSelected(context: Context2D, furniture: Furniture): void {
-  const { type, x, y, rotation } = furniture;
-  const definition = CATALOGUE[type];
-  const colour = 'rgba(255,201,77,.45)';
-
-  if (definition.isOnWall) {
-    highlightWallSpot(context, definition, furniture, colour);
-  } else {
-    highlightTiles(context, getCoveredTiles(definition, x, y, rotation), colour);
-  }
-}
-
 function drawHighlights(context: Context2D): void {
-  const { mode, placement, selectedFurniture, hoveredTile } = uiState;
-
-  if (mode === 'build' && selectedFurniture) {
-    highlightSelected(context, selectedFurniture);
-  }
+  const { mode, placement, hoveredTile } = uiState;
 
   if (placement) {
     drawPlacement(context);
@@ -176,6 +161,7 @@ export function renderRoom(): void {
   drawShadows(context);
   drawStandingItems(context);
   drawLighting(context, darkness);
+  drawSelection(context);
   drawPlayerMarker(context);
   drawJobMarkers(context);
 }

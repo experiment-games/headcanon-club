@@ -1,15 +1,8 @@
-import { TILE_HALF_HEIGHT, TILE_HALF_WIDTH } from '../config';
 import { getContext } from '../drawing/canvas';
 import { FLOORS, WALLS } from '../drawing/palette';
-import { createWallSurface } from '../drawing/walls';
-import {
-  CATALOGUE,
-  type FlatDefinition,
-  type FurnitureDefinition,
-  type SolidDefinition,
-  type WallDefinition,
-} from '../furniture/catalogue';
+import { CATALOGUE, type FurnitureDefinition, type SolidDefinition, type WallDefinition } from '../furniture/catalogue';
 import { getFurnitureSprites } from '../furniture/furnitureSprites';
+import { createFlatImage, createWallImage } from '../furniture/itemImages';
 import { drawBackground } from '../rendering/background';
 import { getDarkness, getSky } from '../rendering/sky';
 import { saveGame } from '../save';
@@ -42,17 +35,10 @@ function pressOnly(container: HTMLElement, isPressed: (button: HTMLElement, inde
   });
 }
 
-/** Shows what is selected, and which item and styles are in use. */
+/** Shows which item and styles are in use. */
 export function updateBuildPanel(): void {
-  const { placement, selectedFurniture } = uiState;
+  const { placement } = uiState;
   const newType = placement?.movedFurniture ? null : placement?.type;
-  getElement('selectedFurniture').classList.toggle('visible', selectedFurniture !== null && !placement);
-
-  if (selectedFurniture) {
-    const { name, isOnWall } = CATALOGUE[selectedFurniture.type];
-    getElement('selectedFurnitureName').textContent = name;
-    getElement('rotateButton').style.display = isOnWall ? 'none' : '';
-  }
 
   pressOnly(catalogue, (button) => button.dataset.type === newType);
   pressOnly(floorStyles, (_button, i) => i === room.floor);
@@ -69,6 +55,13 @@ export function cancelPlacement(): void {
     rebuildTileMaps();
     uiState.selectedFurniture = movedFurniture;
   }
+}
+
+/** Lets go of the piece that is being placed, moved or was selected. */
+export function deselect(): void {
+  cancelPlacement();
+  uiState.selectedFurniture = null;
+  updateBuildPanel();
 }
 
 /** Puts down the piece that follows the mouse, if it fits. */
@@ -138,7 +131,7 @@ export function rotate(): void {
   }
 }
 
-function moveSelected(): void {
+export function moveSelected(): void {
   const { selectedFurniture } = uiState;
 
   if (selectedFurniture) {
@@ -151,7 +144,7 @@ function moveSelected(): void {
   }
 }
 
-function removeSelected(): void {
+export function removeSelected(): void {
   const { selectedFurniture } = uiState;
 
   if (!selectedFurniture) {
@@ -189,19 +182,6 @@ function resetRoom(): void {
   updateBuildPanel();
 }
 
-function createFlatThumbnail(definition: FlatDefinition): HTMLCanvasElement {
-  const { width, depth } = definition;
-  const canvas = document.createElement('canvas');
-  canvas.width = (width + depth) * TILE_HALF_WIDTH + 2;
-  canvas.height = (width + depth) * TILE_HALF_HEIGHT + 2;
-  definition.draw(getContext(canvas), [depth * TILE_HALF_WIDTH + 1, 1], width, depth, null, {
-    musicOn: false,
-    beat: 0,
-  });
-
-  return canvas;
-}
-
 /** Draws both layers of an item, without the empty space above and below it. */
 function createSolidThumbnail(definition: SolidDefinition & { id: string }): HTMLCanvasElement {
   const sprites = getFurnitureSprites(definition, 0, 1, 0);
@@ -224,15 +204,10 @@ function createSolidThumbnail(definition: SolidDefinition & { id: string }): HTM
 }
 
 function createWallThumbnail(definition: WallDefinition): HTMLCanvasElement {
-  const { depth, bottom, top } = definition;
   const noon = 12;
-  const canvas = document.createElement('canvas');
-  canvas.width = depth * TILE_HALF_WIDTH;
-  canvas.height = top - bottom + depth * TILE_HALF_HEIGHT;
-  const surface = createWallSurface(getContext(canvas), [0, top], { side: 'right', start: 0, end: depth });
-  definition.draw(surface, { trim: WALLS[0].trim, sky: getSky(noon), darkness: getDarkness(noon), now: 0 });
+  const surroundings = { trim: WALLS[0].trim, sky: getSky(noon), darkness: getDarkness(noon), now: 0 };
 
-  return canvas;
+  return createWallImage(definition, 'right', surroundings).canvas;
 }
 
 function createThumbnail(definition: FurnitureDefinition): HTMLCanvasElement {
@@ -240,7 +215,7 @@ function createThumbnail(definition: FurnitureDefinition): HTMLCanvasElement {
     return createWallThumbnail(definition);
   }
 
-  return definition.isFlat ? createFlatThumbnail(definition) : createSolidThumbnail(definition);
+  return definition.isFlat ? createFlatImage(definition, 0).canvas : createSolidThumbnail(definition);
 }
 
 function createCatalogueButton(definition: FurnitureDefinition): HTMLElement {
@@ -301,8 +276,5 @@ export function setUpBuildPanel(): void {
     ),
   );
 
-  getElement('rotateButton').onclick = rotate;
-  getElement('moveButton').onclick = moveSelected;
-  getElement('removeButton').onclick = removeSelected;
   getElement('resetButton').onclick = resetRoom;
 }

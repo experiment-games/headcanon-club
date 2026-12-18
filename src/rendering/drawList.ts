@@ -31,7 +31,7 @@ const LAYER_DEPTH_OFFSET = 0.02;
 
 let lastDrawList: DrawItem[] = [];
 
-function getDisplayState(furniture: Furniture, definition: FurnitureDefinition): number {
+export function getDisplayState(furniture: Furniture, definition: FurnitureDefinition): number {
   if (definition.action === 'toggleMusic') {
     return room.musicOn ? 1 : 0;
   }
@@ -39,7 +39,7 @@ function getDisplayState(furniture: Furniture, definition: FurnitureDefinition):
   return definition.hasState ? furniture.state : 0;
 }
 
-function getFrame(definition: FurnitureDefinition): number {
+export function getFrame(definition: FurnitureDefinition): number {
   const { frameCount, framesPerSecond = 0, action } = definition;
   const isStill = !frameCount || (action === 'toggleMusic' && !room.musicOn);
 

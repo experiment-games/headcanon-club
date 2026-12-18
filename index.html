@@ -20,6 +20,11 @@
       <main id="stage">
         <canvas id="roomCanvas" class="walk" aria-label="Isometric lobby. Click a floor tile to walk there."></canvas>
         <div id="bubbles"><div class="name-tag" id="nameTag"></div></div>
+        <div id="furnitureTools" role="group">
+          <button class="button" id="rotateButton" title="Rotate" aria-label="Rotate"></button>
+          <button class="button" id="moveButton" title="Move" aria-label="Move"></button>
+          <button class="button" id="removeButton" title="Remove" aria-label="Remove"></button>
+        </div>
         <div class="overlay card" id="brand">
           <h1>LOFTY</h1>
           <span><span id="roomInfo">The Lobby</span></span>
@@ -76,14 +81,6 @@
             <button class="button" id="closeBuildButton">Done</button>
           </div>
           <p>Pick an item, then click where it goes. <b>R</b> rotates.</p>
-          <div id="selectedFurniture">
-            <span id="selectedFurnitureName"></span>
-            <div class="row">
-              <button class="button" id="rotateButton">Rotate</button
-              ><button class="button" id="moveButton">Move</button
-              ><button class="button" id="removeButton">Remove</button>
-            </div>
-          </div>
           <h3>Catalogue</h3>
           <div class="catalogue" id="catalogue"></div>
           <h3>Floor</h3>

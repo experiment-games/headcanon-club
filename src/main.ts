@@ -7,6 +7,7 @@ import { createSaveData, readSavedGame, restoreGame, type SaveData } from './sav
 import { getBeat } from './sound';
 import { setUpBuildPanel } from './ui/buildPanel';
 import { getElement } from './ui/elements';
+import { setUpFurnitureTools, updateFurnitureTools } from './ui/furnitureTools';
 import { uiState } from './ui/uiState';
 import { setUpWork, updateWork } from './ui/work';
 import { setUpRoomInput } from './ui/roomInput';
@@ -69,6 +70,7 @@ function runFrame(timestamp: number): void {
   renderRoom();
   updateBubbles(seconds);
   updateStatusBar();
+  updateFurnitureTools();
   updateWork(() => setMode(null));
   requestAnimationFrame(runFrame);
 }
@@ -86,6 +88,7 @@ function startGame(hotData?: SaveData): void {
   restoreGame(hotData?.furni ? hotData : readSavedGame());
 
   setUpBuildPanel();
+  setUpFurnitureTools();
   setUpWardrobePanel();
   setUpSidePanel();
   setUpStatusBar();

@@ -108,6 +108,23 @@ button {
   white-space: nowrap;
   display: none;
 }
+#furnitureTools {
+  position: absolute;
+  display: none;
+  gap: 4px;
+  padding-bottom: 5px;
+}
+#furnitureTools.visible {
+  display: flex;
+}
+#furnitureTools .button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-color: var(--sun);
+}
 .card {
   background: var(--ink);
   border: 2px solid #0b0920;
@@ -381,21 +398,6 @@ button {
 .swatch[aria-pressed='true'] {
   outline: 2px solid var(--sun);
   outline-offset: 1px;
-}
-#selectedFurniture {
-  background: var(--ink-2);
-  border-radius: 10px;
-  padding: 10px;
-  display: none;
-  flex-direction: column;
-  gap: 8px;
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-#selectedFurniture.visible {
-  display: flex;
-}
-#selectedFurnitureName {
-  font: 700 15px var(--display);
 }
 #lookOverview {
   display: flex;

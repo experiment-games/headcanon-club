@@ -1,5 +1,5 @@
 import { roomCanvas } from '../rendering/canvases';
-import { cancelPlacement, updateBuildPanel } from './buildPanel';
+import { deselect, updateBuildPanel } from './buildPanel';
 import { getElement, setPressed } from './elements';
 import { type Mode, uiState } from './uiState';
 import { drawLookPreview } from './wardrobePanel';
@@ -11,8 +11,7 @@ const workButton = getElement('workButton');
 /** Opens the panel for a mode, or closes it for null. */
 export function setMode(mode: Mode): void {
   if (uiState.mode === 'build') {
-    cancelPlacement();
-    uiState.selectedFurniture = null;
+    deselect();
   }
 
   uiState.mode = mode;

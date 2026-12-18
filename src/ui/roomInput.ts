@@ -8,16 +8,19 @@ import { getTileAt, view } from '../rendering/view';
 import { getWallPointAt } from '../rendering/walls';
 import { saveGame } from '../save';
 import { unlockAudio } from '../sound';
-import type { Character, Furniture, Point, Vector } from '../types';
+import type { Character, Furniture, Point, Vector, WallPoint } from '../types';
 import { findNearestBot, player, sitOn, standUp, togglePlayerDance, walkTo, wave } from '../world/characters';
 import { activateFurniture } from '../world/furnitureActions';
 import { getFacing } from '../world/pathfinding';
 import { isInsideRoom } from '../world/room';
 import { tileMaps } from '../world/state';
-import { cancelPlacement, placeAtMouse, rotate, selectAt, updateBuildPanel } from './buildPanel';
+import { cancelPlacement, deselect, placeAtMouse, rotate, selectAt, updateBuildPanel } from './buildPanel';
 import { getElement } from './elements';
 import { setMode, toggleMode } from './sidePanel';
 import { uiState } from './uiState';
+
+const LEFT_BUTTON = 0;
+const RIGHT_BUTTON = 2;
 
 /** How close a bot has to be to wave back. */
 const WAVE_DISTANCE = 5;
@@ -81,6 +84,17 @@ function goToTile({ x, y }: Point): void {
   }
 }
 
+/** Places or selects with the left mouse button, and lets go of the current piece with the right one. */
+function handleBuildClick(button: number, furniture: Furniture | undefined, tile: Point, wallPoint: WallPoint): void {
+  if (button === RIGHT_BUTTON) {
+    deselect();
+  } else if (button === LEFT_BUTTON && uiState.placement) {
+    placeAtMouse();
+  } else if (button === LEFT_BUTTON) {
+    selectAt(furniture, tile, wallPoint);
+  }
+}
+
 function handlePointerDown(event: PointerEvent): void {
   const position = getPointerPosition(event);
   const tile = getTileAt(...position);
@@ -98,11 +112,7 @@ function handlePointerDown(event: PointerEvent): void {
   getElement('hint').style.opacity = '0';
 
   if (uiState.mode === 'build') {
-    if (uiState.placement) {
-      placeAtMouse();
-    } else {
-      selectAt(item?.furniture, tile, wallPoint);
-    }
+    handleBuildClick(event.button, item?.furniture, tile, wallPoint);
   } else if (clickedCharacter && !clickedCharacter.isPlayer) {
     if (!clickCustomer(clickedCharacter)) {
       greet(clickedCharacter);
@@ -139,8 +149,8 @@ function handleKey(event: KeyboardEvent): void {
       break;
 
     case 'Enter':
-      // In the side panel, Enter presses the button that has the focus.
-      if (!target.closest('#sidePanel')) {
+      // On these buttons, Enter presses the one that has the focus.
+      if (!target.closest('#sidePanel, #furnitureTools')) {
         event.preventDefault();
         getElement('chatInput').focus();
       }
@@ -172,6 +182,12 @@ function waveAtNearestBot(): void {
 
 export function setUpRoomInput(): void {
   roomCanvas.addEventListener('pointerdown', handlePointerDown);
+
+  roomCanvas.addEventListener('contextmenu', (event) => {
+    if (uiState.mode === 'build') {
+      event.preventDefault();
+    }
+  });
 
   roomCanvas.addEventListener('pointermove', (event) => {
     const position = getPointerPosition(event);
