@@ -1,0 +1,34 @@
+import { projectPoint } from '../drawing/pixels';
+import type { Character, Point, Vector } from '../types';
+import { getPosition } from '../world/characters';
+import { TILE_HALF_HEIGHT, TILE_HALF_WIDTH } from '../config';
+
+/** How the room fits on the screen. Everything is in low-resolution pixels, which are scaled up by a whole number. */
+export const view = {
+  scale: 2,
+  width: 0,
+  height: 0,
+  /** Where the back corner of the room is. */
+  originX: 0,
+  originY: 0,
+};
+
+/** The screen position of a point in the room (x and y in tiles, z in pixels). */
+export function toScreen(x: number, y: number, z = 0): Vector {
+  return projectPoint([view.originX, view.originY], x, y, z);
+}
+
+/** The tile at a screen position. It may be outside the room. */
+export function getTileAt(screenX: number, screenY: number): Point {
+  const acrossTiles = (screenX - view.originX) / TILE_HALF_WIDTH;
+  const downTiles = (screenY - view.originY) / TILE_HALF_HEIGHT;
+
+  return { x: Math.floor((acrossTiles + downTiles) / 2), y: Math.floor((downTiles - acrossTiles) / 2) };
+}
+
+/** The screen position of a character's feet. */
+export function getCharacterPosition(character: Character): Vector {
+  const [x, y] = getPosition(character);
+
+  return toScreen(x + 0.5, y + 0.5);
+}

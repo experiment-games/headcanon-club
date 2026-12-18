@@ -1,0 +1,29 @@
+{
+  "name": "lofty",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": "^22.13.0 || ^24.0.0 || >=26.0.0"
+  },
+  "scripts": {
+    "dev": "vite --open",
+    "build": "tsc && vite build",
+    "preview": "vite preview --open",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc",
+    "lint": "eslint .",
+    "format": "eslint --fix . && prettier --write .",
+    "check": "tsc && eslint . && prettier --check . && vitest run"
+  },
+  "devDependencies": {
+    "@stylistic/eslint-plugin": "^6.1.0",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.76.0",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}

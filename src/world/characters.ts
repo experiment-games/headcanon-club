@@ -1,0 +1,284 @@
+import { DOOR } from '../config';
+import type { Character, Furniture, Goal, Look, Vector } from '../types';
+import { findPath, getFacing } from './pathfinding';
+import { getSeatTiles } from './room';
+import { characters, clock, room, tileMaps } from './state';
+
+const WAVE_SECONDS = 1.6;
+const DIAGONAL_STEP_FACTOR = 1.3;
+
+function addCharacter(properties: Partial<Character> & { name: string }): Character {
+  const character: Character = {
+    kind: 'avatar',
+    x: 0,
+    y: 0,
+    nextTile: null,
+    stepProgress: 0,
+    stepDuration: 0.3,
+    baseStepDuration: 0.3,
+    path: [],
+    goal: null,
+    facing: 0,
+    seat: null,
+    gesture: null,
+    waveUntil: 0,
+    animationTime: Math.random() * 5,
+    thinkDelay: 2 + Math.random() * 4,
+    ...properties,
+  };
+  characters.push(character);
+
+  return character;
+}
+
+export const player = addCharacter({
+  name: 'Guest',
+  x: DOOR.x,
+  y: DOOR.y,
+  isPlayer: true,
+  look: { skin: '#e8b48c', hair: '#3b2a1f', style: 0, shirt: '#3f7fe0', pants: '#2a2740' },
+}) as Character & { look: Look };
+
+export const mika = addCharacter({
+  name: 'Mika',
+  x: 5,
+  y: 5,
+  facing: 2,
+  look: { skin: '#f6d7c0', hair: '#2b2238', style: 1, shirt: '#ff7a6b', pants: '#2f376b' },
+});
+
+addCharacter({
+  name: 'Juno',
+  x: 7,
+  y: 8,
+  facing: 4,
+  look: { skin: '#8a5a3c', hair: '#f4d35e', style: 5, shirt: '#4fd1b8', pants: '#4a3b6b' },
+});
+
+export const bram = addCharacter({
+  name: 'Bram',
+  x: 9,
+  y: 0,
+  facing: 2,
+  role: 'bartender',
+  look: { skin: '#e8b48c', hair: '#b5522f', style: 0, shirt: '#f6efe2', pants: '#2a2740' },
+});
+
+addCharacter({
+  name: 'Sol',
+  x: 3,
+  y: 9,
+  facing: 6,
+  look: { skin: '#c98d63', hair: '#3fb8d9', style: 2, shirt: '#ffc94d', pants: '#4a3b6b' },
+});
+
+addCharacter({
+  name: 'Odile',
+  x: 8,
+  y: 4,
+  facing: 2,
+  look: { skin: '#f6d7c0', hair: '#d94f8a', style: 4, shirt: '#7b6cf6', pants: '#2a2740' },
+});
+
+addCharacter({ kind: 'vacuum', name: 'Dusty', x: 5, y: 8, baseStepDuration: 0.7, thinkDelay: 1 });
+
+/** Position in tiles, part of the way through a step if walking. */
+export function getPosition({ x, y, nextTile, stepProgress }: Character): Vector {
+  if (!nextTile) {
+    return [x, y];
+  }
+
+  return [x + (nextTile.x - x) * stepProgress, y + (nextTile.y - y) * stepProgress];
+}
+
+export function standUp(character: Character): void {
+  if (character.seat) {
+    character.seat.furniture.occupants[character.seat.index] = null;
+    character.seat = null;
+  }
+}
+
+export function walkTo(character: Character, x: number, y: number, goal: Goal | null = null): boolean {
+  const path = findPath(character.nextTile ?? character, { x, y }, goal?.seat !== undefined);
+
+  if (!path) {
+    return false;
+  }
+
+  standUp(character);
+  character.path = path;
+  character.goal = goal;
+  character.gesture = null;
+
+  return true;
+}
+
+/** Walks to the nearest free seat of this piece. Returns false if there is none that can be reached. */
+export function sitOn(character: Character, furniture: Furniture): boolean {
+  const seatTiles = getSeatTiles(furniture);
+  let nearestIndex = -1;
+  let nearestDistance = Infinity;
+
+  seatTiles.forEach((tile, i) => {
+    const distance = Math.hypot(tile.x - character.x, tile.y - character.y);
+
+    if (!furniture.occupants[i] && distance < nearestDistance) {
+      nearestDistance = distance;
+      nearestIndex = i;
+    }
+  });
+
+  if (nearestIndex < 0) {
+    return false;
+  }
+
+  const { x, y } = seatTiles[nearestIndex];
+
+  if (!walkTo(character, x, y, { seat: { furniture, index: nearestIndex } })) {
+    return false;
+  }
+
+  furniture.occupants[nearestIndex] = character;
+
+  return true;
+}
+
+function startNextStep(character: Character): void {
+  const tile = character.path[0];
+  const seat = character.goal?.seat;
+  const obstacle = tileMaps.solid[tile.y][tile.x];
+  const isGoalSeat = character.path.length === 1 && obstacle === seat?.furniture;
+
+  // Something was put in the way, so give up.
+  if (obstacle && !isGoalSeat) {
+    character.path = [];
+    character.goal = null;
+
+    if (seat) {
+      seat.furniture.occupants[seat.index] = null;
+    }
+
+    return;
+  }
+
+  const isDiagonal = tile.x !== character.x && tile.y !== character.y;
+  character.path.shift();
+  character.nextTile = tile;
+  character.facing = getFacing(tile.x - character.x, tile.y - character.y);
+  character.stepDuration = character.baseStepDuration * (isDiagonal ? DIAGONAL_STEP_FACTOR : 1);
+}
+
+function arrive(character: Character, { seat, onArrive }: Goal): void {
+  character.goal = null;
+
+  if (seat && room.furniture.includes(seat.furniture)) {
+    character.seat = seat;
+    character.facing = seat.furniture.rotation * 2;
+  }
+
+  onArrive?.();
+}
+
+/** Moves a character forward in time. */
+export function updateCharacter(character: Character, seconds: number): void {
+  character.animationTime += seconds;
+
+  if (character.nextTile) {
+    character.stepProgress += seconds / character.stepDuration;
+
+    if (character.stepProgress >= 1) {
+      character.x = character.nextTile.x;
+      character.y = character.nextTile.y;
+      character.nextTile = null;
+      character.stepProgress = 0;
+    }
+  }
+
+  if (!character.nextTile && character.path.length) {
+    startNextStep(character);
+  }
+
+  if (!character.nextTile && !character.path.length && character.goal) {
+    arrive(character, character.goal);
+  }
+
+  if (character.gesture === 'wave' && clock.now > character.waveUntil) {
+    character.gesture = null;
+  }
+}
+
+export function wave(character: Character): void {
+  if (!character.seat) {
+    character.gesture = 'wave';
+    character.waveUntil = clock.now + WAVE_SECONDS;
+    character.animationTime = 0;
+  }
+}
+
+export function togglePlayerDance(): void {
+  standUp(player);
+  player.gesture = player.gesture === 'dance' ? null : 'dance';
+}
+
+export function findNearestBot(): Character | null {
+  let nearestBot: Character | null = null;
+  let nearestDistance = Infinity;
+
+  for (const character of characters) {
+    const distance = Math.hypot(character.x - player.x, character.y - player.y);
+
+    if (!character.isPlayer && character.kind === 'avatar' && distance < nearestDistance) {
+      nearestDistance = distance;
+      nearestBot = character;
+    }
+  }
+
+  return nearestBot;
+}
+
+function isInsideFurniture({ x, y, nextTile }: Character): boolean {
+  return tileMaps.solid[y][x] !== null || (nextTile !== null && tileMaps.solid[nextTile.y][nextTile.x] !== null);
+}
+
+/** Moves anyone who ended up inside furniture to the nearest tile that can be reached from the door. */
+export function freeStuckCharacters(): void {
+  for (const character of characters) {
+    // The bartender stays behind the bar, whatever happens to it.
+    if (character.role || !isInsideFurniture(character)) {
+      continue;
+    }
+
+    const { x, y } = findPath(DOOR, character)?.at(-1) ?? DOOR;
+    character.nextTile = null;
+    character.stepProgress = 0;
+    character.x = x;
+    character.y = y;
+  }
+}
+
+/** Gets everyone off a piece that is about to move or go, and stops those heading for it. */
+export function vacateFurniture(furniture: Furniture): void {
+  for (const character of characters) {
+    if (character.seat?.furniture === furniture) {
+      character.seat = null;
+    } else if (character.goal?.seat?.furniture === furniture) {
+      character.goal = null;
+      character.path = [];
+    }
+  }
+
+  furniture.occupants = [];
+}
+
+/** Keeps seated characters in place after their seat has moved or turned. */
+export function updateSeatedCharacters(furniture: Furniture): void {
+  const seatTiles = getSeatTiles(furniture);
+
+  furniture.occupants.forEach((character, i) => {
+    if (character?.seat?.furniture === furniture) {
+      character.x = seatTiles[i].x;
+      character.y = seatTiles[i].y;
+      character.facing = furniture.rotation * 2;
+    }
+  });
+}

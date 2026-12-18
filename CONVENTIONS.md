@@ -1,0 +1,54 @@
+# Conventions
+
+## Code style
+
+Readable beats compact.
+
+- Use clear, complete names for variables, functions, types and files. Avoid abbreviations.
+- Never use single-letter names, except common ones: `i` and `j` for indexes, and `x`, `y` and `z` for coordinates.
+- Put an empty line after every code block, and before `return` and control statements.
+- Always use braces, also for a body of one line.
+- Prefer several small functions with a clear name over one long function with comments.
+- Write comments for what the code can't say, such as why something is done.
+
+`npm run format` applies the empty lines, braces and formatting. `npm run check` also reports names that are too short.
+
+## Player safety
+
+Assume that any player could be any age. Don't rely on age checks: the game has to be safe when nobody knows who is a child.
+
+- Players can only say approved phrases. Typed text is a local search and never reaches anyone else.
+- `playerSay` takes a phrase id, never text. A future server should only accept known ids.
+- No free text that others could see: no typed names, room names, business names or descriptions.
+- No private messages, and no links or images from players.
+
+### Adding phrases
+
+Phrases are in `src/chat/phrases.ts`. Ids are permanent, so don't rename or reuse them.
+
+- Don't add phrases about age, location, school, being alone, feeling sad, secrets, bodies, contact details or other apps. Sadness is on this list because it shows who is vulnerable.
+- Don't use digits or single letters. They can be used to spell out contact details.
+- No match is better than a misleading match. Put risky search words in `src/chat/searchWords.ts`.
+- Add a test to `src/chat/suggest.test.ts` for every search that should never find anything.
+
+## Fair business
+
+The game only has to cover its costs. It must never push players to spend money or to gain wealth.
+
+- No purchases, currency that players own, trading, gifts, loot boxes, rarity, limited offers, streaks or rankings.
+- All furniture and clothing is free.
+
+Players should still learn how to run and grow a business and how to budget, in an ethical way:
+
+- Money only exists inside a business. It can't be bought, traded, spent elsewhere or compared.
+- Staff and paying customers are bots. Players who run a business together are equal partners.
+- Visits from other players earn nothing, so there is no reason to beg for them.
+- Growth brings more interesting decisions, not status.
+- Show the consequences of bad practices, but don't make the ethical choice always the most profitable one.
+
+## Room and drawing
+
+- A tile is 32 by 16 pixels. The canvas is drawn at low resolution and scaled up by a whole number, `view.scale`.
+- From room to screen: `screenX = originX + (x - y) * 16` and `screenY = originY + (x + y) * 8 - z`. The camera looks from +x +y.
+- Furniture `rotation` is 0-3, in steps of 90 degrees. Character `facing` is 0-7, in steps of 45 degrees. Someone seated gets `facing = rotation * 2`.
+- Things are drawn in order of `x + y`. On the same tile, small offsets put avatars after furniture, and the front of a seat after avatars.

@@ -1,0 +1,28 @@
+/** Things bots say. "{name}" becomes the name of the player. */
+export const BOT_LINES = {
+  general: [
+    'anyone tried build mode yet? you can redo the whole lobby',
+    'the light in here at sunset is unreal',
+    'who keeps moving the sofa',
+    'someone start the jukebox!',
+    'Dusty has cleaned this tile nine times today',
+    'brb, checking on the fish',
+    'is the arcade free?',
+    'this lamp is doing a lot of work tonight',
+    'new floor when?',
+  ],
+  music: ['THIS SONG', 'dance floor, now', 'ok this one slaps', 'turn it up!'],
+  bar: [
+    'One sparkling lemonade, coming up.',
+    'Stools are free if you want one.',
+    'We close when the sun comes up.',
+    'Mind the robot.',
+  ],
+  reaction: ['haha', 'true', '100%', 'say more', 'lol'],
+  answer: ['no idea, ask Bram', 'I think so?', 'only on weekends', "depends who's asking"],
+  greeting: ['hey {name}!', 'hi {name}, welcome in', 'oh hey {name}'],
+  goodbye: ['see you, {name}!', 'bye {name}!', 'come back soon'],
+  vacuum: ['bzzt', '*whirr*', 'beep boop'],
+};
+
+export type BotLineKind = keyof typeof BOT_LINES;

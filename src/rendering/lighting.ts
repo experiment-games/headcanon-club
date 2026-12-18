@@ -1,0 +1,107 @@
+import { withAlpha } from '../drawing/colour';
+import { CATALOGUE } from '../furniture/catalogue';
+import type { Context2D } from '../types';
+import { clock, room } from '../world/state';
+import { backgroundCanvas, lightCanvas, lightContext } from './canvases';
+import { toScreen, view } from './view';
+import { toWallScreen } from './walls';
+import { getWindowCorners } from './windows';
+
+interface Light {
+  x: number;
+  y: number;
+  radius: number;
+  colour: string;
+  intensity: number;
+  glowOnly?: boolean;
+}
+
+function collectLights(): Light[] {
+  const [signX, signY] = toWallScreen('right', 5.9, 54);
+  const lights: Light[] = [{ x: signX, y: signY, radius: 46, colour: '#ff6fae', intensity: 0.7 }];
+
+  for (const furniture of room.furniture) {
+    const light = CATALOGUE[furniture.type].getLight?.(furniture, { musicOn: room.musicOn, beat: clock.beat });
+
+    if (light) {
+      const [x, y] = toScreen(furniture.x + 0.5, furniture.y + 0.5, light.z);
+      lights.push({ ...light, x, y });
+    }
+  }
+
+  return lights;
+}
+
+/** Fills a flattened circle around a light, at a part of its full size. */
+function fillLightCircle(context: Context2D, { x, y, radius }: Light, size: number): void {
+  context.beginPath();
+  context.ellipse(x, y + radius * 0.18, radius * size, radius * size * 0.68, 0, 0, 7);
+  context.fill();
+}
+
+/** Removes everything outside the room from the light canvas. */
+function clipToRoom(context: Context2D): void {
+  context.globalCompositeOperation = 'destination-in';
+  context.drawImage(backgroundCanvas, 0, 0);
+}
+
+function drawDarkness(context: Context2D, lights: Light[], darkness: number): void {
+  context.globalCompositeOperation = 'source-over';
+  context.clearRect(0, 0, view.width, view.height);
+  context.fillStyle = `rgba(14,12,52,${darkness * 0.7})`;
+  context.fillRect(0, 0, view.width, view.height);
+
+  // Erase the dark around lights and windows.
+  context.globalCompositeOperation = 'destination-out';
+
+  for (const light of lights) {
+    if (light.glowOnly) {
+      continue;
+    }
+
+    for (const size of [1, 0.8, 0.6, 0.42, 0.26]) {
+      context.fillStyle = `rgba(0,0,0,${0.26 * light.intensity})`;
+      fillLightCircle(context, light, size);
+    }
+  }
+
+  context.fillStyle = 'rgba(0,0,0,.75)';
+
+  for (const corners of getWindowCorners()) {
+    context.beginPath();
+    corners.forEach(([x, y]) => context.lineTo(x, y));
+    context.fill();
+  }
+
+  clipToRoom(context);
+}
+
+function drawGlow(context: Context2D, lights: Light[], darkness: number): void {
+  context.globalCompositeOperation = 'source-over';
+  context.clearRect(0, 0, view.width, view.height);
+
+  for (const light of lights) {
+    for (const size of [1, 0.62, 0.34]) {
+      context.fillStyle = withAlpha(light.colour, 0.075 * darkness * light.intensity);
+      fillLightCircle(context, light, size);
+    }
+  }
+
+  clipToRoom(context);
+}
+
+/** Darkens the room for the time of day, except around its lights. */
+export function drawLighting(context: Context2D, darkness: number): void {
+  if (darkness <= 0.02) {
+    return;
+  }
+
+  const lights = collectLights();
+  drawDarkness(lightContext, lights, darkness);
+  context.drawImage(lightCanvas, 0, 0);
+
+  drawGlow(lightContext, lights, darkness);
+  context.globalCompositeOperation = 'lighter';
+  context.drawImage(lightCanvas, 0, 0);
+  context.globalCompositeOperation = 'source-over';
+}

@@ -1,0 +1,97 @@
+import { showBotLine, showBubble, updateBubbles } from './chat/bubbles';
+import { setUpChatBox } from './chat/chatBox';
+import { renderRoom, resizeRoom } from './rendering/renderRoom';
+import { createSaveData, readSavedGame, restoreGame, type SaveData } from './save';
+import { getBeat } from './sound';
+import { setUpBuildPanel } from './ui/buildPanel';
+import { getElement } from './ui/elements';
+import { setUpRoomInput } from './ui/roomInput';
+import { setMode, setUpSidePanel } from './ui/sidePanel';
+import { setUpStatusBar, updateStatusBar } from './ui/statusBar';
+import { setUpWardrobePanel } from './ui/wardrobePanel';
+import { chooseBotAction } from './world/bots';
+import { bram, mika, updateCharacter } from './world/characters';
+import { characters, clock, room } from './world/state';
+
+declare global {
+  interface Window {
+    /** Only there when the game is hosted as a Claude artifact. Keeps the room when the page is replaced. */
+    claude?: {
+      hot?: {
+        data?: SaveData;
+        snapshot?: (createData: () => SaveData) => void;
+        ready?: (start: (data?: SaveData) => void) => void;
+      };
+    };
+  }
+}
+
+/** Longest step in game time, so that nothing jumps after the tab was in the background. */
+const MAXIMUM_FRAME_SECONDS = 0.05;
+const GAME_HOURS_PER_SECOND = 0.22;
+
+let lastTimestamp = 0;
+
+function runFrame(timestamp: number): void {
+  const seconds = Math.min(MAXIMUM_FRAME_SECONDS, (timestamp - lastTimestamp) / 1000);
+  lastTimestamp = timestamp;
+  clock.now += seconds;
+  clock.beat = getBeat(room.musicOn, clock.now);
+
+  if (room.isClockRunning) {
+    room.hour = (room.hour + seconds * GAME_HOURS_PER_SECOND) % 24;
+  }
+
+  for (const character of characters) {
+    updateCharacter(character, seconds);
+
+    if (!character.isPlayer) {
+      character.thinkDelay -= seconds;
+
+      if (character.thinkDelay <= 0 && !character.nextTile && !character.path.length) {
+        chooseBotAction(character);
+      }
+    }
+  }
+
+  renderRoom();
+  updateBubbles(seconds);
+  updateStatusBar();
+  requestAnimationFrame(runFrame);
+}
+
+function welcomePlayer(): void {
+  setTimeout(() => showBubble(mika, 'hey, welcome in! click any tile to walk over'), 1200);
+  setTimeout(() => showBotLine(bram, 'bar'), 4200);
+
+  setTimeout(() => {
+    getElement('hint').style.opacity = '0';
+  }, 9000);
+}
+
+function startGame(hotData?: SaveData): void {
+  restoreGame(hotData?.furni ? hotData : readSavedGame());
+
+  setUpBuildPanel();
+  setUpWardrobePanel();
+  setUpSidePanel();
+  setUpStatusBar();
+  setUpRoomInput();
+  setUpChatBox();
+  setMode(null);
+
+  resizeRoom();
+  new ResizeObserver(resizeRoom).observe(getElement('stage'));
+
+  welcomePlayer();
+  requestAnimationFrame(runFrame);
+}
+
+const hot = window.claude?.hot;
+hot?.snapshot?.(createSaveData);
+
+if (hot?.ready) {
+  hot.ready(startGame);
+} else {
+  startGame(hot?.data);
+}

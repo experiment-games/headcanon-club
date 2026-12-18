@@ -1,0 +1,441 @@
+:root {
+  /* One visual world: night-lobby ink panels, sodium-lamp yellow as the single accent. Canvas fills the stage, HUD floats on it, tools dock right. */
+  --ink: #17142e;
+  --ink-2: #231f45;
+  --line: #3d3870;
+  --paper: #f6efe2;
+  --muted: #aaa4cc;
+  --sun: #ffc94d;
+  --teal: #4fd1b8;
+  --coral: #ff7a6b;
+  --display: 'Pixelify Sans', ui-monospace, Menlo, monospace;
+  --body: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+body {
+  background: #0e0c20;
+  color: var(--paper);
+  font: 500 14px/1.4 var(--body);
+  overflow: hidden;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--sun);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+#app {
+  display: flex;
+  height: 100%;
+}
+#stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  background: #141230;
+}
+#roomCanvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  touch-action: manipulation;
+}
+#roomCanvas.walk {
+  cursor: pointer;
+}
+#bubbles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.bubble {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  background: #fffdf6;
+  color: #1b1730;
+  border: 2px solid #1b1730;
+  border-radius: 9px;
+  padding: 2px 9px 3px;
+  font: 500 13px/1.35 var(--body);
+  width: max-content;
+  max-width: min(250px, 70vw);
+  box-shadow: 0 3px 0 rgba(10, 8, 30, 0.45);
+  transition: opacity 0.6s;
+}
+.bubble b {
+  font-weight: 700;
+  margin-right: 5px;
+}
+.bubble.own {
+  background: #fff3c4;
+}
+.name-tag {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  background: rgba(23, 20, 46, 0.9);
+  color: var(--paper);
+  border-radius: 6px;
+  padding: 1px 7px;
+  font: 700 12px var(--display);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  display: none;
+}
+.card {
+  background: var(--ink);
+  border: 2px solid #0b0920;
+  border-radius: 12px;
+  box-shadow:
+    0 3px 0 rgba(8, 6, 24, 0.55),
+    inset 0 0 0 1px var(--line);
+}
+.overlay {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+}
+#brand {
+  left: 16px;
+  top: 16px;
+}
+#brand h1 {
+  font: 700 22px/1 var(--display);
+  letter-spacing: 0.08em;
+  margin: 0;
+  color: var(--sun);
+}
+#brand span {
+  color: var(--muted);
+  font-size: 13px;
+}
+#clock {
+  right: 16px;
+  top: 16px;
+}
+#clockText {
+  font: 700 17px/1 var(--display);
+  font-variant-numeric: tabular-nums;
+  min-width: 48px;
+}
+#clockOrb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--sun);
+  box-shadow: 0 0 0 2px #0b0920;
+}
+#clockOrb.moon {
+  background: #dfe6ff;
+  box-shadow:
+    inset -4px -1px 0 #8d96c9,
+    0 0 0 2px #0b0920;
+}
+#hourSlider {
+  width: 110px;
+  accent-color: var(--sun);
+}
+.button {
+  background: var(--ink-2);
+  border: 2px solid #0b0920;
+  border-radius: 8px;
+  min-width: 32px;
+  height: 30px;
+  padding: 0 8px;
+  font: 700 13px var(--display);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.button:hover {
+  background: #2e2958;
+}
+.button[aria-pressed='true'] {
+  background: var(--sun);
+  color: #1b1730;
+  box-shadow: none;
+}
+#toolbar {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  pointer-events: none;
+}
+#toolbar > * {
+  pointer-events: auto;
+}
+#toolbar .button-group {
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+}
+#toolbar .button {
+  height: 36px;
+  padding: 0 13px;
+  font-size: 15px;
+}
+#chatForm {
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  flex: 1;
+  min-width: 220px;
+  max-width: 460px;
+}
+#chatInput {
+  flex: 1;
+  min-width: 0;
+  background: #0f0d24;
+  border: 2px solid #0b0920;
+  border-radius: 8px;
+  padding: 0 11px;
+  height: 36px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+#chatInput::placeholder {
+  color: #7d77a6;
+}
+#chatForm {
+  position: relative;
+}
+#chatPopup {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 8px);
+  padding: 8px;
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+}
+#chatPopup.open {
+  display: flex;
+}
+#chatPopup p {
+  margin: 0;
+  padding: 0 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+#chatPopupPhrases {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: min(216px, 38vh);
+  overflow-y: auto;
+}
+#chatPopupPhrases:empty,
+#chatPopupTopics:empty {
+  display: none;
+}
+#chatPopupPhrases div {
+  flex: none;
+  padding: 6px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+#chatPopupPhrases div:hover {
+  background: #2e2958;
+}
+#chatPopupPhrases div[aria-selected='true'] {
+  background: var(--sun);
+  color: #1b1730;
+}
+#chatPopupTopics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#toolbar #chatPopupTopics .button {
+  height: 30px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+#hint {
+  position: absolute;
+  left: 50%;
+  top: 70px;
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  font-size: 13px;
+  color: var(--paper);
+  text-align: center;
+  max-width: calc(100% - 32px);
+  transition: opacity 0.8s;
+}
+#hint b {
+  color: var(--sun);
+  font-weight: 700;
+}
+
+#sidePanel {
+  width: 320px;
+  flex: none;
+  background: var(--ink);
+  border-left: 2px solid #0b0920;
+  box-shadow: inset 1px 0 0 var(--line);
+  padding: 16px;
+  overflow-y: auto;
+  display: none;
+  flex-direction: column;
+  gap: 14px;
+}
+#sidePanel.open {
+  display: flex;
+}
+#sidePanel h2 {
+  font: 700 20px/1.1 var(--display);
+  letter-spacing: 0.06em;
+  margin: 0;
+  color: var(--sun);
+}
+#sidePanel h3 {
+  font: 700 13px/1 var(--display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 6px 0 0;
+}
+#sidePanel p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.catalogue {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.catalogue button {
+  background: var(--ink-2);
+  border: 2px solid #0b0920;
+  border-radius: 10px;
+  padding: 6px 2px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  height: 92px;
+  font: 500 12px var(--body);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.catalogue button:hover {
+  background: #2e2958;
+}
+.catalogue button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--sun);
+}
+.catalogue canvas {
+  image-rendering: pixelated;
+}
+.row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: 2px solid #0b0920;
+  padding: 0;
+}
+.swatch[aria-pressed='true'] {
+  outline: 2px solid var(--sun);
+  outline-offset: 1px;
+}
+#selectedFurniture {
+  background: var(--ink-2);
+  border-radius: 10px;
+  padding: 10px;
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+#selectedFurniture.visible {
+  display: flex;
+}
+#selectedFurnitureName {
+  font: 700 15px var(--display);
+}
+#lookOverview {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+#lookPreview {
+  image-rendering: pixelated;
+  width: 120px;
+  height: 180px;
+  background: var(--ink-2);
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--line);
+  cursor: pointer;
+}
+.name-select {
+  font: inherit;
+  color: inherit;
+  background: #0f0d24;
+  border: 2px solid #0b0920;
+  border-radius: 8px;
+  padding: 0 8px;
+  height: 34px;
+  width: 100%;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+@media (max-width: 760px) {
+  #app {
+    flex-direction: column;
+  }
+  #sidePanel {
+    width: auto;
+    height: 44%;
+    border-left: 0;
+    border-top: 2px solid #0b0920;
+  }
+  #hourSlider {
+    width: 70px;
+  }
+  #brand span {
+    display: none;
+  }
+}

@@ -1,709 +1,122 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lofty pixel lobby</title>
-<meta name="claude:search" content="Lofty is a playable isometric pixel-art social room, in the style of classic hotel chat-room games. You walk an avatar around a lobby, sit on furniture, chat with bot guests in speech bubbles, dance to a jukebox, change your outfit, and rearrange the room in build mode. It has a day and night cycle with lamp lighting. Also called an isometric hangout, virtual hotel room or pixel chat world demo.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Figtree:wght@500;700&display=swap" rel="stylesheet">
-<style>
-:root{
-  /* One visual world: night-lobby ink panels, sodium-lamp yellow as the single accent. Canvas fills the stage, HUD floats on it, tools dock right. */
-  --ink:#17142e; --ink-2:#231f45; --line:#3d3870; --paper:#f6efe2; --muted:#aaa4cc; --sun:#ffc94d; --teal:#4fd1b8; --coral:#ff7a6b;
-  --display:'Pixelify Sans',ui-monospace,Menlo,monospace; --body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;
-  color-scheme:dark;
-}
-*{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{background:#0e0c20;color:var(--paper);font:500 14px/1.4 var(--body);overflow:hidden}
-button,input{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-<style>
-#app{display:flex;height:100%}
-#stage{position:relative;flex:1;min-width:0;overflow:hidden;background:#141230}
-#cv{position:absolute;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:manipulation}
-#cv.walk{cursor:pointer}
-#bubbles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.bubble{position:absolute;transform:translate(-50%,-100%);background:#fffdf6;color:#1b1730;border:2px solid #1b1730;border-radius:9px;padding:2px 9px 3px;font:500 13px/1.35 var(--body);width:max-content;max-width:min(250px,70vw);box-shadow:0 3px 0 rgba(10,8,30,.45);transition:opacity .6s}
-.bubble b{font-weight:700;margin-right:5px}
-.bubble.me{background:#fff3c4}
-.tag{position:absolute;transform:translate(-50%,-100%);background:rgba(23,20,46,.9);color:var(--paper);border-radius:6px;padding:1px 7px;font:700 12px var(--display);letter-spacing:.04em;white-space:nowrap;display:none}
-.chip{background:var(--ink);border:2px solid #0b0920;border-radius:12px;box-shadow:0 3px 0 rgba(8,6,24,.55), inset 0 0 0 1px var(--line)}
-.hud{position:absolute;display:flex;align-items:center;gap:10px;padding:7px 12px}
-#brand{left:16px;top:16px}
-#brand h1{font:700 22px/1 var(--display);letter-spacing:.08em;margin:0;color:var(--sun)}
-#brand span{color:var(--muted);font-size:13px}
-#clock{right:16px;top:16px}
-#clockTxt{font:700 17px/1 var(--display);font-variant-numeric:tabular-nums;min-width:48px}
-#orb{width:14px;height:14px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 2px #0b0920}
-#orb.moon{background:#dfe6ff;box-shadow:inset -4px -1px 0 #8d96c9,0 0 0 2px #0b0920}
-#tod{width:110px;accent-color:var(--sun)}
-.ib{background:var(--ink-2);border:2px solid #0b0920;border-radius:8px;min-width:32px;height:30px;padding:0 8px;font:700 13px var(--display);box-shadow:inset 0 0 0 1px var(--line)}
-.ib:hover{background:#2e2958}
-.ib[aria-pressed="true"]{background:var(--sun);color:#1b1730;box-shadow:none}
-#dock{position:absolute;left:16px;right:16px;bottom:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;pointer-events:none}
-#dock>*{pointer-events:auto}
-#dock .grp{display:flex;gap:6px;padding:6px}
-#dock .ib{height:36px;padding:0 13px;font-size:15px}
-#chatForm{display:flex;gap:6px;padding:6px;flex:1;min-width:220px;max-width:460px}
-#chat{flex:1;min-width:0;background:#0f0d24;border:2px solid #0b0920;border-radius:8px;padding:0 11px;height:36px;box-shadow:inset 0 0 0 1px var(--line)}
-#chat::placeholder{color:#7d77a6}
-#chatForm{position:relative}
-#say{position:absolute;left:0;right:0;bottom:calc(100% + 8px);padding:8px;display:none;flex-direction:column;gap:6px}
-#say.open{display:flex}
-#say p{margin:0;padding:0 4px;color:var(--muted);font-size:13px}
-#sayList{display:flex;flex-direction:column;gap:2px;max-height:min(216px,38vh);overflow-y:auto}
-#sayList:empty,#sayTopics:empty{display:none}
-#sayList div{flex:none;padding:6px 10px;border-radius:7px;cursor:pointer}
-#sayList div:hover{background:#2e2958}
-#sayList div[aria-selected="true"]{background:var(--sun);color:#1b1730}
-#sayTopics{display:flex;flex-wrap:wrap;gap:6px}
-#dock #sayTopics .ib{height:30px;padding:0 10px;font-size:13px}
-#toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);padding:8px 14px;font-size:13px;color:var(--paper);text-align:center;max-width:calc(100% - 32px);transition:opacity .8s}
-#toast b{color:var(--sun);font-weight:700}
-</style>
-<div id="app">
-  <main id="stage">
-    <canvas id="cv" class="walk" aria-label="Isometric lobby. Click a floor tile to walk there."></canvas>
-    <div id="bubbles"><div class="tag" id="tag"></div></div>
-    <div class="hud chip" id="brand"><h1>LOFTY</h1><span><span id="roomInfo">The Lobby</span></span></div>
-    <div class="hud chip" id="clock">
-      <span id="orb"></span><span id="clockTxt">18:12</span>
-      <input type="range" id="tod" min="0" max="24" step="0.1" aria-label="Time of day">
-      <button class="ib" id="todBtn" aria-pressed="false" title="Pause or resume the day cycle">Pause</button>
-      <button class="ib" id="muteBtn" aria-pressed="false" title="Mute sound">Mute</button>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lofty pixel lobby</title>
+    <meta
+      name="claude:search"
+      content="Lofty is a playable isometric pixel-art social room, in the style of classic hotel chat-room games. You walk an avatar around a lobby, sit on furniture, chat with bot guests in speech bubbles, dance to a jukebox, change your outfit, and rearrange the room in build mode. It has a day and night cycle with lamp lighting. Also called an isometric hangout, virtual hotel room or pixel chat world demo."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Figtree:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <main id="stage">
+        <canvas id="roomCanvas" class="walk" aria-label="Isometric lobby. Click a floor tile to walk there."></canvas>
+        <div id="bubbles"><div class="name-tag" id="nameTag"></div></div>
+        <div class="overlay card" id="brand">
+          <h1>LOFTY</h1>
+          <span><span id="roomInfo">The Lobby</span></span>
+        </div>
+        <div class="overlay card" id="clock">
+          <span id="clockOrb"></span><span id="clockText">18:12</span>
+          <input type="range" id="hourSlider" min="0" max="24" step="0.1" aria-label="Time of day" />
+          <button class="button" id="clockButton" aria-pressed="false" title="Pause or resume the day cycle">
+            Pause
+          </button>
+          <button class="button" id="muteButton" aria-pressed="false" title="Mute sound">Mute</button>
+        </div>
+        <div class="card" id="hint">
+          <b>Click a tile</b> to walk · <b>click a seat</b> to sit · click the <b>jukebox</b> on the back wall
+        </div>
+        <div id="toolbar">
+          <div class="button-group card">
+            <button class="button" id="waveButton">Wave</button
+            ><button class="button" id="danceButton" aria-pressed="false">Dance</button>
+          </div>
+          <form class="card" id="chatForm" autocomplete="off">
+            <div class="card" id="chatPopup">
+              <p id="chatPopupMessage" role="status"></p>
+              <div id="chatPopupPhrases" role="listbox" aria-label="Things you can say"></div>
+              <div id="chatPopupTopics"></div>
+            </div>
+            <input
+              id="chatInput"
+              maxlength="80"
+              placeholder="Type to find something to say…"
+              aria-label="Find something to say"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded="false"
+              aria-controls="chatPopupPhrases"
+            /><button class="button" id="sendButton" type="submit">Send</button>
+          </form>
+          <div class="button-group card">
+            <button class="button" id="buildButton" aria-pressed="false">Build</button
+            ><button class="button" id="wardrobeButton" aria-pressed="false">Wardrobe</button>
+          </div>
+        </div>
+      </main>
+
+      <aside id="sidePanel" aria-label="Tools">
+        <section id="buildPanel">
+          <div class="panel-header">
+            <h2>Build mode</h2>
+            <button class="button" id="closeBuildButton">Done</button>
+          </div>
+          <p>
+            Pick an item, then click a tile to place it. <b>R</b> rotates. Click furniture in the room to move or remove
+            it.
+          </p>
+          <div id="selectedFurniture">
+            <span id="selectedFurnitureName"></span>
+            <div class="row">
+              <button class="button" id="rotateButton">Rotate</button
+              ><button class="button" id="moveButton">Move</button
+              ><button class="button" id="removeButton">Remove</button>
+            </div>
+          </div>
+          <h3>Catalogue</h3>
+          <div class="catalogue" id="catalogue"></div>
+          <h3>Floor</h3>
+          <div class="row" id="floorStyles"></div>
+          <h3>Walls</h3>
+          <div class="row" id="wallStyles"></div>
+          <div class="row" style="margin-top: 8px"><button class="button" id="resetButton">Reset room</button></div>
+        </section>
+        <section id="wardrobePanel">
+          <div class="panel-header">
+            <h2>Wardrobe</h2>
+            <button class="button" id="closeWardrobeButton">Done</button>
+          </div>
+          <div id="lookOverview">
+            <canvas id="lookPreview" width="40" height="60" title="Click to turn around"></canvas>
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 8px">
+              <span style="font-size: 13px; color: var(--muted)">Name</span
+              ><select id="firstNameSelect" class="name-select" aria-label="First part of your name"></select
+              ><select id="lastNameSelect" class="name-select" aria-label="Second part of your name"></select
+              ><button class="button" id="randomiseButton">Randomise</button>
+            </div>
+          </div>
+          <h3>Skin</h3>
+          <div class="row" id="skinColours"></div>
+          <h3>Hair style</h3>
+          <div class="row" id="hairStyles"></div>
+          <h3>Hair colour</h3>
+          <div class="row" id="hairColours"></div>
+          <h3>Top</h3>
+          <div class="row" id="shirtColours"></div>
+          <h3>Trousers</h3>
+          <div class="row" id="pantsColours"></div>
+        </section>
+      </aside>
     </div>
-    <div class="chip" id="toast"><b>Click a tile</b> to walk · <b>click a seat</b> to sit · click the <b>jukebox</b> on the back wall</div>
-    <div id="dock">
-      <div class="grp chip"><button class="ib" id="waveBtn">Wave</button><button class="ib" id="danceBtn" aria-pressed="false">Dance</button></div>
-      <form class="chip" id="chatForm" autocomplete="off"><div class="chip" id="say"><p id="sayMsg" role="status"></p><div id="sayList" role="listbox" aria-label="Things you can say"></div><div id="sayTopics"></div></div><input id="chat" maxlength="80" placeholder="Type to find something to say…" aria-label="Find something to say" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sayList"><button class="ib" id="sendBtn" type="submit">Send</button></form>
-      <div class="grp chip"><button class="ib" id="buildBtn" aria-pressed="false">Build</button><button class="ib" id="lookBtn" aria-pressed="false">Wardrobe</button></div>
-    </div>
-  </main>
-<style>
-#panel{width:320px;flex:none;background:var(--ink);border-left:2px solid #0b0920;box-shadow:inset 1px 0 0 var(--line);padding:16px;overflow-y:auto;display:none;flex-direction:column;gap:14px}
-#panel.open{display:flex}
-#panel h2{font:700 20px/1.1 var(--display);letter-spacing:.06em;margin:0;color:var(--sun)}
-#panel h3{font:700 13px/1 var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:6px 0 0}
-#panel p{margin:0;color:var(--muted);font-size:13px}
-.phead{display:flex;justify-content:space-between;align-items:center}
-.cat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.cat button{background:var(--ink-2);border:2px solid #0b0920;border-radius:10px;padding:6px 2px 5px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;height:92px;font:500 12px var(--body);box-shadow:inset 0 0 0 1px var(--line)}
-.cat button:hover{background:#2e2958}
-.cat button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--sun)}
-.cat canvas{image-rendering:pixelated}
-.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.sw{width:28px;height:28px;border-radius:7px;border:2px solid #0b0920;padding:0}
-.sw[aria-pressed="true"]{outline:2px solid var(--sun);outline-offset:1px}
-#selBox{background:var(--ink-2);border-radius:10px;padding:10px;display:none;flex-direction:column;gap:8px;box-shadow:inset 0 0 0 1px var(--line)}
-#selBox.on{display:flex}
-#selName{font:700 15px var(--display)}
-#prevWrap{display:flex;gap:14px;align-items:center}
-#prev{image-rendering:pixelated;width:120px;height:180px;background:var(--ink-2);border-radius:10px;box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}
-.nameSel{font:inherit;color:inherit;background:#0f0d24;border:2px solid #0b0920;border-radius:8px;padding:0 8px;height:34px;width:100%;box-shadow:inset 0 0 0 1px var(--line)}
-@media (max-width:760px){
-  #app{flex-direction:column}
-  #panel{width:auto;height:44%;border-left:0;border-top:2px solid #0b0920}
-  #tod{width:70px}
-  #brand span{display:none}
-}
-</style>
-  <aside id="panel" aria-label="Tools">
-    <section id="buildPane">
-      <div class="phead"><h2>Build mode</h2><button class="ib" id="closeBuild">Done</button></div>
-      <p>Pick an item, then click a tile to place it. <b>R</b> rotates. Click furniture in the room to move or remove it.</p>
-      <div id="selBox"><span id="selName"></span><div class="row"><button class="ib" id="rotBtn">Rotate</button><button class="ib" id="moveBtn">Move</button><button class="ib" id="delBtn">Remove</button></div></div>
-      <h3>Catalogue</h3>
-      <div class="cat" id="cat"></div>
-      <h3>Floor</h3><div class="row" id="floors"></div>
-      <h3>Walls</h3><div class="row" id="walls"></div>
-      <div class="row" style="margin-top:8px"><button class="ib" id="resetBtn">Reset room</button></div>
-    </section>
-    <section id="lookPane">
-      <div class="phead"><h2>Wardrobe</h2><button class="ib" id="closeLook">Done</button></div>
-      <div id="prevWrap"><canvas id="prev" width="40" height="60" title="Click to turn around"></canvas>
-        <div style="flex:1;display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;color:var(--muted)">Name</span><select id="nameA" class="nameSel" aria-label="First part of your name"></select><select id="nameB" class="nameSel" aria-label="Second part of your name"></select><button class="ib" id="randBtn">Randomise</button></div></div>
-      <h3>Skin</h3><div class="row" id="swSkin"></div>
-      <h3>Hair style</h3><div class="row" id="swStyle"></div>
-      <h3>Hair colour</h3><div class="row" id="swHair"></div>
-      <h3>Top</h3><div class="row" id="swShirt"></div>
-      <h3>Trousers</h3><div class="row" id="swPants"></div>
-    </section>
-  </aside>
-</div>
-<script>
-(()=>{'use strict';
-const TW=16,TH=8,W=11,H=10,WALL=76,DOOR={x:0,y:5};
-const $=id=>document.getElementById(id);
-const cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage'),bubblesEl=$('bubbles'),tagEl=$('tag');
-const bg=document.createElement('canvas'),bgx=bg.getContext('2d');
-const lc=document.createElement('canvas'),lg=lc.getContext('2d');
-let S=2,cw=0,ch=0,OX=0,OY=0,now=0,beat=0;
-
-/* ---------- colour + pixel primitives ---------- */
-const hex=c=>{const n=parseInt(c.slice(1),16);return[n>>16&255,n>>8&255,n&255]};
-const rgb=a=>'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
-const mix=(a,b,t)=>{const A=hex(a),B=hex(b);return rgb([0,1,2].map(i=>A[i]+(B[i]-A[i])*t))};
-const shade=(c,t)=>t>=0?mix(c,'#ffffff',t):mix(c,'#0d0a24',-t);
-const rgba=(c,a)=>{const A=hex(c);return`rgba(${A[0]},${A[1]},${A[2]},${a})`};
-function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const pick1=a=>a[Math.floor(Math.random()*a.length)];
-// crisp convex polygon fill by scanline, so every edge is hard pixels
-function poly(g,pts,col){
-  g.fillStyle=col;let y0=1e9,y1=-1e9;
-  for(const p of pts){if(p[1]<y0)y0=p[1];if(p[1]>y1)y1=p[1]}
-  y0=Math.floor(y0);y1=Math.ceil(y1);
-  for(let y=y0;y<y1;y++){const yc=y+.5;let a=1e9,b=-1e9;
-    for(let i=0;i<pts.length;i++){const p=pts[i],q=pts[(i+1)%pts.length];
-      if((p[1]<=yc&&q[1]>yc)||(q[1]<=yc&&p[1]>yc)){const x=p[0]+(yc-p[1])/(q[1]-p[1])*(q[0]-p[0]);if(x<a)a=x;if(x>b)b=x}}
-    if(b>a){const xa=Math.round(a),xb=Math.round(b);if(xb>xa)g.fillRect(xa,y,xb-xa,1)}}
-}
-function line(g,x0,y0,x1,y1,col){g.fillStyle=col;x0=Math.round(x0);y0=Math.round(y0);x1=Math.round(x1);y1=Math.round(y1);
-  const dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let e=dx+dy;
-  for(;;){g.fillRect(x0,y0,1,1);if(x0===x1&&y0===y1)break;const e2=2*e;if(e2>=dy){e+=dy;x0+=sx}if(e2<=dx){e+=dx;y0+=sy}}}
-function ell(g,cx,cy,rx,ry,col){g.fillStyle=col;for(let y=-ry;y<=ry;y++){const w=Math.round(rx*Math.sqrt(Math.max(0,1-(y*y)/(ry*ry+.01))));if(w>0)g.fillRect(Math.round(cx-w),Math.round(cy+y),w*2,1)}}
-const iso=(x,y)=>[OX+(x-y)*TW,OY+(x+y)*TH];
-// an isometric box: top + the two faces that point at the camera
-function box(g,o,b,col){
-  const p=(x,y,z)=>[o[0]+(x-y)*TW,o[1]+(x+y)*TH-z];
-  const c=typeof col==='string'?{t:shade(col,.16),l:col,r:shade(col,-.22)}:col;
-  poly(g,[p(b.x0,b.y1,b.z1),p(b.x1,b.y1,b.z1),p(b.x1,b.y1,b.z0),p(b.x0,b.y1,b.z0)],c.l);
-  poly(g,[p(b.x1,b.y0,b.z1),p(b.x1,b.y1,b.z1),p(b.x1,b.y1,b.z0),p(b.x1,b.y0,b.z0)],c.r);
-  poly(g,[p(b.x0,b.y0,b.z1),p(b.x1,b.y0,b.z1),p(b.x1,b.y1,b.z1),p(b.x0,b.y1,b.z1)],c.t);
-}
-// 1px dark outline around the combined silhouette of one or more layers of the same sprite.
-// Layers of one object share a single outline, so there are no lines where its parts meet. Returns a hit mask per layer.
-function outlineGroup(cs){
-  const w=cs[0].width,h=cs[0].height,gs=cs.map(c=>c.getContext('2d')),ims=gs.map(g=>g.getImageData(0,0,w,h));
-  const as=ims.map(im=>{const a=new Uint8Array(w*h);for(let i=0;i<w*h;i++)a[i]=im.data[i*4+3]>40?1:0;return a});
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(as.some(a=>a[i]===1))continue;
-    for(let l=cs.length-1;l>=0;l--){const a=as[l];
-      if((x>0&&a[i-1]===1)||(x<w-1&&a[i+1]===1)||(y>0&&a[i-w]===1)||(y<h-1&&a[i+w]===1)){const d=ims[l].data;d[i*4]=27;d[i*4+1]=22;d[i*4+2]=50;d[i*4+3]=235;a[i]=2;break}}}
-  gs.forEach((g,l)=>g.putImageData(ims[l],0,0));return as;
-}
-const outline=c=>outlineGroup([c])[0];
-
-/* ---------- palette ---------- */
-const C={wood:'#b9733f',woodD:'#8a5230',cream:'#f1e3c8',teal:'#2fa59a',coral:'#ee6a5b',mustard:'#e8b23a',navy:'#2f376b',plum:'#74447f',leaf:'#3f9a5a',leafL:'#6cc873',pot:'#d0683f',metal:'#8d96b3',dark:'#2a2740'};
-const FLOORS=[{n:'Oak',a:'#d09a5e',b:'#c78f54',line:'#a8713d',seam:'#b47d47'},{n:'Checker',a:'#efe4cc',b:'#3f4470',line:'#2c2f52'},{n:'Mint',a:'#bfe6d3',b:'#b0dbc6',line:'#8fc2ab'},{n:'Slate',a:'#5d6588',b:'#555c7e',line:'#434a69'}];
-const WALLS=[{n:'Teal',c:'#3f8f96',dado:'#f1e3c8',trim:'#fff6e4'},{n:'Plum',c:'#8a5a8c',dado:'#f3dfd0',trim:'#fff3e6'},{n:'Ink',c:'#3b4577',dado:'#c9cfe8',trim:'#eef0fb'},{n:'Blush',c:'#eeae9f',dado:'#fbf0e0',trim:'#ffffff'}];
-const DANCE=['#ff5fa2','#ffc94d','#4fd1b8','#7b6cf6','#5ec8ff'];
-
-/* ---------- furniture catalogue: every item is built from boxes, then cached as a sprite ---------- */
-const DEF={
- chair:{name:'Chair',w:1,d:1,seats:[[0,0]],seatZ:12,build(B){for(const[x,y]of[[.18,.18],[.7,.18],[.18,.7],[.7,.7]])B(x,y,0,x+.12,y+.12,9,C.woodD);B(.14,.14,9,.86,.86,12,C.teal);B(.14,.14,12,.27,.86,27,C.wood,'back')}},
- stool:{name:'Stool',w:1,d:1,seats:[[0,0]],seatZ:15,build(B){B(.3,.3,0,.7,.7,2,C.dark);B(.44,.44,2,.56,.56,12,C.metal);B(.24,.24,12,.76,.76,15,C.coral)}},
- armchair:{name:'Armchair',w:1,d:1,seats:[[0,0]],seatZ:11,build(B){const m=C.mustard;B(.08,.08,0,.92,.92,8,shade(m,-.15));B(.3,.24,8,.92,.76,11,shade(m,.12));B(.08,.08,8,.3,.92,25,m,'back');B(.3,.08,8,.92,.24,16,m,'armA');B(.3,.76,8,.92,.92,16,m,'armB')}},
- sofa:{name:'Sofa',w:1,d:2,seats:[[0,0],[0,1]],seatZ:11,build(B){const m=C.coral;B(.08,.08,0,.92,1.92,8,shade(m,-.18));B(.3,.24,8,.92,.98,11,shade(m,.1));B(.3,1.02,8,.92,1.76,11,shade(m,.1));B(.08,.08,8,.3,1.92,25,m,'back');B(.3,.08,8,.92,.24,16,m,'armA');B(.3,1.76,8,.92,1.92,16,m,'armB')}},
- table:{name:'Café table',w:1,d:1,build(B){B(.3,.3,0,.7,.7,2,C.dark);B(.43,.43,2,.57,.57,14,C.metal);B(.08,.08,14,.92,.92,17,C.cream);B(.38,.4,17,.5,.52,22,C.coral);B(.56,.56,17,.66,.66,19,C.teal)}},
- coffee:{name:'Coffee table',w:1,d:2,build(B){for(const[x,y]of[[.2,.2],[.7,.2],[.2,1.7],[.7,1.7]])B(x,y,0,x+.1,y+.1,7,C.woodD);B(.14,.14,7,.86,1.86,10,C.wood);B(.3,.4,10,.66,.9,11,C.teal);B(.42,1.3,10,.56,1.44,14,C.cream)}},
- plant:{name:'Monstera',w:1,d:1,build(B,Cu){B(.3,.3,0,.7,.7,10,C.pot);Cu(.2,.2,10,.8,.8,36,(g,x,y)=>{y-=10;ell(g,x,y-9,2,9,C.leaf);ell(g,x-6,y-11,5,4,C.leaf);ell(g,x+6,y-10,5,4,shade(C.leaf,-.12));ell(g,x,y-17,7,6,C.leaf);ell(g,x-4,y-22,4,4,C.leafL);ell(g,x+5,y-20,4,3,C.leafL);ell(g,x-7,y-12,2,1,C.leafL);ell(g,x+1,y-16,3,2,C.leafL)})}},
- lamp:{name:'Floor lamp',w:1,d:1,stateful:1,toggle:f=>{f.state^=1;blip(f.state?880:440)},light:f=>f.state?{z:34,r:76,col:'#ffd98a',i:1}:null,build(B,Cu,on){B(.36,.36,0,.64,.64,2,C.dark);B(.47,.47,2,.53,.53,32,C.metal);Cu(.3,.3,32,.7,.7,46,(g,x,y)=>{y-=30;const c=on?'#ffe9a6':'#b9ad94';poly(g,[[x-4,y-14],[x+4,y-14],[x+8,y],[x-8,y]],c);poly(g,[[x-4,y-14],[x,y-14],[x,y],[x-8,y]],shade(c,on?.25:.12));g.fillStyle=on?'#fffbe0':'#8f856f';g.fillRect(x-7,y-1,14,1)})}},
- shelf:{name:'Bookshelf',w:1,d:1,build(B){const w=C.woodD;B(.06,.08,0,.12,.92,40,w);B(.12,.08,0,.5,.14,40,C.wood);B(.12,.86,0,.5,.92,40,C.wood);for(const z of[0,13,26,38])B(.12,.14,z,.5,.86,z+2,C.wood);const r=rng(7),cols=[C.coral,C.teal,C.mustard,C.plum,C.navy,C.cream];for(const z of[2,15,28]){let y=.16;while(y<.78){const t=.07+r()*.07,h=6+Math.floor(r()*4);if(r()>.18)B(.2,y,z,.44,Math.min(.84,y+t),z+h,cols[Math.floor(r()*6)]);y+=t+.01}}}},
- counter:{name:'Bar counter',w:1,d:1,build(B){B(.1,0,0,.72,1,15,C.navy);B(.72,.06,3,.76,.94,12,shade(C.navy,.18));B(.04,0,15,.86,1,18,C.wood)}},
- arcade:{name:'Arcade',w:1,d:1,frames:2,fps:2,light:()=>({z:24,r:38,col:'#5ef2ff',i:.55}),build(B,Cu,s,fr){B(.14,.14,0,.78,.86,34,C.plum);B(.78,.24,18,.82,.76,31,fr?'#5ef2ff':'#9bffd9');B(.78,.2,11,.96,.8,14,C.dark);B(.84,.34,14,.9,.4,17,C.coral);B(.14,.14,34,.78,.86,39,C.mustard)}},
- jukebox:{name:'Jukebox',w:1,d:1,frames:3,fps:4,toggle:()=>setMusic(!room.music),light:()=>room.music?{z:18,r:64,col:'#ff5fa2',i:.9}:null,build(B,Cu,on,fr){const m='#d9503f';B(.18,.14,0,.8,.86,26,m);B(.24,.2,26,.74,.8,31,m);B(.32,.28,31,.66,.72,34,C.mustard);const p=on?['#ffc94d','#ff5fa2','#5ec8ff'][fr]:'#2a2740';B(.8,.24,12,.84,.76,24,p);B(.8,.24,4,.84,.76,10,on?'#fff3c4':'#57507f')}},
- tank:{name:'Fish tank',w:1,d:1,frames:2,fps:1.4,light:()=>({z:18,r:40,col:'#7fe4ff',i:.5}),build(B,Cu,s,fr){B(.1,.1,0,.9,.9,10,C.navy);B(.12,.12,10,.88,.88,26,{t:'#c6f1fb',l:'#58c3e6',r:'#3aa3cf'});Cu(.88,.12,10,.9,.88,26,(g,x,y)=>{g.fillStyle='#ffb347';g.fillRect(x-9+fr*2,y-8,3,2);g.fillRect(x-10+fr*2+(fr?4:0),y-8,1,2);g.fillStyle='#ff7a6b';g.fillRect(x+5-fr,y-13,3,2);g.fillStyle='#e9fbff';g.fillRect(x-3,y-16+fr,1,1);g.fillRect(x+9,y-6-fr,1,1);g.fillStyle='#3f9a5a';g.fillRect(x-12,y-4,1,4);g.fillRect(x+11,y-5,1,4)});B(.1,.1,26,.9,.9,28,C.dark)}},
- rug:{name:'Rug',w:3,d:2,flat:1,drawFlat(g,o,fw,fd){const q=(i,c)=>poly(g,[P(o,i,i),P(o,fw-i,i),P(o,fw-i,fd-i),P(o,i,fd-i)],c);q(.08,'#f1e3c8');q(.2,'#35508f');q(.38,'#ee6a5b');q(.46,'#35508f')}},
- dance:{name:'Dance tile',w:1,d:1,flat:1,light:f=>room.music?{z:0,r:24,col:danceCol(f),i:.5,glowOnly:1}:null,drawFlat(g,o,fw,fd,f){const q=(i,c)=>poly(g,[P(o,i,i),P(o,1-i,i),P(o,1-i,1-i),P(o,i,1-i)],c);const c=f?danceCol(f):DANCE[0];q(0,'#1b1730');q(.07,room.music||!f?c:mix(c,'#2a2740',.62));q(.3,room.music||!f?shade(c,.3):mix(c,'#2a2740',.5))}},
-};
-const P=(o,x,y)=>[o[0]+(x-y)*TW,o[1]+(x+y)*TH];
-function danceCol(f){const k=room.music?Math.floor(beat):0;const c=DANCE[(f.x*3+f.y*5+k)%5];return room.music?shade(c,(1-(beat%1))*.3):c}
-for(const k in DEF)DEF[k].id=k;
-const rotPt=(x,y,r,w,d)=>r===0?[x,y]:r===1?[d-y,x]:r===2?[w-x,d-y]:[y,w-x];
-const fp=(def,r)=>r%2?[def.d,def.w]:[def.w,def.d];
-function cells(def,x,y,r,list){const src=list||(()=>{const a=[];for(let i=0;i<def.w;i++)for(let j=0;j<def.d;j++)a.push([i,j]);return a})();
-  return src.map(([i,j])=>{const p=rotPt(i+.5,j+.5,r,def.w,def.d);return{x:x+Math.floor(p[0]),y:y+Math.floor(p[1])}})}
-const HM=62,sprCache=new Map();
-const isFront=(tag,r)=>(tag==='back'&&r>=2)||(tag==='armA'&&(r===1||r===2))||(tag==='armB'&&(r===0||r===3));
-function makeSprites(def,r,state,frame){
-  const raw=[];
-  def.build((x0,y0,z0,x1,y1,z1,col,tag)=>raw.push({x0,y0,z0,x1,y1,z1,col,tag}),(x0,y0,z0,x1,y1,z1,fn)=>raw.push({x0,y0,z0,x1,y1,z1,fn,fixed:1}),state,frame);
-  const[fw,fd]=fp(def,r),E=1e-6,behind=(a,b)=>a.x1<=b.x0+E||a.y1<=b.y0+E||a.z1<=b.z0+E,o=[fd*TW+1,HM+1];
-  const layers=[0,1].map(layer=>{
-    const rest=raw.filter(p=>def.seats?isFront(p.tag,r)===(layer===1):layer===0).map(p=>{if(p.fixed)return p;const a=rotPt(p.x0,p.y0,r,def.w,def.d),b=rotPt(p.x1,p.y1,r,def.w,def.d);
-      return{...p,x0:Math.min(a[0],b[0]),x1:Math.max(a[0],b[0]),y0:Math.min(a[1],b[1]),y1:Math.max(a[1],b[1])}});
-    if(!rest.length)return null;
-    const c=document.createElement('canvas');c.width=(fw+fd)*TW+2;c.height=HM+(fw+fd)*TH+3;const g=c.getContext('2d',{willReadFrequently:true});
-    while(rest.length){let k=rest.findIndex(p=>!rest.some(q=>q!==p&&behind(q,p)&&!behind(p,q)));if(k<0)k=0;const p=rest.splice(k,1)[0];if(p.fn)p.fn(g,o[0],o[1]+TH);else box(g,o,p,p.col)}
-    return{c,ox:o[0],oy:o[1],fw,fd,w:c.width,h:c.height}});
-  const live=layers.filter(Boolean),masks=outlineGroup(live.map(l=>l.c));live.forEach((l,i)=>l.mask=masks[i]);
-  return layers;
-}
-function sprite(def,r,state,frame,layer){const k=def.id+'|'+r+'|'+state+'|'+frame+'|';if(!sprCache.has(k+layer)){const ls=makeSprites(def,r,state,frame);sprCache.set(k+0,ls[0]);sprCache.set(k+1,ls[1])}return sprCache.get(k+layer)}
-
-/* ---------- avatars: built from the same isometric boxes as the furniture, cached per pose ---------- */
-const avCache=new Map();
-function avatarParts(L,face,pose,fr){
-  const out=[],B=(x0,y0,z0,x1,y1,z1,col)=>out.push({x0,y0,z0,x1,y1,z1,col});
-  const skin=L.skin,hair=L.hair,shirt=L.shirt,pants=L.pants,shoe='#221f3a',st=L.style,ink='#221f3a';
-  let bob=0,lx=[0,0],ax=[0,0],up=[0,0],wig=0;
-  if(pose==='walk'){bob=fr%2;if(fr===0){lx=[.12,-.12];ax=[-.1,.1]}if(fr===2){lx=[-.12,.12];ax=[.1,-.1]}}
-  if(pose==='dance'){bob=fr%2;up=[fr<2?1:0,(fr===1||fr===2)?1:0]}
-  if(pose==='wave'){up=[0,1];wig=fr?.08:-.02}
-  const legs=[[.3,.48],[.52,.7]];let tb;
-  if(pose==='sit'){tb=4;for(const[a,b]of legs){B(.8,a,-11,.98,b,-9,shoe);B(.8,a,-9,.92,b,0,pants);B(.42,a,0,.92,b,4,pants)}}
-  else{tb=13+bob;legs.forEach(([a,b],i)=>{const d=lx[i],lift=d>0?1:0;B(.4+d,a,lift,.68+d,b,2+lift,shoe);B(.4+d,a,2+lift,.6+d,b,tb,pants)})}
-  B(.38,.28,tb,.62,.72,tb+12,shirt);
-  [[.16,.28],[.72,.84]].forEach(([a,b],i)=>{
-    if(up[i]){const w=i?wig:0;B(.42+w,a,tb+9,.58+w,b,tb+12,shirt);B(.42+w,a,tb+12,.58+w,b,tb+21,skin)}
-    else{const d=ax[i];B(.42+d,a,tb+1,.58+d,b,tb+7,skin);B(.42+d,a,tb+7,.58+d,b,tb+12,shirt)}});
-  const hb=tb+13,ht=hb+10;
-  B(.44,.44,tb+12,.56,.56,hb,shade(skin,-.16));B(.3,.3,hb,.7,.7,ht,skin);
-  const eh=(pose==='stand'&&fr===1)?1:2;
-  if(face<3){B(.7,.34,hb+5,.72,.44,hb+5+eh,ink);B(.7,.56,hb+5,.72,.66,hb+5+eh,ink);B(.7,.46,hb+2,.72,.54,hb+3,'#b5524a')}
-  else if(face===7)B(.62,.7,hb+5,.7,.72,hb+5+eh,ink);else if(face===3)B(.62,.28,hb+5,.7,.3,hb+5+eh,ink); // profile: one eye on the side facing the camera
-  if(st===2)B(.3,.44,ht,.7,.56,ht+5,hair);
-  else if(st===3){B(.26,.26,ht,.74,.74,ht+4,hair);B(.44,.44,ht+4,.56,.56,ht+7,'#f6efe2')}
-  else if(st===5){B(.24,.24,ht,.76,.76,ht+5,hair);B(.2,.26,hb+2,.3,.74,ht,hair);B(.3,.22,hb+4,.62,.3,ht,hair);B(.3,.7,hb+4,.62,.78,ht,hair)}
-  else{B(.28,.28,ht,.72,.72,ht+3,hair);B(.24,.28,hb+(st===1?-8:3),.3,.72,ht,hair);B(.3,.26,hb+6,.5,.3,ht,hair);B(.3,.7,hb+6,.5,.74,ht,hair);if(st===4)B(.26,.42,ht+3,.42,.58,ht+7,hair)}
-  return out}
-const AVW=40,AVH=72,AVX=20,AVY=52; // sprite size, and where the feet sit inside it
-// a box turned by any angle around the tile centre: top, plus whichever sides face the camera
-function rbox(g,o,b,th,col){
-  const cs=Math.cos(th),sn=Math.sin(th);
-  const sc=(x,y,z)=>{x-=.5;y-=.5;const X=.5+x*cs-y*sn,Y=.5+x*sn+y*cs;return[o[0]+(X-Y)*TW,o[1]+(X+Y)*TH-z]};
-  const c=[[b.x0,b.y0],[b.x1,b.y0],[b.x1,b.y1],[b.x0,b.y1]],n=[[0,-1],[1,0],[0,1],[-1,0]];
-  for(let i=0;i<4;i++){const nx=n[i][0]*cs-n[i][1]*sn,ny=n[i][0]*sn+n[i][1]*cs;if(nx+ny<.01)continue;
-    const p=c[i],q=c[(i+1)%4];poly(g,[sc(p[0],p[1],b.z1),sc(q[0],q[1],b.z1),sc(q[0],q[1],b.z0),sc(p[0],p[1],b.z0)],shade(col,-.22*Math.max(0,nx)/(Math.abs(nx)+Math.abs(ny))))}
-  poly(g,c.map(p=>sc(p[0],p[1],b.z1)),shade(col,.16));
-}
-function avatarSprite(L,face,pose,fr){
-  const k=[L.skin,L.hair,L.style,L.shirt,L.pants,face,pose,fr].join('|');let s=avCache.get(k);if(s)return s;
-  const th=face*Math.PI/4,dx=Math.cos(th)+Math.sin(th),dy=Math.cos(th)-Math.sin(th),E=1e-6,e=.01; // camera direction in the body's own frame
-  const behind=(a,b)=>(dx>e&&a.x1<=b.x0+E)||(dx<-e&&a.x0>=b.x1-E)||(dy>e&&a.y1<=b.y0+E)||(dy<-e&&a.y0>=b.y1-E)||a.z1<=b.z0+E;
-  const rest=avatarParts(L,face,pose,fr),c=document.createElement('canvas');c.width=AVW;c.height=AVH;const g=c.getContext('2d',{willReadFrequently:true}),o=[AVX,AVY-TH];
-  while(rest.length){let i=rest.findIndex(p=>!rest.some(q=>q!==p&&behind(q,p)&&!behind(p,q)));if(i<0)i=0;const p=rest.splice(i,1)[0];rbox(g,o,p,th,p.col)}
-  s={c,mask:outline(c),w:AVW,h:AVH};avCache.set(k,s);return s;
-}
-const vacSpr=[0,1].map(fr=>{const c=document.createElement('canvas');c.width=24;c.height=16;const g=c.getContext('2d');
-  ell(g,12,9,8,3,'#8d96b3');g.fillStyle='#8d96b3';g.fillRect(4,6,16,3);ell(g,12,6,8,3,'#ecebf5');ell(g,12,6,4,1,'#cfd3e6');g.fillStyle=fr?'#4fd1b8':'#ff7a6b';g.fillRect(11,4,2,1);
-  return{c,mask:outline(c),w:24,h:16}});
-
-/* ---------- room state ---------- */
-const room={floor:0,wall:0,furni:[],tod:18.2,todRun:true,music:false};
-let uid=1,solid=[],flatMap=[];
-const START=[['shelf',0,1,0],['shelf',0,2,0],['plant',0,0,0],['lamp',2,1,0],['sofa',2,2,0],['rug',3,2,0],['coffee',4,2,0],['armchair',6,2,2],['armchair',4,4,3],
- ['tank',2,0,1],['plant',4,0,0],['jukebox',5,0,1],['arcade',6,0,1],['counter',8,1,1],['counter',9,1,1],['counter',10,1,1],['stool',8,2,3],['stool',9,2,3],['stool',10,2,3],
- ['table',2,7,0],['chair',1,7,0],['chair',3,7,2],['chair',2,8,3],['lamp',0,9,0],['plant',10,9,0],['lamp',10,4,0],
- ['dance',6,5,0],['dance',7,5,0],['dance',8,5,0],['dance',6,6,0],['dance',7,6,0],['dance',8,6,0],['dance',6,7,0],['dance',7,7,0],['dance',8,7,0]];
-function rebuildMaps(){solid=[];flatMap=[];for(let y=0;y<H;y++){solid.push(new Array(W).fill(null));flatMap.push(new Array(W).fill(null))}
-  for(const f of room.furni){const d=DEF[f.type];for(const c of cells(d,f.x,f.y,f.rot))(d.flat?flatMap:solid)[c.y][c.x]=f}}
-function addFurni(type,x,y,rot,state){const f={id:uid++,type,x,y,rot:rot||0,state:state==null?1:state,occ:[]};room.furni.push(f);rebuildMaps();return f}
-function canPlace(def,x,y,r,ignore){
-  for(const c of cells(def,x,y,r)){if(c.x<0||c.y<0||c.x>=W||c.y>=H)return false;
-    const m=(def.flat?flatMap:solid)[c.y][c.x];if(m&&m!==ignore)return false;
-    if(!def.flat){if(c.x===DOOR.x&&c.y===DOOR.y)return false;
-      for(const e of ents){if(ignore&&e.sit&&e.sit.f===ignore)continue;if((e.x===c.x&&e.y===c.y)||(e.to&&e.to.x===c.x&&e.to.y===c.y))return false}}}
-  return true}
-const seatCells=f=>cells(DEF[f.type],f.x,f.y,f.rot,DEF[f.type].seats);
-const stateOf=f=>f.type==='jukebox'?+room.music:(DEF[f.type].stateful?f.state:0);
-
-/* ---------- entities ---------- */
-const ents=[];
-const LOOKS={skin:['#f6d7c0','#e8b48c','#c98d63','#8a5a3c','#5c3a28'],hair:['#2b2238','#3b2a1f','#b5522f','#f4d35e','#d94f8a','#3fb8d9','#e9e6f2'],shirt:['#3f7fe0','#ff7a6b','#4fd1b8','#ffc94d','#7b6cf6','#f6efe2','#2a2740','#e2559a'],pants:['#2a2740','#2f376b','#4a3b6b','#6b4a2f','#8d96b3','#1f5c57']};
-const STYLES=['Short','Long','Mohawk','Beanie','Bun','Curls'];
-function mkEnt(o){const e=Object.assign({kind:'av',x:0,y:0,to:null,prog:0,path:[],face:0,sit:null,action:null,actUntil:0,anim:Math.random()*5,think:2+Math.random()*4,goal:null,stepDur:.3},o);ents.push(e);return e}
-const me=mkEnt({name:'Guest',x:DOOR.x,y:DOOR.y,isMe:1,look:{skin:'#e8b48c',hair:'#3b2a1f',style:0,shirt:'#3f7fe0',pants:'#2a2740'}});
-mkEnt({name:'Mika',x:5,y:5,face:2,look:{skin:'#f6d7c0',hair:'#2b2238',style:1,shirt:'#ff7a6b',pants:'#2f376b'}});
-mkEnt({name:'Juno',x:7,y:8,face:4,look:{skin:'#8a5a3c',hair:'#f4d35e',style:5,shirt:'#4fd1b8',pants:'#4a3b6b'}});
-mkEnt({name:'Bram',x:9,y:0,face:2,role:'bar',look:{skin:'#e8b48c',hair:'#b5522f',style:0,shirt:'#f6efe2',pants:'#2a2740'}});
-mkEnt({name:'Sol',x:3,y:9,face:6,look:{skin:'#c98d63',hair:'#3fb8d9',style:2,shirt:'#ffc94d',pants:'#4a3b6b'}});
-mkEnt({name:'Odile',x:8,y:4,face:2,look:{skin:'#f6d7c0',hair:'#d94f8a',style:4,shirt:'#7b6cf6',pants:'#2a2740'}});
-const vac=mkEnt({kind:'vac',name:'Dusty',x:5,y:8,stepDur:.7,think:1});
-const DIRS=[[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[-1,-1],[1,-1]];
-const faceOf=(dx,dy)=>[[5,6,7],[4,0,0],[3,2,1]][dy+1][dx+1]; // 8 facings, 45° apart: 0 = +x, 2 = +y, 4 = -x, 6 = -y
-const inb=(x,y)=>x>=0&&y>=0&&x<W&&y<H;
-function findPath(sx,sy,tx,ty,seatGoal){
-  const prev=new Int16Array(W*H).fill(-1),seen=new Uint8Array(W*H),q=[sy*W+sx];seen[q[0]]=1;
-  const thru=(x,y)=>inb(x,y)&&!solid[y][x];
-  for(let h=0;h<q.length;h++){const c=q[h],cx=c%W,cy=(c/W)|0;if(h>0&&solid[cy][cx])continue;
-    for(const[dx,dy]of DIRS){const nx=cx+dx,ny=cy+dy;if(!inb(nx,ny))continue;if(solid[ny][nx]&&!(seatGoal&&nx===tx&&ny===ty))continue;
-      const n=ny*W+nx;if(seen[n])continue;if(dx&&dy&&(!thru(cx+dx,cy)||!thru(cx,cy+dy)))continue;seen[n]=1;prev[n]=c;q.push(n)}}
-  let goal=ty*W+tx;
-  if(!inb(tx,ty)||!seen[goal]){if(seatGoal)return null;let bd=1e9;for(const c of q){const d=Math.hypot(c%W-tx,((c/W)|0)-ty);if(d<bd){bd=d;goal=c}}}
-  const path=[];for(let c=goal;c!==q[0]&&c>=0;c=prev[c])path.unshift({x:c%W,y:(c/W)|0});return path}
-function standUp(e){if(e.sit){const f=e.sit.f;f.occ[e.sit.i]=null;e.sit=null}}
-function walkTo(e,tx,ty,goal){
-  const sx=e.to?e.to.x:e.x,sy=e.to?e.to.y:e.y,path=findPath(sx,sy,tx,ty,!!(goal&&goal.seat));
-  if(!path)return false;standUp(e);e.path=path;e.goal=goal||null;e.action=null;if(e.isMe)syncDance();return true}
-function sitOn(e,f){const sc=seatCells(f);let best=-1,bd=1e9;sc.forEach((c,i)=>{if(f.occ[i])return;const d=Math.hypot(c.x-e.x,c.y-e.y);if(d<bd){bd=d;best=i}});
-  if(best<0)return false;const c=sc[best];if(!walkTo(e,c.x,c.y,{seat:f,i:best}))return false;f.occ[best]=e;e.goal.reserved=1;return true}
-function stepEnt(e,dt){
-  e.anim+=dt;
-  if(e.to){e.prog+=dt/e.dur;if(e.prog>=1){e.x=e.to.x;e.y=e.to.y;e.to=null;e.prog=0}}
-  if(!e.to&&e.path.length){const n=e.path[0],last=e.path.length===1;
-    if(solid[n.y][n.x]&&!(last&&e.goal&&e.goal.seat&&solid[n.y][n.x]===e.goal.seat)){e.path=[];if(e.goal&&e.goal.seat)e.goal.seat.occ[e.goal.i]=null;e.goal=null}
-    else{e.path.shift();e.to=n;e.face=faceOf(n.x-e.x,n.y-e.y);e.dur=e.stepDur*((n.x!==e.x&&n.y!==e.y)?1.3:1)}}
-  if(!e.to&&!e.path.length&&e.goal){const gl=e.goal;e.goal=null;
-    if(gl.seat){if(room.furni.includes(gl.seat)){e.sit={f:gl.seat,i:gl.i};e.face=gl.seat.rot*2}}
-    if(gl.then)gl.then()}
-  if(e.action==='wave'&&now>e.actUntil)e.action=null;
-}
-const pos=e=>[e.x+(e.to?(e.to.x-e.x)*e.prog:0),e.y+(e.to?(e.to.y-e.y)*e.prog:0)];
-function entScreen(e){const[rx,ry]=pos(e);return iso(rx+.5,ry+.5)}
-
-/* ---------- phrases: the only things a player can say. Typed text is just a local search over this list ---------- */
-// 'id|text|extra search words'. Ids are permanent (a server would receive the id, never text), so don't reuse or rename them.
-const TOPICS={
- hello:['Hello',['hi|Hi!|hey hello hoi hallo yo hiya','hi_all|Hi everyone!|hey hello all guys people','hey|Hey there!|hi hello','morning|Good morning!|','evening|Good evening!|','welcome|Welcome!|','welcome_back|Welcome back!|','meet|Nice to meet you!|','see_again|Good to see you again!|','how_are|How are you?|sup whats up doing','how_day|How\'s your day going?|was','im_great|I\'m doing great!|good fine well','tired|I\'m a bit tired today.|sleepy exhausted','new_here|I\'m new here!|first time','you_new|Are you new here?|first time']],
- bye:['Goodbye',['bye|Bye!|cya goodbye doei later','see_you|See you later!|bye cya','night|Good night!|sleep','brb|Be right back!|brb wait','back|I\'m back!|returned','go|I have to go now.|gtg leaving bye','had_fun|That was fun, thanks!|','break|Time for a break.|pause rest tired','care|Take care!|bye']],
- reply:['Reply',['yes|Yes!|yeah yep yup ja ok sure','no|No.|','no_thanks|No, thanks.|','maybe|Maybe later.|perhaps','okay|Okay!|ok k alright fine','sure|Sure, why not?|yes','of_course|Of course!|yes definitely','dont_know|I don\'t know.|unsure clue','not_sure|I\'m not sure.|unsure know','me_too|Me too!|same also','agree|I agree!|true right exactly','good_idea|Good idea!|smart plan','not_now|Not right now.|busy','think_so|I think so.|','dont_think|I don\'t think so.|doubt','really|Really?|seriously','confused|I don\'t understand.|confused huh mean get','rephrase|Can you say that another way?|repeat huh what again']],
- kind:['Be kind',['thanks|Thank you!|bedankt','youre_welcome|You\'re welcome!|yw','no_problem|No problem!|worries','sorry|Sorry!|oops my bad','its_okay|That\'s okay!|ok fine','yes_please|Yes, please!|','well_done|Well done!|good job congrats','team_job|Great job, everyone!|team','you_can|You can do it!|believe','good_luck|Good luck!|','take_time|Take your time!|slow rush hurry','stop|Please stop that.|annoying quit dont','dislike|I don\'t like that.|stop mean rude','be_kind|Let\'s all be kind.|mean rude friendly','space|I\'d like some space, please.|go away','help_me|Can someone help me?|stuck need','can_help|Can I help?|you need','happy|I\'m happy!|glad yay','excited|I\'m so excited!|hyped']],
- fun:['Silly',['haha|Haha!|funny','so_funny|That\'s so funny!|haha hilarious','wow|Wow!|whoa','oops|Oops!|whoops mistake','yay|Yay!|woo hooray','cool|That\'s cool!|','surprise|What a surprise!|','three_fish|I\'m three fish in a coat.|joke silly','robot|Beep boop. I am a robot.|joke silly','sofa_did_it|The sofa started it.|couch blame joke silly','lamp_knows|That lamp knows something.|light joke silly','potato|I am a potato today.|joke silly','entrance|That was my most dramatic entrance.|joke silly']],
- dance:['Music',['want_dance|Want to dance?|dancing with me','dance_party|Let\'s start a dance party!|dancing','love_song|I love this song!|music tune track banger','not_my_song|This song isn\'t for me.|music nice','play_music|Can someone start the jukebox?|music song play put on','start_jukebox|I\'ll start the jukebox!|music song play','one_more|One more song!|another again music','moves|Great dance moves!|dancing your','cant_dance|I can\'t dance, but I\'ll try!|dancing','to_floor|To the dance floor!|go dancing','everybody|Everybody dance!|all everyone dancing','feet|My feet need a rest.|tired dancing break','copy|Copy my dance!|dancing moves','what_next|What should we play next?|music song']],
- room:['The room',['love_room|I love this room!|place lobby house','your_room|I love your room!|place house','who_built|Who built this?|made room','i_built|I built this myself!|made room','look|Look at this!|see check','plants|The plants look great!|monstera','cosy|It\'s so cosy in here.|comfy cozy warm room','comfy_sofa|This sofa is so comfy.|couch seat','rug|I love that rug!|carpet','light|The light looks lovely right now.|sunset sun','lamp|Can someone turn on a lamp?|light dark','dark|It\'s getting dark.|night','fish_hello|The fish say hello.|tank hi','look_fish|Look at the fish!|tank see','move|Should we move the furniture?|sofa chair change','put_here|Let\'s put it here!|place','more_plants|We need more plants.|','redecorate|Let\'s redecorate!|build decorate paint wall floor room','colours|I like the colours!|colors','try_build|Try build mode!|furniture place','seat_free|Is this seat free?|can sit here chair taken','have_seat|Have a seat!|sit chair down']],
- play:['Play',['want_play|Want to play something?|game with me','lets_play|Let\'s play!|game start','hide_seek|Let\'s play hide and seek!|game','hide|I\'ll hide!|','count|I\'ll count!|seek','found|Found you!|caught','arcade_free|Is the arcade free?|game machine','try_arcade|I want to try the arcade!|game machine play','my_turn|My turn!|me','your_turn|Your turn!|you','you_ready|Are you ready?|','im_ready|I\'m ready!|','wait|Wait for me!|slow','ready_go|Ready, set, go!|start race','again|Let\'s play again!|another game','good_game|Good game!|well played','i_won|I won!|win','you_won|You won!|win','close_one|That was close!|nearly almost','build_together|Let\'s build something together!|make','teams|Let\'s make teams!|','guess|Guess what I am!|game']],
- cafe:['Café',['lemonade|A lemonade, please!|drink order','cocoa|A hot chocolate, please!|cocoa drink order','tea|A cup of tea, please!|drink order','cake|A slice of cake, please!|food order eat','sandwich|A sandwich, please!|food order eat','cafe_open|Is the café open?|bar','recommend|What do you recommend?|menu order','looks_tasty|That looks tasty!|delicious yummy yum food','delicious|That was delicious!|tasty yummy yum food','thirsty|I\'m thirsty.|drink','hungry|I\'m hungry.|food eat','busy|It\'s busy in here today!|crowded','love_cafe|What a lovely café!|coffee bar','thanks_bram|Thank you, Bram!|','coming_up|Coming right up!|order serve','enjoy|Enjoy!|','get_you|What can I get you?|order serve','sold_out|Sorry, we\'re out of that.|sold']],
- style:['Style',['outfit|Cool outfit!|clothes look shirt top your','hair|Great hair!|hairstyle your','hat|I like your hat!|beanie','my_look|What do you think of my new look?|outfit clothes','new_look|Time for a new look!|outfit clothes wardrobe','name|Great name!|your','match|We match!|same outfit twins','that_colour|That colour is great!|color']],
- dusty:['Dusty',['dusty_hi|Hello, Dusty!|hi hey robot vacuum','dusty_go|Go, Dusty, go!|robot vacuum','dusty_job|Dusty is doing a great job.|robot vacuum clean good','dusty_spot|Dusty missed a spot!|robot vacuum clean dirt']]};
-// Searches touching these never get a suggestion, not even a harmless-looking near miss that could work as a wink.
-const OFF_TOPIC=new Set('old age aged year years birthday born school class grade teacher where live address street city town country phone number call text snap snapchat discord insta instagram whatsapp tiktok telegram email mail skype link url alone lonely parent parents mom mum mommy mummy dad daddy mother father home secret secrets private dm pic pics picture pictures photo photos selfie camera cam webcam video kiss sexy sex body naked nude boy boys girl girls boyfriend girlfriend gf bf date dating irl single bed marry money buy pay'.split(' '));
-const OFF_PAIRS=/\b(meet up|meet me|meet irl|come over|real life|real name|turn around|take off|(love|like|want|need|miss) (u|you))\b/;
-// Shorthand and near-synonyms, applied to searches and phrases alike. Anything negative becomes 'not', so "i hate this" never finds "I love this".
-const ALIAS={u:'you',ur:'your',nite:'night',r:'are',w:'with',wanna:'want to',gonna:'go',thx:'thank',thanks:'thank',ty:'thank',tysm:'thank',np:'not problem',gl:'nice luck',gj:'nice job',gg:'nice game',idk:'i not know',omg:'wow',lol:'haha',lmao:'haha',hihi:'haha',pls:'please',plz:'please',im:'i',ill:'i',id:'i',ive:'i',youre:'you are',were:'we',lets:'let',thats:'that',its:'it',hows:'how is',whats:'what is',couch:'sofa',music:'song',colors:'colour',color:'colour',
- no:'not',nope:'not',nah:'not',nee:'not',never:'not',dont:'not',doesnt:'not',didnt:'not',cant:'not can',cannot:'not can',wont:'not',isnt:'not',arent:'not',hate:'not nice',bad:'not nice',boring:'not nice',ugly:'not nice',awful:'not nice',terrible:'not nice'};
-for(const w of 'love like liked cool awesome great amazing sick fire lit dope best pretty beautiful lovely good epic neat sweet wonderful'.split(' '))ALIAS[w]='nice';
-const FILLER=new Set('i a an the is am are to it this that you your my me we do does so of in on at and be for with can have here there really very let want just some hot'.split(' '));
-const wordW=w=>FILLER.has(w)?.15:w==='nice'?.6:1;
-const plain=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
-const words=s=>plain(s).split(' ').filter(Boolean).flatMap(w=>(Object.hasOwn(ALIAS,w)?ALIAS[w]:w).split(' ')).map(w=>w.length>3&&!FILLER.has(w)?w.replace(/([^s])s$/,'$1'):w);
-const PHRASES=new Map();
-for(const topic in TOPICS)for(const row of TOPICS[topic][1]){const[id,text,more]=row.split('|');PHRASES.set(id,{id,topic,text,key:plain(text),own:new Set(words(text)),more:new Set(words(more))})}
-const VOCAB=new Set([...PHRASES.values()].flatMap(p=>[...p.own,...p.more]));
-const unstretch=w=>{if(!/(.)\1\1/.test(w))return w;const two=w.replace(/(.)\1{2,}/g,'$1$1'),one=w.replace(/(.)\1{2,}/g,'$1');return VOCAB.has(words(two)[0])||Object.hasOwn(ALIAS,two)?two:one}; // heyyyy -> hey, coool -> cool
-function oneTypo(a,b){if(a===b||Math.abs(a.length-b.length)>1)return a===b;let i=0;while(i<a.length&&a[i]===b[i])i++;
-  return a.slice(i+1)===b.slice(i+1)||a.slice(i)===b.slice(i+1)||a.slice(i+1)===b.slice(i)||(a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2))}
-function wordHit(w,set,typing){if(set.has(w))return 1;if(typing&&w.length>1)for(const v of set)if(v.startsWith(w))return .8;
-  if(w.length>4)for(const v of set)if(v.length>4&&oneTypo(w,v))return .7;return 0}
-// Best approved phrases for what was typed. Returns [] unless most of the meaning is covered: no match beats a misleading one.
-function suggest(text,max=5){
-  const raw=plain(text).replace(/\bleave me alone\b/,'space please').split(' ').filter(Boolean).map(unstretch),q=words(raw.join(' '));
-  if(/\d/.test(raw.join(''))||raw.some(w=>OFF_TOPIC.has(w))||OFF_PAIRS.test(raw.join(' ')))return[];
-  if(q.every(w=>FILLER.has(w))){const p=exactPhrase(text);return p?[p]:[]}
-  const typing=!/[\s.!?]$/.test(text),asks=/\?\s*$/.test(text)||/^(do|are|is|can|want|how|what|who|should)$/.test(q[0]),neg=q.includes('not'),out=[];
-  for(const p of PHRASES.values()){
-    if(neg&&!p.own.has('not')&&!p.more.has('not'))continue;
-    let got=0,total=0;const used=new Set();
-    q.forEach((w,i)=>{const last=typing&&i===q.length-1,h=Math.max(wordHit(w,p.own,last),wordHit(w,p.more,last)*.85);
-      total+=!h&&last&&w.length<3?.15:wordW(w);got+=h*wordW(w);if(h)for(const v of p.own)if(v===w||(last&&v.startsWith(w)))used.add(v)});
-    const cover=got/total;if(cover<.6)continue;
-    let own=0,hit=0;for(const v of p.own){own+=wordW(v);if(used.has(v))hit+=wordW(v)}
-    out.push([cover+.4*hit/own+(asks===p.text.endsWith('?')?.1:0)+(p.key===raw.join(' ')?1:0),p])}
-  return out.sort((a,b)=>b[0]-a[0]).slice(0,max).map(o=>o[1])}
-const exactPhrase=text=>{const k=plain(text);return k?[...PHRASES.values()].find(p=>p.key===k):null};
-// Names are two picked words, for the same reason.
-const NAME_A=['Brave','Breezy','Clever','Cosmic','Curious','Dizzy','Gentle','Jolly','Lucky','Mellow','Merry','Mighty','Nimble','Quiet','Sleepy','Snowy','Sparkly','Speedy','Sunny','Wandering'];
-const NAME_B=['Axolotl','Badger','Bumblebee','Capybara','Fox','Gecko','Hedgehog','Heron','Koala','Llama','Moose','Otter','Owl','Panda','Penguin','Puffin','Rabbit','Raccoon','Turtle','Walrus'];
-const validName=n=>{const[a,b,c]=String(n).split(' ');return c===undefined&&NAME_A.includes(a)&&NAME_B.includes(b)};
-
-/* ---------- bots ---------- */
-const LINES={gen:["anyone tried build mode yet? you can redo the whole lobby","the light in here at sunset is unreal","who keeps moving the sofa","someone start the jukebox!","Dusty has cleaned this tile nine times today","brb, checking on the fish","is the arcade free?","this lamp is doing a lot of work tonight","new floor when?"],
- music:["THIS SONG","dance floor, now","ok this one slaps","turn it up!"],bar:["One sparkling lemonade, coming up.","Stools are free if you want one.","We close when the sun comes up.","Mind the robot."],
- react:["haha","true","100%","say more","lol"],ask:["no idea, ask Bram","I think so?","only on weekends","depends who's asking"],greet:["hey {n}!","hi {n}, welcome in","oh hey {n}"],bye:["see you, {n}!","bye {n}!","come back soon"]};
-function botThink(e){
-  if(e.kind==='vac'){const o=DIRS.slice(0,4).filter(([dx,dy])=>inb(e.x+dx,e.y+dy)&&!solid[e.y+dy][e.x+dx]);if(o.length){const d=(e.ld&&Math.random()<.7&&o.some(p=>p===e.ld))?e.ld:pick1(o);e.ld=d;e.path=[{x:e.x+d[0],y:e.y+d[1]}]}e.think=.75+Math.random()*.6;return}
-  if(e.role==='bar'){if(Math.random()<.35)say(e,pick1(LINES.bar));e.think=9+Math.random()*10;return}
-  const r=Math.random(),tiles=room.furni.filter(f=>f.type==='dance');
-  if(room.music&&tiles.length&&r<.5){const t=pick1(tiles);walkTo(e,t.x,t.y,{then:()=>{e.action='dance'}});if(Math.random()<.3)say(e,pick1(LINES.music));e.think=9+Math.random()*8}
-  else if(r<.6){walkTo(e,Math.floor(Math.random()*W),Math.floor(Math.random()*H));e.think=4+Math.random()*5}
-  else if(r<.8){const seats=room.furni.filter(f=>DEF[f.type].seats&&seatCells(f).some((c,i)=>!f.occ[i]));if(seats.length&&sitOn(e,pick1(seats)))e.think=10+Math.random()*10;else e.think=2}
-  else{say(e,pick1(LINES.gen));e.think=5+Math.random()*6}
-}
-function nearestBot(){let b=null,bd=1e9;for(const e of ents){if(e.isMe||e.kind!=='av')continue;const d=Math.hypot(e.x-me.x,e.y-me.y);if(d<bd){bd=d;b=e}}return b}
-function wave(e){if(e.sit)return;e.action='wave';e.actUntil=now+1.6;e.anim=0}
-
-/* ---------- chat bubbles ---------- */
-const bubbles=[];
-function say(e,text){
-  const[sx,sy]=entScreen(e),el=document.createElement('div');el.className='bubble'+(e.isMe?' me':'');
-  const b=document.createElement('b');b.textContent=e.name;b.style.color=mix(e.look?e.look.shirt:'#8d96b3','#1b1730',.35);el.append(b,document.createTextNode(text));bubblesEl.append(el);
-  const nb={el,x:sx*S,y:(sy-(e.kind==='vac'?14:e.sit?40:46))*S,born:now};
-  for(const o of bubbles)if(Math.abs(o.x-nb.x)<150&&o.y>nb.y-60)o.y=Math.min(o.y,nb.y-28*(1+bubbles.filter(p=>p!==o&&p.born>o.born&&Math.abs(p.x-nb.x)<150).length));
-  bubbles.push(nb);if(e.isMe)blip(740,.05,.05);else blip(520,.04,.025)}
-function stepBubbles(dt){for(let i=bubbles.length-1;i>=0;i--){const b=bubbles[i];b.y-=dt*7;const age=now-b.born;
-  b.el.style.left=Math.max(60,Math.min(cw*S-60,b.x))+'px';b.el.style.top=Math.max(22,b.y)+'px';if(age>5.5)b.el.style.opacity=0;if(age>6.3){b.el.remove();bubbles.splice(i,1)}}}
-function playerSay(id){ // takes a phrase id, never text
-  const p=PHRASES.get(id);if(!p)return;
-  say(me,p.text);const b=nearestBot();if(!b)return;const reply=k=>say(b,pick1(LINES[k]).replace('{n}',me.name));
-  if(p.topic==='bye')setTimeout(()=>{reply('bye');wave(b)},700);
-  else if(p.text.endsWith('?'))setTimeout(()=>reply('ask'),900);
-  else if(p.topic==='hello')setTimeout(()=>{reply('greet');wave(b)},700);
-  else if(Math.random()<.5)setTimeout(()=>reply('react'),900)}
-
-/* ---------- sound: a tiny chiptune sequencer for the jukebox ---------- */
-let AC=null,master=null,muted=false,nextNote=0,stepN=0,musicT0=0,schedId=0,noiseBuf=null;const BPM=116;
-function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=muted?0:.5;master.connect(AC.destination);
-  noiseBuf=AC.createBuffer(1,2205,44100);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(err){AC=null}}
-  if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});return AC}
-function tone(f,t,dur,type,vol,f2){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
-  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.03)}
-function blip(f,d,v){if(muted||!AC)return;try{tone(f||660,AC.currentTime,d||.07,'square',v||.06)}catch(err){}}
-function playStep(s,t){const bar=(s>>4)&3,i=s&15,root=[57,53,48,55][bar],third=[3,4,4,4][bar],hz=m=>440*Math.pow(2,(m-69)/12);
-  if(i%4===0)tone(130,t,.14,'sine',.5,42);
-  if([0,3,6,8,11,14].includes(i))tone(hz(root-24),t,.2,'triangle',.22);
-  tone(hz(root+12+[0,third,7,12,7,third,12,7][i%8]),t,.1,'square',.035);
-  if(i%4===2){const n=AC.createBufferSource(),g=AC.createGain();n.buffer=noiseBuf;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+.04);n.connect(g);g.connect(master);n.start(t)}}
-function setMusic(on){room.music=on;clearInterval(schedId);
-  if(on){if(audio()){nextNote=AC.currentTime+.06;musicT0=nextNote;stepN=0;schedId=setInterval(()=>{try{while(nextNote<AC.currentTime+.15){playStep(stepN,nextNote);nextNote+=60/BPM/4;stepN=(stepN+1)%64}}catch(err){}},40)}
-    for(const e of ents)if(!e.isMe&&e.kind==='av'&&!e.role)e.think=Math.min(e.think,.4+Math.random()*2.5)}
-  else for(const e of ents)if(!e.isMe&&e.action==='dance')e.action=null}
-
-/* ---------- time of day ---------- */
-const SKY=[[0,'#0c1238','#1f2356'],[5,'#141a4a','#3b2a63'],[6.5,'#5b6bb5','#f6a77a'],[8,'#6fb7ee','#c9e8f7'],[16,'#58a9ea','#bfe3f6'],[18.5,'#5a5fae','#f59a6b'],[20,'#231d57','#7a3f73'],[21.5,'#0c1238','#1f2356'],[24,'#0c1238','#1f2356']];
-const DARK=[[0,1],[5,1],[7,.15],[8,0],[17,0],[19,.5],[21,1],[24,1]];
-function kf(stops,t,f){for(let i=0;i<stops.length-1;i++){const a=stops[i],b=stops[i+1];if(t>=a[0]&&t<=b[0])return f(a,b,(t-a[0])/(b[0]-a[0]||1))}return f(stops[0],stops[0],0)}
-const skyAt=t=>kf(SKY,t,(a,b,k)=>({top:mix(a[1],b[1],k),bot:mix(a[2],b[2],k)}));
-const darkAt=t=>kf(DARK,t,(a,b,k)=>a[1]+(b[1]-a[1])*k);
-
-/* ---------- static scene: walls + floor, repainted only on resize or restyle ---------- */
-const WP=(s,t,z)=>s==='L'?[OX-t*TW,OY+t*TH-z]:[OX+t*TW,OY+t*TH-z];
-const wq=(g,s,a,b,z0,z1,c)=>poly(g,[WP(s,a,z0),WP(s,b,z0),WP(s,b,z1),WP(s,a,z1)],c);
-const WIN=[{s:'R',a:1.4,b:3.4},{s:'R',a:7.8,b:9.8},{s:'L',a:7.4,b:9.2}],WZ0=38,WZ1=66;
-const GLYPH={L:['1000','1000','1000','1000','1111'],O:['0110','1001','1001','1001','0110'],F:['1111','1000','1110','1000','1000'],T:['111','010','010','010','010'],Y:['101','101','010','010','010']};
-function renderBg(){
-  bg.width=cw;bg.height=ch;const g=bgx,ws=WALLS[room.wall],R=ws.c,L=shade(R,-.12),fs=FLOORS[room.floor];
-  wq(g,'L',0,H,0,WALL,L);wq(g,'R',0,W,0,WALL,R);
-  for(let k=0;k<H*2;k++)wq(g,'L',k/2+.125,k/2+.375,24,WALL-3,shade(L,-.07));
-  for(let k=0;k<W*2;k++)wq(g,'R',k/2+.125,k/2+.375,24,WALL-3,shade(R,-.07));
-  wq(g,'L',0,H,0,22,shade(ws.dado,-.12));wq(g,'R',0,W,0,22,ws.dado);
-  for(let k=0;k<H;k++)wq(g,'L',k+.47,k+.53,4,22,shade(ws.dado,-.22));for(let k=0;k<W;k++)wq(g,'R',k+.47,k+.53,4,22,shade(ws.dado,-.1));
-  wq(g,'L',0,H,22,24,shade(ws.trim,-.12));wq(g,'R',0,W,22,24,ws.trim);
-  wq(g,'L',0,H,0,4,shade(ws.dado,-.4));wq(g,'R',0,W,0,4,shade(ws.dado,-.3));
-  wq(g,'L',0,H,WALL-3,WALL,shade(ws.trim,-.12));wq(g,'R',0,W,WALL-3,WALL,ws.trim);
-  const a=WP('L',0,WALL),b=WP('L',H,WALL),c=WP('R',W,WALL),top=shade(R,.3);
-  poly(g,[a,b,[b[0]-4,b[1]-2],[a[0]-4,a[1]-2]],top);poly(g,[a,c,[c[0]+4,c[1]-2],[a[0]+4,a[1]-2]],top);poly(g,[a,[a[0]-4,a[1]-2],[a[0],a[1]-4],[a[0]+4,a[1]-2]],top);
-  const b0=WP('L',H,0),c0=WP('R',W,0);poly(g,[b0,b,[b[0]-4,b[1]-2],[b0[0]-4,b0[1]-2]],shade(L,-.3));poly(g,[c0,c,[c[0]+4,c[1]-2],[c0[0]+4,c0[1]-2]],shade(R,-.35));
-  // door
-  wq(g,'L',4.92,6.08,0,57,shade(ws.trim,-.1));wq(g,'L',5.05,5.95,0,53,'#15122b');wq(g,'L',5.05,5.95,0,3,'#3a3566');
-  // window frames
-  for(const w of WIN){const t=w.s==='L'?shade(ws.trim,-.12):ws.trim;wq(g,w.s,w.a-.1,w.b+.1,WZ0-3,WZ1+3,t);wq(g,w.s,w.a-.18,w.b+.18,WZ0-5,WZ0-3,shade(t,-.2))}
-  // neon sign
-  wq(g,'R',4.55,7.25,45,63,'#1d1938');wq(g,'R',4.62,7.18,46,62,'#2a2550');
-  let t=4.82;for(const chx of'LOFTY'){const gl=GLYPH[chx];for(let r=0;r<5;r++)for(let k=0;k<gl[r].length;k++)if(gl[r][k]==='1'){const p=WP('R',t+k*.125,59-r*2);g.fillStyle='#b8336f';g.fillRect(Math.round(p[0]),Math.round(p[1])+1,2,2);g.fillStyle='#ff8fc0';g.fillRect(Math.round(p[0]),Math.round(p[1]),2,2)}t+=gl[0].length*.125+.14}
-  // framed print
-  wq(g,'L',1.2,3,42,66,C.woodD);wq(g,'L',1.3,2.9,44,64,'#f6efe2');wq(g,'L',1.4,2.8,46,62,'#7fd0d8');wq(g,'L',1.4,2.8,46,52,'#2f6f8f');wq(g,'L',1.4,2.2,46,55,'#3f9a5a');wq(g,'L',2.3,2.55,56,60,'#ffc94d');
-  // floor
-  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const[x,y]=iso(i,j),col=(i+j)%2?fs.a:fs.b;
-    poly(g,[[x,y],[x+16,y+8],[x,y+16],[x-16,y+8]],fs.line);poly(g,[[x,y+1],[x+14,y+8],[x,y+15],[x-14,y+8]],col);
-    if(fs.seam)line(g,x-7,y+5,x+6,y+11,fs.seam)}
-  const p0=iso(0,H),p1=iso(W,H),p2=iso(W,0);poly(g,[p0,p1,[p1[0],p1[1]+6],[p0[0],p0[1]+6]],shade(fs.line,-.2));poly(g,[p2,p1,[p1[0],p1[1]+6],[p2[0],p2[1]+6]],shade(fs.line,-.42));
-}
-function drawWindows(g,sky,dark){
-  WIN.forEach((w,wi)=>{const r=rng(31+wi*7),h=WZ1-WZ0;
-    for(let k=0;k<4;k++)wq(g,w.s,w.a,w.b,WZ0+h*k/4,WZ0+h*(k+1)/4,mix(sky.bot,sky.top,k/3));
-    if(dark>.5)for(let i=0;i<8;i++){const p=WP(w.s,w.a+.1+r()*(w.b-w.a-.2),WZ0+12+r()*(h-14));g.fillStyle=rgba('#fff8d6',(dark-.5)*2*(.5+.5*Math.sin(now*2+i*1.7)));g.fillRect(Math.round(p[0]),Math.round(p[1]),1,1)}
-    if(wi===0&&dark>.5){const p=WP(w.s,w.a+.5,WZ1-8);ell(g,p[0],p[1],2,2,'#f3f0d8')}
-    if(wi===1&&dark<.5){const p=WP(w.s,w.a+1.4,WZ1-9);ell(g,p[0],p[1],3,3,'#fff1a8')}
-    const n=Math.round((w.b-w.a)*5),bc=mix('#191638',sky.bot,.2);
-    for(let i=0;i<n;i++){const bh=5+Math.floor(r()*13),t0=w.a+(w.b-w.a)*i/n,t1=w.a+(w.b-w.a)*(i+1)/n;wq(g,w.s,t0,t1,WZ0,WZ0+bh,i%2?bc:shade(bc,-.25));
-      if(dark>.3)for(let k=0;k<2;k++){const p=WP(w.s,t0+.04+r()*.1,WZ0+2+r()*(bh-3));if(r()>.35){g.fillStyle='#ffd778';g.fillRect(Math.round(p[0]),Math.round(p[1]),1,1)}}}
-    const tr=w.s==='L'?shade(WALLS[room.wall].trim,-.12):WALLS[room.wall].trim,m=(w.a+w.b)/2;wq(g,w.s,m-.05,m+.05,WZ0,WZ1,tr);wq(g,w.s,w.a,w.b,WZ0+h*.6,WZ0+h*.6+2,tr)});
-}
-
-/* ---------- frame ---------- */
-let mode=null,placing=null,sel=null,hover=null,hoverHit=null,lastList=[],mouse={x:-1,y:-1};
-function tileAt(mx,my){const a=(mx-OX)/TW,b=(my-OY)/TH;return{x:Math.floor((a+b)/2),y:Math.floor((b-a)/2)}}
-function buildList(){
-  const list=[];
-  for(const f of room.furni){const def=DEF[f.type];if(def.flat)continue;
-    const fr=def.frames?Math.floor(now*def.fps)%def.frames:0,st=stateOf(f),[sx,sy]=iso(f.x,f.y);
-    for(const layer of[0,1]){const sp=sprite(def,f.rot,st,(def.id==='jukebox'&&!st)?0:fr,layer);if(!sp)continue;const dx=sx-sp.ox,dy=sy-sp.oy,k=f.x+f.y+layer*.02;
-      if(sp.fw===2){list.push({k,sp,dx,dy,s0:0,s1:sp.ox,f});list.push({k:k+1,sp,dx,dy,s0:sp.ox,s1:sp.w,f})}
-      else if(sp.fd===2){list.push({k:k+1,sp,dx,dy,s0:0,s1:sp.ox,f});list.push({k,sp,dx,dy,s0:sp.ox,s1:sp.w,f})}
-      else list.push({k,sp,dx,dy,s0:0,s1:sp.w,f})}}
-  for(const e of ents){const[rx,ry]=pos(e),[sx,sy]=iso(rx+.5,ry+.5);
-    if(e.kind==='vac'){const sp=vacSpr[Math.floor(now*2)%2];list.push({k:rx+ry+.005,sp,dx:Math.round(sx)-12,dy:Math.round(sy)-10,s0:0,s1:24,ent:e});continue}
-    let pose='stand',fr=0,dy=sy-AVY;
-    if(e.sit){pose='sit';dy=sy-DEF[e.sit.f.type].seatZ-AVY}
-    else if(e.to){pose='walk';fr=Math.floor(e.anim*8)%4}
-    else if(e.action==='dance'){pose='dance';fr=Math.floor((room.music?beat*2:e.anim*4))%4}
-    else if(e.action==='wave'){pose='wave';fr=Math.floor(e.anim*6)%2}
-    else fr=(e.anim%3.7)<.13?1:0;
-    list.push({k:rx+ry+.01,sp:avatarSprite(e.look,e.face,pose,fr),dx:Math.round(sx)-AVX,dy:Math.round(dy),s0:0,s1:AVW,ent:e})}
-  if(placing&&hover&&!DEF[placing.type].flat){const def=DEF[placing.type],[sx,sy]=iso(hover.x,hover.y);
-    for(const layer of[0,1]){const sp=sprite(def,placing.rot,def.id==='jukebox'?0:1,0,layer);if(sp)list.push({k:hover.x+hover.y+fp(def,placing.rot)[0]+fp(def,placing.rot)[1]-2+.5+layer*.02,sp,dx:sx-sp.ox,dy:sy-sp.oy,s0:0,s1:sp.w,ghost:1})}}
-  list.sort((a,b)=>a.k-b.k);return list}
-function pickAt(mx,my){mx=Math.floor(mx);my=Math.floor(my);
-  for(let i=lastList.length-1;i>=0;i--){const e=lastList[i];if(e.ghost)continue;const x=mx-e.dx,y=my-e.dy;if(x<e.s0||x>=e.s1||y<0||y>=e.sp.h)continue;if(e.sp.mask[y*e.sp.w+x])return e}
-  return null}
-function tint(g,cs,col){for(const c of cs){if(!inb(c.x,c.y))continue;const[x,y]=iso(c.x,c.y);poly(g,[[x,y+1],[x+14,y+8],[x,y+15],[x-14,y+8]],col)}}
-let frameN=0;
-function render(){
-  const g=ctx,sky=skyAt(room.tod),dark=darkAt(room.tod);
-  g.clearRect(0,0,cw,ch);g.drawImage(bg,0,0);drawWindows(g,sky,dark);
-  // floor layer
-  const flats=room.furni.filter(f=>DEF[f.type].flat).sort((a,b)=>(DEF[b.type].w-DEF[a.type].w)||(a.x+a.y-b.x-b.y));
-  for(const f of flats){const d=DEF[f.type],[fw,fd]=fp(d,f.rot);d.drawFlat(g,iso(f.x,f.y),fw,fd,f)}
-  if(mode==='build'&&sel)tint(g,cells(DEF[sel.type],sel.x,sel.y,sel.rot),'rgba(255,201,77,.45)');
-  if(placing&&hover){const d=DEF[placing.type],ok=canPlace(d,hover.x,hover.y,placing.rot,placing.moving);
-    if(d.flat){g.globalAlpha=.7;const[fw,fd]=fp(d,placing.rot);d.drawFlat(g,iso(hover.x,hover.y),fw,fd,null);g.globalAlpha=1}
-    tint(g,cells(d,hover.x,hover.y,placing.rot),ok?'rgba(79,209,184,.5)':'rgba(255,90,90,.55)')}
-  else if(hover&&inb(hover.x,hover.y)&&mode!=='build')tint(g,[hover],'rgba(255,255,255,.2)');
-  if(me.path.length||me.to){const t=me.path.length?me.path[me.path.length-1]:me.to,[x,y]=iso(t.x,t.y),k=Math.floor(now*4)%2;poly(g,[[x,y+3+k],[x+10-k*2,y+8],[x,y+13-k],[x-10+k*2,y+8]],'rgba(255,201,77,.6)')}
-  for(const e of ents){if(e.sit)continue;const[sx,sy]=entScreen(e),x=Math.round(sx),y=Math.round(sy);g.fillStyle='rgba(20,14,50,.3)';g.fillRect(x-5,y-2,10,1);g.fillRect(x-6,y-1,12,2);g.fillRect(x-5,y+1,10,1)}
-  // depth-sorted objects
-  const list=lastList=buildList();
-  for(const e of list){if(e.ghost)g.globalAlpha=.65;g.drawImage(e.sp.c,e.s0,0,e.s1-e.s0,e.sp.h,e.dx+e.s0,e.dy,e.s1-e.s0,e.sp.h);if(e.ghost)g.globalAlpha=1}
-  // lighting
-  const lights=[{x:WP('R',5.9,54)[0],y:WP('R',5.9,54)[1],r:46,col:'#ff6fae',i:.7}];
-  for(const f of room.furni){const d=DEF[f.type],l=d.light&&d.light(f);if(l){const[x,y]=iso(f.x+.5,f.y+.5);lights.push({x,y:y-l.z,r:l.r,col:l.col,i:l.i,glowOnly:l.glowOnly})}}
-  if(dark>.02){
-    lg.globalCompositeOperation='source-over';lg.clearRect(0,0,cw,ch);lg.fillStyle=`rgba(14,12,52,${dark*.7})`;lg.fillRect(0,0,cw,ch);
-    lg.globalCompositeOperation='destination-out';
-    for(const l of lights){if(l.glowOnly)continue;for(const k of[1,.8,.6,.42,.26]){lg.fillStyle=`rgba(0,0,0,${.26*l.i})`;lg.beginPath();lg.ellipse(l.x,l.y+l.r*.18,l.r*k,l.r*k*.68,0,0,7);lg.fill()}}
-    for(const w of WIN){lg.fillStyle='rgba(0,0,0,.75)';const p=[WP(w.s,w.a,WZ0),WP(w.s,w.b,WZ0),WP(w.s,w.b,WZ1),WP(w.s,w.a,WZ1)];lg.beginPath();lg.moveTo(p[0][0],p[0][1]);for(const q of p)lg.lineTo(q[0],q[1]);lg.fill()}
-    lg.globalCompositeOperation='destination-in';lg.drawImage(bg,0,0);g.drawImage(lc,0,0);
-    lg.globalCompositeOperation='source-over';lg.clearRect(0,0,cw,ch);
-    for(const l of lights)for(const k of[1,.62,.34]){lg.fillStyle=rgba(l.col,.075*dark*l.i);lg.beginPath();lg.ellipse(l.x,l.y+l.r*.18,l.r*k,l.r*k*.68,0,0,7);lg.fill()}
-    lg.globalCompositeOperation='destination-in';lg.drawImage(bg,0,0);g.globalCompositeOperation='lighter';g.drawImage(lc,0,0);g.globalCompositeOperation='source-over';
-  }
-  // "you" marker
-  if(!me.sit||true){const[sx,sy]=entScreen(me),x=Math.round(sx),y=Math.round(sy-(me.sit?DEF[me.sit.f.type].seatZ+38:48)-(Math.floor(now*3)%2));g.fillStyle='#1b1730';g.fillRect(x-4,y-4,8,3);g.fillRect(x-2,y-1,4,2);g.fillStyle='#ffc94d';g.fillRect(x-3,y-3,6,1);g.fillRect(x-2,y-2,4,1);g.fillRect(x-1,y-1,2,1)}
-  if(frameN++%20===0){stage.style.background=`linear-gradient(${mix(sky.top,'#0b091c',.7)},${mix(sky.bot,'#0b091c',.72)})`;
-    const hh=Math.floor(room.tod)%24,mm=Math.floor((room.tod%1)*60);$('clockTxt').textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');$('orb').className=dark>.5?'moon':'';
-    if(document.activeElement!==$('tod'))$('tod').value=room.tod;
-    $('roomInfo').textContent='The Lobby · '+ents.filter(e=>e.kind==='av').length+' inside'}
-}
-let lastT=0;
-function tick(ts){
-  const dt=Math.min(.05,(ts-lastT)/1000||0);lastT=ts;now+=dt;
-  beat=(room.music&&AC?Math.max(0,AC.currentTime-musicT0):now)*BPM/60;
-  if(room.todRun)room.tod=(room.tod+dt*.22)%24;
-  for(const e of ents){stepEnt(e,dt);if(!e.isMe){e.think-=dt;if(e.think<=0&&!e.to&&!e.path.length)botThink(e)}}
-  render();stepBubbles(dt);
-  if(hoverHit&&hoverHit.ent){const[sx,sy]=entScreen(hoverHit.ent);tagEl.style.display='block';tagEl.textContent=hoverHit.ent.isMe?hoverHit.ent.name+' (you)':hoverHit.ent.name;tagEl.style.left=sx*S+'px';tagEl.style.top=(sy-(hoverHit.ent.kind==='vac'?14:48))*S+'px'}else tagEl.style.display='none';
-  requestAnimationFrame(tick)}
-function resize(){
-  const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
-  S=Math.max(1,Math.min(4,Math.floor(Math.min(w/350,(h-70)/272))));cw=Math.ceil(w/S);ch=Math.ceil(h/S);
-  cv.width=cw;cv.height=ch;cv.style.width=cw*S+'px';cv.style.height=ch*S+'px';lc.width=cw;lc.height=ch;ctx.imageSmoothingEnabled=false;
-  OX=Math.round(cw/2-(W-H)*8);OY=Math.round((ch-(WALL+(W+H)*TH+6))/2+WALL-14/S);renderBg()}
-
-/* ---------- input ---------- */
-const mpos=ev=>{const r=cv.getBoundingClientRect();return[(ev.clientX-r.left)/S,(ev.clientY-r.top)/S]};
-cv.addEventListener('pointermove',ev=>{const[mx,my]=mpos(ev);hover=tileAt(mx,my);hoverHit=pickAt(mx,my)});
-cv.addEventListener('pointerleave',()=>{hover=null;hoverHit=null});
-cv.addEventListener('pointerdown',ev=>{
-  audio();const[mx,my]=mpos(ev),t=tileAt(mx,my),hit=pickAt(mx,my);hover=t;$('toast').style.opacity=0;
-  if(mode==='build'){
-    if(placing){const d=DEF[placing.type];
-      if(canPlace(d,t.x,t.y,placing.rot,placing.moving)){
-        if(placing.moving){const f=placing.moving;f.x=t.x;f.y=t.y;f.rot=placing.rot;reseat(f);sel=f;placing=null;rebuildMaps()}else addFurni(placing.type,t.x,t.y,placing.rot);
-        blip(700,.06);save();syncBuildUI()}else blip(180,.09)}
-    else{let f=hit&&hit.f;if(!f&&inb(t.x,t.y))f=solid[t.y][t.x]||flatMap[t.y][t.x];sel=f||null;syncBuildUI()}
-    return}
-  if(hit&&hit.ent&&!hit.ent.isMe){const o=hit.ent;if(o.kind==='vac'){say(o,pick1(['bzzt','*whirr*','beep boop']));return}
-    me.face=faceOf(Math.sign(o.x-me.x),Math.sign(o.y-me.y));wave(me);setTimeout(()=>{wave(o);say(o,pick1(LINES.greet).replace('{n}',me.name))},500);return}
-  if(hit&&hit.f){const d=DEF[hit.f.type];if(d.seats){if(!(me.sit&&me.sit.f===hit.f))sitOn(me,hit.f);return}if(d.toggle){d.toggle(hit.f);save();return}}
-  if(inb(t.x,t.y)){const s=solid[t.y][t.x];if(s&&DEF[s.type].seats){sitOn(me,s);return}walkTo(me,t.x,t.y)}
-});
-function reseat(f){const sc=DEF[f.type].seats?seatCells(f):[];f.occ.forEach((e,i)=>{if(e&&e.sit&&e.sit.f===f){e.x=sc[i].x;e.y=sc[i].y;e.face=f.rot*2}})}
-function toggleDance(){if(me.sit)standUp(me);me.action=me.action==='dance'?null:'dance';syncDance()}
-function syncDance(){$('danceBtn').setAttribute('aria-pressed',me.action==='dance')}
-$('waveBtn').onclick=()=>{audio();if(me.sit)standUp(me);wave(me);syncDance();const b=nearestBot();if(b&&Math.hypot(b.x-me.x,b.y-me.y)<5)setTimeout(()=>wave(b),600)};
-$('danceBtn').onclick=()=>{audio();toggleDance()};
-/* chat box: typing searches, picking sends */
-let found=[],pick=-1;
-function showSay(msg,list,topics){found=list;pick=-1;$('sayMsg').textContent=msg;
-  $('sayList').replaceChildren(...list.map((p,i)=>{const o=document.createElement('div');o.id='say'+i;o.setAttribute('role','option');o.setAttribute('aria-selected',false);o.textContent=p.text;o.onclick=()=>sendPhrase(p);return o}));
-  $('sayList').scrollTop=0;
-  $('sayTopics').replaceChildren(...(topics?Object.keys(TOPICS):[]).map(k=>{const b=document.createElement('button');b.type='button';b.className='ib';b.textContent=TOPICS[k][0];
-    b.onclick=()=>{$('chat').value='';$('chat').focus();showSay(TOPICS[k][0],[...PHRASES.values()].filter(p=>p.topic===k),false)};return b}));
-  $('say').classList.add('open');$('chat').setAttribute('aria-expanded',true);$('chat').removeAttribute('aria-activedescendant')}
-function hideSay(){found=[];pick=-1;$('say').classList.remove('open');$('chat').setAttribute('aria-expanded',false);$('chat').removeAttribute('aria-activedescendant')}
-function searchSay(){const t=$('chat').value;if(plain(t).length<2){showSay('Type, or pick a topic',[],true);return}
-  const r=suggest(t);if(r.length)showSay('Pick what you want to say',r,false);else if(words(t).every(w=>FILLER.has(w)))showSay('Keep typing…',[],false);else showSay('No phrase for that. Try a topic:',[],true)}
-function movePick(d){if(!found.length)return;pick=pick<0?(d>0?0:found.length-1):(pick+d+found.length)%found.length;
-  [...$('sayList').children].forEach((o,i)=>o.setAttribute('aria-selected',i===pick));$('say'+pick).scrollIntoView({block:'nearest'});$('chat').setAttribute('aria-activedescendant','say'+pick)}
-function sendPhrase(p){audio();playerSay(p.id);$('chat').value='';hideSay()}
-$('chat').addEventListener('input',searchSay);
-$('chat').addEventListener('focus',()=>{if(!$('say').classList.contains('open'))searchSay()});
-$('chat').addEventListener('click',()=>{if(!$('say').classList.contains('open'))searchSay()});
-$('say').addEventListener('pointerdown',ev=>{if(ev.target.closest('[role=option],button'))ev.preventDefault()}); // keep the keyboard focus in the box
-$('chatForm').addEventListener('focusout',ev=>{if(!$('chatForm').contains(ev.relatedTarget))hideSay()});
-$('chatForm').addEventListener('keydown',ev=>{ev.stopPropagation();
-  if(ev.key==='Escape'){hideSay();ev.target.blur()}
-  else if(ev.target===$('chat')&&(ev.key==='ArrowDown'||ev.key==='ArrowUp')){ev.preventDefault();if(!$('say').classList.contains('open'))searchSay();movePick(ev.key==='ArrowDown'?1:-1)}});
-// Enter first highlights the best match and only then sends it, so nobody says something they haven't seen. An exact phrase goes straight out.
-$('chatForm').addEventListener('submit',ev=>{ev.preventDefault();const t=$('chat').value.trim();
-  if(t==='/dance'||t==='/wave'){$('chat').value='';hideSay();audio();if(t==='/dance')toggleDance();else wave(me);return}
-  const p=pick>=0?found[pick]:exactPhrase(t);if(p)sendPhrase(p);else if(found.length)movePick(1);else{$('chat').focus();if(t){audio();blip(180,.09)}}});
-$('tod').addEventListener('input',ev=>{room.tod=+ev.target.value%24;room.todRun=false;$('todBtn').setAttribute('aria-pressed',true);$('todBtn').textContent='Play';frameN=0});
-$('todBtn').onclick=()=>{room.todRun=!room.todRun;$('todBtn').setAttribute('aria-pressed',!room.todRun);$('todBtn').textContent=room.todRun?'Pause':'Play'};
-$('muteBtn').onclick=()=>{muted=!muted;$('muteBtn').setAttribute('aria-pressed',muted);if(master)master.gain.value=muted?0:.5};
-addEventListener('keydown',ev=>{
-  const inField=/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName);
-  if(ev.key==='Escape'){if(inField)ev.target.blur();else if(placing){cancelPlacing();syncBuildUI()}else if(mode)setMode(null);return}
-  if(inField)return;
-  if(ev.key==='Enter'){ev.preventDefault();$('chat').focus()}
-  else if(ev.key==='r'||ev.key==='R'){if(placing)placing.rot=(placing.rot+1)%4;else if(sel)rotateSel()}
-  else if(ev.key==='b'||ev.key==='B')setMode(mode==='build'?null:'build')});
-
-/* ---------- build mode ---------- */
-function cancelPlacing(){if(placing&&placing.moving){room.furni.push(placing.moving);rebuildMaps();sel=placing.moving}placing=null}
-function setMode(m){if(mode==='build'){cancelPlacing();sel=null}mode=m;$('panel').classList.toggle('open',!!m);$('buildPane').style.display=m==='build'?'contents':'none';$('lookPane').style.display=m==='look'?'contents':'none';
-  $('buildBtn').setAttribute('aria-pressed',m==='build');$('lookBtn').setAttribute('aria-pressed',m==='look');cv.classList.toggle('walk',m!=='build');syncBuildUI();if(m==='look')drawPrev()}
-$('buildBtn').onclick=()=>setMode(mode==='build'?null:'build');$('lookBtn').onclick=()=>setMode(mode==='look'?null:'look');$('closeBuild').onclick=$('closeLook').onclick=()=>setMode(null);
-function syncBuildUI(){
-  $('selBox').classList.toggle('on',!!sel&&!placing);if(sel)$('selName').textContent=DEF[sel.type].name;
-  for(const b of $('cat').children)b.setAttribute('aria-pressed',!!placing&&!placing.moving&&placing.type===b.dataset.t);
-  for(const b of $('floors').children)b.setAttribute('aria-pressed',+b.dataset.i===room.floor);for(const b of $('walls').children)b.setAttribute('aria-pressed',+b.dataset.i===room.wall)}
-function rotateSel(){const d=DEF[sel.type];for(let k=1;k<4;k++){const r=(sel.rot+k)%4;if(canPlace(d,sel.x,sel.y,r,sel)){sel.rot=r;rebuildMaps();reseat(sel);blip(600,.05);save();return}}blip(180,.09)}
-function evict(f){for(const e of ents)if(e.sit&&e.sit.f===f)e.sit=null;else if(e.goal&&e.goal.seat===f){e.goal=null;e.path=[]}f.occ=[]}
-$('rotBtn').onclick=()=>sel&&rotateSel();
-$('moveBtn').onclick=()=>{if(!sel)return;evict(sel);room.furni.splice(room.furni.indexOf(sel),1);rebuildMaps();placing={type:sel.type,rot:sel.rot,moving:sel};sel=null;syncBuildUI()};
-$('delBtn').onclick=()=>{if(!sel)return;evict(sel);room.furni.splice(room.furni.indexOf(sel),1);rebuildMaps();if(sel.type==='jukebox'&&!room.furni.some(f=>f.type==='jukebox'))setMusic(false);sel=null;blip(300,.08);save();syncBuildUI()};
-$('resetBtn').onclick=()=>{for(const e of ents){e.sit=null;e.goal=null;e.path=[]}room.furni=[];room.floor=0;room.wall=0;START.forEach(s=>addFurni(...s));placeEnts();sel=null;placing=null;renderBg();save();syncBuildUI()};
-function placeEnts(){for(const e of ents){if(e.role)continue;if(solid[e.y][e.x]||(e.to&&solid[e.to.y][e.to.x])){e.to=null;e.prog=0;const p=findPath(DOOR.x,DOOR.y,e.x,e.y);const t=p.length?p[p.length-1]:DOOR;e.x=t.x;e.y=t.y}}}
-function buildCatalogue(){
-  for(const k in DEF){const d=DEF[k],b=document.createElement('button');b.type='button';b.dataset.t=k;const c=document.createElement('canvas');
-    if(d.flat){c.width=(d.w+d.d)*TW+2;c.height=(d.w+d.d)*TH+2;d.drawFlat(c.getContext('2d'),[d.d*TW+1,1],d.w,d.d,null)}
-    else{const a=sprite(d,0,1,0,0),f=sprite(d,0,1,0,1);let y0=a.h,y1=0;for(let y=0;y<a.h;y++)for(let x=0;x<a.w;x++)if(a.mask[y*a.w+x]||(f&&f.mask[y*a.w+x])){if(y<y0)y0=y;if(y>y1)y1=y}
-      c.width=a.w;c.height=y1-y0+1;const g=c.getContext('2d');g.drawImage(a.c,0,-y0);if(f)g.drawImage(f.c,0,-y0)}
-    const sc=Math.min(2,84/c.width,56/c.height);c.style.width=c.width*sc+'px';c.style.height=c.height*sc+'px';
-    b.append(c,document.createTextNode(d.name));b.onclick=()=>{cancelPlacing();placing=(placing&&placing.type===k)?null:{type:k,rot:0};sel=null;syncBuildUI()};$('cat').append(b)}
-  const sw=(host,arr,key)=>arr.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.className='sw';b.dataset.i=i;b.title=s.n;b.setAttribute('aria-label',s.n);b.style.background=s.c||`linear-gradient(135deg,${s.a} 50%,${s.b} 50%)`;b.onclick=()=>{room[key]=i;renderBg();save();syncBuildUI()};host.append(b)});
-  sw($('floors'),FLOORS,'floor');sw($('walls'),WALLS,'wall')}
-
-/* ---------- wardrobe ---------- */
-let prevFace=0;
-function drawPrev(){const g=$('prev').getContext('2d');g.clearRect(0,0,40,60);g.drawImage(avatarSprite(me.look,prevFace,'stand',0).c,0,-4);
-  for(const[id,key]of[['swSkin','skin'],['swHair','hair'],['swShirt','shirt'],['swPants','pants']])for(const b of $(id).children)b.setAttribute('aria-pressed',b.dataset.v===me.look[key]);
-  for(const b of $('swStyle').children)b.setAttribute('aria-pressed',+b.dataset.v===me.look.style)}
-function buildWardrobe(){
-  for(const[id,key]of[['swSkin','skin'],['swHair','hair'],['swShirt','shirt'],['swPants','pants']])for(const v of LOOKS[key]){const b=document.createElement('button');b.type='button';b.className='sw';b.dataset.v=v;b.style.background=v;b.setAttribute('aria-label',key+' '+v);b.onclick=()=>{me.look[key]=v;drawPrev();save()};$(id).append(b)}
-  STYLES.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.className='ib';b.dataset.v=i;b.textContent=n;b.onclick=()=>{me.look.style=i;drawPrev();save()};$('swStyle').append(b)});
-  $('prev').onclick=()=>{prevFace=(prevFace+1)%8;drawPrev()};
-  $('randBtn').onclick=()=>{for(const k in LOOKS)me.look[k]=pick1(LOOKS[k]);me.look.style=Math.floor(Math.random()*6);me.name=randomName();syncName();drawPrev();save()};
-  for(const[id,list]of[['nameA',NAME_A],['nameB',NAME_B]]){$(id).append(...list.map(w=>new Option(w,w)));$(id).onchange=()=>{me.name=$('nameA').value+' '+$('nameB').value;save()}}
-  syncName()}
-const randomName=()=>pick1(NAME_A)+' '+pick1(NAME_B);
-function syncName(){const[a,b]=me.name.split(' ');$('nameA').value=a;$('nameB').value=b}
-
-/* ---------- save / load ---------- */
-const snap=()=>({v:1,floor:room.floor,wall:room.wall,name:me.name,look:me.look,furni:room.furni.map(f=>({t:f.type,x:f.x,y:f.y,r:f.rot,s:f.state}))});
-function save(){try{localStorage.setItem('lofty.room.v1',JSON.stringify(snap()))}catch(err){}}
-function start(d){
-  if(!d||!d.furni){try{d=JSON.parse(localStorage.getItem('lofty.room.v1')||'null')}catch(err){d=null}}
-  rebuildMaps();
-  try{if(d&&d.v===1&&Array.isArray(d.furni)){room.floor=d.floor%FLOORS.length||0;room.wall=d.wall%WALLS.length||0;if(validName(d.name))me.name=d.name;if(d.look)Object.assign(me.look,d.look);
-    for(const f of d.furni)if(DEF[f.t]&&canPlace(DEF[f.t],f.x,f.y,f.r,null)){addFurni(f.t,f.x,f.y,f.r,f.s)}}
-    else START.forEach(s=>{if(canPlace(DEF[s[0]],s[1],s[2],s[3],null))addFurni(...s)})}catch(err){room.furni=[];START.forEach(s=>addFurni(...s))}
-  rebuildMaps();placeEnts();if(!validName(me.name)){me.name=randomName();save()}
-  buildCatalogue();buildWardrobe();setMode(null);resize();new ResizeObserver(resize).observe(stage);
-  setTimeout(()=>say(ents[1],'hey, welcome in! click any tile to walk over'),1200);setTimeout(()=>say(ents[3],pick1(LINES.bar)),4200);setTimeout(()=>{$('toast').style.opacity=0},9000);
-  requestAnimationFrame(tick)}
-const hot=window.claude&&window.claude.hot;
-if(hot&&hot.snapshot)hot.snapshot(snap);
-if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
-})();
-</script>
-</body>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
 </html>

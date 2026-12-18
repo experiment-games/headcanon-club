@@ -1,0 +1,95 @@
+import { showBotLine } from '../chat/bubbles';
+import { ROOM_DEPTH, ROOM_WIDTH } from '../config';
+import { pickRandom, randomBelow } from '../random';
+import type { Character } from '../types';
+import { sitOn, walkTo } from './characters';
+import { STRAIGHT_DIRECTIONS } from './pathfinding';
+import { getSeatTiles, isInsideRoom } from './room';
+import { room, tileMaps } from './state';
+
+function moveVacuum(vacuum: Character): void {
+  const directions = STRAIGHT_DIRECTIONS.filter(([deltaX, deltaY]) => {
+    const x = vacuum.x + deltaX;
+    const y = vacuum.y + deltaY;
+
+    return isInsideRoom(x, y) && !tileMaps.solid[y][x];
+  });
+
+  if (directions.length) {
+    const { lastDirection } = vacuum;
+    const keepsGoing = lastDirection && Math.random() < 0.7 && directions.includes(lastDirection);
+    const direction = keepsGoing ? lastDirection : pickRandom(directions);
+    vacuum.lastDirection = direction;
+    vacuum.path = [{ x: vacuum.x + direction[0], y: vacuum.y + direction[1] }];
+  }
+
+  vacuum.thinkDelay = 0.75 + Math.random() * 0.6;
+}
+
+function tendBar(bartender: Character): void {
+  if (Math.random() < 0.35) {
+    showBotLine(bartender, 'bar');
+  }
+
+  bartender.thinkDelay = 9 + Math.random() * 10;
+}
+
+function goDancing(guest: Character): void {
+  const tile = pickRandom(room.furniture.filter((furniture) => furniture.type === 'dance'));
+
+  walkTo(guest, tile.x, tile.y, {
+    onArrive: () => {
+      guest.gesture = 'dance';
+    },
+  });
+
+  if (Math.random() < 0.3) {
+    showBotLine(guest, 'music');
+  }
+
+  guest.thinkDelay = 9 + Math.random() * 8;
+}
+
+function goSomewhere(guest: Character): void {
+  walkTo(guest, randomBelow(ROOM_WIDTH), randomBelow(ROOM_DEPTH));
+  guest.thinkDelay = 4 + Math.random() * 5;
+}
+
+function findSeat(guest: Character): void {
+  const freeSeats = room.furniture.filter((furniture) =>
+    getSeatTiles(furniture).some((_tile, i) => !furniture.occupants[i]),
+  );
+  const isSittingDown = freeSeats.length > 0 && sitOn(guest, pickRandom(freeSeats));
+  guest.thinkDelay = isSittingDown ? 10 + Math.random() * 10 : 2;
+}
+
+function makeConversation(guest: Character): void {
+  showBotLine(guest, 'general');
+  guest.thinkDelay = 5 + Math.random() * 6;
+}
+
+function chooseGuestAction(guest: Character): void {
+  const choice = Math.random();
+  const canDance = room.musicOn && room.furniture.some((furniture) => furniture.type === 'dance');
+
+  if (canDance && choice < 0.5) {
+    goDancing(guest);
+  } else if (choice < 0.6) {
+    goSomewhere(guest);
+  } else if (choice < 0.8) {
+    findSeat(guest);
+  } else {
+    makeConversation(guest);
+  }
+}
+
+/** Decides what a bot does next, and how long it takes until it decides again. */
+export function chooseBotAction(bot: Character): void {
+  if (bot.kind === 'vacuum') {
+    moveVacuum(bot);
+  } else if (bot.role === 'bartender') {
+    tendBar(bot);
+  } else {
+    chooseGuestAction(bot);
+  }
+}

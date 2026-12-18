@@ -1,0 +1,93 @@
+export interface Point {
+  x: number;
+  y: number;
+}
+
+/** An x and y pair, for drawing code that handles many of them. */
+export type Vector = [x: number, y: number];
+
+export type Context2D = CanvasRenderingContext2D;
+
+/** Corners of an isometric box: x and y in tiles, z in pixels. */
+export interface BoxBounds {
+  minX: number;
+  minY: number;
+  minZ: number;
+  maxX: number;
+  maxY: number;
+  maxZ: number;
+}
+
+/** One colour (shaded per face), or a separate colour for each visible face. */
+export type Fill = string | { top: string; left: string; right: string };
+
+export interface Sprite {
+  canvas: HTMLCanvasElement;
+  width: number;
+  height: number;
+  /** Non-zero where the sprite has a pixel. Used to find out what was clicked. */
+  mask: Uint8Array;
+}
+
+/** A placed piece of furniture. */
+export interface Furniture {
+  id: number;
+  /** Key in the furniture catalogue. */
+  type: string;
+  x: number;
+  y: number;
+  /** 0-3, in steps of 90 degrees. */
+  rotation: number;
+  state: number;
+  /** Who has claimed each seat. */
+  occupants: (Character | null)[];
+}
+
+export interface Seat {
+  furniture: Furniture;
+  index: number;
+}
+
+export interface Look {
+  skin: string;
+  hair: string;
+  /** Index in HAIR_STYLES. */
+  style: number;
+  shirt: string;
+  pants: string;
+}
+
+/** What a character does when it arrives. */
+export interface Goal {
+  seat?: Seat;
+  onArrive?: () => void;
+}
+
+export interface Character {
+  kind: 'avatar' | 'vacuum';
+  name: string;
+  x: number;
+  y: number;
+  /** The tile being stepped onto, if walking. */
+  nextTile: Point | null;
+  /** How far along the current step is, from 0 to 1. */
+  stepProgress: number;
+  stepDuration: number;
+  /** Seconds per straight step. Diagonal steps take longer. */
+  baseStepDuration: number;
+  path: Point[];
+  goal: Goal | null;
+  /** 0-7, in steps of 45 degrees: 0 = +x, 2 = +y, 4 = -x, 6 = -y. */
+  facing: number;
+  seat: Seat | null;
+  gesture: 'wave' | 'dance' | null;
+  waveUntil: number;
+  animationTime: number;
+  /** Seconds until a bot decides what to do next. */
+  thinkDelay: number;
+  isPlayer?: boolean;
+  role?: 'bartender';
+  /** Avatars have a look. The vacuum does not. */
+  look?: Look;
+  lastDirection?: Vector;
+}

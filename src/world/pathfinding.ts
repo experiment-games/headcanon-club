@@ -1,0 +1,113 @@
+import { ROOM_WIDTH } from '../config';
+import type { Point, Vector } from '../types';
+import { isInsideRoom } from './room';
+import { tileMaps } from './state';
+
+export const STRAIGHT_DIRECTIONS: Vector[] = [
+  [1, 0],
+  [0, 1],
+  [-1, 0],
+  [0, -1],
+];
+
+const ALL_DIRECTIONS: Vector[] = [...STRAIGHT_DIRECTIONS, [1, 1], [-1, 1], [-1, -1], [1, -1]];
+
+/** The facing (0-7) for each direction, as [deltaY + 1][deltaX + 1]. */
+const FACINGS = [
+  [5, 6, 7],
+  [4, 0, 0],
+  [3, 2, 1],
+];
+
+/** The facing for a step of at most one tile in each direction. */
+export function getFacing(deltaX: number, deltaY: number): number {
+  return FACINGS[deltaY + 1][deltaX + 1];
+}
+
+function toIndex({ x, y }: Point): number {
+  return y * ROOM_WIDTH + x;
+}
+
+function toPoint(index: number): Point {
+  return { x: index % ROOM_WIDTH, y: Math.floor(index / ROOM_WIDTH) };
+}
+
+function isWalkable(x: number, y: number): boolean {
+  return isInsideRoom(x, y) && !tileMaps.solid[y][x];
+}
+
+/** The tiles that can be reached from this one in a single step, without cutting corners. */
+function getNeighbours({ x, y }: Point, seatTile: Point | null): Point[] {
+  return ALL_DIRECTIONS.filter(([deltaX, deltaY]) => {
+    const isSeat = x + deltaX === seatTile?.x && y + deltaY === seatTile.y;
+    const isDiagonal = deltaX !== 0 && deltaY !== 0;
+    const cutsCorner = isDiagonal && (!isWalkable(x + deltaX, y) || !isWalkable(x, y + deltaY));
+
+    return (isSeat || isWalkable(x + deltaX, y + deltaY)) && !cutsCorner;
+  }).map(([deltaX, deltaY]) => ({ x: x + deltaX, y: y + deltaY }));
+}
+
+function findNearestTile(indexes: Iterable<number>, target: Point): number {
+  let nearestIndex = -1;
+  let nearestDistance = Infinity;
+
+  for (const index of indexes) {
+    const { x, y } = toPoint(index);
+    const distance = Math.hypot(x - target.x, y - target.y);
+
+    if (distance < nearestDistance) {
+      nearestDistance = distance;
+      nearestIndex = index;
+    }
+  }
+
+  return nearestIndex;
+}
+
+/**
+ * Finds the shortest path in 8 directions (breadth-first search).
+ * If the target can't be reached, returns the path to the nearest tile that can, or null when heading for a seat.
+ */
+export function findPath(start: Point, target: Point, isSeat = false): Point[] | null {
+  const startIndex = toIndex(start);
+
+  /** For every tile that can be reached, the tile it was reached from. Also the queue, as a Map keeps its order. */
+  const previousTiles = new Map<number, number | null>([[startIndex, null]]);
+
+  for (const index of previousTiles.keys()) {
+    const tile = toPoint(index);
+
+    // A seat can be walked onto, but not through.
+    if (index !== startIndex && !isWalkable(tile.x, tile.y)) {
+      continue;
+    }
+
+    for (const neighbour of getNeighbours(tile, isSeat ? target : null)) {
+      const neighbourIndex = toIndex(neighbour);
+
+      if (!previousTiles.has(neighbourIndex)) {
+        previousTiles.set(neighbourIndex, index);
+      }
+    }
+  }
+
+  let goalIndex = toIndex(target);
+
+  if (!isInsideRoom(target.x, target.y) || !previousTiles.has(goalIndex)) {
+    if (isSeat) {
+      return null;
+    }
+
+    goalIndex = findNearestTile(previousTiles.keys(), target);
+  }
+
+  const path: Point[] = [];
+  let index: number | null = goalIndex;
+
+  while (index !== null && index !== startIndex) {
+    path.unshift(toPoint(index));
+    index = previousTiles.get(index) ?? null;
+  }
+
+  return path;
+}

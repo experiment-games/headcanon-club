@@ -1,0 +1,100 @@
+import { mixColours } from '../drawing/colour';
+import { pickRandom } from '../random';
+import { getCharacterPosition, view } from '../rendering/view';
+import { playBlip } from '../sound';
+import type { Character } from '../types';
+import { getElement } from '../ui/elements';
+import { player } from '../world/characters';
+import { clock } from '../world/state';
+import { BOT_LINES, type BotLineKind } from './botLines';
+
+const FADE_AFTER_SECONDS = 5.5;
+const REMOVE_AFTER_SECONDS = 6.3;
+const RISE_PIXELS_PER_SECOND = 7;
+
+interface Bubble {
+  element: HTMLElement;
+  x: number;
+  y: number;
+  createdAt: number;
+}
+
+const bubbles: Bubble[] = [];
+
+function getBubbleHeight(character: Character): number {
+  if (character.kind === 'vacuum') {
+    return 14;
+  }
+
+  return character.seat ? 40 : 46;
+}
+
+function createBubbleElement(character: Character, text: string): HTMLElement {
+  const name = document.createElement('b');
+  name.textContent = character.name;
+  name.style.color = mixColours(character.look?.shirt ?? '#8d96b3', '#1b1730', 0.35);
+
+  const element = document.createElement('div');
+  element.className = character.isPlayer ? 'bubble own' : 'bubble';
+  element.append(name, text);
+
+  return element;
+}
+
+/** Moves older bubbles up to make room for a new one. */
+function pushOlderBubbles(newBubble: Bubble): void {
+  const isNearby = (bubble: Bubble) => Math.abs(bubble.x - newBubble.x) < 150;
+
+  for (const bubble of bubbles) {
+    if (isNearby(bubble) && bubble.y > newBubble.y - 60) {
+      const newerBubbles = bubbles.filter((other) => other.createdAt > bubble.createdAt && isNearby(other));
+      bubble.y = Math.min(bubble.y, newBubble.y - 28 * (1 + newerBubbles.length));
+    }
+  }
+}
+
+/** Shows a speech bubble. For the player, only playerSay() may call this, so that typed text can't get through. */
+export function showBubble(character: Character, text: string): void {
+  const [x, y] = getCharacterPosition(character);
+  const bubble: Bubble = {
+    element: createBubbleElement(character, text),
+    x: x * view.scale,
+    y: (y - getBubbleHeight(character)) * view.scale,
+    createdAt: clock.now,
+  };
+
+  getElement('bubbles').append(bubble.element);
+  pushOlderBubbles(bubble);
+  bubbles.push(bubble);
+
+  if (character.isPlayer) {
+    playBlip(740, 0.05, 0.05);
+  } else {
+    playBlip(520, 0.04, 0.025);
+  }
+}
+
+/** Has a bot say a random line of this kind. */
+export function showBotLine(bot: Character, kind: BotLineKind): void {
+  showBubble(bot, pickRandom(BOT_LINES[kind]).replace('{name}', player.name));
+}
+
+/** Floats the bubbles up, then fades and removes them. */
+export function updateBubbles(seconds: number): void {
+  for (const bubble of [...bubbles]) {
+    const { element, createdAt } = bubble;
+    const age = clock.now - createdAt;
+    bubble.y -= seconds * RISE_PIXELS_PER_SECOND;
+    element.style.left = `${Math.max(60, Math.min(view.width * view.scale - 60, bubble.x))}px`;
+    element.style.top = `${Math.max(22, bubble.y)}px`;
+
+    if (age > FADE_AFTER_SECONDS) {
+      element.style.opacity = '0';
+    }
+
+    if (age > REMOVE_AFTER_SECONDS) {
+      element.remove();
+      bubbles.splice(bubbles.indexOf(bubble), 1);
+    }
+  }
+}

@@ -1,0 +1,212 @@
+import { playErrorBlip, unlockAudio } from '../sound';
+import { getElement } from '../ui/elements';
+import { player, togglePlayerDance, wave } from '../world/characters';
+import { TOPICS } from './phrases';
+import { playerSay } from './playerSay';
+import { findExactPhrase, hasOnlyFillerWords, type Phrase, PHRASES, simplify, suggestPhrases } from './suggest';
+
+// What is typed here only searches. Picking a phrase is what says something.
+
+const form = getElement<HTMLFormElement>('chatForm');
+const input = getElement<HTMLInputElement>('chatInput');
+const popup = getElement('chatPopup');
+const popupMessage = getElement('chatPopupMessage');
+const popupPhrases = getElement('chatPopupPhrases');
+const popupTopics = getElement('chatPopupTopics');
+
+let shownPhrases: Phrase[] = [];
+let highlightedIndex = -1;
+
+function isPopupOpen(): boolean {
+  return popup.classList.contains('open');
+}
+
+function closePopup(): void {
+  shownPhrases = [];
+  highlightedIndex = -1;
+  popup.classList.remove('open');
+  input.setAttribute('aria-expanded', 'false');
+  input.removeAttribute('aria-activedescendant');
+}
+
+function sendPhrase(phrase: Phrase): void {
+  unlockAudio();
+  playerSay(phrase.id);
+  input.value = '';
+  closePopup();
+}
+
+function createPhraseOption(phrase: Phrase, index: number): HTMLElement {
+  const option = document.createElement('div');
+  option.id = `chatPhrase${index}`;
+  option.setAttribute('role', 'option');
+  option.setAttribute('aria-selected', 'false');
+  option.textContent = phrase.text;
+  option.onclick = () => sendPhrase(phrase);
+
+  return option;
+}
+
+function openPopup(message: string, phrases: Phrase[], topicButtons: HTMLElement[] = []): void {
+  shownPhrases = phrases;
+  highlightedIndex = -1;
+  popupMessage.textContent = message;
+  popupPhrases.replaceChildren(...phrases.map(createPhraseOption));
+  popupPhrases.scrollTop = 0;
+  popupTopics.replaceChildren(...topicButtons);
+  popup.classList.add('open');
+  input.setAttribute('aria-expanded', 'true');
+  input.removeAttribute('aria-activedescendant');
+}
+
+function createTopicButtons(): HTMLElement[] {
+  return Object.entries(TOPICS).map(([topic, { title }]) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'button';
+    button.textContent = title;
+
+    button.onclick = () => {
+      input.value = '';
+      input.focus();
+      openPopup(
+        title,
+        [...PHRASES.values()].filter((phrase) => phrase.topic === topic),
+      );
+    };
+
+    return button;
+  });
+}
+
+function updateSuggestions(): void {
+  const text = input.value;
+
+  if (simplify(text).length < 2) {
+    openPopup('Type, or pick a topic', [], createTopicButtons());
+
+    return;
+  }
+
+  const phrases = suggestPhrases(text);
+
+  if (phrases.length) {
+    openPopup('Pick what you want to say', phrases);
+  } else if (hasOnlyFillerWords(text)) {
+    openPopup('Keep typing…', []);
+  } else {
+    openPopup('No phrase for that. Try a topic:', [], createTopicButtons());
+  }
+}
+
+function openIfClosed(): void {
+  if (!isPopupOpen()) {
+    updateSuggestions();
+  }
+}
+
+function moveHighlight(step: 1 | -1): void {
+  if (!shownPhrases.length) {
+    return;
+  }
+
+  if (highlightedIndex < 0) {
+    highlightedIndex = step > 0 ? 0 : shownPhrases.length - 1;
+  } else {
+    highlightedIndex = (highlightedIndex + step + shownPhrases.length) % shownPhrases.length;
+  }
+
+  [...popupPhrases.children].forEach((option, i) => {
+    option.setAttribute('aria-selected', String(i === highlightedIndex));
+  });
+
+  const highlighted = popupPhrases.children[highlightedIndex];
+  highlighted.scrollIntoView({ block: 'nearest' });
+  input.setAttribute('aria-activedescendant', highlighted.id);
+}
+
+function runCommand(command: string): boolean {
+  if (command !== '/dance' && command !== '/wave') {
+    return false;
+  }
+
+  input.value = '';
+  closePopup();
+  unlockAudio();
+
+  if (command === '/dance') {
+    togglePlayerDance();
+  } else {
+    wave(player);
+  }
+
+  return true;
+}
+
+/**
+ * Enter first highlights the best match and only then sends it, so that nobody says something they haven't seen.
+ * A phrase that was typed in full is sent right away.
+ */
+function submit(): void {
+  const text = input.value.trim();
+
+  if (runCommand(text)) {
+    return;
+  }
+
+  const phrase = shownPhrases[highlightedIndex] ?? findExactPhrase(text);
+
+  if (phrase) {
+    sendPhrase(phrase);
+  } else if (shownPhrases.length) {
+    moveHighlight(1);
+  } else {
+    input.focus();
+
+    if (text) {
+      unlockAudio();
+      playErrorBlip();
+    }
+  }
+}
+
+function handleKey(event: KeyboardEvent): void {
+  // Keep keys in the chat from triggering the shortcuts of the room.
+  event.stopPropagation();
+
+  if (event.key === 'Escape') {
+    closePopup();
+    (event.target as HTMLElement).blur();
+  }
+
+  if (event.target === input && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+    event.preventDefault();
+    openIfClosed();
+    moveHighlight(event.key === 'ArrowDown' ? 1 : -1);
+  }
+}
+
+export function setUpChatBox(): void {
+  input.addEventListener('input', updateSuggestions);
+  input.addEventListener('focus', openIfClosed);
+  input.addEventListener('click', openIfClosed);
+  form.addEventListener('keydown', handleKey);
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    submit();
+  });
+
+  form.addEventListener('focusout', (event) => {
+    if (!form.contains(event.relatedTarget as Node | null)) {
+      closePopup();
+    }
+  });
+
+  // Keep the focus in the input when something in the popup is clicked.
+  popup.addEventListener('pointerdown', (event) => {
+    if ((event.target as HTMLElement).closest('[role=option], button')) {
+      event.preventDefault();
+    }
+  });
+}
