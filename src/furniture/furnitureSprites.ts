@@ -1,9 +1,9 @@
 import { TILE_HALF_HEIGHT, TILE_HALF_WIDTH } from '../config';
 import { createSpriteCanvas } from '../drawing/canvas';
 import { sortBackToFront } from '../drawing/depthSort';
-import { drawBox, outlineLayers } from '../drawing/pixels';
-import type { BoxBounds, Fill, Sprite, Vector } from '../types';
-import type { DrawShape, SeatPart, SolidDefinition } from './catalogue';
+import { drawBox, drawLeaf, outlineLayers } from '../drawing/pixels';
+import type { BoxBounds, Fill, LeafShape, Point3D, Sprite, Vector } from '../types';
+import type { SeatPart, ShapeBuilder, SolidDefinition } from './catalogue';
 import { getFootprint, rotatePoint } from './geometry';
 
 /** Seats have a second layer that is drawn in front of whoever is sitting. */
@@ -19,9 +19,9 @@ export interface FurnitureSprite extends Sprite {
   footprintDepth: number;
 }
 
-type BoxPart = BoxBounds & { fill: Fill; seatPart?: SeatPart; draw?: undefined };
-type ShapePart = BoxBounds & { draw: DrawShape; seatPart?: undefined };
-type Part = BoxPart | ShapePart;
+type BoxPart = BoxBounds & { fill: Fill; taper: number; isGlass?: boolean; seatPart?: SeatPart; leaf?: undefined };
+type LeafPart = BoxBounds & { colour: string; leaf: LeafShape; isGlass?: undefined; seatPart?: undefined };
+type Part = BoxPart | LeafPart;
 
 /** Space above the floor for the tallest item. */
 const MAXIMUM_HEIGHT = 62;
@@ -42,32 +42,74 @@ function getLayer(seatPart: SeatPart | undefined, rotation: number): Layer {
   }
 }
 
+function isInside(part: BoxBounds, container: BoxBounds): boolean {
+  return (
+    part.minX >= container.minX - TOLERANCE &&
+    part.minY >= container.minY - TOLERANCE &&
+    part.minZ >= container.minZ - TOLERANCE &&
+    part.maxX <= container.maxX + TOLERANCE &&
+    part.maxY <= container.maxY + TOLERANCE &&
+    part.maxZ <= container.maxZ + TOLERANCE
+  );
+}
+
 function isBehind(part: Part, other: Part): boolean {
+  if (other.isGlass && isInside(part, other)) {
+    return true;
+  }
+
   return (
     part.maxX <= other.minX + TOLERANCE || part.maxY <= other.minY + TOLERANCE || part.maxZ <= other.minZ + TOLERANCE
   );
 }
 
+function createLeafPart(leaf: LeafShape, colour: string): LeafPart {
+  const { stem, tip } = leaf;
+
+  return {
+    leaf,
+    colour,
+    minX: Math.min(stem.x, tip.x),
+    minY: Math.min(stem.y, tip.y),
+    minZ: Math.min(stem.z, tip.z),
+    maxX: Math.max(stem.x, tip.x),
+    maxY: Math.max(stem.y, tip.y),
+    maxZ: Math.max(stem.z, tip.z),
+  };
+}
+
 function collectParts(definition: SolidDefinition, state: number, frame: number): Part[] {
   const parts: Part[] = [];
 
-  definition.build(
-    (minX, minY, minZ, maxX, maxY, maxZ, fill, seatPart) => {
-      parts.push({ minX, minY, minZ, maxX, maxY, maxZ, fill, seatPart });
+  const shapes: ShapeBuilder = {
+    addBox(minX, minY, minZ, maxX, maxY, maxZ, fill, seatPart) {
+      parts.push({ minX, minY, minZ, maxX, maxY, maxZ, fill, taper: 0, seatPart });
     },
-    (minX, minY, minZ, maxX, maxY, maxZ, draw) => {
-      parts.push({ minX, minY, minZ, maxX, maxY, maxZ, draw });
+    addTaperedBox(minX, minY, minZ, maxX, maxY, maxZ, taper, fill) {
+      parts.push({ minX, minY, minZ, maxX, maxY, maxZ, fill, taper });
     },
-    state,
-    frame,
-  );
+    addGlass(minX, minY, minZ, maxX, maxY, maxZ, fill) {
+      parts.push({ minX, minY, minZ, maxX, maxY, maxZ, fill, taper: 0, isGlass: true });
+    },
+    addLeaf(stem, tip, width, colour) {
+      parts.push(createLeafPart({ stem, tip, width }, colour));
+    },
+  };
+  definition.build(shapes, state, frame);
 
   return parts;
 }
 
 function rotatePart(part: Part, definition: SolidDefinition, rotation: number): Part {
-  if (part.draw) {
-    return part;
+  if (part.leaf) {
+    const { stem, tip, width } = part.leaf;
+    const rotate = ({ x, y, z }: Point3D): Point3D => {
+      const [rotatedX, rotatedY] = rotatePoint(x, y, rotation, definition);
+
+      return { x: rotatedX, y: rotatedY, z };
+    };
+
+    return createLeafPart({ stem: rotate(stem), tip: rotate(tip), width }, part.colour);
   }
 
   const [startX, startY] = rotatePoint(part.minX, part.minY, rotation, definition);
@@ -107,10 +149,10 @@ function createSprites(
     );
 
     for (const part of sortBackToFront(layerParts, isBehind)) {
-      if (part.draw) {
-        part.draw(context, origin[0], origin[1] + TILE_HALF_HEIGHT);
+      if (part.leaf) {
+        drawLeaf(context, origin, part.leaf, part.colour);
       } else {
-        drawBox(context, origin, part, part.fill);
+        drawBox(context, origin, part, part.fill, part.taper);
       }
     }
 

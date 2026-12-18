@@ -3,6 +3,10 @@ export interface Point {
   y: number;
 }
 
+export interface Point3D extends Point {
+  z: number;
+}
+
 /** An x and y pair, for drawing code that handles many of them. */
 export type Vector = [x: number, y: number];
 
@@ -16,6 +20,14 @@ export interface BoxBounds {
   maxX: number;
   maxY: number;
   maxZ: number;
+}
+
+/** A pointed leaf that is folded along the middle. Points are x and y in tiles, z in pixels. */
+export interface LeafShape {
+  stem: Point3D;
+  tip: Point3D;
+  /** Width at the widest point, in tiles. */
+  width: number;
 }
 
 /** One colour (shaded per face), or a separate colour for each visible face. */

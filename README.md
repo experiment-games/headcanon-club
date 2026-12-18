@@ -23,19 +23,19 @@ npm run dev
 
 ## Where everything is
 
-| Folder or file   | Contents                                                                             |
-| ---------------- | ------------------------------------------------------------------------------------ |
-| `index.html`     | The page, with all panels and buttons                                                |
-| `src/main.ts`    | Starts the game and runs every frame                                                 |
-| `src/world/`     | The room, characters, pathfinding and bots. `state.ts` holds everything that changes |
-| `src/furniture/` | The furniture catalogue. Each item is built from boxes, which become cached sprites  |
-| `src/avatar/`    | Avatars, built from boxes for every look, pose and facing                            |
-| `src/drawing/`   | Colours and basic pixel shapes                                                       |
-| `src/rendering/` | Draws the room: background, windows, depth-sorted items and lighting                 |
-| `src/chat/`      | The approved phrases, the search that suggests them, the chat box and speech bubbles |
-| `src/ui/`        | Mouse and keyboard, build mode, wardrobe and the status bar                          |
-| `src/sound.ts`   | Sound effects and the jukebox song                                                   |
-| `src/save.ts`    | Saves the room and the player's look in the browser                                  |
+| Folder or file   | Contents                                                                                       |
+| ---------------- | ---------------------------------------------------------------------------------------------- |
+| `index.html`     | The page, with all panels and buttons                                                          |
+| `src/main.ts`    | Starts the game and runs every frame                                                           |
+| `src/world/`     | The room, characters, pathfinding and bots. `state.ts` holds everything that changes           |
+| `src/furniture/` | The furniture catalogue. Each item is built from isometric shapes, which become cached sprites |
+| `src/avatar/`    | Avatars and the vacuum, built from boxes for every facing                                      |
+| `src/drawing/`   | Colours and basic pixel shapes                                                                 |
+| `src/rendering/` | Draws the room: background, windows, depth-sorted items and lighting                           |
+| `src/chat/`      | The approved phrases, the search that suggests them, the chat box and speech bubbles           |
+| `src/ui/`        | Mouse and keyboard, build mode, wardrobe and the status bar                                    |
+| `src/sound.ts`   | Sound effects and the jukebox song                                                             |
+| `src/save.ts`    | Saves the room and the player's look in the browser                                            |
 
 Tests are next to the file they test, as `*.test.ts`.
 

@@ -1,10 +1,9 @@
 import { shadeColour } from '../drawing/colour';
-import type { BoxBounds, Look, Vector } from '../types';
+import type { ColouredBox } from '../drawing/turnedBoxes';
+import type { Look, Vector } from '../types';
 import { HAIR_STYLES } from './looks';
 
 export type Pose = 'stand' | 'walk' | 'dance' | 'wave' | 'sit';
-
-export type AvatarPart = BoxBounds & { colour: string };
 
 type AddPart = (
   minX: number,
@@ -159,8 +158,8 @@ function addHair(addPart: AddPart, look: Look, headBottom: number, headTop: numb
 }
 
 /** Builds an avatar from boxes. It looks towards +x, the facing only decides how much of the face is visible. */
-export function buildAvatar(look: Look, facing: number, pose: Pose, frame: number): AvatarPart[] {
-  const parts: AvatarPart[] = [];
+export function buildAvatar(look: Look, facing: number, pose: Pose, frame: number): ColouredBox[] {
+  const parts: ColouredBox[] = [];
   const addPart: AddPart = (minX, minY, minZ, maxX, maxY, maxZ, colour) => {
     parts.push({ minX, minY, minZ, maxX, maxY, maxZ, colour });
   };

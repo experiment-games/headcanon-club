@@ -1,6 +1,6 @@
 import type { Pose } from '../avatar/avatarParts';
-import { AVATAR_FEET_X, AVATAR_FEET_Y, getAvatarSprite } from '../avatar/avatarSprites';
-import { VACUUM_SPRITES } from '../avatar/vacuumSprites';
+import { AVATAR_SIZE, getAvatarSprite } from '../avatar/avatarSprites';
+import { getVacuumSprite, VACUUM_FRAME_COUNT, VACUUM_SIZE } from '../avatar/vacuumSprites';
 import { CATALOGUE, type FurnitureDefinition } from '../furniture/catalogue';
 import { type FurnitureSprite, getFurnitureSprite, LAYERS } from '../furniture/furnitureSprites';
 import { getFootprint } from '../furniture/geometry';
@@ -118,13 +118,13 @@ function getPose(character: Character): { pose: Pose; frame: number } {
 function createVacuumItem(vacuum: Character): DrawItem {
   const [tileX, tileY] = getPosition(vacuum);
   const [screenX, screenY] = getCharacterPosition(vacuum);
-  const sprite = VACUUM_SPRITES[Math.floor(clock.now * 2) % VACUUM_SPRITES.length];
+  const sprite = getVacuumSprite(vacuum.facing, Math.floor(clock.now * 2) % VACUUM_FRAME_COUNT);
 
   return {
     depth: tileX + tileY + VACUUM_DEPTH_OFFSET,
     sprite,
-    x: Math.round(screenX) - 12,
-    y: Math.round(screenY) - 10,
+    x: Math.round(screenX) - VACUUM_SIZE.feetX,
+    y: Math.round(screenY) - VACUUM_SIZE.feetY,
     sliceStart: 0,
     sliceEnd: sprite.width,
     character: vacuum,
@@ -144,8 +144,8 @@ function createAvatarItem(character: Character, look: Look): DrawItem {
   return {
     depth: tileX + tileY + AVATAR_DEPTH_OFFSET,
     sprite,
-    x: Math.round(screenX) - AVATAR_FEET_X,
-    y: Math.round(screenY - getSeatHeight(character) - AVATAR_FEET_Y),
+    x: Math.round(screenX) - AVATAR_SIZE.feetX,
+    y: Math.round(screenY - getSeatHeight(character) - AVATAR_SIZE.feetY),
     sliceStart: 0,
     sliceEnd: sprite.width,
     character,

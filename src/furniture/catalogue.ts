@@ -1,8 +1,8 @@
 import { mixColours, shadeColour } from '../drawing/colour';
 import { COLOURS, DANCE_COLOURS } from '../drawing/palette';
-import { fillEllipse, fillPolygon, projectPoint } from '../drawing/pixels';
+import { fillPolygon, projectPoint } from '../drawing/pixels';
 import { createRandom } from '../random';
-import type { Context2D, Fill, Furniture, Vector } from '../types';
+import type { Context2D, Fill, Furniture, Point3D, Vector } from '../types';
 
 /** Parts of a seat that are drawn in front of whoever is sitting, depending on the rotation. */
 export type SeatPart = 'back' | 'leftArm' | 'rightArm';
@@ -18,19 +18,38 @@ export type AddBox = (
   seatPart?: SeatPart,
 ) => void;
 
-/** Draws a custom shape around the given point, which is the middle of the tile on the sprite. */
-export type DrawShape = (context: Context2D, x: number, y: number) => void;
-
-/** Adds a custom shape that does not rotate. Its bounds are only used to sort it by depth. */
-export type AddShape = (
+/** Adds a box whose top is smaller than its bottom, by the taper (in tiles) on every side. */
+export type AddTaperedBox = (
   minX: number,
   minY: number,
   minZ: number,
   maxX: number,
   maxY: number,
   maxZ: number,
-  draw: DrawShape,
+  taper: number,
+  fill: Fill,
 ) => void;
+
+/** Adds a see-through box, which is drawn over everything inside it. */
+export type AddGlass = (
+  minX: number,
+  minY: number,
+  minZ: number,
+  maxX: number,
+  maxY: number,
+  maxZ: number,
+  fill: Fill,
+) => void;
+
+export type AddLeaf = (stem: Point3D, tip: Point3D, width: number, colour: string) => void;
+
+/** The shapes that furniture is made of. They all turn along when the item is rotated. */
+export interface ShapeBuilder {
+  addBox: AddBox;
+  addTaperedBox: AddTaperedBox;
+  addGlass: AddGlass;
+  addLeaf: AddLeaf;
+}
 
 /** Room conditions that change how furniture looks. */
 export interface Surroundings {
@@ -66,7 +85,7 @@ interface BaseDefinition {
 
 export interface SolidDefinition extends BaseDefinition {
   isFlat?: false;
-  build: (addBox: AddBox, addShape: AddShape, state: number, frame: number) => void;
+  build: (shapes: ShapeBuilder, state: number, frame: number) => void;
 }
 
 /** Lies on the floor and can be walked over. */
@@ -119,7 +138,7 @@ const ITEMS: Record<string, SolidDefinition | FlatDefinition> = {
     depth: 1,
     seats: [[0, 0]],
     seatHeight: 12,
-    build(addBox) {
+    build({ addBox }) {
       addBox(0.18, 0.18, 0, 0.3, 0.3, 9, COLOURS.darkWood);
       addBox(0.7, 0.18, 0, 0.82, 0.3, 9, COLOURS.darkWood);
       addBox(0.18, 0.7, 0, 0.3, 0.82, 9, COLOURS.darkWood);
@@ -135,7 +154,7 @@ const ITEMS: Record<string, SolidDefinition | FlatDefinition> = {
     depth: 1,
     seats: [[0, 0]],
     seatHeight: 15,
-    build(addBox) {
+    build({ addBox }) {
       addBox(0.3, 0.3, 0, 0.7, 0.7, 2, COLOURS.dark);
       addBox(0.44, 0.44, 2, 0.56, 0.56, 12, COLOURS.metal);
       addBox(0.24, 0.24, 12, 0.76, 0.76, 15, COLOURS.coral);
@@ -148,7 +167,7 @@ const ITEMS: Record<string, SolidDefinition | FlatDefinition> = {
     depth: 1,
     seats: [[0, 0]],
     seatHeight: 11,
-    build(addBox) {
+    build({ addBox }) {
       const fabric = COLOURS.mustard;
       addBox(0.08, 0.08, 0, 0.92, 0.92, 8, shadeColour(fabric, -0.15));
       addBox(0.3, 0.24, 8, 0.92, 0.76, 11, shadeColour(fabric, 0.12));
@@ -167,7 +186,7 @@ const ITEMS: Record<string, SolidDefinition | FlatDefinition> = {
       [0, 1],
     ],
     seatHeight: 11,
-    build(addBox) {
+    build({ addBox }) {
       const fabric = COLOURS.coral;
       addBox(0.08, 0.08, 0, 0.92, 1.92, 8, shadeColour(fabric, -0.18));
       addBox(0.3, 0.24, 8, 0.92, 0.98, 11, shadeColour(fabric, 0.1));
@@ -182,7 +201,7 @@ const ITEMS: Record<string, SolidDefinition | FlatDefinition> = {
     name: 'Café table',
     width: 1,
     depth: 1,
-    build(addBox) {
+    build({ addBox }) {
       addBox(0.3, 0.3, 0, 0.7, 0.7, 2, COLOURS.dark);
       addBox(0.43, 0.43, 2, 0.57, 0.57, 14, COLOURS.metal);
       addBox(0.08, 0.08, 14, 0.92, 0.92, 17, COLOURS.cream);
@@ -195,7 +214,7 @@ const ITEMS: Record<string, SolidDefinition | FlatDefinition> = {
     name: 'Coffee table',
     width: 1,
     depth: 2,
-    build(addBox) {
+    build({ addBox }) {
       addBox(0.2, 0.2, 0, 0.3, 0.3, 7, COLOURS.darkWood);
       addBox(0.7, 0.2, 0, 0.8, 0.3, 7, COLOURS.darkWood);
       addBox(0.2, 1.7, 0, 0.3, 1.8, 7, COLOURS.darkWood);
@@ -210,19 +229,27 @@ const ITEMS: Record<string, SolidDefinition | FlatDefinition> = {
     name: 'Monstera',
     width: 1,
     depth: 1,
-    build(addBox, addShape) {
+    build({ addBox, addLeaf }) {
       addBox(0.3, 0.3, 0, 0.7, 0.7, 10, COLOURS.pot);
-      addShape(0.2, 0.2, 10, 0.8, 0.8, 36, (context, x, y) => {
-        const potTop = y - 10;
-        fillEllipse(context, x, potTop - 9, 2, 9, COLOURS.leaf);
-        fillEllipse(context, x - 6, potTop - 11, 5, 4, COLOURS.leaf);
-        fillEllipse(context, x + 6, potTop - 10, 5, 4, shadeColour(COLOURS.leaf, -0.12));
-        fillEllipse(context, x, potTop - 17, 7, 6, COLOURS.leaf);
-        fillEllipse(context, x - 4, potTop - 22, 4, 4, COLOURS.lightLeaf);
-        fillEllipse(context, x + 5, potTop - 20, 4, 3, COLOURS.lightLeaf);
-        fillEllipse(context, x - 7, potTop - 12, 2, 1, COLOURS.lightLeaf);
-        fillEllipse(context, x + 1, potTop - 16, 3, 2, COLOURS.lightLeaf);
-      });
+      addBox(0.36, 0.36, 10, 0.64, 0.64, 11, COLOURS.dark);
+      addBox(0.46, 0.46, 11, 0.54, 0.54, 22, shadeColour(COLOURS.leaf, -0.3));
+
+      // Rings of leaves that arch outwards from the stem. The higher ones stand more upright.
+      const rings = [
+        { stemHeight: 13, tipHeight: 15, length: 0.6, width: 0.36, turn: 0.5, colour: shadeColour(COLOURS.leaf, -0.1) },
+        { stemHeight: 16, tipHeight: 22, length: 0.52, width: 0.36, turn: 0, colour: COLOURS.leaf },
+        { stemHeight: 20, tipHeight: 29, length: 0.38, width: 0.32, turn: 0.5, colour: COLOURS.leaf },
+        { stemHeight: 22, tipHeight: 34, length: 0.2, width: 0.3, turn: 0, colour: COLOURS.lightLeaf },
+      ];
+      const leavesPerRing = 4;
+
+      for (const { stemHeight, tipHeight, length, width, turn, colour } of rings) {
+        for (let i = 0; i < leavesPerRing; i++) {
+          const angle = ((i + turn) / leavesPerRing) * Math.PI * 2;
+          const tip = { x: 0.5 + Math.cos(angle) * length, y: 0.5 + Math.sin(angle) * length, z: tipHeight };
+          addLeaf({ x: 0.5, y: 0.5, z: stemHeight }, tip, width, colour);
+        }
+      }
     },
   },
 
@@ -233,31 +260,17 @@ const ITEMS: Record<string, SolidDefinition | FlatDefinition> = {
     hasState: true,
     action: 'toggleLamp',
     getLight: (lamp) => (lamp.state ? { z: 34, radius: 76, colour: '#ffd98a', intensity: 1 } : null),
-    build(addBox, addShape, isOn) {
+    build({ addBox, addTaperedBox }, isOn) {
+      const shade = isOn ? '#ffe9a6' : '#b9ad94';
+      const shadeSides = {
+        top: shadeColour(shade, isOn ? 0.5 : 0.2),
+        left: shadeColour(shade, isOn ? 0.25 : 0.12),
+        right: shade,
+      };
       addBox(0.36, 0.36, 0, 0.64, 0.64, 2, COLOURS.dark);
       addBox(0.47, 0.47, 2, 0.53, 0.53, 32, COLOURS.metal);
-      addShape(0.3, 0.3, 32, 0.7, 0.7, 46, (context, x, y) => {
-        const bottom = y - 30;
-        const top = bottom - 14;
-        const colour = isOn ? '#ffe9a6' : '#b9ad94';
-        const lampshade: Vector[] = [
-          [x - 4, top],
-          [x + 4, top],
-          [x + 8, bottom],
-          [x - 8, bottom],
-        ];
-        const leftHalf: Vector[] = [
-          [x - 4, top],
-          [x, top],
-          [x, bottom],
-          [x - 8, bottom],
-        ];
-
-        fillPolygon(context, lampshade, colour);
-        fillPolygon(context, leftHalf, shadeColour(colour, isOn ? 0.25 : 0.12));
-        context.fillStyle = isOn ? '#fffbe0' : '#8f856f';
-        context.fillRect(x - 7, bottom - 1, 14, 1);
-      });
+      addBox(0.25, 0.25, 32, 0.75, 0.75, 33, isOn ? '#fffbe0' : '#8f856f');
+      addTaperedBox(0.25, 0.25, 33, 0.75, 0.75, 45, 0.13, shadeSides);
     },
   },
 
@@ -265,7 +278,7 @@ const ITEMS: Record<string, SolidDefinition | FlatDefinition> = {
     name: 'Bookshelf',
     width: 1,
     depth: 1,
-    build(addBox) {
+    build({ addBox }) {
       addBox(0.06, 0.08, 0, 0.12, 0.92, 40, COLOURS.darkWood);
       addBox(0.12, 0.08, 0, 0.5, 0.14, 40, COLOURS.wood);
       addBox(0.12, 0.86, 0, 0.5, 0.92, 40, COLOURS.wood);
@@ -300,7 +313,7 @@ const ITEMS: Record<string, SolidDefinition | FlatDefinition> = {
     name: 'Bar counter',
     width: 1,
     depth: 1,
-    build(addBox) {
+    build({ addBox }) {
       addBox(0.1, 0, 0, 0.72, 1, 15, COLOURS.navy);
       addBox(0.72, 0.06, 3, 0.76, 0.94, 12, shadeColour(COLOURS.navy, 0.18));
       addBox(0.04, 0, 15, 0.86, 1, 18, COLOURS.wood);
@@ -314,7 +327,7 @@ const ITEMS: Record<string, SolidDefinition | FlatDefinition> = {
     frameCount: 2,
     framesPerSecond: 2,
     getLight: () => ({ z: 24, radius: 38, colour: '#5ef2ff', intensity: 0.55 }),
-    build(addBox, _addShape, _state, frame) {
+    build({ addBox }, _state, frame) {
       addBox(0.14, 0.14, 0, 0.78, 0.86, 34, COLOURS.plum);
       addBox(0.78, 0.24, 18, 0.82, 0.76, 31, frame ? '#5ef2ff' : '#9bffd9');
       addBox(0.78, 0.2, 11, 0.96, 0.8, 14, COLOURS.dark);
@@ -331,7 +344,7 @@ const ITEMS: Record<string, SolidDefinition | FlatDefinition> = {
     framesPerSecond: 4,
     action: 'toggleMusic',
     getLight: (_jukebox, { musicOn }) => (musicOn ? { z: 18, radius: 64, colour: '#ff5fa2', intensity: 0.9 } : null),
-    build(addBox, _addShape, isPlaying, frame) {
+    build({ addBox }, isPlaying, frame) {
       const casing = '#d9503f';
       const screen = isPlaying ? ['#ffc94d', '#ff5fa2', '#5ec8ff'][frame] : '#2a2740';
       addBox(0.18, 0.14, 0, 0.8, 0.86, 26, casing);
@@ -346,31 +359,43 @@ const ITEMS: Record<string, SolidDefinition | FlatDefinition> = {
     name: 'Fish tank',
     width: 1,
     depth: 1,
-    frameCount: 2,
-    framesPerSecond: 1.4,
+    frameCount: 4,
+    framesPerSecond: 2,
     getLight: () => ({ z: 18, radius: 40, colour: '#7fe4ff', intensity: 0.5 }),
-    build(addBox, addShape, _state, frame) {
+    build({ addBox, addGlass }, _state, frame) {
+      const stroke = [0, 0.13, 0.26, 0.13][frame];
+      const isReturning = frame >= 2;
+
       addBox(0.1, 0.1, 0, 0.9, 0.9, 10, COLOURS.navy);
       addBox(0.12, 0.12, 10, 0.88, 0.88, 26, { top: '#c6f1fb', left: '#58c3e6', right: '#3aa3cf' });
-      addShape(0.88, 0.12, 10, 0.9, 0.88, 26, (context, x, y) => {
-        // Orange fish, whose tail changes sides
-        context.fillStyle = '#ffb347';
-        context.fillRect(x - 9 + frame * 2, y - 8, 3, 2);
-        context.fillRect(x - 10 + frame * 6, y - 8, 1, 2);
 
-        // Coral fish
-        context.fillStyle = '#ff7a6b';
-        context.fillRect(x + 5 - frame, y - 13, 3, 2);
+      // Water plants
+      addBox(0.16, 0.76, 10, 0.22, 0.82, 14, COLOURS.leaf);
+      addBox(0.26, 0.78, 10, 0.32, 0.84, 13, COLOURS.leaf);
+      addBox(0.76, 0.16, 10, 0.82, 0.22, 14, COLOURS.leaf);
+      addBox(0.78, 0.26, 10, 0.84, 0.32, 13, COLOURS.leaf);
 
-        // Air bubbles
-        context.fillStyle = '#e9fbff';
-        context.fillRect(x - 3, y - 16 + frame, 1, 1);
-        context.fillRect(x + 9, y - 6 - frame, 1, 1);
+      // The fish swim back and forth through the middle, which can be seen below the lid from every side.
+      // Orange fish, along y
+      const orangeStart = 0.24 + stroke;
+      const orangeTail = isReturning ? orangeStart + 0.24 : orangeStart - 0.08;
+      addBox(0.45, orangeStart, 11, 0.55, orangeStart + 0.24, 14, '#ffa52e');
+      addBox(0.48, orangeTail, 11, 0.52, orangeTail + 0.08, 14, '#f07f1c');
 
-        // Water plants
-        context.fillStyle = '#3f9a5a';
-        context.fillRect(x - 12, y - 4, 1, 4);
-        context.fillRect(x + 11, y - 5, 1, 4);
+      // Coral fish, along x
+      const coralStart = 0.5 - stroke;
+      const coralTail = isReturning ? coralStart - 0.08 : coralStart + 0.24;
+      addBox(coralStart, 0.46, 16, coralStart + 0.24, 0.54, 18, '#ff6a6f');
+      addBox(coralTail, 0.48, 16, coralTail + 0.08, 0.52, 18, '#d63f73');
+
+      // Air bubbles
+      addBox(0.3, 0.64, 12 + frame, 0.35, 0.69, 13 + frame, '#e9fbff');
+      addBox(0.66, 0.34, 15 - frame, 0.71, 0.39, 16 - frame, '#e9fbff');
+
+      addGlass(0.12, 0.12, 10, 0.88, 0.88, 26, {
+        top: '#c6f1fb',
+        left: 'rgba(88,195,230,.15)',
+        right: 'rgba(58,163,207,.15)',
       });
       addBox(0.1, 0.1, 26, 0.9, 0.9, 28, COLOURS.dark);
     },
