@@ -32,6 +32,10 @@
           </button>
           <button class="button" id="muteButton" aria-pressed="false" title="Mute sound">Mute</button>
         </div>
+        <div class="card" id="workBar">
+          <span id="workCount"></span>
+          <button class="button" id="stopWorkButton">Stop</button>
+        </div>
         <div class="card" id="hint">
           <b>Click a tile</b> to walk · <b>click a seat</b> to sit · click the <b>jukebox</b> on the back wall
         </div>
@@ -59,7 +63,8 @@
           </form>
           <div class="button-group card">
             <button class="button" id="buildButton" aria-pressed="false">Build</button
-            ><button class="button" id="wardrobeButton" aria-pressed="false">Wardrobe</button>
+            ><button class="button" id="wardrobeButton" aria-pressed="false">Wardrobe</button
+            ><button class="button" id="workButton" aria-pressed="false">Work</button>
           </div>
         </div>
       </main>
@@ -70,10 +75,7 @@
             <h2>Build mode</h2>
             <button class="button" id="closeBuildButton">Done</button>
           </div>
-          <p>
-            Pick an item, then click a tile to place it. <b>R</b> rotates. Click furniture in the room to move or remove
-            it.
-          </p>
+          <p>Pick an item, then click a tile. <b>R</b> rotates.</p>
           <div id="selectedFurniture">
             <span id="selectedFurnitureName"></span>
             <div class="row">
@@ -114,6 +116,13 @@
           <div class="row" id="shirtColours"></div>
           <h3>Trousers</h3>
           <div class="row" id="pantsColours"></div>
+        </section>
+        <section id="workPanel">
+          <div class="panel-header">
+            <h2>Work</h2>
+            <button class="button" id="closeWorkButton">Done</button>
+          </div>
+          <div id="jobCards"></div>
         </section>
       </aside>
     </div>

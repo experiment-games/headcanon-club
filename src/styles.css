@@ -439,3 +439,60 @@ button {
     display: none;
   }
 }
+
+.icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  image-rendering: pixelated;
+}
+.served-count,
+#workCount {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 700 17px var(--display);
+}
+#workCount {
+  gap: 14px;
+}
+#jobCards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.job-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 8px 16px;
+  background: var(--ink-2);
+  border: 2px solid #0b0920;
+  border-radius: 12px;
+  font-size: 16px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.job-card:hover {
+  background: #2e2958;
+}
+.job-card[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--sun);
+}
+.job-card > .icon {
+  width: 54px;
+  height: 54px;
+}
+#workBar {
+  position: absolute;
+  left: 50%;
+  top: 70px;
+  transform: translateX(-50%);
+  display: none;
+  align-items: center;
+  gap: 18px;
+  padding: 8px 8px 8px 14px;
+}
+#workBar.visible {
+  display: flex;
+}

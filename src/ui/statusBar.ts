@@ -2,6 +2,7 @@ import { mixColours } from '../drawing/colour';
 import { getDarkness, getSky } from '../rendering/sky';
 import { getCharacterPosition, view } from '../rendering/view';
 import { toggleMuted } from '../sound';
+import type { Character } from '../types';
 import { player } from '../world/characters';
 import { characters, room } from '../world/state';
 import { getElement, setPressed } from './elements';
@@ -36,6 +37,14 @@ function updateClock(): void {
   }
 }
 
+function describeCharacter({ name, isPlayer, role }: Character): string {
+  if (isPlayer) {
+    return `${name} (you)`;
+  }
+
+  return role === 'customer' ? `${name} (customer)` : name;
+}
+
 function updateNameTag(): void {
   const character = uiState.hoveredItem?.character;
   nameTag.style.display = character ? 'block' : 'none';
@@ -43,7 +52,7 @@ function updateNameTag(): void {
   if (character) {
     const [x, y] = getCharacterPosition(character);
     const height = character.kind === 'vacuum' ? 14 : 48;
-    nameTag.textContent = character.isPlayer ? `${character.name} (you)` : character.name;
+    nameTag.textContent = describeCharacter(character);
     nameTag.style.left = `${x * view.scale}px`;
     nameTag.style.top = `${(y - height) * view.scale}px`;
   }

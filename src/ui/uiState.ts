@@ -1,7 +1,7 @@
 import type { DrawItem } from '../rendering/drawList';
 import type { Furniture, Point } from '../types';
 
-export type Mode = 'build' | 'wardrobe' | null;
+export type Mode = 'build' | 'wardrobe' | 'work' | null;
 
 /** A piece that follows the mouse until it is put down. */
 export interface Placement {

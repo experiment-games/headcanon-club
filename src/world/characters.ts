@@ -7,7 +7,7 @@ import { characters, clock, room, tileMaps } from './state';
 const WAVE_SECONDS = 1.6;
 const DIAGONAL_STEP_FACTOR = 1.3;
 
-function addCharacter(properties: Partial<Character> & { name: string }): Character {
+export function addCharacter(properties: Partial<Character> & { name: string }): Character {
   const character: Character = {
     kind: 'avatar',
     x: 0,
@@ -29,6 +29,10 @@ function addCharacter(properties: Partial<Character> & { name: string }): Charac
   characters.push(character);
 
   return character;
+}
+
+export function removeCharacter(character: Character): void {
+  characters.splice(characters.indexOf(character), 1);
 }
 
 export const player = addCharacter({
@@ -81,6 +85,11 @@ addCharacter({
 });
 
 addCharacter({ kind: 'vacuum', name: 'Dusty', x: 5, y: 8, baseStepDuration: 0.7, thinkDelay: 1 });
+
+/** Whether a character has nowhere to go. */
+export function isStandingStill({ nextTile, path, goal }: Character): boolean {
+  return !nextTile && !path.length && !goal;
+}
 
 /** Position in tiles, part of the way through a step if walking. */
 export function getPosition({ x, y, nextTile, stepProgress }: Character): Vector {
@@ -254,7 +263,7 @@ function isInsideFurniture({ x, y, nextTile }: Character): boolean {
 export function freeStuckCharacters(): void {
   for (const character of characters) {
     // The bartender stays behind the bar, whatever happens to it.
-    if (character.role || !isInsideFurniture(character)) {
+    if (character.role === 'bartender' || !isInsideFurniture(character)) {
       continue;
     }
 

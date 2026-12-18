@@ -98,7 +98,7 @@ export interface Character {
   /** Seconds until a bot decides what to do next. */
   thinkDelay: number;
   isPlayer?: boolean;
-  role?: 'bartender';
+  role?: 'bartender' | 'customer';
   /** Avatars have a look. The vacuum does not. */
   look?: Look;
   lastDirection?: Vector;

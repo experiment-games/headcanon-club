@@ -12,6 +12,7 @@ import { characters, clock, room } from '../world/state';
 import { drawBackground } from './background';
 import { backgroundCanvas, lightCanvas, roomCanvas, roomContext } from './canvases';
 import { drawStandingItems, getSeatHeight } from './drawList';
+import { drawJobMarkers } from './jobMarkers';
 import { drawLighting } from './lighting';
 import { getDarkness, getSky } from './sky';
 import { getCharacterPosition, toScreen, view } from './view';
@@ -161,6 +162,7 @@ export function renderRoom(): void {
   drawStandingItems(context);
   drawLighting(context, darkness);
   drawPlayerMarker(context);
+  drawJobMarkers(context);
 }
 
 /** Fits the room to the window, at the largest whole scale. */

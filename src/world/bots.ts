@@ -1,4 +1,5 @@
 import { showBotLine } from '../chat/bubbles';
+import { isWorking } from '../jobs/workState';
 import { ROOM_DEPTH, ROOM_WIDTH } from '../config';
 import { pickRandom, randomBelow } from '../random';
 import type { Character } from '../types';
@@ -27,7 +28,7 @@ function moveVacuum(vacuum: Character): void {
 }
 
 function tendBar(bartender: Character): void {
-  if (Math.random() < 0.35) {
+  if (!isWorking() && Math.random() < 0.35) {
     showBotLine(bartender, 'bar');
   }
 
@@ -64,7 +65,11 @@ function findSeat(guest: Character): void {
 }
 
 function makeConversation(guest: Character): void {
-  showBotLine(guest, 'general');
+  // Small talk would cover what customers want.
+  if (!isWorking()) {
+    showBotLine(guest, 'general');
+  }
+
   guest.thinkDelay = 5 + Math.random() * 6;
 }
 
@@ -89,7 +94,7 @@ export function chooseBotAction(bot: Character): void {
     moveVacuum(bot);
   } else if (bot.role === 'bartender') {
     tendBar(bot);
-  } else {
+  } else if (bot.role !== 'customer') {
     chooseGuestAction(bot);
   }
 }

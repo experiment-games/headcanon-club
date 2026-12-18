@@ -28,6 +28,7 @@ npm run dev
 | `index.html`     | The page, with all panels and buttons                                                          |
 | `src/main.ts`    | Starts the game and runs every frame                                                           |
 | `src/world/`     | The room, characters, pathfinding and bots. `state.ts` holds everything that changes           |
+| `src/jobs/`      | Jobs that the player can do, listed in `jobList.ts`. The rest works for all of them            |
 | `src/furniture/` | The furniture catalogue. Each item is built from isometric shapes, which become cached sprites |
 | `src/avatar/`    | Avatars and the vacuum, built from boxes for every facing                                      |
 | `src/drawing/`   | Colours and basic pixel shapes                                                                 |
@@ -43,4 +44,4 @@ Read [CONVENTIONS.md](CONVENTIONS.md) for the code style and the rules on player
 
 ## Not built yet
 
-Multiplayer, accounts, multiple rooms and businesses.
+Multiplayer, accounts, multiple rooms, and running a business.

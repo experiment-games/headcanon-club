@@ -38,13 +38,23 @@ The game only has to cover its costs. It must never push players to spend money 
 - No purchases, currency that players own, trading, gifts, loot boxes, rarity, limited offers, streaks or rankings.
 - All furniture and clothing is free.
 
-Players should still learn how to run and grow a business and how to budget, in an ethical way:
+### Jobs
 
-- Money only exists inside a business. It can't be bought, traded, spent elsewhere or compared.
-- Staff and paying customers are bots. Players who run a business together are equal partners.
-- Visits from other players earn nothing, so there is no reason to beg for them.
-- Growth brings more interesting decisions, not status.
-- Show the consequences of bad practices, but don't make the ethical choice always the most profitable one.
+Jobs let players try out different work, without anything to lose.
+
+- Customers are bots. They wait as long as needed, and a player can stop at any time.
+- No timers, stock, wages or other things to manage. It gets busier only because the player serves more customers.
+- Add a job to `src/jobs/jobList.ts`. Other code in `src/jobs/` has to work for every job, so extend `JobDefinition` when a job needs something special.
+- Workstations are furniture. They are added to the room when the job starts.
+
+## Menus
+
+Players may not read well yet.
+
+- Ask for one decision per screen.
+- Show amounts and effects with icons. Use words for names and buttons, and at most one short sentence.
+- Give icons and buttons a label, for tooltips and screen readers.
+- Show what happens in the room itself, not in a panel.
 
 ## Room and drawing
 

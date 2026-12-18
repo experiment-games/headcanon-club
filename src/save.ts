@@ -1,6 +1,7 @@
 import { createRandomName, isValidName } from './chat/names';
 import { FLOORS, WALLS } from './drawing/palette';
 import { CATALOGUE } from './furniture/catalogue';
+import { createWorkSave, restoreWork, type WorkSave } from './jobs/workState';
 import type { Look } from './types';
 import { freeStuckCharacters, player } from './world/characters';
 import { addFurniture, canPlace, furnishDefaultRoom, rebuildTileMaps } from './world/room';
@@ -16,6 +17,8 @@ export interface SaveData {
   name: string;
   look: Partial<Look>;
   furni: { t: string; x: number; y: number; r: number; s: number }[];
+  /** Optional, because not every save has it. */
+  work?: WorkSave;
 }
 
 export function createSaveData(): SaveData {
@@ -26,6 +29,7 @@ export function createSaveData(): SaveData {
     name: player.name,
     look: player.look,
     furni: room.furniture.map(({ type, x, y, rotation, state }) => ({ t: type, x, y, r: rotation, s: state })),
+    work: createWorkSave(),
   };
 }
 
@@ -78,6 +82,7 @@ export function restoreGame(saveData: SaveData | null): void {
     furnishDefaultRoom();
   }
 
+  restoreWork(saveData?.work);
   freeStuckCharacters();
 
   if (!isValidName(player.name)) {

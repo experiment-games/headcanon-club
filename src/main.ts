@@ -1,10 +1,14 @@
 import { showBotLine, showBubble, updateBubbles } from './chat/bubbles';
 import { setUpChatBox } from './chat/chatBox';
+import { updateJob } from './jobs/runJob';
+import { placeMissingStations } from './jobs/stations';
 import { renderRoom, resizeRoom } from './rendering/renderRoom';
 import { createSaveData, readSavedGame, restoreGame, type SaveData } from './save';
 import { getBeat } from './sound';
 import { setUpBuildPanel } from './ui/buildPanel';
 import { getElement } from './ui/elements';
+import { uiState } from './ui/uiState';
+import { setUpWork, updateWork } from './ui/work';
 import { setUpRoomInput } from './ui/roomInput';
 import { setMode, setUpSidePanel } from './ui/sidePanel';
 import { setUpStatusBar, updateStatusBar } from './ui/statusBar';
@@ -42,7 +46,15 @@ function runFrame(timestamp: number): void {
     room.hour = (room.hour + seconds * GAME_HOURS_PER_SECOND) % 24;
   }
 
-  for (const character of characters) {
+  updateJob(seconds);
+
+  // Workstations can be removed in build mode.
+  if (uiState.mode !== 'build') {
+    placeMissingStations();
+  }
+
+  // Customers can leave the room while this goes on, so go through a copy.
+  for (const character of [...characters]) {
     updateCharacter(character, seconds);
 
     if (!character.isPlayer) {
@@ -57,6 +69,7 @@ function runFrame(timestamp: number): void {
   renderRoom();
   updateBubbles(seconds);
   updateStatusBar();
+  updateWork(() => setMode(null));
   requestAnimationFrame(runFrame);
 }
 
@@ -76,6 +89,7 @@ function startGame(hotData?: SaveData): void {
   setUpWardrobePanel();
   setUpSidePanel();
   setUpStatusBar();
+  setUpWork();
   setUpRoomInput();
   setUpChatBox();
   setMode(null);

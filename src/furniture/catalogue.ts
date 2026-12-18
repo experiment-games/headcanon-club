@@ -78,6 +78,8 @@ interface BaseDefinition {
   hasState?: boolean;
   frameCount?: number;
   framesPerSecond?: number;
+  /** Whether it is a bar counter with something on it, so it can stand between other counters. */
+  isCounter?: boolean;
   /** What happens when it is clicked. */
   action?: 'toggleLamp' | 'toggleMusic';
   getLight?: (furniture: Furniture, surroundings: Surroundings) => FurnitureLight | null;
@@ -128,6 +130,12 @@ function fillFloorArea(
   ];
 
   fillPolygon(context, corners, colour);
+}
+
+function addCounter(addBox: AddBox): void {
+  addBox(0.1, 0, 0, 0.72, 1, 15, COLOURS.navy);
+  addBox(0.72, 0.06, 3, 0.76, 0.94, 12, shadeColour(COLOURS.navy, 0.18));
+  addBox(0.04, 0, 15, 0.86, 1, 18, COLOURS.wood);
 }
 
 // A box reads as: from corner (x, y, z), to corner (x, y, z), colour. x and y are in tiles, z is in pixels.
@@ -314,9 +322,77 @@ const ITEMS: Record<string, SolidDefinition | FlatDefinition> = {
     width: 1,
     depth: 1,
     build({ addBox }) {
-      addBox(0.1, 0, 0, 0.72, 1, 15, COLOURS.navy);
-      addBox(0.72, 0.06, 3, 0.76, 0.94, 12, shadeColour(COLOURS.navy, 0.18));
-      addBox(0.04, 0, 15, 0.86, 1, 18, COLOURS.wood);
+      addCounter(addBox);
+    },
+  },
+
+  coffeeMachine: {
+    name: 'Coffee machine',
+    width: 1,
+    depth: 1,
+    isCounter: true,
+    build({ addBox }) {
+      addCounter(addBox);
+
+      // Machine, with its controls on the side of the bartender
+      addBox(0.14, 0.16, 18, 0.5, 0.84, 34, '#c8453c');
+      addBox(0.5, 0.16, 28, 0.64, 0.84, 34, '#c8453c');
+      addBox(0.12, 0.14, 34, 0.66, 0.86, 36, COLOURS.metal);
+      addBox(0.5, 0.2, 18, 0.66, 0.8, 19, COLOURS.dark);
+
+      // Spouts and cups
+      addBox(0.55, 0.3, 25, 0.61, 0.36, 28, COLOURS.dark);
+      addBox(0.55, 0.62, 25, 0.61, 0.68, 28, COLOURS.dark);
+      addBox(0.53, 0.27, 19, 0.63, 0.39, 22, COLOURS.cream);
+      addBox(0.53, 0.59, 19, 0.63, 0.71, 22, COLOURS.cream);
+    },
+  },
+
+  cakeDisplay: {
+    name: 'Cake display',
+    width: 1,
+    depth: 1,
+    isCounter: true,
+    build({ addBox, addGlass }) {
+      addCounter(addBox);
+      addBox(0.14, 0.12, 18, 0.74, 0.88, 19, COLOURS.cream);
+
+      // Cakes
+      addBox(0.28, 0.2, 19, 0.56, 0.48, 22, '#8a5230');
+      addBox(0.28, 0.2, 22, 0.56, 0.48, 24, '#f7c6d9');
+      addBox(0.4, 0.32, 24, 0.45, 0.37, 26, '#e0433d');
+      addBox(0.28, 0.56, 19, 0.56, 0.8, 22, COLOURS.mustard);
+      addBox(0.28, 0.56, 22, 0.56, 0.8, 23, COLOURS.cream);
+
+      addGlass(0.14, 0.12, 19, 0.74, 0.88, 28, {
+        top: 'rgba(230,248,255,.35)',
+        left: 'rgba(200,236,250,.3)',
+        right: 'rgba(170,214,236,.3)',
+      });
+    },
+  },
+
+  comicRack: {
+    name: 'Comic rack',
+    width: 1,
+    depth: 1,
+    build({ addBox }) {
+      addBox(0.12, 0.1, 0, 0.6, 0.9, 4, COLOURS.darkWood);
+      addBox(0.12, 0.1, 4, 0.24, 0.9, 36, COLOURS.wood);
+
+      const covers = ['#ffc94d', '#ff7a6b', '#4fd1b8', '#5ec8ff', '#f08bb8', '#7b6cf6'];
+
+      // Three shelves, each a bit further back than the one below
+      [0.5, 0.42, 0.34].forEach((front, shelf) => {
+        const bottom = 4 + shelf * 10;
+        addBox(0.24, 0.1, bottom, front, 0.9, bottom + 2, COLOURS.darkWood);
+
+        for (let i = 0; i < 3; i++) {
+          const start = 0.14 + i * 0.25;
+          const cover = covers[(shelf * 2 + i) % covers.length];
+          addBox(front - 0.08, start, bottom + 2, front - 0.04, start + 0.2, bottom + 9, cover);
+        }
+      });
     },
   },
 

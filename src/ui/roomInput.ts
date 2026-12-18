@@ -1,7 +1,9 @@
+import { clickCustomer, clickStation, isCarryingFor } from '../jobs/playerWork';
 import { showBotLine } from '../chat/bubbles';
 import { CATALOGUE } from '../furniture/catalogue';
 import { roomCanvas } from '../rendering/canvases';
 import { findItemAt } from '../rendering/drawList';
+import { findOrderAt, findStationTagAt } from '../rendering/jobMarkers';
 import { getTileAt, view } from '../rendering/view';
 import { saveGame } from '../save';
 import { unlockAudio } from '../sound';
@@ -41,8 +43,12 @@ function greet(character: Character): void {
   }, 500);
 }
 
-/** Sits on or uses a clicked piece. Returns false if it does nothing. */
+/** Works with, sits on or uses a clicked piece. Returns false if it does nothing. */
 function useFurniture(furniture: Furniture): boolean {
+  if (clickStation(furniture)) {
+    return true;
+  }
+
   if (CATALOGUE[furniture.type].seats) {
     if (player.seat?.furniture !== furniture) {
       sitOn(player, furniture);
@@ -78,6 +84,12 @@ function handlePointerDown(event: PointerEvent): void {
   const position = getPointerPosition(event);
   const tile = getTileAt(...position);
   const item = findItemAt(...position);
+  const clickedOrder = findOrderAt(position);
+
+  // An order can cover the icon of a workstation. Then it depends on what the player is carrying which one is meant.
+  const clickedStation = clickedOrder && isCarryingFor(clickedOrder) ? undefined : findStationTagAt(position);
+  const clickedCharacter = clickedStation ? undefined : (clickedOrder ?? item?.character);
+  const clickedFurniture = clickedStation ?? item?.furniture;
   unlockAudio();
   uiState.hoveredTile = tile;
   getElement('hint').style.opacity = '0';
@@ -88,9 +100,11 @@ function handlePointerDown(event: PointerEvent): void {
     } else {
       selectAt(item?.furniture, tile);
     }
-  } else if (item?.character && !item.character.isPlayer) {
-    greet(item.character);
-  } else if (!item?.furniture || !useFurniture(item.furniture)) {
+  } else if (clickedCharacter && !clickedCharacter.isPlayer) {
+    if (!clickCustomer(clickedCharacter)) {
+      greet(clickedCharacter);
+    }
+  } else if (!clickedFurniture || !useFurniture(clickedFurniture)) {
     goToTile(tile);
   }
 }
@@ -122,8 +136,12 @@ function handleKey(event: KeyboardEvent): void {
       break;
 
     case 'Enter':
-      event.preventDefault();
-      getElement('chatInput').focus();
+      // In the side panel, Enter presses the button that has the focus.
+      if (!target.closest('#sidePanel')) {
+        event.preventDefault();
+        getElement('chatInput').focus();
+      }
+
       break;
 
     case 'r':
