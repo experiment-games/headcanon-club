@@ -5,6 +5,7 @@ import type { WallSurface } from '../drawing/walls';
 import { createRandom } from '../random';
 import type { Sky } from '../rendering/sky';
 import type { Context2D, Fill, Furniture, Point3D, Vector } from '../types';
+import { UNLOCKABLE_ITEMS } from './unlockableItems';
 import { WALL_ITEMS } from './wallItems';
 
 /** Parts of a seat that are drawn in front of whoever is sitting, depending on the rotation. */
@@ -83,6 +84,8 @@ export interface FurnitureLight {
 
 interface BaseDefinition {
   name: string;
+  /** In coins. Without a price, the item is free. */
+  unlockPrice?: number;
   /** Size in tiles, before rotation. */
   width: number;
   depth: number;
@@ -545,5 +548,5 @@ const FLOOR_ITEMS: Record<string, SolidDefinition | FlatDefinition> = {
 };
 
 export const CATALOGUE: Record<string, FurnitureDefinition> = Object.fromEntries(
-  Object.entries({ ...FLOOR_ITEMS, ...WALL_ITEMS }).map(([id, item]) => [id, { ...item, id }]),
+  Object.entries({ ...FLOOR_ITEMS, ...WALL_ITEMS, ...UNLOCKABLE_ITEMS }).map(([id, item]) => [id, { ...item, id }]),
 );

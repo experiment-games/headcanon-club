@@ -1,0 +1,95 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { CATALOGUE } from './furniture/catalogue';
+import { JOBS } from './jobs/jobList';
+import {
+  canUnlock,
+  createWalletSave,
+  earnCoin,
+  getCoins,
+  getUnlockPrice,
+  isUnlocked,
+  isUsableWallet,
+  listUnlockables,
+  restoreWallet,
+  unlock,
+} from './unlocks';
+
+const unlockables = listUnlockables();
+const [cheapest, nextCheapest] = unlockables;
+
+function earnCoins(amount: number): void {
+  for (let i = 0; i < amount; i++) {
+    earnCoin();
+  }
+}
+
+beforeEach(() => restoreWallet());
+
+describe('what can be unlocked', () => {
+  it('is affordable: the first item soon, and everything within a few hundred customers', () => {
+    expect(getUnlockPrice(cheapest)).toBeLessThanOrEqual(5);
+    expect(unlockables.reduce((sum, item) => sum + getUnlockPrice(item), 0)).toBeLessThanOrEqual(300);
+  });
+
+  it('never includes a workstation, because every job is open to everyone', () => {
+    for (const { stationType } of JOBS.flatMap(({ products }) => products)) {
+      expect(isUnlocked(CATALOGUE[stationType])).toBe(true);
+    }
+  });
+
+  it('leaves all other furniture free', () => {
+    const locked = Object.values(CATALOGUE).filter((definition) => !isUnlocked(definition));
+
+    expect(locked).toHaveLength(unlockables.length);
+    expect(Object.keys(CATALOGUE).length).toBeGreaterThan(unlockables.length * 2);
+  });
+});
+
+describe('unlock', () => {
+  it('needs enough coins', () => {
+    earnCoins(getUnlockPrice(cheapest) - 1);
+
+    expect(canUnlock(cheapest)).toBe(false);
+    expect(unlock(cheapest)).toBe(false);
+    expect(isUnlocked(cheapest)).toBe(false);
+    expect(getCoins()).toBe(getUnlockPrice(cheapest) - 1);
+  });
+
+  it('takes the price once, and lasts', () => {
+    earnCoins(getUnlockPrice(cheapest) + 1);
+
+    expect(unlock(cheapest)).toBe(true);
+    expect(isUnlocked(cheapest)).toBe(true);
+    expect(getCoins()).toBe(1);
+    expect(unlock(cheapest)).toBe(false);
+    expect(getCoins()).toBe(1);
+    expect(isUnlocked(nextCheapest)).toBe(false);
+  });
+});
+
+describe('saving', () => {
+  it('keeps coins and unlocked items', () => {
+    earnCoins(getUnlockPrice(cheapest) + 3);
+    unlock(cheapest);
+    const saved = JSON.parse(JSON.stringify(createWalletSave()));
+    restoreWallet();
+    expect(getCoins()).toBe(0);
+
+    restoreWallet(saved);
+    expect(getCoins()).toBe(3);
+    expect(isUnlocked(cheapest)).toBe(true);
+  });
+
+  it('ignores items that cannot be unlocked', () => {
+    restoreWallet({ coins: 0, unlocked: ['throne', 'chair'] });
+
+    expect(createWalletSave().unlocked).toEqual([]);
+  });
+
+  it.each([undefined, { coins: -1, unlocked: [] }, { coins: 1.5, unlocked: [] }, { coins: 1 }, { unlocked: [] }])(
+    'does not use %j',
+    (saved) => {
+      expect(isUsableWallet(saved as never)).toBe(false);
+    },
+  );
+});

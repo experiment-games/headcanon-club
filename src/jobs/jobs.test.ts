@@ -8,6 +8,7 @@ import type { JobDefinition, Product } from './definition';
 import { JOBS } from './jobList';
 import { clickCustomer, clickStation, getHintedProduct, getTutorialStep, playerWork } from './playerWork';
 import { startJob, stopJob, updateJob } from './runJob';
+import { getCoins, restoreWallet } from '../unlocks';
 import { placeMissingStations } from './stations';
 import { createWorkSave, getServedCount, restoreWork, work } from './workState';
 
@@ -50,6 +51,7 @@ beforeEach(() => {
   stopJob();
   runUntil(() => customers.length === 0);
   restoreWork(undefined);
+  restoreWallet();
   furnishLobby();
 });
 
@@ -69,6 +71,7 @@ describe.each(JOBS)('$name', (job: JobDefinition) => {
     }
 
     expect(getServedCount(job)).toBe(12);
+    expect(getCoins()).toBe(12);
     stopJob();
     expect(runUntil(() => customers.length === 0)).toBe(true);
     expect(room.characters.some(({ role }) => role === 'customer')).toBe(false);

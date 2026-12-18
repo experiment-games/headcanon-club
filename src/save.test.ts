@@ -22,6 +22,7 @@ const saveData: SaveData = {
   ],
   currentRoom: 1,
   work: { served: {} },
+  wallet: { coins: 4, unlocked: ['beanbag'] },
 };
 
 describe('restoreGame', () => {
@@ -73,6 +74,7 @@ describe('restoreGame', () => {
     { version: undefined },
     { rooms: undefined },
     { work: undefined },
+    { wallet: undefined },
     { rooms: [null] },
     { rooms: [{ ...saveData.rooms[0], shape: 'castle' }] },
     { rooms: [{ ...saveData.rooms[0], furniture: [null] }] },

@@ -3,6 +3,7 @@ import { FLOORS, WALLS } from './drawing/palette';
 import { CATALOGUE } from './furniture/catalogue';
 import { createWorkSave, restoreWork, type WorkSave } from './jobs/workState';
 import type { Furniture, Look, Room } from './types';
+import { createWalletSave, isUsableWallet, restoreWallet, type WalletSave } from './unlocks';
 import { movePlayerTo, player } from './world/characters';
 import { addFurniture, canPlace, furnishLobby, switchRoom } from './world/room';
 import { ROOM_SHAPES } from './world/roomShapes';
@@ -30,6 +31,7 @@ export interface SaveData {
   /** Which of those rooms the player is in, or null for the lobby. */
   currentRoom: number | null;
   work: WorkSave;
+  wallet: WalletSave;
 }
 
 function createRoomSave({ shape, floor, wall, furniture }: Room): RoomSave {
@@ -49,6 +51,7 @@ export function createSaveData(): SaveData {
     rooms: ownRooms.map(createRoomSave),
     currentRoom: room === lobby ? null : ownRooms.indexOf(room),
     work: createWorkSave(),
+    wallet: createWalletSave(),
   };
 }
 
@@ -75,7 +78,8 @@ function isComplete(saveData: SaveData | null): saveData is SaveData {
     saveData.rooms.every(
       (saved) => ROOM_SHAPES[saved?.shape] && Array.isArray(saved.furniture) && saved.furniture.every(Boolean),
     ) &&
-    Boolean(saveData.work)
+    Boolean(saveData.work) &&
+    isUsableWallet(saveData.wallet)
   );
 }
 
@@ -120,6 +124,7 @@ export function restoreGame(saveData: SaveData | null): void {
   }
 
   restoreWork(usableSave?.work);
+  restoreWallet(usableSave?.wallet);
 
   if (!isValidName(player.name)) {
     player.name = createRandomName();

@@ -1,6 +1,7 @@
 import { saveGame } from '../save';
 import { playBlip, playErrorBlip } from '../sound';
 import type { Character, Furniture, Point } from '../types';
+import { earnCoin } from '../unlocks';
 import { isStandingStill, player, walkTo } from '../world/characters';
 import { getFacing } from '../world/pathfinding';
 import { clock } from '../world/state';
@@ -83,7 +84,9 @@ function serve(customer: Customer): void {
   playerWork.heldProduct = null;
   markServed(customer);
   recordServedCustomer(customer.job);
+  earnCoin();
   showEffect(customer.character, 'happy');
+  showEffect(player, 'coin');
   playBlip(880, 0.12);
   saveGame();
 }

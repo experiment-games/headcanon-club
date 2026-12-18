@@ -9,6 +9,7 @@ import { setUpBuildPanel } from './ui/buildPanel';
 import { getElement } from './ui/elements';
 import { setUpFurnitureTools, updateFurnitureTools } from './ui/furnitureTools';
 import { uiState } from './ui/uiState';
+import { setUpUnlockShop, updateUnlockShop } from './ui/unlockShop';
 import { setUpWork, updateWork } from './ui/work';
 import { setUpRoomInput } from './ui/roomInput';
 import { setMode, setUpSidePanel } from './ui/sidePanel';
@@ -72,6 +73,7 @@ function runFrame(timestamp: number): void {
   updateStatusBar();
   updateFurnitureTools();
   updateWork(() => setMode(null));
+  updateUnlockShop();
   requestAnimationFrame(runFrame);
 }
 
@@ -102,6 +104,7 @@ function startGame(hotData?: SaveData): void {
   setUpSidePanel();
   setUpStatusBar();
   setUpWork();
+  setUpUnlockShop();
   setUpRoomInput();
   setUpChatBox();
   setMode(null);

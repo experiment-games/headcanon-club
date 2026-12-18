@@ -35,15 +35,25 @@ Phrases are in `src/chat/phrases.ts`. Ids are permanent, so don't rename or reus
 
 The game only has to cover its costs. It must never push players to spend money or to gain wealth.
 
-- No purchases, currency that players own, trading, gifts, loot boxes, rarity, limited offers, streaks or rankings.
-- All furniture and clothing is free.
+- No purchases, trading, gifts, loot boxes, rarity, limited offers, daily rewards, streaks or rankings.
+- All clothing is free, and so is all furniture without an `unlockPrice`. Never put a price on something that was free, or on anything that others see on an avatar.
+
+### Coins
+
+Coins give players something to save up for. They must never become a way to pressure someone, or to show off.
+
+- Players earn one coin per customer. Coins can't be bought, given away, lost or exchanged.
+- Coins unlock an item forever, after which it can be placed as often as a player likes. There are no copies to own, so there is nothing to trade.
+- Only the player sees their own coins. Never show them to others, also not as a level or a badge.
+- Keep prices low. The first item takes a few minutes at most, and it has to be possible to unlock everything.
+- Everything that can be unlocked is always available, for the same price.
 
 ### Jobs
 
 Jobs let players try out different work, without anything to lose.
 
 - Customers are bots. They wait as long as needed, and a player can stop at any time.
-- No timers, stock, wages or other things to manage. It gets busier only because the player serves more customers.
+- No timers, stock or other things to manage. It gets busier only because the player serves more customers.
 - Add a job to `src/jobs/jobList.ts`. Other code in `src/jobs/` has to work for every job, so extend `JobDefinition` when a job needs something special.
 - Workstations are furniture. In a player's own room, missing ones are added when the job starts. The lobby needs all of them in `src/world/room.ts`.
 

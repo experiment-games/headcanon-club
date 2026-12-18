@@ -36,7 +36,8 @@ npm run dev
 | `src/chat/`      | The approved phrases, the search that suggests them, the chat box and speech bubbles                   |
 | `src/ui/`        | Mouse and keyboard, build mode, rooms, wardrobe and the status bar                                     |
 | `src/sound.ts`   | Sound effects and the jukebox song                                                                     |
-| `src/save.ts`    | Saves the player's own rooms and look in the browser                                                   |
+| `src/unlocks.ts` | The player's coins, and the furniture that they unlock                                                 |
+| `src/save.ts`    | Saves the player's own rooms, look and coins in the browser                                            |
 
 Tests are next to the file they test, as `*.test.ts`.
 

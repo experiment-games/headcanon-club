@@ -3,7 +3,9 @@ import { JOBS } from '../jobs/jobList';
 import { startJob, stopJob } from '../jobs/runJob';
 import { getServedCount, work } from '../jobs/workState';
 import { saveGame } from '../save';
+import { getCoins } from '../unlocks';
 import { createIcon, getElement, setPressed } from './elements';
+import { createCoins } from './unlockShop';
 
 const workBar = getElement('workBar');
 const workCount = getElement('workCount');
@@ -14,7 +16,7 @@ let shownWork = '';
 /** A smiley with the number of customers that were served. */
 function createCount(job: JobDefinition): HTMLElement {
   const count = document.createElement('span');
-  count.className = 'served-count';
+  count.className = 'icon-count';
   count.title = 'Happy customers';
   count.append(createIcon('happy'), String(getServedCount(job)));
 
@@ -42,7 +44,7 @@ function createJobCard(job: JobDefinition, close: () => void): HTMLElement {
 
 /** Shows the jobs to choose from, and how the current one goes. Called every frame. */
 export function updateWork(close: () => void): void {
-  const newWork = JSON.stringify([work.job?.id, work.servedCounts]);
+  const newWork = JSON.stringify([work.job?.id, work.servedCounts, getCoins()]);
 
   if (newWork === shownWork) {
     return;
@@ -53,7 +55,7 @@ export function updateWork(close: () => void): void {
   workBar.classList.toggle('visible', work.job !== null);
 
   if (work.job) {
-    workCount.replaceChildren(createIcon(work.job.icon), createCount(work.job));
+    workCount.replaceChildren(createIcon(work.job.icon), createCoins(getCoins()));
     getElement('hint').style.display = 'none';
   }
 }

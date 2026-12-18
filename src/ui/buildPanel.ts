@@ -1,12 +1,8 @@
-import { getContext } from '../drawing/canvas';
-import { WALLS } from '../drawing/palette';
-import { CATALOGUE, type FurnitureDefinition, type SolidDefinition, type WallDefinition } from '../furniture/catalogue';
-import { getFurnitureSprites } from '../furniture/furnitureSprites';
-import { createFlatImage, createWallImage } from '../furniture/itemImages';
-import { getDarkness, getSky } from '../rendering/sky';
+import { CATALOGUE, type FurnitureDefinition } from '../furniture/catalogue';
 import { saveGame } from '../save';
 import { playBlip, playErrorBlip } from '../sound';
 import type { Furniture, Point, WallPoint } from '../types';
+import { isUnlocked } from '../unlocks';
 import { room, tileMaps } from '../world/state';
 import { updateSeatedCharacters, vacateFurniture } from '../world/characters';
 import { setMusic } from '../world/furnitureActions';
@@ -14,6 +10,7 @@ import { addFurniture, canPlace, findOnWall, isInsideRoom, rebuildTileMaps, remo
 import { getElement, setPressed } from './elements';
 import { getPlacementSpot } from './placementSpot';
 import { fillStylePicker, updateStylePicker } from './stylePicker';
+import { createThumbnail } from './thumbnails';
 import { uiState } from './uiState';
 
 const catalogue = getElement('catalogue');
@@ -164,52 +161,11 @@ function emptyRoom(): void {
   updateBuildPanel();
 }
 
-/** Draws both layers of an item, without the empty space above and below it. */
-function createSolidThumbnail(definition: SolidDefinition & { id: string }): HTMLCanvasElement {
-  const sprites = getFurnitureSprites(definition, 0, 1, 0);
-  const { width } = sprites[0];
-  const firstPixel = Math.min(...sprites.map(({ mask }) => mask.findIndex((value) => value > 0)));
-  const lastPixel = Math.max(...sprites.map(({ mask }) => mask.findLastIndex((value) => value > 0)));
-  const top = Math.floor(firstPixel / width);
-  const bottom = Math.floor(lastPixel / width);
-
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = bottom - top + 1;
-  const context = getContext(canvas);
-
-  for (const sprite of sprites) {
-    context.drawImage(sprite.canvas, 0, -top);
-  }
-
-  return canvas;
-}
-
-function createWallThumbnail(definition: WallDefinition): HTMLCanvasElement {
-  const noon = 12;
-  const surroundings = { trim: WALLS[0].trim, sky: getSky(noon), darkness: getDarkness(noon), now: 0 };
-
-  return createWallImage(definition, 'right', surroundings).canvas;
-}
-
-function createThumbnail(definition: FurnitureDefinition): HTMLCanvasElement {
-  if (definition.isOnWall) {
-    return createWallThumbnail(definition);
-  }
-
-  return definition.isFlat ? createFlatImage(definition, 0).canvas : createSolidThumbnail(definition);
-}
-
 function createCatalogueButton(definition: FurnitureDefinition): HTMLElement {
-  const thumbnail = createThumbnail(definition);
-  const scale = Math.min(2, 84 / thumbnail.width, 56 / thumbnail.height);
-  thumbnail.style.width = `${thumbnail.width * scale}px`;
-  thumbnail.style.height = `${thumbnail.height * scale}px`;
-
   const button = document.createElement('button');
   button.type = 'button';
   button.dataset.type = definition.id;
-  button.append(thumbnail, definition.name);
+  button.append(createThumbnail(definition), definition.name);
 
   button.onclick = () => {
     cancelPlacement();
@@ -221,9 +177,13 @@ function createCatalogueButton(definition: FurnitureDefinition): HTMLElement {
   return button;
 }
 
-export function setUpBuildPanel(): void {
-  catalogue.append(...Object.values(CATALOGUE).map(createCatalogueButton));
+/** Lists everything that the player can place. */
+export function fillCatalogue(): void {
+  catalogue.replaceChildren(...Object.values(CATALOGUE).filter(isUnlocked).map(createCatalogueButton));
+}
 
+export function setUpBuildPanel(): void {
+  fillCatalogue();
   fillStylePicker(floorStyles, 'floor');
   fillStylePicker(wallStyles, 'wall');
   getElement('emptyRoomButton').onclick = emptyRoom;

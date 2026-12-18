@@ -448,7 +448,7 @@ button {
   height: 18px;
   image-rendering: pixelated;
 }
-.served-count,
+.icon-count,
 #workCount {
   display: inline-flex;
   align-items: center;
@@ -505,6 +505,45 @@ button {
   width: 60px;
   height: 60px;
   border-radius: 12px;
+}
+.unlock-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+#unlockItems button {
+  position: relative;
+  height: 100px;
+  overflow: hidden;
+}
+#unlockItems span {
+  min-height: 22px;
+  font-size: 14px;
+}
+#unlockItems .icon {
+  width: 13.5px;
+  height: 13.5px;
+}
+/* How much of the price the player has, along the bottom of the button. */
+#unlockItems button::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: linear-gradient(to right, var(--sun) var(--filled), transparent var(--filled));
+}
+#unlockItems button:not(.affordable, :disabled) canvas:not(.icon) {
+  opacity: 0.45;
+}
+#unlockItems button:disabled {
+  cursor: default;
+  background: transparent;
+}
+#unlockItems .chosen {
+  background: var(--sun);
+  color: #1b1730;
+  font-weight: 700;
 }
 #workBar {
   position: absolute;
