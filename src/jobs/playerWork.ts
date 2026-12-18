@@ -38,8 +38,13 @@ export function getHintedProduct(): Product | null {
   return hint && hint.until > clock.now ? hint.product : null;
 }
 
+function setHeldProduct(product: Product | null): void {
+  playerWork.heldProduct = product;
+  player.heldProp = product?.prop ?? null;
+}
+
 export function putEverythingDown(): void {
-  playerWork.heldProduct = null;
+  setHeldProduct(null);
   playerWork.preparation = null;
   hint = null;
 }
@@ -81,7 +86,8 @@ function serve(customer: Customer): void {
     return;
   }
 
-  playerWork.heldProduct = null;
+  setHeldProduct(null);
+  customer.character.heldProp = customer.wantedProduct.prop;
   markServed(customer);
   recordServedCustomer(customer.job);
   earnCoin();
@@ -134,7 +140,7 @@ export function updatePlayerWork(seconds: number): void {
 
   if (preparation.secondsLeft <= 0) {
     playerWork.preparation = null;
-    playerWork.heldProduct = preparation.product;
+    setHeldProduct(preparation.product);
     playBlip(660, 0.07);
   }
 }

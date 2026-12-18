@@ -9,7 +9,7 @@ import { getWallPointAt } from '../rendering/walls';
 import { saveGame } from '../save';
 import { unlockAudio } from '../sound';
 import type { Character, Furniture, Point, Vector, WallPoint } from '../types';
-import { findNearestBot, player, sitOn, standUp, togglePlayerDance, walkTo, wave } from '../world/characters';
+import { findNearestBot, player, sitOn, togglePlayerDance, walkTo, wave } from '../world/characters';
 import { useFurniture } from '../world/furnitureActions';
 import { getFacing } from '../world/pathfinding';
 import { findOnWall, isInsideRoom } from '../world/room';
@@ -38,7 +38,10 @@ function greet(character: Character): void {
     return;
   }
 
-  player.facing = getFacing(Math.sign(character.x - player.x), Math.sign(character.y - player.y));
+  if (!player.seat) {
+    player.facing = getFacing(Math.sign(character.x - player.x), Math.sign(character.y - player.y));
+  }
+
   wave(player);
 
   setTimeout(() => {
@@ -176,7 +179,6 @@ function handleKey(event: KeyboardEvent): void {
 
 function waveAtNearestBot(): void {
   unlockAudio();
-  standUp(player);
   wave(player);
   const bot = findNearestBot();
 

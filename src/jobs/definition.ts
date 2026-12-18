@@ -1,9 +1,12 @@
+import type { PropName } from '../avatar/props';
 import type { IconName } from '../drawing/icons';
 
 /** Something that customers ask for. It is picked up at a workstation, which is a piece of furniture. */
 export interface Product {
   id: string;
   icon: IconName;
+  /** What it looks like in someone's hand. */
+  prop: PropName;
   /** Key in the furniture catalogue. */
   stationType: string;
   /**

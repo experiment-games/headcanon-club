@@ -1,10 +1,9 @@
-import { drawIcon, ICON_SIZE } from '../drawing/icons';
+import { drawIcon } from '../drawing/icons';
 import { listWaitingCustomers } from '../jobs/customers';
 import { EFFECT_SECONDS, effects } from '../jobs/effects';
 import { getHintedProduct, getTutorialStep, playerWork } from '../jobs/playerWork';
 import { getStationProduct } from '../jobs/stations';
 import type { Character, Context2D, Furniture, Vector } from '../types';
-import { player } from '../world/characters';
 import { clock, room } from '../world/state';
 import { getSeatHeight } from './drawList';
 import { getCharacterPosition, toScreen } from './view';
@@ -88,18 +87,6 @@ function drawStations(context: Context2D): void {
   }
 }
 
-function drawHeldProduct(context: Context2D): void {
-  if (playerWork.heldProduct) {
-    const [x, y] = getCharacterPosition(player).map(Math.round);
-    const top = y - getSeatHeight(player) - 26;
-    context.fillStyle = INK;
-    context.fillRect(x - 5, top - 1, ICON_SIZE + 2, ICON_SIZE + 2);
-    context.fillStyle = PAPER;
-    context.fillRect(x - 4, top, ICON_SIZE, ICON_SIZE);
-    drawIcon(context, playerWork.heldProduct.icon, x - 4, top);
-  }
-}
-
 function drawEffects(context: Context2D): void {
   for (const { icon, x, y, createdAt } of effects) {
     const progress = (clock.now - createdAt) / EFFECT_SECONDS;
@@ -144,7 +131,6 @@ function drawTutorialArrow(context: Context2D): void {
 export function drawJobMarkers(context: Context2D): void {
   drawEffects(context);
   drawStations(context);
-  drawHeldProduct(context);
   drawOrders(context);
   drawTutorialArrow(context);
 }

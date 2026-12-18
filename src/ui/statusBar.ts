@@ -13,7 +13,7 @@ const FRAMES_BETWEEN_UPDATES = 20;
 
 const hourSlider = getElement<HTMLInputElement>('hourSlider');
 const clockButton = getElement('clockButton');
-const danceButton = getElement('danceButton');
+const danceButton = getElement<HTMLButtonElement>('danceButton');
 const nameTag = getElement('nameTag');
 
 let framesUntilUpdate = 0;
@@ -63,6 +63,7 @@ function updateNameTag(): void {
 export function updateStatusBar(): void {
   updateNameTag();
   setPressed(danceButton, player.gesture === 'dance');
+  danceButton.disabled = player.seat !== null;
 
   if (framesUntilUpdate > 0) {
     framesUntilUpdate--;

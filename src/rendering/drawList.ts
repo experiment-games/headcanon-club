@@ -1,4 +1,4 @@
-import type { Pose } from '../avatar/avatarParts';
+import type { Pose, Reach, Stance } from '../avatar/avatarParts';
 import { AVATAR_SIZE, getAvatarSprites } from '../avatar/avatarSprites';
 import { getVacuumSprite, VACUUM_FRAME_COUNT, VACUUM_SIZE } from '../avatar/vacuumSprites';
 import { CATALOGUE } from '../furniture/catalogue';
@@ -62,10 +62,6 @@ function createFurnitureItems(furniture: Furniture): DrawItem[] {
 function getPose(character: Character): { pose: Pose; frame: number } {
   const { animationTime } = character;
 
-  if (character.seat) {
-    return { pose: 'sit', frame: 0 };
-  }
-
   if (character.nextTile) {
     return { pose: 'walk', frame: Math.floor(animationTime * 8) % 4 };
   }
@@ -80,6 +76,15 @@ function getPose(character: Character): { pose: Pose; frame: number } {
 
   // Blink now and then
   return { pose: 'stand', frame: animationTime % 3.7 < 0.13 ? 1 : 0 };
+}
+
+function getStance(character: Character): Stance {
+  return {
+    ...getPose(character),
+    isSeated: character.seat !== null,
+    reach: Math.round(character.armReach * 2) as Reach,
+    heldProp: character.heldProp,
+  };
 }
 
 function createVacuumItem(vacuum: Character): DrawItem {
@@ -103,8 +108,7 @@ export function getSeatHeight(character: Character): number {
 function createAvatarItems(character: Character, look: Look): DrawItem[] {
   const [tileX, tileY] = getPosition(character);
   const [screenX, screenY] = getCharacterPosition(character);
-  const { pose, frame } = getPose(character);
-  const { body, hangingLegs } = getAvatarSprites(look, character.facing, pose, frame);
+  const { body, hangingLegs } = getAvatarSprites(look, character.facing, getStance(character));
   const tileDepth = tileX + tileY;
 
   const bodyItem: DrawItem = {

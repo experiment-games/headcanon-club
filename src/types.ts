@@ -1,3 +1,5 @@
+import type { PropName } from './avatar/props';
+
 export interface Point {
   x: number;
   y: number;
@@ -121,6 +123,10 @@ export interface Character {
   seat: Seat | null;
   gesture: 'wave' | 'dance' | null;
   waveUntil: number;
+  /** What the character carries in its hand. */
+  heldProp: PropName | null;
+  /** How far the arm that carries things is held out, from 0 to 1. */
+  armReach: number;
   animationTime: number;
   /** Seconds until a bot decides what to do next. */
   thinkDelay: number;

@@ -4,6 +4,8 @@ import { getSeatTiles, switchRoom } from './room';
 import { clock, room, tileMaps } from './state';
 
 const WAVE_SECONDS = 1.6;
+/** How long it takes to hold out an arm, or to lower it. */
+const REACH_SECONDS = 0.3;
 const DIAGONAL_STEP_FACTOR = 1.3;
 
 /** Adds someone to the current room. */
@@ -22,6 +24,8 @@ export function addCharacter(properties: Partial<Character> & { name: string }):
     seat: null,
     gesture: null,
     waveUntil: 0,
+    heldProp: null,
+    armReach: 0,
     animationTime: Math.random() * 5,
     thinkDelay: 2 + Math.random() * 4,
     ...properties,
@@ -104,7 +108,7 @@ function releaseSeat({ furniture, index }: Seat): void {
   furniture.occupants[index] = null;
 }
 
-export function standUp(character: Character): void {
+function standUp(character: Character): void {
   if (character.seat) {
     releaseSeat(character.seat);
     character.seat = null;
@@ -204,14 +208,24 @@ function arrive(character: Character, { seat, onArrive }: Goal): void {
   if (seat && room.furniture.includes(seat.furniture)) {
     character.seat = seat;
     character.facing = seat.furniture.rotation * 2;
+
+    if (character.gesture === 'dance') {
+      character.gesture = null;
+    }
   }
 
   onArrive?.();
 }
 
+function updateArmReach(character: Character, seconds: number): void {
+  const change = (character.heldProp ? seconds : -seconds) / REACH_SECONDS;
+  character.armReach = Math.max(0, Math.min(1, character.armReach + change));
+}
+
 /** Moves a character forward in time. */
 export function updateCharacter(character: Character, seconds: number): void {
   character.animationTime += seconds;
+  updateArmReach(character, seconds);
 
   if (character.nextTile) {
     character.stepProgress += seconds / character.stepDuration;
@@ -238,15 +252,17 @@ export function updateCharacter(character: Character, seconds: number): void {
 }
 
 export function wave(character: Character): void {
-  if (!character.seat) {
-    character.gesture = 'wave';
-    character.waveUntil = clock.now + WAVE_SECONDS;
-    character.animationTime = 0;
-  }
+  character.gesture = 'wave';
+  character.waveUntil = clock.now + WAVE_SECONDS;
+  character.animationTime = 0;
 }
 
+/** Starts or stops dancing. Does nothing in a seat. */
 export function togglePlayerDance(): void {
-  standUp(player);
+  if (player.seat) {
+    return;
+  }
+
   player.gesture = player.gesture === 'dance' ? null : 'dance';
 }
 

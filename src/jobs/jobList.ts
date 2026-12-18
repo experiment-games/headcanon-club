@@ -5,8 +5,15 @@ const CAFE: JobDefinition = {
   name: 'Café',
   icon: 'coffee',
   products: [
-    { id: 'coffee', icon: 'coffee', stationType: 'coffeeMachine', stationHeight: 57, prepareSeconds: 2 },
-    { id: 'cake', icon: 'cake', stationType: 'cakeDisplay', stationHeight: 57, prepareSeconds: 0.8 },
+    {
+      id: 'coffee',
+      icon: 'coffee',
+      prop: 'coffee',
+      stationType: 'coffeeMachine',
+      stationHeight: 57,
+      prepareSeconds: 2,
+    },
+    { id: 'cake', icon: 'cake', prop: 'cake', stationType: 'cakeDisplay', stationHeight: 57, prepareSeconds: 0.8 },
   ],
   customersSit: true,
   staySeconds: 7,
@@ -17,8 +24,8 @@ const BOOKSHOP: JobDefinition = {
   name: 'Bookshop',
   icon: 'book',
   products: [
-    { id: 'book', icon: 'book', stationType: 'shelf', stationHeight: 50, prepareSeconds: 1.6 },
-    { id: 'comic', icon: 'comic', stationType: 'comicRack', stationHeight: 42, prepareSeconds: 0.8 },
+    { id: 'book', icon: 'book', prop: 'book', stationType: 'shelf', stationHeight: 50, prepareSeconds: 1.6 },
+    { id: 'comic', icon: 'comic', prop: 'comic', stationType: 'comicRack', stationHeight: 42, prepareSeconds: 0.8 },
   ],
   customersSit: false,
   staySeconds: 1.5,

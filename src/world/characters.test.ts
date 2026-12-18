@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { mika, player, sitOn, updateCharacter, walkTo } from './characters';
+import { mika, player, sitOn, togglePlayerDance, updateCharacter, walkTo, wave } from './characters';
 import { addFurniture, rebuildTileMaps } from './room';
 import { room } from './state';
 
@@ -12,7 +12,16 @@ function walkUntilArrived(): void {
 beforeEach(() => {
   room.furniture = [];
   rebuildTileMaps();
-  Object.assign(player, { x: 0, y: 5, nextTile: null, stepProgress: 0, path: [], goal: null, seat: null });
+  Object.assign(player, {
+    x: 0,
+    y: 5,
+    nextTile: null,
+    stepProgress: 0,
+    path: [],
+    goal: null,
+    seat: null,
+    gesture: null,
+  });
 });
 
 describe('sitting down', () => {
@@ -56,5 +65,51 @@ describe('sitting down', () => {
 
     expect(player.seat).toBeNull();
     expect(chair.occupants[0]).toBeNull();
+  });
+});
+
+describe('gestures in a seat', () => {
+  beforeEach(() => {
+    sitOn(player, addFurniture('chair', 4, 5));
+  });
+
+  it('can wave without getting up', () => {
+    walkUntilArrived();
+    wave(player);
+
+    expect(player.gesture).toBe('wave');
+    expect(player.seat).not.toBeNull();
+  });
+
+  it('cannot dance, and stays seated', () => {
+    walkUntilArrived();
+    togglePlayerDance();
+
+    expect(player.gesture).toBeNull();
+    expect(player.seat).not.toBeNull();
+  });
+
+  it('stops dancing when sitting down', () => {
+    togglePlayerDance();
+    walkUntilArrived();
+
+    expect(player.seat).not.toBeNull();
+    expect(player.gesture).toBeNull();
+  });
+});
+
+describe('carrying something', () => {
+  it('holds out an arm, and lowers it afterwards', () => {
+    player.heldProp = 'coffee';
+    updateCharacter(player, 0.1);
+    expect(player.armReach).toBeGreaterThan(0);
+    expect(player.armReach).toBeLessThan(1);
+
+    updateCharacter(player, 1);
+    expect(player.armReach).toBe(1);
+
+    player.heldProp = null;
+    updateCharacter(player, 1);
+    expect(player.armReach).toBe(0);
   });
 });

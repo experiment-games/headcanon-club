@@ -2,8 +2,23 @@ import { shadeColour } from '../drawing/colour';
 import type { ColouredBox } from '../drawing/turnedBoxes';
 import type { Look, Vector } from '../types';
 import { HAIR_STYLES } from './looks';
+import { buildProp, type PropName } from './props';
 
-export type Pose = 'stand' | 'walk' | 'dance' | 'wave' | 'sit';
+export type Pose = 'stand' | 'walk' | 'dance' | 'wave';
+
+/** How far an arm is held out: not at all, halfway or completely. */
+export type Reach = 0 | 1 | 2;
+
+/** Everything about how an avatar holds itself. */
+export interface Stance {
+  pose: Pose;
+  frame: number;
+  isSeated: boolean;
+  reach: Reach;
+  heldProp: PropName | null;
+}
+
+export const STANDING_STILL: Stance = { pose: 'stand', frame: 0, isSeated: false, reach: 0, heldProp: null };
 
 export interface AvatarParts {
   body: ColouredBox[];
@@ -21,13 +36,17 @@ type AddPart = (
   colour: string,
 ) => void;
 
+interface Arm {
+  position: 'down' | 'raised' | 'halfOut' | 'out';
+  /** How far it is swung forward. */
+  swing: number;
+}
+
 /** How the limbs are held. Pairs are the limb on the low y side first, then the one on the high y side. */
 interface Posture {
   bodyLift: number;
   legSwing: Vector;
-  armSwing: Vector;
-  raisedArms: [boolean, boolean];
-  waveOffset: number;
+  arms: [Arm, Arm];
 }
 
 const INK = '#221f3a';
@@ -42,37 +61,70 @@ const ARM_BOUNDS: Vector[] = [
   [0.72, 0.84],
 ];
 
-function getPosture(pose: Pose, frame: number): Posture {
-  const posture: Posture = {
-    bodyLift: 0,
-    legSwing: [0, 0],
-    armSwing: [0, 0],
-    raisedArms: [false, false],
-    waveOffset: 0,
-  };
+/** Where the hand is when an arm is held out, above the bottom of the body. */
+const HAND_X = 0.8;
+const HALF_OUT_HAND_X = 0.66;
+const HAND_HEIGHT = 8;
+const HALF_OUT_HAND_HEIGHT = 5;
+
+/** The arm on the side of the camera. The head hides the other one when it is raised. */
+function getNearArm(facing: number): 0 | 1 {
+  return facing >= 2 && facing <= 5 ? 0 : 1;
+}
+
+/** The arm that holds things. This leaves the near arm free to wave, unless the body would hide what is held. */
+function getHoldingArm(facing: number): 0 | 1 {
+  const nearArm = getNearArm(facing);
+  const isFarHandHidden = facing === 4 || facing === 6;
+
+  if (isFarHandHidden) {
+    return nearArm;
+  }
+
+  return nearArm === 0 ? 1 : 0;
+}
+
+function getPosture({ pose, frame, reach }: Stance, facing: number): Posture {
+  const [firstArm, secondArm]: [Arm, Arm] = [
+    { position: 'down', swing: 0 },
+    { position: 'down', swing: 0 },
+  ];
+  const posture: Posture = { bodyLift: 0, legSwing: [0, 0], arms: [firstArm, secondArm] };
+  const nearArm = posture.arms[getNearArm(facing)];
+  const holdingArm = posture.arms[getHoldingArm(facing)];
 
   if (pose === 'walk') {
     posture.bodyLift = frame % 2;
 
     if (frame === 0) {
       posture.legSwing = [0.12, -0.12];
-      posture.armSwing = [-0.1, 0.1];
+      firstArm.swing = -0.1;
+      secondArm.swing = 0.1;
     }
 
     if (frame === 2) {
       posture.legSwing = [-0.12, 0.12];
-      posture.armSwing = [0.1, -0.1];
+      firstArm.swing = 0.1;
+      secondArm.swing = -0.1;
     }
   }
 
   if (pose === 'dance') {
     posture.bodyLift = frame % 2;
-    posture.raisedArms = [frame < 2, frame === 1 || frame === 2];
+    firstArm.position = frame < 2 ? 'raised' : 'down';
+    secondArm.position = frame === 1 || frame === 2 ? 'raised' : 'down';
   }
 
   if (pose === 'wave') {
-    posture.raisedArms = [false, true];
-    posture.waveOffset = frame ? 0.08 : -0.02;
+    const otherArm = nearArm === firstArm ? secondArm : firstArm;
+    const wavingArm = reach && holdingArm === nearArm ? otherArm : nearArm;
+    wavingArm.position = 'raised';
+    wavingArm.swing = frame ? 0.08 : -0.02;
+  }
+
+  if (reach) {
+    holdingArm.position = reach === 1 ? 'halfOut' : 'out';
+    holdingArm.swing = 0;
   }
 
   return posture;
@@ -102,15 +154,42 @@ function addStandingLegs(addPart: AddPart, look: Look, posture: Posture, bodyBot
 
 function addArms(addPart: AddPart, look: Look, posture: Posture, bodyBottom: number): void {
   ARM_BOUNDS.forEach(([minY, maxY], i) => {
-    if (posture.raisedArms[i]) {
-      const offset = i === 1 ? posture.waveOffset : 0;
-      addPart(0.42 + offset, minY, bodyBottom + 9, 0.58 + offset, maxY, bodyBottom + 12, look.shirt);
-      addPart(0.42 + offset, minY, bodyBottom + 12, 0.58 + offset, maxY, bodyBottom + 21, look.skin);
-    } else {
-      const swing = posture.armSwing[i];
-      addPart(0.42 + swing, minY, bodyBottom + 1, 0.58 + swing, maxY, bodyBottom + 7, look.skin);
-      addPart(0.42 + swing, minY, bodyBottom + 7, 0.58 + swing, maxY, bodyBottom + 12, look.shirt);
+    const { position, swing } = posture.arms[i];
+    const back = 0.42 + swing;
+    const front = 0.58 + swing;
+
+    switch (position) {
+      case 'raised':
+        addPart(back, minY, bodyBottom + 9, front, maxY, bodyBottom + 12, look.shirt);
+        addPart(back, minY, bodyBottom + 12, front, maxY, bodyBottom + 21, look.skin);
+        break;
+
+      case 'halfOut':
+        addPart(back, minY, bodyBottom + 2, HALF_OUT_HAND_X + 0.06, maxY, bodyBottom + HALF_OUT_HAND_HEIGHT, look.skin);
+        addPart(back, minY, bodyBottom + HALF_OUT_HAND_HEIGHT, front, maxY, bodyBottom + 12, look.shirt);
+        break;
+
+      case 'out':
+        addPart(back, minY, bodyBottom + 5, HAND_X + 0.06, maxY, bodyBottom + HAND_HEIGHT, look.skin);
+        addPart(back, minY, bodyBottom + HAND_HEIGHT, front, maxY, bodyBottom + 12, look.shirt);
+        break;
+
+      case 'down':
+        addPart(back, minY, bodyBottom + 1, front, maxY, bodyBottom + 7, look.skin);
+        addPart(back, minY, bodyBottom + 7, front, maxY, bodyBottom + 12, look.shirt);
+        break;
     }
+  });
+}
+
+function buildHeldProp(name: PropName, reach: Reach, facing: number, bodyBottom: number): ColouredBox[] {
+  const [minY, maxY] = ARM_BOUNDS[getHoldingArm(facing)];
+  const isHalfOut = reach === 1;
+
+  return buildProp(name, {
+    x: isHalfOut ? HALF_OUT_HAND_X : HAND_X,
+    y: (minY + maxY) / 2,
+    z: bodyBottom + (isHalfOut ? HALF_OUT_HAND_HEIGHT : HAND_HEIGHT),
   });
 }
 
@@ -175,16 +254,17 @@ function createPartAdder(parts: ColouredBox[]): AddPart {
 }
 
 /** Builds an avatar from boxes. It looks towards +x, the facing only decides how much of the face is visible. */
-export function buildAvatar(look: Look, facing: number, pose: Pose, frame: number): AvatarParts {
+export function buildAvatar(look: Look, facing: number, stance: Stance): AvatarParts {
+  const { pose, frame, isSeated, reach, heldProp } = stance;
   const parts: AvatarParts = { body: [], hangingLegs: [] };
   const addPart = createPartAdder(parts.body);
 
-  const posture = getPosture(pose, frame);
-  const bodyBottom = pose === 'sit' ? 4 : 13 + posture.bodyLift;
+  const posture = getPosture(stance, facing);
+  const bodyBottom = isSeated ? 4 : 13 + posture.bodyLift;
   const headBottom = bodyBottom + 13;
   const headTop = headBottom + 10;
 
-  if (pose === 'sit') {
+  if (isSeated) {
     addHangingLegs(createPartAdder(parts.hangingLegs), look);
     addThighs(addPart, look);
   } else {
@@ -194,6 +274,10 @@ export function buildAvatar(look: Look, facing: number, pose: Pose, frame: numbe
   // Body
   addPart(0.38, 0.28, bodyBottom, 0.62, 0.72, bodyBottom + 12, look.shirt);
   addArms(addPart, look, posture, bodyBottom);
+
+  if (reach && heldProp) {
+    parts.body.push(...buildHeldProp(heldProp, reach, facing, bodyBottom));
+  }
 
   // Neck and head
   addPart(0.44, 0.44, bodyBottom + 12, 0.56, 0.56, headBottom, shadeColour(look.skin, -0.16));

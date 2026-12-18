@@ -167,6 +167,21 @@ describe('the player', () => {
   });
 });
 
+describe('what was made', () => {
+  it('goes from the hand of the player to that of the customer', () => {
+    startJob(JOBS[0]);
+    runUntil(() => listWaitingCustomers().length > 0);
+    const [{ character, wantedProduct }] = listWaitingCustomers();
+    pickUp(wantedProduct);
+    expect(player.heldProp).toBe(wantedProduct.prop);
+
+    clickCustomer(character);
+    runUntil(() => playerWork.heldProduct === null);
+    expect(player.heldProp).toBeNull();
+    expect(character.heldProp).toBe(wantedProduct.prop);
+  });
+});
+
 describe('saving', () => {
   it('remembers how many customers were served', () => {
     work.servedCounts = { cafe: 7, bookshop: 2 };
