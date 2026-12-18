@@ -6,7 +6,7 @@
     <title>Lofty pixel lobby</title>
     <meta
       name="claude:search"
-      content="Lofty is a playable isometric pixel-art social room, in the style of classic hotel chat-room games. You walk an avatar around a lobby, sit on furniture, chat with bot guests in speech bubbles, dance to a jukebox, change your outfit, and rearrange the room in build mode. It has a day and night cycle with lamp lighting. Also called an isometric hangout, virtual hotel room or pixel chat world demo."
+      content="Lofty is a playable isometric pixel-art social room, in the style of classic hotel chat-room games. You walk an avatar around a lobby, sit on furniture, chat with bot guests in speech bubbles, dance to a jukebox, change your outfit, and make your own rooms: pick a shape and colours, and furnish them in build mode. It has a day and night cycle with lamp lighting. Also called an isometric hangout, virtual hotel room or pixel chat world demo."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link
@@ -18,7 +18,7 @@
   <body>
     <div id="app">
       <main id="stage">
-        <canvas id="roomCanvas" class="walk" aria-label="Isometric lobby. Click a floor tile to walk there."></canvas>
+        <canvas id="roomCanvas" class="walk" aria-label="Isometric room. Click a floor tile to walk there."></canvas>
         <div id="bubbles"><div class="name-tag" id="nameTag"></div></div>
         <div id="furnitureTools" role="group">
           <button class="button" id="rotateButton" title="Rotate" aria-label="Rotate"></button>
@@ -69,7 +69,8 @@
           <div class="button-group card">
             <button class="button" id="buildButton" aria-pressed="false">Build</button
             ><button class="button" id="wardrobeButton" aria-pressed="false">Wardrobe</button
-            ><button class="button" id="workButton" aria-pressed="false">Work</button>
+            ><button class="button" id="workButton" aria-pressed="false">Work</button
+            ><button class="button" id="roomsButton" aria-pressed="false">Rooms</button>
           </div>
         </div>
       </main>
@@ -87,7 +88,7 @@
           <div class="row" id="floorStyles"></div>
           <h3>Walls</h3>
           <div class="row" id="wallStyles"></div>
-          <div class="row" style="margin-top: 8px"><button class="button" id="resetButton">Reset room</button></div>
+          <div class="row" style="margin-top: 8px"><button class="button" id="emptyRoomButton">Empty room</button></div>
         </section>
         <section id="wardrobePanel">
           <div class="panel-header">
@@ -119,7 +120,14 @@
             <h2>Work</h2>
             <button class="button" id="closeWorkButton">Done</button>
           </div>
-          <div id="jobCards"></div>
+          <div class="choice-grid" id="jobCards"></div>
+        </section>
+        <section id="roomsPanel">
+          <div class="panel-header">
+            <h2 id="roomsTitle">Rooms</h2>
+            <button class="button" id="roomsPanelButton">Done</button>
+          </div>
+          <div id="roomsScreen"></div>
         </section>
       </aside>
     </div>

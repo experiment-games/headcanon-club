@@ -25,3 +25,7 @@ export function removeOldEffects(): void {
     effects.shift();
   }
 }
+
+export function removeAllEffects(): void {
+  effects.length = 0;
+}

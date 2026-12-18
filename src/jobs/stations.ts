@@ -1,9 +1,8 @@
-import { DOOR, ROOM_DEPTH, ROOM_WIDTH } from '../config';
 import { CATALOGUE } from '../furniture/catalogue';
-import type { Furniture, Point } from '../types';
+import type { Furniture, Point, Spot, WallSpan } from '../types';
 import { findPath } from '../world/pathfinding';
 import { addFurniture, canPlace, removeFurniture } from '../world/room';
-import { characters, room } from '../world/state';
+import { room } from '../world/state';
 import type { Product } from './definition';
 import { work } from './workState';
 
@@ -12,21 +11,30 @@ export function getStationProduct(furniture: Furniture): Product | undefined {
   return work.job?.products.find((product) => product.stationType === furniture.type);
 }
 
-/** Free tiles along the walls, starting near the door but not right next to it. */
-function listWallSpots(): (Point & { rotation: number })[] {
-  const leftWall = Array.from({ length: ROOM_DEPTH }, (_value, y) => ({ x: 0, y, rotation: 0 }));
-  const rightWall = Array.from({ length: ROOM_WIDTH }, (_value, x) => ({ x, y: 0, rotation: 1 }));
-  const getDistance = ({ x, y }: Point) => Math.hypot(x - DOOR.x, y - DOOR.y);
+/** The tiles along a wall, with the rotation that looks away from it. */
+function listSpotsAlong({ side, position, start, end }: WallSpan): Spot[] {
+  return Array.from({ length: end - start }, (_value, i) =>
+    side === 'left' ? { x: position, y: start + i, rotation: 0 } : { x: start + i, y: position, rotation: 1 },
+  );
+}
 
-  return [...leftWall, ...rightWall]
+/** The tiles along the walls, starting near the door but not right next to it. */
+function listWallSpots(): Spot[] {
+  const { walls, door } = room.shape;
+  const getDistance = ({ x, y }: Point) => Math.hypot(x - door.x, y - door.y);
+
+  return walls
+    .flatMap(listSpotsAlong)
     .filter((spot) => getDistance(spot) > 1)
     .sort((first, second) => getDistance(first) - getDistance(second));
 }
 
 /** Whether everyone can still be reached from the door. */
 function isEveryoneReachable(): boolean {
-  return characters.every((character) => {
-    const end = findPath(DOOR, character)?.at(-1) ?? DOOR;
+  const { door } = room.shape;
+
+  return room.characters.every((character) => {
+    const end = findPath(door, character)?.at(-1) ?? door;
 
     return Math.hypot(end.x - character.x, end.y - character.y) < 1.5;
   });

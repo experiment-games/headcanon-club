@@ -2,18 +2,25 @@ import { describe, expect, it } from 'vitest';
 import { isValidName } from './chat/names';
 import { createSaveData, restoreGame, type SaveData } from './save';
 import { player } from './world/characters';
-import { room } from './world/state';
+import { lobby, ownRooms, room } from './world/state';
 
 const saveData: SaveData = {
   version: 1,
-  floor: 2,
-  wall: 1,
   name: 'Sleepy Otter',
   look: { shirt: '#4fd1b8' },
-  furniture: [
-    { type: 'lamp', x: 2, y: 1, rotation: 0, state: 0 },
-    { type: 'painting', x: 2.5, y: 0, rotation: 1, state: 1 },
+  rooms: [
+    {
+      shape: 'small',
+      floor: 2,
+      wall: 1,
+      furniture: [
+        { type: 'lamp', x: 2, y: 1, rotation: 0, state: 0 },
+        { type: 'painting', x: 2.5, y: 0, rotation: 1, state: 1 },
+      ],
+    },
+    { shape: 'zigzag', floor: 0, wall: 3, furniture: [{ type: 'chair', x: 11, y: 0, rotation: 2, state: 1 }] },
   ],
+  currentRoom: 1,
   work: { served: {} },
 };
 
@@ -24,30 +31,56 @@ describe('restoreGame', () => {
     expect(createSaveData()).toMatchObject(saveData);
   });
 
-  it('uses the default room without a save', () => {
+  it('puts the player in the room where they were', () => {
+    restoreGame(saveData);
+
+    expect(room).toBe(ownRooms[1]);
+    expect(room.characters).toEqual([player]);
+  });
+
+  it.each([null, 7])('starts in the lobby when the current room is %s', (currentRoom) => {
+    restoreGame({ ...saveData, currentRoom });
+
+    expect(room).toBe(lobby);
+    expect(ownRooms).toHaveLength(2);
+    expect(room.characters.filter((character) => character === player)).toHaveLength(1);
+  });
+
+  it('starts in the furnished lobby without a save', () => {
     restoreGame(null);
 
+    expect(room).toBe(lobby);
+    expect(ownRooms).toEqual([]);
     expect(room.furniture.length).toBeGreaterThan(20);
+  });
+
+  it('never saves the lobby', () => {
+    restoreGame(null);
+
+    expect(createSaveData()).toMatchObject({ rooms: [], currentRoom: null });
   });
 
   it('skips furniture that does not exist or does not fit', () => {
-    const lamp = saveData.furniture[0];
-    restoreGame({ ...saveData, furniture: [lamp, lamp, { ...lamp, x: 99 }, { ...lamp, type: 'throne' }] });
+    const [firstRoom] = saveData.rooms;
+    const [lamp] = firstRoom.furniture;
+    const furniture = [lamp, lamp, { ...lamp, x: 99 }, { ...lamp, type: 'throne' }];
+    restoreGame({ ...saveData, rooms: [{ ...firstRoom, furniture }] });
 
-    expect(room.furniture).toHaveLength(1);
+    expect(ownRooms[0].furniture).toHaveLength(1);
   });
 
-  it.each(['version', 'furniture', 'work'])('uses the default room if a save has no %s', (key) => {
-    restoreGame({ ...saveData, [key]: undefined });
+  it.each([
+    { version: undefined },
+    { rooms: undefined },
+    { work: undefined },
+    { rooms: [null] },
+    { rooms: [{ ...saveData.rooms[0], shape: 'castle' }] },
+    { rooms: [{ ...saveData.rooms[0], furniture: [null] }] },
+  ])('does not use a save with %j', (change) => {
+    restoreGame({ ...saveData, ...change } as never);
 
-    expect(room.furniture.length).toBeGreaterThan(20);
-  });
-
-  it('keeps an empty room empty', () => {
-    restoreGame({ ...saveData, furniture: [] });
-    restoreGame(createSaveData());
-
-    expect(room.furniture).toEqual([]);
+    expect(room).toBe(lobby);
+    expect(ownRooms).toEqual([]);
   });
 
   it('replaces a typed name, so that it cannot hold contact details', () => {

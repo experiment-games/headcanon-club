@@ -1,48 +1,33 @@
 import { getContext } from '../drawing/canvas';
-import { FLOORS, WALLS } from '../drawing/palette';
+import { WALLS } from '../drawing/palette';
 import { CATALOGUE, type FurnitureDefinition, type SolidDefinition, type WallDefinition } from '../furniture/catalogue';
 import { getFurnitureSprites } from '../furniture/furnitureSprites';
 import { createFlatImage, createWallImage } from '../furniture/itemImages';
-import { drawBackground } from '../rendering/background';
 import { getDarkness, getSky } from '../rendering/sky';
 import { saveGame } from '../save';
 import { playBlip, playErrorBlip } from '../sound';
 import type { Furniture, Point, WallPoint } from '../types';
-import { characters, room, tileMaps } from '../world/state';
-import { freeStuckCharacters, updateSeatedCharacters, vacateFurniture } from '../world/characters';
+import { room, tileMaps } from '../world/state';
+import { updateSeatedCharacters, vacateFurniture } from '../world/characters';
 import { setMusic } from '../world/furnitureActions';
-import {
-  addFurniture,
-  canPlace,
-  findOnWall,
-  furnishDefaultRoom,
-  isInsideRoom,
-  rebuildTileMaps,
-  removeFurniture,
-} from '../world/room';
+import { addFurniture, canPlace, findOnWall, isInsideRoom, rebuildTileMaps, removeFurniture } from '../world/room';
 import { getElement, setPressed } from './elements';
 import { getPlacementSpot } from './placementSpot';
+import { fillStylePicker, updateStylePicker } from './stylePicker';
 import { uiState } from './uiState';
 
 const catalogue = getElement('catalogue');
 const floorStyles = getElement('floorStyles');
 const wallStyles = getElement('wallStyles');
 
-function pressOnly(container: HTMLElement, isPressed: (button: HTMLElement, index: number) => boolean): void {
-  [...container.children].forEach((child, i) => {
-    const button = child as HTMLElement;
-    setPressed(button, isPressed(button, i));
-  });
-}
-
 /** Shows which item and styles are in use. */
 export function updateBuildPanel(): void {
   const { placement } = uiState;
   const newType = placement?.movedFurniture ? null : placement?.type;
 
-  pressOnly(catalogue, (button) => button.dataset.type === newType);
-  pressOnly(floorStyles, (_button, i) => i === room.floor);
-  pressOnly(wallStyles, (_button, i) => i === room.wall);
+  catalogue.querySelectorAll('button').forEach((button) => setPressed(button, button.dataset.type === newType));
+  updateStylePicker(floorStyles, 'floor');
+  updateStylePicker(wallStyles, 'wall');
 }
 
 /** Stops placing. A piece that was being moved goes back to where it was. */
@@ -164,20 +149,17 @@ export function removeSelected(): void {
   updateBuildPanel();
 }
 
-function resetRoom(): void {
-  for (const character of characters) {
-    character.seat = null;
-    character.goal = null;
-    character.path = [];
+function emptyRoom(): void {
+  cancelPlacement();
+
+  for (const furniture of [...room.furniture]) {
+    vacateFurniture(furniture);
+    removeFurniture(furniture);
   }
 
-  room.floor = 0;
-  room.wall = 0;
-  furnishDefaultRoom();
-  freeStuckCharacters();
   uiState.selectedFurniture = null;
-  uiState.placement = null;
-  drawBackground();
+  setMusic(false);
+  playBlip(300, 0.08);
   saveGame();
   updateBuildPanel();
 }
@@ -239,42 +221,10 @@ function createCatalogueButton(definition: FurnitureDefinition): HTMLElement {
   return button;
 }
 
-function createStyleButton(name: string, background: string, onSelect: () => void): HTMLElement {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'swatch';
-  button.title = name;
-  button.setAttribute('aria-label', name);
-  button.style.background = background;
-
-  button.onclick = () => {
-    onSelect();
-    drawBackground();
-    saveGame();
-    updateBuildPanel();
-  };
-
-  return button;
-}
-
 export function setUpBuildPanel(): void {
   catalogue.append(...Object.values(CATALOGUE).map(createCatalogueButton));
 
-  floorStyles.append(
-    ...FLOORS.map(({ name, oddTile, evenTile }, i) =>
-      createStyleButton(name, `linear-gradient(135deg,${oddTile} 50%,${evenTile} 50%)`, () => {
-        room.floor = i;
-      }),
-    ),
-  );
-
-  wallStyles.append(
-    ...WALLS.map(({ name, colour }, i) =>
-      createStyleButton(name, colour, () => {
-        room.wall = i;
-      }),
-    ),
-  );
-
-  getElement('resetButton').onclick = resetRoom;
+  fillStylePicker(floorStyles, 'floor');
+  fillStylePicker(wallStyles, 'wall');
+  getElement('emptyRoomButton').onclick = emptyRoom;
 }

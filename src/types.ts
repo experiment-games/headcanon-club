@@ -15,21 +15,26 @@ export interface Spot extends Point {
   rotation: number;
 }
 
-/** The left wall runs along the y axis, the right wall along the x axis. */
+/** Left walls run along the y axis, right walls along the x axis. */
 export type WallSide = 'left' | 'right';
 
-/** A point on a wall: tiles from the back corner, and pixels above the floor. */
-export interface WallPoint {
+/** The flat surface that a wall is on. The position is the x of a left wall, or the y of a right wall. */
+export interface WallPlane {
   side: WallSide;
-  distance: number;
-  height: number;
+  position: number;
 }
 
-/** A part of a wall, in tiles from the back corner. */
-export interface WallSpan {
-  side: WallSide;
+/** A wall, or a part of one. It starts and ends at a y on a left wall, and at an x on a right wall. */
+export interface WallSpan extends WallPlane {
   start: number;
   end: number;
+}
+
+/** A point on a wall. The distance is a y on a left wall, and an x on a right wall. The height is in pixels. */
+export interface WallPoint {
+  wall: WallSpan;
+  distance: number;
+  height: number;
 }
 
 export type Context2D = CanvasRenderingContext2D;
@@ -124,4 +129,28 @@ export interface Character {
   /** Avatars have a look. The vacuum does not. */
   look?: Look;
   lastDirection?: Vector;
+}
+
+export interface RoomShape {
+  id: string;
+  name: string;
+  width: number;
+  depth: number;
+  /** One text per y and one letter per x, with a # for every tile of the floor. */
+  tiles: string[];
+  /** The tile in front of the door, which is in a left wall. */
+  door: Point;
+  /** From left to right on the screen. */
+  walls: WallSpan[];
+}
+
+export interface Room {
+  shape: RoomShape;
+  /** Indexes in FLOORS and WALLS. */
+  floor: number;
+  wall: number;
+  furniture: Furniture[];
+  /** Everyone who is inside. Nobody moves while the player is in another room. */
+  characters: Character[];
+  musicOn: boolean;
 }

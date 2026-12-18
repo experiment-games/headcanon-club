@@ -1,13 +1,14 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { CATALOGUE } from '../furniture/catalogue';
-import { characters, clock, room } from '../world/state';
+import { clock, room } from '../world/state';
 import { player, updateCharacter } from '../world/characters';
-import { furnishDefaultRoom, removeFurniture } from '../world/room';
+import { furnishLobby, removeFurniture } from '../world/room';
 import { customers, getCustomerLimit, listWaitingCustomers } from './customers';
 import type { JobDefinition, Product } from './definition';
 import { JOBS } from './jobList';
 import { clickCustomer, clickStation, getHintedProduct, getTutorialStep, playerWork } from './playerWork';
 import { startJob, stopJob, updateJob } from './runJob';
+import { placeMissingStations } from './stations';
 import { createWorkSave, getServedCount, restoreWork, work } from './workState';
 
 const FRAME_SECONDS = 0.05;
@@ -22,7 +23,7 @@ function runUntil(isDone: () => boolean, maximumSeconds = 60): boolean {
     clock.now += FRAME_SECONDS;
     updateJob(FRAME_SECONDS);
 
-    for (const character of [...characters]) {
+    for (const character of [...room.characters]) {
       updateCharacter(character, FRAME_SECONDS);
     }
   }
@@ -49,7 +50,7 @@ beforeEach(() => {
   stopJob();
   runUntil(() => customers.length === 0);
   restoreWork(undefined);
-  furnishDefaultRoom();
+  furnishLobby();
 });
 
 describe.each(JOBS)('$name', (job: JobDefinition) => {
@@ -70,7 +71,19 @@ describe.each(JOBS)('$name', (job: JobDefinition) => {
     expect(getServedCount(job)).toBe(12);
     stopJob();
     expect(runUntil(() => customers.length === 0)).toBe(true);
-    expect(characters.some(({ role }) => role === 'customer')).toBe(false);
+    expect(room.characters.some(({ role }) => role === 'customer')).toBe(false);
+  });
+});
+
+describe('the lobby', () => {
+  it('is never changed by work', () => {
+    const furniture = [...room.furniture];
+
+    for (const job of JOBS) {
+      startJob(job);
+      placeMissingStations();
+      expect(room.furniture).toEqual(furniture);
+    }
   });
 });
 

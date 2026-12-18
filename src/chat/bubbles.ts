@@ -5,7 +5,7 @@ import { playBlip } from '../sound';
 import type { Character } from '../types';
 import { getElement } from '../ui/elements';
 import { player } from '../world/characters';
-import { clock } from '../world/state';
+import { clock, room } from '../world/state';
 import { BOT_LINES, type BotLineKind } from './botLines';
 
 const FADE_AFTER_SECONDS = 5.5;
@@ -55,6 +55,11 @@ function pushOlderBubbles(newBubble: Bubble): void {
 
 /** Shows a speech bubble. For the player, only playerSay() may call this, so that typed text can't get through. */
 export function showBubble(character: Character, text: string): void {
+  // Replies take a moment, so the player may have left the room already.
+  if (!room.characters.includes(character)) {
+    return;
+  }
+
   const [x, y] = getCharacterPosition(character);
   const bubble: Bubble = {
     element: createBubbleElement(character, text),
@@ -96,5 +101,11 @@ export function updateBubbles(seconds: number): void {
       element.remove();
       bubbles.splice(bubbles.indexOf(bubble), 1);
     }
+  }
+}
+
+export function removeAllBubbles(): void {
+  for (const { element } of bubbles.splice(0)) {
+    element.remove();
   }
 }

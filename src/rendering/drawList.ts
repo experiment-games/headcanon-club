@@ -7,7 +7,7 @@ import { getFootprint } from '../furniture/geometry';
 import type { Character, Context2D, Furniture, Look, Sprite } from '../types';
 import { uiState } from '../ui/uiState';
 import { getPosition } from '../world/characters';
-import { characters, clock, room } from '../world/state';
+import { clock, room } from '../world/state';
 import { getCharacterPosition, toScreen } from './view';
 
 /** A sprite with its place in the drawing order. */
@@ -163,7 +163,7 @@ function createPreviewItems(): DrawItem[] {
 
 /** Draws everything that stands in the room, from back to front. */
 export function drawStandingItems(context: Context2D): void {
-  const characterItems = characters.flatMap((character) =>
+  const characterItems = room.characters.flatMap((character) =>
     character.look ? createAvatarItems(character, character.look) : createVacuumItem(character),
   );
   lastDrawList = [...room.furniture.flatMap(createFurnitureItems), ...characterItems, ...createPreviewItems()];

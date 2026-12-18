@@ -1,11 +1,10 @@
 import { HAIR_STYLES, LOOK_COLOURS } from '../avatar/looks';
 import { createRandomName } from '../chat/names';
-import { DOOR, ROOM_DEPTH, ROOM_WIDTH } from '../config';
 import { pickRandom, randomBelow } from '../random';
 import type { Character, Look } from '../types';
-import { addCharacter, isStandingStill, removeCharacter, sitOn, standUp, walkTo } from '../world/characters';
-import { getSeatTiles } from '../world/room';
-import { characters, room, tileMaps } from '../world/state';
+import { addCharacter, isStandingStill, removeCharacter, sitOn, stopMoving, walkTo } from '../world/characters';
+import { getSeatTiles, isInsideRoom } from '../world/room';
+import { room, tileMaps } from '../world/state';
 import type { JobDefinition, Product } from './definition';
 import { work } from './workState';
 
@@ -49,8 +48,7 @@ function createRandomLook(): Look {
 function addCustomer(job: JobDefinition): void {
   const character = addCharacter({
     name: createRandomName(),
-    x: DOOR.x,
-    y: DOOR.y,
+    ...room.shape.door,
     role: 'customer',
     look: createRandomLook(),
   });
@@ -76,12 +74,17 @@ function findFreeSeat({ character }: Customer): boolean {
 
 /** Walks to a random free tile, away from the door. */
 function findStandingSpot(customer: Customer): void {
-  for (let i = 0; i < 40; i++) {
-    const x = randomBelow(ROOM_WIDTH);
-    const y = randomBelow(ROOM_DEPTH);
-    const isTaken = tileMaps.solid[y][x] || characters.some((character) => character.x === x && character.y === y);
+  const { width, depth, door } = room.shape;
 
-    if (!isTaken && Math.hypot(x - DOOR.x, y - DOOR.y) > 2) {
+  for (let i = 0; i < 40; i++) {
+    const x = randomBelow(width);
+    const y = randomBelow(depth);
+    const isUnavailable =
+      !isInsideRoom(x, y) ||
+      tileMaps.solid[y][x] ||
+      room.characters.some((character) => character.x === x && character.y === y);
+
+    if (!isUnavailable && Math.hypot(x - door.x, y - door.y) > 2) {
       walkTo(customer.character, x, y, {
         onArrive: () => {
           customer.status = 'waiting';
@@ -94,19 +97,27 @@ function findStandingSpot(customer: Customer): void {
 }
 
 function removeCustomer(customer: Customer): void {
-  standUp(customer.character);
+  stopMoving(customer.character);
   removeCharacter(customer.character);
   customers.splice(customers.indexOf(customer), 1);
 }
 
 function leave(customer: Customer): void {
   customer.status = 'leaving';
-  walkTo(customer.character, DOOR.x, DOOR.y, { onArrive: () => removeCustomer(customer) });
+  const { door } = room.shape;
+  walkTo(customer.character, door.x, door.y, { onArrive: () => removeCustomer(customer) });
 }
 
 export function sendCustomersAway(): void {
   for (const customer of [...customers]) {
     leave(customer);
+  }
+}
+
+/** Makes all customers disappear at once. */
+export function removeAllCustomers(): void {
+  for (const customer of [...customers]) {
+    removeCustomer(customer);
   }
 }
 

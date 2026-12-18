@@ -1,7 +1,7 @@
 /** Things bots say. "{name}" becomes the name of the player. */
 export const BOT_LINES = {
   general: [
-    'anyone tried build mode yet? you can redo the whole lobby',
+    'anyone made their own room yet? you pick the shape and colours',
     'the light in here at sunset is unreal',
     'who keeps moving the sofa',
     'someone start the jukebox!',
@@ -9,7 +9,7 @@ export const BOT_LINES = {
     'brb, checking on the fish',
     'is the arcade free?',
     'this lamp is doing a lot of work tonight',
-    'new floor when?',
+    'this floor matches my shoes',
   ],
   music: ['THIS SONG', 'dance floor, now', 'ok this one slaps', 'turn it up!'],
   bar: [

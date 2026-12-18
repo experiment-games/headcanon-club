@@ -27,7 +27,7 @@ function createJobCard(job: JobDefinition, close: () => void): HTMLElement {
 
   const card = document.createElement('button');
   card.type = 'button';
-  card.className = 'job-card';
+  card.className = 'choice-card';
   card.append(createIcon(job.icon), name, createCount(job));
   setPressed(card, job === work.job);
 

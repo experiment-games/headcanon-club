@@ -32,7 +32,7 @@ export function createWallImage(definition: WallDefinition, side: WallSide, surr
     depth * TILE_HALF_WIDTH + 2,
     top - bottom + depth * TILE_HALF_HEIGHT + 2,
   );
-  definition.draw(createWallSurface(context, origin, { side, start: 0, end: depth }), surroundings);
+  definition.draw(createWallSurface(context, origin, { side, position: 0, start: 0, end: depth }), surroundings);
 
   return { canvas, originX: origin[0], originY: origin[1] };
 }

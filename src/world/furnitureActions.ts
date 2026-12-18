@@ -1,7 +1,7 @@
 import { CATALOGUE } from '../furniture/catalogue';
 import { playBlip, startJukebox, stopJukebox } from '../sound';
 import type { Furniture } from '../types';
-import { characters, room } from './state';
+import { room } from './state';
 
 export function setMusic(isOn: boolean): void {
   room.musicOn = isOn;
@@ -12,7 +12,7 @@ export function setMusic(isOn: boolean): void {
     stopJukebox();
   }
 
-  for (const character of characters) {
+  for (const character of room.characters) {
     if (character.isPlayer) {
       continue;
     }

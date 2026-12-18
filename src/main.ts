@@ -16,11 +16,11 @@ import { setUpStatusBar, updateStatusBar } from './ui/statusBar';
 import { setUpWardrobePanel } from './ui/wardrobePanel';
 import { chooseBotAction } from './world/bots';
 import { bram, mika, updateCharacter } from './world/characters';
-import { characters, clock, room } from './world/state';
+import { clock, lobby, room } from './world/state';
 
 declare global {
   interface Window {
-    /** Only there when the game is hosted as a Claude artifact. Keeps the room when the page is replaced. */
+    /** Only there when the game is hosted as a Claude artifact. Keeps the game when the page is replaced. */
     claude?: {
       hot?: {
         data?: SaveData;
@@ -43,8 +43,8 @@ function runFrame(timestamp: number): void {
   clock.now += seconds;
   clock.beat = getBeat(room.musicOn, clock.now);
 
-  if (room.isClockRunning) {
-    room.hour = (room.hour + seconds * GAME_HOURS_PER_SECOND) % 24;
+  if (clock.isDayPassing) {
+    clock.hour = (clock.hour + seconds * GAME_HOURS_PER_SECOND) % 24;
   }
 
   updateJob(seconds);
@@ -55,7 +55,7 @@ function runFrame(timestamp: number): void {
   }
 
   // Customers can leave the room while this goes on, so go through a copy.
-  for (const character of [...characters]) {
+  for (const character of [...room.characters]) {
     updateCharacter(character, seconds);
 
     if (!character.isPlayer) {
@@ -75,17 +75,26 @@ function runFrame(timestamp: number): void {
   requestAnimationFrame(runFrame);
 }
 
+function hideHint(): void {
+  getElement('hint').style.opacity = '0';
+}
+
 function welcomePlayer(): void {
+  // The hint and the bots are about the lobby.
+  if (room !== lobby) {
+    hideHint();
+
+    return;
+  }
+
   setTimeout(() => showBubble(mika, 'hey, welcome in! click any tile to walk over'), 1200);
   setTimeout(() => showBotLine(bram, 'bar'), 4200);
 
-  setTimeout(() => {
-    getElement('hint').style.opacity = '0';
-  }, 9000);
+  setTimeout(hideHint, 9000);
 }
 
 function startGame(hotData?: SaveData): void {
-  restoreGame(hotData?.furniture ? hotData : readSavedGame());
+  restoreGame(hotData?.rooms ? hotData : readSavedGame());
 
   setUpBuildPanel();
   setUpFurnitureTools();

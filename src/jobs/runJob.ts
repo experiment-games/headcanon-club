@@ -1,6 +1,6 @@
-import { prepareFirstCustomer, sendCustomersAway, updateCustomers } from './customers';
+import { prepareFirstCustomer, removeAllCustomers, sendCustomersAway, updateCustomers } from './customers';
 import type { JobDefinition } from './definition';
-import { removeOldEffects } from './effects';
+import { removeAllEffects, removeOldEffects } from './effects';
 import { putEverythingDown, updatePlayerWork } from './playerWork';
 import { placeMissingStations } from './stations';
 import { work } from './workState';
@@ -9,6 +9,13 @@ export function stopJob(): void {
   work.job = null;
   putEverythingDown();
   sendCustomersAway();
+}
+
+/** Stops without waiting for anyone to walk out, because the player is leaving the room. */
+export function leaveJob(): void {
+  stopJob();
+  removeAllCustomers();
+  removeAllEffects();
 }
 
 export function startJob(job: JobDefinition): void {

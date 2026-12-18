@@ -23,7 +23,7 @@ function getMiddle(furniture: Furniture, height: number): Vector {
   const span = definition.isOnWall ? getWallSpan(definition, furniture) : null;
 
   return span
-    ? toWallScreen(span.side, (span.start + span.end) / 2, height)
+    ? toWallScreen(span, (span.start + span.end) / 2, height)
     : toScreen(furniture.x + 0.5, furniture.y + 0.5, height);
 }
 

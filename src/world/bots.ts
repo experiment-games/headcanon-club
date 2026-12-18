@@ -1,6 +1,5 @@
 import { showBotLine } from '../chat/bubbles';
 import { isWorking } from '../jobs/workState';
-import { ROOM_DEPTH, ROOM_WIDTH } from '../config';
 import { pickRandom, randomBelow } from '../random';
 import type { Character } from '../types';
 import { sitOn, walkTo } from './characters';
@@ -52,7 +51,7 @@ function goDancing(guest: Character): void {
 }
 
 function goSomewhere(guest: Character): void {
-  walkTo(guest, randomBelow(ROOM_WIDTH), randomBelow(ROOM_DEPTH));
+  walkTo(guest, randomBelow(room.shape.width), randomBelow(room.shape.depth));
   guest.thinkDelay = 4 + Math.random() * 5;
 }
 

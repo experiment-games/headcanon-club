@@ -19,7 +19,7 @@ Assume that any player could be any age. Don't rely on age checks: the game has 
 
 - Players can only say approved phrases. Typed text is a local search and never reaches anyone else.
 - `playerSay` takes a phrase id, never text. A future server should only accept known ids.
-- No free text that others could see: no typed names, room names, business names or descriptions.
+- No free text that others could see: no typed names, room names, business names or descriptions. A player's rooms are numbered instead.
 - No private messages, and no links or images from players.
 
 ### Adding phrases
@@ -45,7 +45,7 @@ Jobs let players try out different work, without anything to lose.
 - Customers are bots. They wait as long as needed, and a player can stop at any time.
 - No timers, stock, wages or other things to manage. It gets busier only because the player serves more customers.
 - Add a job to `src/jobs/jobList.ts`. Other code in `src/jobs/` has to work for every job, so extend `JobDefinition` when a job needs something special.
-- Workstations are furniture. They are added to the room when the job starts.
+- Workstations are furniture. In a player's own room, missing ones are added when the job starts. The lobby needs all of them in `src/world/room.ts`.
 
 ## Menus
 
@@ -56,11 +56,17 @@ Players may not read well yet.
 - Give icons and buttons a label, for tooltips and screen readers.
 - Show what happens in the room itself, not in a panel.
 
+## Rooms
+
+- The lobby is public. Players can visit it and work in it, but never change it.
+- Players can only build in rooms of their own. Check `isOwnRoom()` before anything that changes a room.
+- Room shapes are in `src/world/roomShapes.ts`. Only leave out floor at the back or the front of a room, because other walls would hide the floor behind them.
+
 ## Room and drawing
 
 - A tile is 32 by 16 pixels. The canvas is drawn at low resolution and scaled up by a whole number, `view.scale`.
 - From room to screen: `screenX = originX + (x - y) * 16` and `screenY = originY + (x + y) * 8 - z`. The camera looks from +x +y.
 - Furniture `rotation` is 0-3, in steps of 90 degrees. Character `facing` is 0-7, in steps of 45 degrees. Someone seated gets `facing = rotation * 2`.
-- Items on a wall have rotation 0 on the left wall and 1 on the right wall. They are drawn before everything in the room.
+- A room can have several left walls, along the y axis, and right walls, along the x axis. Items on them have rotation 0 on a left wall and 1 on a right wall. They are drawn before everything in the room.
 - Things are drawn in order of `x + y`. Furniture that covers several tiles has a sprite for each tile, because a single sprite can't be both behind and in front of someone.
 - On the same tile, small offsets put avatars after furniture, and the front of a seat after avatars. The lower legs of someone who faces away from the camera go before the seat.

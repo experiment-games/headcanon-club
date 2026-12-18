@@ -1,4 +1,4 @@
-import { ROOM_DEPTH, ROOM_WIDTH, TILE_HALF_HEIGHT, WALL_HEIGHT } from '../config';
+import { TILE_HALF_HEIGHT } from '../config';
 import { fillPolygon } from '../drawing/pixels';
 import { CATALOGUE } from '../furniture/catalogue';
 import { getCoveredTiles, getFootprint } from '../furniture/geometry';
@@ -8,8 +8,8 @@ import { getPlacementSpot } from '../ui/placementSpot';
 import { uiState } from '../ui/uiState';
 import { player } from '../world/characters';
 import { canPlace, isInsideRoom } from '../world/room';
-import { characters, clock, room } from '../world/state';
-import { drawBackground } from './background';
+import { clock, room } from '../world/state';
+import { drawBackground, getRoomBounds } from './background';
 import { backgroundCanvas, lightCanvas, roomCanvas, roomContext } from './canvases';
 import { drawStandingItems, getSeatHeight } from './drawList';
 import { drawJobMarkers } from './jobMarkers';
@@ -120,7 +120,7 @@ function drawDestination(context: Context2D): void {
 function drawShadows(context: Context2D): void {
   context.fillStyle = 'rgba(20,14,50,.3)';
 
-  for (const character of characters) {
+  for (const character of room.characters) {
     if (!character.seat) {
       const [x, y] = getCharacterPosition(character).map(Math.round);
       context.fillRect(x - 5, y - 2, 10, 1);
@@ -150,7 +150,7 @@ function drawPlayerMarker(context: Context2D): void {
 /** Draws one frame. */
 export function renderRoom(): void {
   const context = roomContext;
-  const darkness = getDarkness(room.hour);
+  const darkness = getDarkness(clock.hour);
 
   context.clearRect(0, 0, view.width, view.height);
   context.drawImage(backgroundCanvas, 0, 0);
@@ -166,7 +166,7 @@ export function renderRoom(): void {
   drawJobMarkers(context);
 }
 
-/** Fits the room to the window, at the largest whole scale. */
+/** Fits the current room to the window, at the largest whole scale. */
 export function resizeRoom(): void {
   const { clientWidth, clientHeight } = getElement('stage');
 
@@ -174,13 +174,15 @@ export function resizeRoom(): void {
     return;
   }
 
-  const fittingScale = Math.floor(Math.min(clientWidth / 350, (clientHeight - 70) / 272));
-  const roomHeight = WALL_HEIGHT + (ROOM_WIDTH + ROOM_DEPTH) * TILE_HALF_HEIGHT + 6;
+  const { left, right, top, bottom } = getRoomBounds(room.shape);
+  const roomWidth = right - left;
+  const roomHeight = bottom - top;
+  const fittingScale = Math.floor(Math.min(clientWidth / (roomWidth + 14), (clientHeight - 70) / (roomHeight + 22)));
   view.scale = Math.max(1, Math.min(4, fittingScale));
   view.width = Math.ceil(clientWidth / view.scale);
   view.height = Math.ceil(clientHeight / view.scale);
-  view.originX = Math.round(view.width / 2 - (ROOM_WIDTH - ROOM_DEPTH) * 8);
-  view.originY = Math.round((view.height - roomHeight) / 2 + WALL_HEIGHT - 14 / view.scale);
+  view.originX = Math.round((view.width - roomWidth) / 2 - left);
+  view.originY = Math.round((view.height - roomHeight) / 2 - top - 14 / view.scale);
 
   for (const canvas of [roomCanvas, lightCanvas]) {
     canvas.width = view.width;

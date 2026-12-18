@@ -30,8 +30,8 @@ function listHangingItems(context: Context2D): HangingItem[] {
 export function getWallSurroundings(): WallSurroundings {
   return {
     trim: WALLS[room.wall].trim,
-    sky: getSky(room.hour),
-    darkness: getDarkness(room.hour),
+    sky: getSky(clock.hour),
+    darkness: getDarkness(clock.hour),
     now: clock.now,
   };
 }

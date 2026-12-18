@@ -1,12 +1,12 @@
-import { DOOR } from '../config';
-import type { Character, Furniture, Goal, Look, Seat, Vector } from '../types';
+import type { Character, Furniture, Goal, Look, Room, Seat, Vector } from '../types';
 import { findPath, getFacing } from './pathfinding';
-import { getSeatTiles } from './room';
-import { characters, clock, room, tileMaps } from './state';
+import { getSeatTiles, switchRoom } from './room';
+import { clock, room, tileMaps } from './state';
 
 const WAVE_SECONDS = 1.6;
 const DIAGONAL_STEP_FACTOR = 1.3;
 
+/** Adds someone to the current room. */
 export function addCharacter(properties: Partial<Character> & { name: string }): Character {
   const character: Character = {
     kind: 'avatar',
@@ -26,19 +26,19 @@ export function addCharacter(properties: Partial<Character> & { name: string }):
     thinkDelay: 2 + Math.random() * 4,
     ...properties,
   };
-  characters.push(character);
+  room.characters.push(character);
 
   return character;
 }
 
 export function removeCharacter(character: Character): void {
-  characters.splice(characters.indexOf(character), 1);
+  room.characters = room.characters.filter((other) => other !== character);
 }
 
+// The player starts in the lobby, and the bots always stay there.
 export const player = addCharacter({
   name: 'Guest',
-  x: DOOR.x,
-  y: DOOR.y,
+  ...room.shape.door,
   isPlayer: true,
   look: { skin: '#e8b48c', hair: '#3b2a1f', style: 0, shirt: '#3f7fe0', pants: '#2a2740' },
 }) as Character & { look: Look };
@@ -109,6 +109,17 @@ export function standUp(character: Character): void {
     releaseSeat(character.seat);
     character.seat = null;
   }
+}
+
+/** Stops someone right where they are, and gives up any seat that they have or are heading for. */
+export function stopMoving(character: Character): void {
+  standUp(character);
+
+  if (character.goal?.seat) {
+    releaseSeat(character.goal.seat);
+  }
+
+  Object.assign(character, { path: [], goal: null, nextTile: null, stepProgress: 0, gesture: null });
 }
 
 export function walkTo(character: Character, x: number, y: number, goal: Goal | null = null): boolean {
@@ -243,7 +254,7 @@ export function findNearestBot(): Character | null {
   let nearestBot: Character | null = null;
   let nearestDistance = Infinity;
 
-  for (const character of characters) {
+  for (const character of room.characters) {
     const distance = Math.hypot(character.x - player.x, character.y - player.y);
 
     if (!character.isPlayer && character.kind === 'avatar' && distance < nearestDistance) {
@@ -255,29 +266,18 @@ export function findNearestBot(): Character | null {
   return nearestBot;
 }
 
-function isInsideFurniture({ x, y, nextTile }: Character): boolean {
-  return tileMaps.solid[y][x] !== null || (nextTile !== null && tileMaps.solid[nextTile.y][nextTile.x] !== null);
-}
-
-/** Moves anyone who ended up inside furniture to the nearest tile that can be reached from the door. */
-export function freeStuckCharacters(): void {
-  for (const character of characters) {
-    // The bartender stays behind the bar, whatever happens to it.
-    if (character.role === 'bartender' || !isInsideFurniture(character)) {
-      continue;
-    }
-
-    const { x, y } = findPath(DOOR, character)?.at(-1) ?? DOOR;
-    character.nextTile = null;
-    character.stepProgress = 0;
-    character.x = x;
-    character.y = y;
-  }
+/** Takes the player to the door of a room, and makes it the current one. */
+export function movePlayerTo(newRoom: Room): void {
+  stopMoving(player);
+  removeCharacter(player);
+  switchRoom(newRoom);
+  Object.assign(player, { ...newRoom.shape.door, facing: 0 });
+  newRoom.characters.push(player);
 }
 
 /** Gets everyone off a piece that is about to move or go, and stops those heading for it. */
 export function vacateFurniture(furniture: Furniture): void {
-  for (const character of characters) {
+  for (const character of room.characters) {
     if (character.seat?.furniture === furniture) {
       character.seat = null;
     } else if (character.goal?.seat?.furniture === furniture) {

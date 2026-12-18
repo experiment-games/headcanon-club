@@ -71,6 +71,17 @@ const ICONS = {
     '.yyyyyyy.',
     '..yyyyy..',
   ],
+  plus: [
+    '.........',
+    '...yyy...',
+    '...yyy...',
+    '.yyyyyyy.',
+    '.yyyyyyy.',
+    '.yyyyyyy.',
+    '...yyy...',
+    '...yyy...',
+    '.........',
+  ],
   rotate: [
     '...www..w',
     '.ww...w.w',

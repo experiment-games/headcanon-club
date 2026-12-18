@@ -1,16 +1,18 @@
-import { DOOR, ROOM_DEPTH, ROOM_WIDTH } from '../config';
 import { CATALOGUE, type FurnitureDefinition, type WallDefinition } from '../furniture/catalogue';
 import { getCoveredTiles } from '../furniture/geometry';
-import { getWallSpan } from '../furniture/wallSpots';
-import type { Furniture, Point, Spot, WallPoint, WallSpan } from '../types';
-import { characters, room, tileMaps } from './state';
+import { getWallSpan, isSnapped } from '../furniture/wallSpots';
+import type { Furniture, Point, Room, Spot, WallPlane, WallPoint, WallSpan } from '../types';
+import { isInsideShape } from './roomShapes';
+import { lobby, room, setCurrentRoom, tileMaps } from './state';
 
 type Placement = [type: string, x: number, y: number, rotation: number];
 
-const DEFAULT_FURNITURE: Placement[] = [
+// The lobby needs a workstation for every product of every job, because nothing is added to it.
+const LOBBY_FURNITURE: Placement[] = [
   // Lounge
   ['shelf', 0, 1, 0],
   ['shelf', 0, 2, 0],
+  ['comicRack', 0, 3, 0],
   ['plant', 0, 0, 0],
   ['lamp', 2, 1, 0],
   ['sofa', 2, 2, 0],
@@ -54,7 +56,7 @@ const DEFAULT_FURNITURE: Placement[] = [
   ['dance', 8, 7, 0],
 ];
 
-const DEFAULT_WALL_ITEMS: Placement[] = [
+const LOBBY_WALL_ITEMS: Placement[] = [
   ['painting', 0, 1, 0],
   ['window', 0, 7, 0],
   ['window', 1, 0, 1],
@@ -62,12 +64,10 @@ const DEFAULT_WALL_ITEMS: Placement[] = [
   ['window', 7.5, 0, 1],
 ];
 
-const DOOR_SPAN: WallSpan = { side: 'left', start: DOOR.y, end: DOOR.y + 1 };
-
 let nextFurnitureId = 1;
 
 export function isInsideRoom(x: number, y: number): boolean {
-  return x >= 0 && y >= 0 && x < ROOM_WIDTH && y < ROOM_DEPTH;
+  return isInsideShape(room.shape, x, y);
 }
 
 export function getSeatTiles(furniture: Furniture): Point[] {
@@ -77,7 +77,9 @@ export function getSeatTiles(furniture: Furniture): Point[] {
 }
 
 function createTileMap(): (Furniture | null)[][] {
-  return Array.from({ length: ROOM_DEPTH }, () => new Array<Furniture | null>(ROOM_WIDTH).fill(null));
+  const { width, depth } = room.shape;
+
+  return Array.from({ length: depth }, () => new Array<Furniture | null>(width).fill(null));
 }
 
 export function rebuildTileMaps(): void {
@@ -94,6 +96,12 @@ export function rebuildTileMaps(): void {
   }
 }
 
+/** Makes another room the current one. Doesn't move anyone. */
+export function switchRoom(newRoom: Room): void {
+  setCurrentRoom(newRoom);
+  rebuildTileMaps();
+}
+
 export function addFurniture(type: string, x: number, y: number, rotation = 0, state = 1): Furniture {
   const furniture: Furniture = { id: nextFurnitureId++, type, x, y, rotation, state, occupants: [] };
   room.furniture.push(furniture);
@@ -108,7 +116,7 @@ export function removeFurniture(furniture: Furniture): void {
 }
 
 function isCharacterOn(tile: Point, ignoredFurniture: Furniture | null): boolean {
-  return characters.some((character) => {
+  return room.characters.some((character) => {
     if (ignoredFurniture && character.seat?.furniture === ignoredFurniture) {
       return false;
     }
@@ -126,14 +134,28 @@ function getCoveredSpan(furniture: Furniture): WallSpan | null {
   return definition.isOnWall ? getWallSpan(definition, furniture) : null;
 }
 
+function getDoorSpan(): WallSpan {
+  const { x, y } = room.shape.door;
+
+  return { side: 'left', position: x, start: y, end: y + 1 };
+}
+
+function isOnSamePlane(first: WallPlane, second: WallPlane): boolean {
+  return first.side === second.side && first.position === second.position;
+}
+
 function isOverlapping(first: WallSpan, second: WallSpan): boolean {
-  return first.side === second.side && first.start < second.end && second.start < first.end;
+  return isOnSamePlane(first, second) && first.start < second.end && second.start < first.end;
+}
+
+function isWithinWall(span: WallSpan): boolean {
+  return room.shape.walls.some((wall) => isOnSamePlane(wall, span) && span.start >= wall.start && span.end <= wall.end);
 }
 
 function canHang(definition: WallDefinition, spot: Spot, ignoredFurniture: Furniture | null): boolean {
   const span = getWallSpan(definition, spot);
 
-  if (!span || isOverlapping(span, DOOR_SPAN)) {
+  if (!span || !isWithinWall(span) || !isSnapped(span) || isOverlapping(span, getDoorSpan())) {
     return false;
   }
 
@@ -145,12 +167,12 @@ function canHang(definition: WallDefinition, spot: Spot, ignoredFurniture: Furni
 }
 
 /** Finds what hangs at a point on the walls. */
-export function findOnWall({ side, distance, height }: WallPoint): Furniture | null {
+export function findOnWall({ wall, distance, height }: WallPoint): Furniture | null {
   const found = room.furniture.find((furniture) => {
     const definition = CATALOGUE[furniture.type];
     const span = getCoveredSpan(furniture);
 
-    if (!definition.isOnWall || span?.side !== side) {
+    if (!definition.isOnWall || !span || !isOnSamePlane(span, wall)) {
       return false;
     }
 
@@ -191,18 +213,19 @@ export function canPlace(
       return true;
     }
 
-    const isDoor = tile.x === DOOR.x && tile.y === DOOR.y;
+    const { door } = room.shape;
+    const isDoor = tile.x === door.x && tile.y === door.y;
 
     return !isDoor && !isCharacterOn(tile, ignoredFurniture);
   });
 }
 
-/** Replaces all furniture with the default layout. */
-export function furnishDefaultRoom(): void {
-  room.furniture = [];
-  rebuildTileMaps();
+/** Goes to the lobby and puts all of its furniture in place. */
+export function furnishLobby(): void {
+  lobby.furniture = [];
+  switchRoom(lobby);
 
-  for (const placement of [...DEFAULT_FURNITURE, ...DEFAULT_WALL_ITEMS]) {
+  for (const placement of [...LOBBY_FURNITURE, ...LOBBY_WALL_ITEMS]) {
     addFurniture(...placement);
   }
 }

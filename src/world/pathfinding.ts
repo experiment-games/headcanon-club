@@ -1,7 +1,6 @@
-import { ROOM_WIDTH } from '../config';
 import type { Point, Vector } from '../types';
 import { isInsideRoom } from './room';
-import { tileMaps } from './state';
+import { room, tileMaps } from './state';
 
 export const STRAIGHT_DIRECTIONS: Vector[] = [
   [1, 0],
@@ -25,11 +24,13 @@ export function getFacing(deltaX: number, deltaY: number): number {
 }
 
 function toIndex({ x, y }: Point): number {
-  return y * ROOM_WIDTH + x;
+  return y * room.shape.width + x;
 }
 
 function toPoint(index: number): Point {
-  return { x: index % ROOM_WIDTH, y: Math.floor(index / ROOM_WIDTH) };
+  const { width } = room.shape;
+
+  return { x: index % width, y: Math.floor(index / width) };
 }
 
 function isWalkable(x: number, y: number): boolean {
