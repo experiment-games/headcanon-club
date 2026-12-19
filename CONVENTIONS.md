@@ -172,6 +172,15 @@ Players may not read well yet.
 - Show what happens in the room itself, not in a panel.
 - Opening a panel never moves or resizes the room. A room that fits on the screen stays clear of the place where the panel opens, and in a larger one the player does.
 
+## Text for players
+
+Everything that players read or hear is part of the world, also hints, labels and what bots say. Write it as a friend would say it to a child of eight.
+
+- Say what happens in the world, not how the controls or the game work: "have a look around", not "click any tile to walk". Some players use a mouse, and others a finger or keys.
+- Never use words that only a developer or a manual would, such as tile, item, mode, marker, rotate, randomise, panel or button. Say spot, thing, turn or surprise me, or name the thing itself.
+- Only explain what players can't find out by trying. Bots don't give instructions: they invite, such as "all the doors are open".
+- `src/playerText.test.ts` finds the most common of these words. Add a word there when another one slips through, and add new places with text to it.
+
 ## Places
 
 The grounds of a holiday club connect everything. Everyone is welcome there, so nothing is only for members or more exclusive than something else.

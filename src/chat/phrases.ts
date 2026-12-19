@@ -164,7 +164,7 @@ export const TOPICS: Record<string, Topic> = {
       { id: 'more_plants', text: 'We need more plants.' },
       { id: 'redecorate', text: "Let's redecorate!", search: 'build decorate paint wall floor room' },
       { id: 'colours', text: 'I like the colours!', search: 'colors' },
-      { id: 'try_build', text: 'Try build mode!', search: 'furniture place' },
+      { id: 'try_build', text: 'Try building something!', search: 'mode furniture place' },
       { id: 'seat_free', text: 'Is this seat free?', search: 'can sit here chair taken' },
       { id: 'have_seat', text: 'Have a seat!', search: 'sit chair down' },
       { id: 'beanbag', text: 'The beanbag is the best seat!', search: 'sit chair comfy' },

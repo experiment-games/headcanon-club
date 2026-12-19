@@ -431,7 +431,7 @@ export const HURDLES: Activity = {
   name: 'Hurdles',
   icon: 'shoe',
   group: 'sport',
-  hint: 'Stand in the light to start, then click on green to jump.',
+  hint: 'Stand in the light to start, then jump on green.',
   countIcon: 'shoe',
   countLabel: 'Races won',
   home: sportsGrounds,

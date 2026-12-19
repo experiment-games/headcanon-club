@@ -185,7 +185,7 @@ function createPlaceCard({ name, icon, isCurrent, go }: Place): HTMLElement {
 /** A wide card with a sentence, because the building alone doesn't tell that players can make something there. */
 function createOwnRoomsCard(place: Place): HTMLElement {
   const explanation = document.createElement('span');
-  explanation.textContent = 'Make and furnish your own.';
+  explanation.textContent = 'Make a room of your own.';
 
   const card = createPlaceCard(place);
   card.classList.add('own-rooms');

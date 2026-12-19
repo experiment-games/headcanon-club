@@ -1,3 +1,4 @@
+import { WELCOME_LINES } from './chat/botLines';
 import { showBubble, updateBubbles } from './chat/bubbles';
 import { setUpChatBox } from './chat/chatBox';
 import { setUpDebugCommands } from './debug';
@@ -93,8 +94,9 @@ function welcomePlayer(): void {
     return;
   }
 
-  setTimeout(() => showBubble(poppy, 'hey, welcome to the club! click any tile to walk'), 1200);
-  setTimeout(() => showBubble(poppy, 'click a building to go inside'), 5200);
+  WELCOME_LINES.forEach((line, i) => {
+    setTimeout(() => showBubble(poppy, line), 1200 + i * 4000);
+  });
 }
 
 function startGame(hotData?: SaveData): void {

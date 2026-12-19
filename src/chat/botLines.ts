@@ -1,3 +1,6 @@
+/** What a new player hears first, in this order. */
+export const WELCOME_LINES = ['hey, welcome to the club!', 'all the doors are open'];
+
 /** Things bots say. "{name}" becomes the name of the player. */
 export const BOT_LINES = {
   general: [
@@ -5,7 +8,7 @@ export const BOT_LINES = {
     'the light in here at sunset is unreal',
     'who keeps moving the sofa',
     'someone start the jukebox!',
-    'Dusty has cleaned this tile nine times today',
+    'Dusty has cleaned this spot nine times today',
     'brb, checking on the fish',
     'is the arcade free?',
     'this lamp is doing a lot of work tonight',

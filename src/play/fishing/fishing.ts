@@ -100,7 +100,7 @@ export const FISHING: Activity = {
   name: 'Fishing',
   icon: 'fish',
   group: 'sport',
-  hint: 'Hold the bread near a fish, and click when it bites.',
+  hint: 'Hold the bread near a fish, and pull when it bites.',
   countIcon: 'fish',
   countLabel: 'Fish caught and let go',
   home: grounds,
