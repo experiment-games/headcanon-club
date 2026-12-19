@@ -43,27 +43,46 @@ const LEG_X = 0.505;
 const LEG_SIDES = [0.39, 0.61];
 const ARM_SIDES = [0.21, 0.79];
 
+/** Someone seated is close to the front of the seat, for the knees to bend over its edge. */
+const SEATED_X = 0.56;
+const SEATED_KNEE_X = 0.85;
+
 /** How far the joints of an arm are below the shoulder. */
 const SHOULDER_JOINT = 2;
 const ELBOW = 6;
 const WRIST = 9;
 const HAND = 9.8;
 
+/** Legs are as long as those of someone standing, so feet don't reach the floor from most seats. */
 function addHangingLegs({ startShape, addBox }: Sculptor, look: Look): void {
+  const kneeZ = SEATED_HEIGHT / 2;
+  const ankleZ = kneeZ - THIGH_LENGTH;
+  const minX = SEATED_KNEE_X - LEG_RADIUS.x;
+  const maxX = SEATED_KNEE_X + LEG_RADIUS.x;
+
   for (const y of LEG_SIDES) {
     const minY = y - LEG_RADIUS.y;
     const maxY = y + LEG_RADIUS.y;
     startShape(HANGING_LEGS_LAYER);
-    addBox(0.79, minY, -8, 0.95, maxY, 0, look.pants, LEG_SHAPE);
+    addBox(minX, minY, ankleZ, maxX, maxY, kneeZ, look.pants, LEG_SHAPE);
     startShape(HANGING_LEGS_LAYER);
-    addBox(0.79, minY, -10, 0.95 + TOE_LENGTH, maxY, -8, SHOES, LEG_SHAPE);
+    addBox(minX, minY, ankleZ - SHOE_HEIGHT, maxX + TOE_LENGTH, maxY, ankleZ, SHOES, LEG_SHAPE);
   }
 }
 
 function addThighs({ startShape, addBox }: Sculptor, look: Look): void {
   for (const y of LEG_SIDES) {
     startShape(BODY_LAYER);
-    addBox(0.42, y - LEG_RADIUS.y, 0, 0.95, y + LEG_RADIUS.y, SEATED_HEIGHT, look.pants, LEG_SHAPE);
+    addBox(
+      SEATED_X - LEG_RADIUS.x,
+      y - LEG_RADIUS.y,
+      0,
+      SEATED_KNEE_X + LEG_RADIUS.x,
+      y + LEG_RADIUS.y,
+      SEATED_HEIGHT,
+      look.pants,
+      LEG_SHAPE,
+    );
   }
 }
 
@@ -137,14 +156,17 @@ interface UpperBody {
 
 function addTorso(sculptor: Sculptor, look: Look, { hips, turn, shoulderZ }: UpperBody): void {
   const { startShape, addBox, turnParts } = sculptor;
-  const { y, z } = hips;
+  const { x, y, z } = hips;
   startShape(BODY_LAYER);
-  addBox(0.37, y - 0.22, z, 0.63, y + 0.22, z + 2, look.pants, TORSO_SHAPE);
+  addBox(x - 0.13, y - 0.22, z, x + 0.13, y + 0.22, z + 2, look.pants, TORSO_SHAPE);
   startShape(BODY_LAYER);
 
   turnParts(hips, turn, () => {
-    addBox(0.36, y - 0.23, z + 2, 0.64, y + 0.23, shoulderZ - 2, look.shirt, TORSO_SHAPE);
-    addBox(0.36, y - 0.23, shoulderZ - 2, 0.64, y + 0.23, shoulderZ, look.shirt, { ...TORSO_SHAPE, taper: 0.04 });
+    addBox(x - 0.14, y - 0.23, z + 2, x + 0.14, y + 0.23, shoulderZ - 2, look.shirt, TORSO_SHAPE);
+    addBox(x - 0.14, y - 0.23, shoulderZ - 2, x + 0.14, y + 0.23, shoulderZ, look.shirt, {
+      ...TORSO_SHAPE,
+      taper: 0.04,
+    });
   });
 }
 
@@ -156,7 +178,7 @@ function addArm(sculptor: Sculptor, look: Look, side: number, { upper, fore }: A
   const createTurn = (swing: Swing): Turn => ({ forward: swing.forward, sideways: swing.outward * outward });
 
   // Everything is built hanging down from the joint that it turns around.
-  const joint = turnAround({ x: 0.5, y: side + hips.y - 0.5, z: shoulderZ - SHOULDER_JOINT }, hips, body.turn);
+  const joint = turnAround({ x: hips.x, y: side + hips.y - 0.5, z: shoulderZ - SHOULDER_JOINT }, hips, body.turn);
   const elbow = turnAround({ ...joint, z: joint.z + SHOULDER_JOINT - ELBOW }, joint, createTurn(upper));
   const turnedHand = turnAround({ ...elbow, z: elbow.z + ELBOW - HAND }, elbow, createTurn(fore));
 
@@ -203,7 +225,7 @@ function addUpperBody(sculptor: Sculptor, look: Look, facing: number, stance: St
   }
 
   // The head stays upright. Its height is whole, because faces are drawn in whole pixels.
-  const neck = turnAround({ x: 0.5, y: hips.y, z: body.shoulderZ }, hips, body.turn);
+  const neck = turnAround({ ...hips, z: body.shoulderZ }, hips, body.turn);
   const head: Point3D = { ...neck, z: Math.round(neck.z) + HEAD_RADII.z - 1 };
   startShape(BODY_LAYER);
   addBall(head, HEAD_RADII, look.skin, {}, HEAD_FORM);
@@ -219,7 +241,7 @@ export function buildAvatar(sculptor: Sculptor, look: Look, facing: number, stan
   if (stance.isSeated) {
     addHangingLegs(sculptor, look);
     addThighs(sculptor, look);
-    addUpperBody(sculptor, look, facing, stance, posture, { x: 0.5, y: 0.5, z: SEATED_HEIGHT });
+    addUpperBody(sculptor, look, facing, stance, posture, { x: SEATED_X, y: 0.5, z: SEATED_HEIGHT });
 
     return;
   }

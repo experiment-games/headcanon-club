@@ -12,7 +12,6 @@ const TURN_SPEED = 16;
 /** How long it takes to get into a pose, and back out of it. */
 const BLEND_SECONDS: Record<Pose, number> = {
   stand: 0.15,
-  rest: 0.5,
   walk: 0.12,
   dance: 0.3,
   danceArmsUp: 0.3,
@@ -33,10 +32,6 @@ const HOP_HEIGHT = 4;
 const BEATS_PER_DANCE = 8;
 const DANCES: Pose[] = ['dance', 'danceArmsUp'];
 const BEATS_PER_SECOND_WITHOUT_MUSIC = 2;
-
-// Someone who stands still for a while leans on one leg for a part of the time.
-const REST_CYCLE_SECONDS = 11;
-const REST_START = 5;
 
 export function createAnimation(facing: number): Animation {
   return { facing, pose: 'stand', blend: 0, walkedDistance: 0, lift: 0, isSeated: false };
@@ -75,9 +70,7 @@ function getWantedPose(character: Character): Pose {
     return 'wave';
   }
 
-  const isResting = !character.seat && character.animationTime % REST_CYCLE_SECONDS > REST_START;
-
-  return isResting ? 'rest' : 'stand';
+  return 'stand';
 }
 
 /** Someone who stops first goes back to standing in the pose that they were in. Any other pose starts right away. */
@@ -172,8 +165,6 @@ export function getPoseProgress(character: Character): number {
       return getDanceBeat(character) / 2;
     case 'wave':
       return animationTime * 2;
-    case 'rest':
-      return Math.floor(animationTime / REST_CYCLE_SECONDS) / 2;
     default:
       return 0;
   }

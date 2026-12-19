@@ -16,7 +16,7 @@ describe('postures', () => {
     expect(getPosture({ ...STANDING_STILL, pose: 'wave', frame: 2 }, FACING)).toEqual(STRAIGHT);
   });
 
-  it.each<Pose>(['rest', 'walk', 'dance', 'danceArmsUp'])('keep a foot on the floor in the pose %s', (pose) => {
+  it.each<Pose>(['walk', 'dance', 'danceArmsUp'])('keep a foot on the floor in the pose %s', (pose) => {
     for (const { feet } of getFrames(pose)) {
       expect(Math.min(...feet.map(({ lift }) => lift))).toBeCloseTo(0);
     }

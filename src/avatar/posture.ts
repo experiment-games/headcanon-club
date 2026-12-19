@@ -1,12 +1,10 @@
 import type { PropName } from './props';
 
-export type Pose = 'stand' | 'rest' | 'walk' | 'dance' | 'danceArmsUp' | 'wave';
+export type Pose = 'stand' | 'walk' | 'dance' | 'danceArmsUp' | 'wave';
 
 /** How many frames each pose takes before it repeats. */
 export const POSE_FRAME_COUNTS: Record<Pose, number> = {
   stand: 1,
-  // Leaning on one leg, or on the other
-  rest: 2,
   // Two steps
   walk: 8,
   // Two beats
@@ -109,21 +107,6 @@ function forBothSides<Limb>(create: (side: -1 | 1) => Limb): [Limb, Limb] {
   return [create(SIDES[0]), create(SIDES[1])];
 }
 
-function createRestingPosture(frame: number): Posture {
-  const standingSide = frame === 0 ? 1 : -1;
-
-  return {
-    ...STRAIGHT,
-    hipShift: standingSide * 0.045,
-    tilt: standingSide * 4,
-    feet: forBothSides((side) => (side === standingSide ? FLAT_FOOT : { forward: 0.07, lift: 0, pitch: 0 })),
-    arms: forBothSides((side) => ({
-      upper: { forward: side === standingSide ? -6 : 4, outward: 3 },
-      fore: { forward: 12, outward: 2 },
-    })),
-  };
-}
-
 function createWalkingPosture(phase: number): Posture {
   /** A foot goes forward through the air for half of the time, and back over the floor for the other half. */
   const createFoot = (footPhase: number): Foot => ({
@@ -192,8 +175,6 @@ function createPosture(pose: Pose, frame: number): Posture {
   const phase = (frame / POSE_FRAME_COUNTS[pose]) * Math.PI * 2;
 
   switch (pose) {
-    case 'rest':
-      return createRestingPosture(frame);
     case 'walk':
       return createWalkingPosture(phase);
     case 'dance':

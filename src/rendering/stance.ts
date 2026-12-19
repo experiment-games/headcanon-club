@@ -10,15 +10,15 @@ const BREATH_SECONDS = 3.2;
 export function getStance(character: Character): Stance {
   const { animation, animationTime, armReach, heldProp } = character;
   const blend = Math.round(animation.blend * BLEND_STEPS);
-  const isCalm = blend === 0 || animation.pose === 'rest';
+  const isStill = blend === 0;
 
   const stance: Stance = {
     ...STANDING_STILL,
     reach: Math.round(armReach * BLEND_STEPS),
     heldProp,
     isSeated: animation.isSeated,
-    isBlinking: isCalm && animationTime % BLINK_CYCLE_SECONDS < BLINK_SECONDS,
-    isBreathingIn: isCalm && animationTime % BREATH_SECONDS < BREATH_SECONDS * 0.45,
+    isBlinking: isStill && animationTime % BLINK_CYCLE_SECONDS < BLINK_SECONDS,
+    isBreathingIn: isStill && animationTime % BREATH_SECONDS < BREATH_SECONDS * 0.45,
   };
 
   if (!blend) {
