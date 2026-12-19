@@ -1,0 +1,36 @@
+import type { Area } from '../../drawing/paint';
+import type { Sky } from '../../rendering/sky';
+import type { Look } from '../../types';
+import { BORDER } from '../closeUpParts';
+import { FIELD } from './match';
+
+// What all parts of the picture share. Positions are in pixels from the back left corner of the field, so that they are
+// the same as in the rules of the game. Things that are higher than the field are drawn further up.
+
+/** Everything that the picture shows besides the match. */
+export interface TableLook {
+  /** The colour of each team. */
+  colours: [player: string, opponent: string];
+  opponent: Look | undefined;
+  sky: Sky;
+  hour: number;
+  /** From 0 (day) to 1 (night). */
+  darkness: number;
+  /** Seconds since the start. */
+  now: number;
+}
+
+/** How wide the edges of the table are, and how much of its front there is to see. */
+export const CASE = { side: 11, back: 12, front: 6, frontHeight: 14 };
+
+/** How deep the field lies in the table: this much of the inside shows below the edge at the back. */
+export const FIELD_DROP = 4;
+
+/** Everything inside the frame of the picture. */
+export const VIEW: Area = { left: -22, top: -55, width: FIELD.width + 44, height: 55 + FIELD.depth + 19 };
+
+export const PICTURE = { width: VIEW.width + BORDER * 2, height: VIEW.height + BORDER * 2 };
+
+/** Where the field is in the picture. */
+export const FIELD_LEFT = BORDER - VIEW.left;
+export const FIELD_TOP = BORDER - VIEW.top;

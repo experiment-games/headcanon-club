@@ -3,21 +3,10 @@ import { fillEllipse } from '../../drawing/pixels';
 import { SNOW } from '../../drawing/snow';
 import { getGroundStyles } from '../../drawing/snowyGround';
 import { createRandom } from '../../random';
+import { createShades, fill, fillGradient, isDithered } from '../../drawing/paint';
 import type { Context2D, Point } from '../../types';
 import { WATER } from './lake';
-import {
-  AIR_HEIGHT,
-  createLayer,
-  createShades,
-  dim,
-  fill,
-  fillGradient,
-  getWaterColour,
-  getWaterShades,
-  HORIZON,
-  isDithered,
-  type Setting,
-} from './paint';
+import { AIR_HEIGHT, createLakeLayer, dim, getWaterColour, getWaterShades, HORIZON, type Setting } from './paint';
 
 // Everything behind and below the game that stands still: the sky, the other side of the lake, the water and its bed.
 
@@ -306,7 +295,7 @@ function drawBed(context: Context2D, setting: Setting): void {
   drawTrunk(context, setting);
 }
 
-export const drawLandscape = createLayer((context, setting) => {
+export const drawLandscape = createLakeLayer((context, setting) => {
   drawSky(context, setting);
   drawMountains(context, setting);
   drawForest(context, setting);

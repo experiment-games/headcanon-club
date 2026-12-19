@@ -1,9 +1,10 @@
 import { mixColours, shadeColour, withAlpha } from '../../drawing/colour';
 import { createRandom } from '../../random';
+import { drawRows, fill } from '../../drawing/paint';
 import type { Context2D } from '../../types';
 import { LINE_X, WATER } from './lake';
 import { getBedHeight } from './landscape';
-import { drawRows, fill, getWaterColour, type Setting } from './paint';
+import { getWaterColour, type Setting } from './paint';
 
 // Everything that moves in the water around the game.
 

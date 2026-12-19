@@ -2,10 +2,11 @@ import { getAvatarSprites } from '../../avatar/avatarSprites';
 import { BLEND_STEPS, STANDING_STILL } from '../../avatar/posture';
 import { shadeColour, withAlpha } from '../../drawing/colour';
 import { drawLine, fillEllipse } from '../../drawing/pixels';
+import { fill } from '../../drawing/paint';
 import type { Context2D, Point } from '../../types';
 import { DECK } from './jetty';
 import { type Lake, LINE_X } from './lake';
-import { fill, type Setting } from './paint';
+import { type Setting } from './paint';
 import { getWaveHeight } from './surface';
 
 // The player on the edge of the jetty, with everything between their hands and the fish.

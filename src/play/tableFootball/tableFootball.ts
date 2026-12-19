@@ -1,18 +1,20 @@
 import { FOOSBALL_COLOURS } from '../../furniture/foosballShape';
 import { getCoveredTiles } from '../../furniture/geometry';
 import { playBlip } from '../../sound';
+import { getDarkness, getSky } from '../../rendering/sky';
 import type { Character, Furniture, Point } from '../../types';
 import { findNearestBot, isStandingStill, player, walkTo, wave } from '../../world/characters';
 import { getFacing } from '../../world/pathfinding';
 import { isInsideRoom } from '../../world/room';
-import { gym, room, tileMaps } from '../../world/state';
+import { clock, gym, room, tileMaps } from '../../world/state';
 import type { Activity, CloseUp } from '../activity';
 import { countMistake, getCurrentEase } from '../challenge';
 import { completeTask } from '../completeTask';
 import { play } from '../playState';
-import { drawTable, FIELD_TOP, PICTURE } from './drawTable';
+import { drawTable } from './drawTable';
 import { aimAt, createMatch, FIELD, GOALS_TO_WIN, type Match, OPPONENT, PLAYER, press, updateMatch } from './match';
 import { updateOpponent } from './opponent';
+import { FIELD_TOP, PICTURE } from './tableLook';
 
 // The player and a guest walk to both sides of the table, and then play on it from up close. Every goal of the player is
 // a finished task. The first with enough goals wins, but that only decides when the score starts again.
@@ -145,7 +147,16 @@ const CLOSE_UP: CloseUp = {
   ...PICTURE,
   draw(context) {
     if (game?.match) {
-      drawTable(context, game.match, { colours: game.colours, opponent: game.opponent.look });
+      const { hour, now } = clock;
+
+      drawTable(context, game.match, {
+        colours: game.colours,
+        opponent: game.opponent.look,
+        sky: getSky(hour),
+        hour,
+        darkness: getDarkness(hour),
+        now,
+      });
     }
   },
   pointAt: ({ y }) => movePointer(y - FIELD_TOP),

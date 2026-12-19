@@ -2,13 +2,15 @@ import { shadeColour, withAlpha } from '../../drawing/colour';
 import { drawIcon } from '../../drawing/icons';
 import { COLOURS } from '../../drawing/palette';
 import { fillEllipse } from '../../drawing/pixels';
-import type { Context2D, Point } from '../../types';
+import { fill } from '../../drawing/paint';
+import type { Context2D } from '../../types';
+import { BORDER, drawArrow, drawFrame, INK, MARKER } from '../closeUpParts';
 import { drawAngler, drawTackle, getBait, isTugging } from './angler';
 import { drawFishSprite } from './fishSprites';
 import { drawJetty, drawLanternLight } from './jetty';
 import { getFishDepth, getReach, type Lake, LINE_X, MOUTH_DISTANCE, WATER } from './lake';
 import { drawGlitter, drawLandscape } from './landscape';
-import { AIR_HEIGHT, fill, type Setting } from './paint';
+import { AIR_HEIGHT, type Setting } from './paint';
 import { drawBackSurface, drawFrontSurface, drawLilyStems } from './surface';
 import {
   drawBeams,
@@ -21,14 +23,10 @@ import {
   drawWeeds,
 } from './underwater';
 
-const BORDER = 4;
-
 /** Where the surface of the water is in the picture. */
 export const WATER_TOP = BORDER + AIR_HEIGHT;
 export const PICTURE = { width: WATER.width + BORDER * 2, height: WATER_TOP + WATER.depth + BORDER };
 
-const INK = '#1b1730';
-const MARKER = '#ffc94d';
 const PAPER = '#fffdf6';
 const SPLASH = '#e6f9ff';
 
@@ -158,15 +156,6 @@ function drawBite(context: Context2D, { baitDepth, visitor }: Lake): void {
   fill(context, left, barTop + 1, length, 1, shadeColour(MARKER, 0.5));
 }
 
-/** The same arrow as above the player in the room. */
-function drawArrow(context: Context2D, { x, y }: Point): void {
-  fill(context, x - 4, y - 5, 8, 3, INK);
-  fill(context, x - 2, y - 2, 4, 2, INK);
-  fill(context, x - 3, y - 4, 6, 1, MARKER);
-  fill(context, x - 2, y - 3, 4, 1, MARKER);
-  fill(context, x - 1, y - 2, 2, 1, MARKER);
-}
-
 /** Shows what the player can do now, or how it went. */
 function drawHints(context: Context2D, lake: Lake): void {
   const { phase, seconds } = lake;
@@ -180,17 +169,6 @@ function drawHints(context: Context2D, lake: Lake): void {
   } else {
     drawBite(context, lake);
   }
-}
-
-/** A wooden frame around the picture. */
-function drawFrame(context: Context2D): void {
-  const { width, height } = PICTURE;
-  fill(context, 0, 1, width, height - 2, INK);
-  fill(context, 1, 0, width - 2, height, INK);
-  fill(context, 1, 1, width - 2, height - 2, COLOURS.wood);
-  fill(context, 1, 1, width - 2, 1, shadeColour(COLOURS.wood, 0.35));
-  fill(context, 1, height - 2, width - 2, 1, COLOURS.darkWood);
-  fill(context, BORDER - 1, BORDER - 1, WATER.width + 2, height - BORDER * 2 + 2, INK);
 }
 
 function drawScene(context: Context2D, lake: Lake, ease: number, setting: Setting): void {
@@ -228,7 +206,7 @@ function drawScene(context: Context2D, lake: Lake, ease: number, setting: Settin
 
 /** Draws a cut through the lake, with the player on the jetty. */
 export function drawLake(context: Context2D, lake: Lake, ease: number, setting: Setting): void {
-  drawFrame(context);
+  drawFrame(context, PICTURE);
   context.save();
   context.beginPath();
   context.rect(BORDER, BORDER, WATER.width, AIR_HEIGHT + WATER.depth);

@@ -3,10 +3,11 @@ import { drawLine, fillEllipse, fillPolygon } from '../../drawing/pixels';
 import { SNOW } from '../../drawing/snow';
 import { getGroundStyles } from '../../drawing/snowyGround';
 import { createRandom } from '../../random';
+import { drawRows, fill } from '../../drawing/paint';
 import type { Context2D, Vector } from '../../types';
 import { LINE_X, WATER } from './lake';
 import { getBedHeight } from './landscape';
-import { AIR_HEIGHT, createLayer, dim, drawRows, fill, getWaterColour, HORIZON, type Setting } from './paint';
+import { AIR_HEIGHT, createLakeLayer, dim, getWaterColour, HORIZON, type Setting } from './paint';
 
 // The surface of the lake: waves with water lilies, or ice with a hole that was broken in it.
 
@@ -255,7 +256,7 @@ function drawDrifts(context: Context2D, setting: Setting): void {
   }
 }
 
-const drawStillIce = createLayer((context, setting) => {
+const drawStillIce = createLakeLayer((context, setting) => {
   const ice = dim(getGroundStyles(true).water.colour, setting, 0.4);
   drawHole(context, setting, ice);
   drawDrifts(context, setting);

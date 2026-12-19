@@ -1,10 +1,11 @@
 import { mixColours, shadeColour, withAlpha } from '../../drawing/colour';
 import { fillEllipse } from '../../drawing/pixels';
 import { SNOW } from '../../drawing/snow';
+import { fill } from '../../drawing/paint';
 import type { Context2D } from '../../types';
 import { WATER } from './lake';
 import { getBedHeight } from './landscape';
-import { createLayer, fill, getWaterColour, type Setting } from './paint';
+import { createLakeLayer, getWaterColour, type Setting } from './paint';
 import { ICE_THICKNESS } from './surface';
 
 // The jetty from the side. Its posts go all the way down into the bed of the lake.
@@ -203,7 +204,7 @@ function drawBucket(context: Context2D): void {
 }
 
 /** Everything except for who sits on it. */
-export const drawJetty = createLayer((context, setting) => {
+export const drawJetty = createLakeLayer((context, setting) => {
   POSTS.slice(0, 2).forEach((post) => drawPost(context, setting, post));
   drawBrace(context, setting, -1);
   drawBrace(context, setting, 1);

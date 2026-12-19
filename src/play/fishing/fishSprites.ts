@@ -1,9 +1,9 @@
 import { createSpriteCanvas } from '../../drawing/canvas';
 import { shadeColour } from '../../drawing/colour';
 import { outlineImage } from '../../drawing/pixels';
+import { fill, isDithered } from '../../drawing/paint';
 import type { Context2D, Point } from '../../types';
 import { MOUTH_DISTANCE } from './lake';
-import { fill, isDithered } from './paint';
 
 // Every fish is drawn column by column: a body with a dark back and a light belly, which bends while it swims.
 

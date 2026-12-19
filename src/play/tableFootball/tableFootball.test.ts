@@ -11,7 +11,7 @@ import { clubhouse, gym, ownRooms, room } from '../../world/state';
 import { getDoneCount, play, restorePlay } from '../playState';
 import { findActivityAt, startActivity, stopActivity } from '../runActivity';
 import { runFor, runUntil } from '../simulate';
-import { PICTURE } from './drawTable';
+import { PICTURE } from './tableLook';
 import { TABLE_FOOTBALL } from './tableFootball';
 
 const getCloseUp = () => TABLE_FOOTBALL.getCloseUp!();
