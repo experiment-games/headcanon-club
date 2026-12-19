@@ -116,6 +116,8 @@ export const BOT_LINES = {
     'a tiny crab lives on that rock. I always wave',
     'it is always summer here. nobody knows why',
     'the parrot rows better than I do',
+    'a raft race? I am always ready',
+    'I know every rock out there. I bumped into all of them',
     'I buried my sandwich here somewhere',
   ],
   music: ['THIS SONG', 'dance floor, now', 'ok this one slaps', 'turn it up!'],

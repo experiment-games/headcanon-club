@@ -100,6 +100,29 @@ button {
   image-rendering: crisp-edges;
   animation: zoom-in 0.25s;
 }
+#startButton {
+  position: absolute;
+  min-width: 132px;
+  height: 52px;
+  padding: 0 28px;
+  transform: translateX(-50%);
+  background: var(--sun);
+  color: #1b1730;
+  font-size: calc(var(--display-size) * 1.5);
+  box-shadow: 0 4px 0 #0b0920;
+  animation: start-pulse 1.1s ease-in-out infinite alternate;
+}
+#startButton:hover:enabled:not([aria-pressed='true']) {
+  background: #ffdb84;
+}
+#startButton[hidden] {
+  display: none;
+}
+@keyframes start-pulse {
+  to {
+    transform: translateX(-50%) scale(1.07);
+  }
+}
 @keyframes fade-in {
   from {
     opacity: 0;

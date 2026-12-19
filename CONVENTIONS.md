@@ -95,7 +95,7 @@ The Play menu has everything that earns coins: work, sport, games and helping. P
 - Never comment on someone's body or fitness.
 - Helping never makes anyone feel guilty. Nothing wilts, gets sad or suffers while the player is away. No real charities, and never ask for donations.
 - Add an activity to `src/play/activityList.ts`, and a job to `src/play/jobs/jobList.ts`. Looking after animals is made with `createCare`. Other code has to work for every activity, so extend `Activity` when one needs something special.
-- What is too small to play in the room gets a close-up that covers it, with `getCloseUp`. It opens once the player is there, starts after their first click, and leaves the chat and the Stop button free.
+- What is too small to play in the room gets a close-up that covers it, with `getCloseUp`. It opens once the player is there, and leaves the chat and the Stop button free. It starts when the player wants to: `isWaiting` shows a start button until then, because otherwise it looks as if nothing works.
 - On a phone, a close-up fills the screen. Its `focus` is what someone needs to see to play, and gets as large as possible. Draw the surroundings for the whole `view`, which can be much higher or wider than the picture. Keep the rules the same on every screen, so that a level is never harder on a phone.
 - A small screen shows only a part of the room. Markers of what is elsewhere wait at the edge. Use `listSights` for anything else that someone has to see to play, such as the hoop or the track ahead.
 - Never make someone turn their phone, only offer it, with `isBestSideways`. Some can't turn it, for example because it is in a holder.

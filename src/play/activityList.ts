@@ -8,6 +8,7 @@ import { FISHING } from './fishing/fishing';
 import { GARDEN } from './garden';
 import { HURDLES } from './hurdles';
 import { JOBS } from './jobs/jobList';
+import { RAFT_RACE } from './raftRace/raftRace';
 import { RUNAWAY_BOOKS } from './runawayBooks';
 import { SPACE_VISITORS } from './spaceVisitors/spaceVisitors';
 import { TREASURE_MAPS } from './treasureMaps';
@@ -22,6 +23,7 @@ export const ACTIVITIES: Activity[] = [
   TABLE_FOOTBALL,
   FISHING,
   BROOM_FLIGHT,
+  RAFT_RACE,
   SPACE_VISITORS,
   RUNAWAY_BOOKS,
   TREASURE_MAPS,

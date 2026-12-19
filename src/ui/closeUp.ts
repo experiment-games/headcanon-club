@@ -26,6 +26,9 @@ const STEER_KEYS: Record<string, Vector> = {
   KeyD: [1, 0],
 };
 
+/** The space between the start button and what is above and below it, in CSS pixels. */
+const START_MARGIN = 14;
+
 /** How much further something moves than the finger, because a thumb can't reach across the whole screen. */
 const FINGER_REACH = 1.3;
 
@@ -39,6 +42,7 @@ const playBar = getElement('playBar');
 const playStatus = getElement('playStatus');
 const playButtons = getElement('playButtons');
 const turnButton = getElement('turnButton');
+const startButton = getElement('startButton');
 
 const heldKeys = new Set<string>();
 
@@ -120,6 +124,15 @@ function drawCloseUp({ draw, picture }: CloseUp, { view }: Fit): void {
   context.restore();
 }
 
+/** Puts the start button below what the player has to see, or as low as there is space for it. */
+function placeStartButton({ focus, picture }: CloseUp, { scale, left, top, view }: Fit): void {
+  const getY = (y: number) => (y - view.top) * scale + top;
+  const bottom = isFilled() ? overlay.clientHeight : getY(picture.top + picture.height);
+  const lowest = bottom - START_MARGIN - startButton.offsetHeight;
+  startButton.style.left = `${(focus.left + focus.width / 2 - view.left) * scale + left}px`;
+  startButton.style.top = `${Math.min(getY(focus.top + focus.height) + START_MARGIN, lowest)}px`;
+}
+
 function fitCloseUp(): void {
   updateStage();
 
@@ -142,6 +155,7 @@ function fitCloseUp(): void {
   canvas.style.height = `${view.height * scale}px`;
   canvas.style.left = `${left}px`;
   canvas.style.top = `${top}px`;
+  placeStartButton(shownCloseUp, fit);
 
   // A canvas is empty after it changes size, which would show until the next frame.
   drawCloseUp(shownCloseUp, fit);
@@ -172,6 +186,13 @@ export function updateCloseUp(seconds: number): void {
 
   if (!closeUp || !fit) {
     return;
+  }
+
+  const isWaiting = closeUp.isWaiting();
+
+  if (startButton.hidden === isWaiting) {
+    startButton.hidden = !isWaiting;
+    placeStartButton(closeUp, fit);
   }
 
   for (const key of heldKeys) {
@@ -257,6 +278,16 @@ function turnTo(isNowTurned: boolean): void {
 }
 
 function setUpButtons(): void {
+  // Only the click counts, or it would start twice.
+  startButton.onpointerdown = (event) => event.stopPropagation();
+
+  startButton.onclick = () => {
+    pressCloseUp();
+
+    // Otherwise the space bar would press this button again, instead of playing.
+    startButton.blur();
+  };
+
   turnButton.prepend(createIcon('turn'));
   getElement('turnTipPhone').append(createIcon('turn'));
   getElement('stopPlayButton').prepend(createIcon('cross'));

@@ -47,7 +47,7 @@ const OFF_TOPIC_PATTERNS = [
   '(under|open|off|inside) (my|your|ur|the) robe',
 
   // The boat takes everyone, and nobody is asked along
-  '(sail|row|drift|swim) (with )?(me|us|u|you)|(sail|sailing|row|swim) away|(my|your|ur) (boat|ship|deck|treasure|chest)',
+  '(sail|row|raft|drift|swim) (with )?(me|us|u|you)|(sail|sailing|row|swim) away|(my|your|ur) (boat|raft|ship|deck|treasure|chest)',
   'ship (me|us|u|you|them)',
 ];
 

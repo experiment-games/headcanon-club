@@ -661,7 +661,9 @@ const PIRATE_COVE_FURNITURE: Placement[] = [
   ['driftwoodSeat', 11, 17, 1],
   ['driftwoodSeat', 13, 19, 2],
 
-  // The quiet end of the beach
+  // The quiet end of the beach, with the rafts for the race
+  ['raft', 28, 13, 0],
+  ['raft', 31, 13, 0],
   ['hammock', 26, 8, 0],
   ['telescope', 34, 12, 0],
   ['sandcastle', 7, 20, 0],
@@ -697,7 +699,7 @@ const PIRATE_COVE_FURNITURE: Placement[] = [
     [17, 13],
   ]),
   ...placeAll('seaRocks', [
-    [26, 16],
+    [28, 17],
     [32, 18],
     [19, 23],
     [2, 23],

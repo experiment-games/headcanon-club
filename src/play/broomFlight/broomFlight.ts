@@ -85,6 +85,7 @@ const CLOSE_UP: CloseUp = {
     );
   },
   press: () => withFlight(start),
+  isWaiting: () => flight?.isStarted === false,
 };
 
 export const BROOM_FLIGHT: Activity = {

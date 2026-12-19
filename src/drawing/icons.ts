@@ -910,6 +910,17 @@ const ICONS = {
     '.........',
     '.........',
   ],
+  raft: [
+    '....n....',
+    '....nrr..',
+    '....nrrr.',
+    '....nrr..',
+    '....n....',
+    'nnnnnnnnn',
+    'ononononn',
+    'nnnnnnnnn',
+    'bbwbbwbbb',
+  ],
   palm: [
     '.gg...gg.',
     'gggg.gggg',

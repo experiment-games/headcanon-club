@@ -648,9 +648,8 @@ const COVE_GUESTS: { name: string; x: number; y: number; look: Look }[] = [
   },
 ];
 
-for (const guest of COVE_GUESTS) {
-  addCharacter({ ...guest, facing: 2 }, pirateCove);
-}
+/** The pirates of the cove, also while they are out with the boat. The last two race on the rafts. */
+export const coveGuests = COVE_GUESTS.map((guest) => addCharacter({ ...guest, facing: 2 }, pirateCove));
 
 /** All dragons have light horns and dark eyes. */
 function dragon(scales: string, belly: string, wings: string): AnimalLook {

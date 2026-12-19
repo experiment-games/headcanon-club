@@ -88,6 +88,7 @@ const CLOSE_UP: CloseUp = {
   pointAt: ({ x }) => withVisit((visit) => aimAt(visit, x)),
   moveBy: ({ x }) => withVisit((visit) => aimAt(visit, visit.targetX + x)),
   press: () => withVisit(press),
+  isWaiting: () => game?.visit?.phase === 'ready',
 };
 
 export const SPACE_VISITORS: Activity = {

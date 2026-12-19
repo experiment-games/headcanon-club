@@ -202,10 +202,15 @@ export function kick(team: Team): void {
 }
 
 /** What a click does: start, play again, or kick. */
+/** Whether the player decides when the next match begins. */
+export function isWaiting({ phase, seconds }: Match): boolean {
+  return phase === 'ready' || (phase === 'finished' && seconds > RESULT_SECONDS);
+}
+
 export function press(match: Match): void {
   if (match.phase === 'ready') {
     kickOff(match);
-  } else if (match.phase === 'finished' && match.seconds > RESULT_SECONDS) {
+  } else if (isWaiting(match)) {
     match.teams.forEach((team) => {
       team.goals = 0;
     });

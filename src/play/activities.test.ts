@@ -61,6 +61,25 @@ describe('the activities', () => {
     expect(room.furniture).toEqual(furniture);
   });
 
+  it('show a start button for as long as they wait for the player, if they have a close-up', () => {
+    const names: string[] = [];
+
+    for (const activity of ACTIVITIES) {
+      begin(activity);
+      const hasCloseUp = activity.getCloseUp !== undefined && runUntil(() => activity.getCloseUp!() !== null, 30);
+
+      if (hasCloseUp) {
+        const closeUp = activity.getCloseUp!()!;
+        expect(closeUp.isWaiting(), activity.name).toBe(true);
+        closeUp.press();
+        expect(closeUp.isWaiting(), activity.name).toBe(false);
+        names.push(activity.id);
+      }
+    }
+
+    expect(names).toEqual(['tableFootball', 'fishing', 'broomFlight', 'raftRace', 'spaceVisitors']);
+  });
+
   const activitiesOfOnePlace = ACTIVITIES.filter(({ isEverywhere }) => !isEverywhere);
 
   it.each(activitiesOfOnePlace)('leave nothing behind when the player goes away from $name', (activity) => {
@@ -676,7 +695,7 @@ describe('saving', () => {
     play.doneCounts = { cafe: 7, garden: 2 };
     restorePlay(JSON.parse(JSON.stringify(createPlaySave())));
 
-    expect(ACTIVITIES.map(getDoneCount)).toEqual([7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0]);
+    expect(ACTIVITIES.map(getDoneCount)).toEqual([7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0]);
     expect(ACTIVITIES.filter(isNewTo).map(({ id }) => id)).toEqual([
       'bookshop',
       'wandShop',
@@ -686,6 +705,7 @@ describe('saving', () => {
       'tableFootball',
       'fishing',
       'broomFlight',
+      'raftRace',
       'spaceVisitors',
       'runawayBooks',
       'treasureMaps',

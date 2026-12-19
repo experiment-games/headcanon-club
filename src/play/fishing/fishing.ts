@@ -93,6 +93,7 @@ const CLOSE_UP: CloseUp = {
   pointAt: ({ y }) => withLake((currentLake) => aimAt(currentLake, y)),
   moveBy: ({ y }) => withLake((currentLake) => aimAt(currentLake, currentLake.targetDepth + y)),
   press: () => withLake(press),
+  isWaiting: () => lake?.phase === 'ready',
 };
 
 export const FISHING: Activity = {

@@ -12,7 +12,18 @@ import { countMistake, getCurrentEase } from '../challenge';
 import { completeTask } from '../completeTask';
 import { play } from '../playState';
 import { drawTable } from './drawTable';
-import { aimAt, createMatch, FIELD, GOALS_TO_WIN, type Match, OPPONENT, PLAYER, press, updateMatch } from './match';
+import {
+  aimAt,
+  createMatch,
+  FIELD,
+  GOALS_TO_WIN,
+  isWaiting,
+  type Match,
+  OPPONENT,
+  PLAYER,
+  press,
+  updateMatch,
+} from './match';
 import { updateOpponent } from './opponent';
 import { FOCUS, PICTURE } from './tableLook';
 
@@ -170,6 +181,7 @@ const CLOSE_UP: CloseUp = {
       press(game.match);
     }
   },
+  isWaiting: () => game?.match != null && isWaiting(game.match),
 };
 
 export const TABLE_FOOTBALL: Activity = {

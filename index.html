@@ -19,7 +19,10 @@
     <div id="app">
       <main id="stage">
         <canvas id="roomCanvas" class="walk" aria-label="The place where you are. Pick a spot to walk there."></canvas>
-        <div id="closeUp"><canvas id="closeUpCanvas" aria-label="The game, from up close."></canvas></div>
+        <div id="closeUp">
+          <canvas id="closeUpCanvas" aria-label="The game, from up close."></canvas>
+          <button class="button" id="startButton" title="Start (Space)" hidden>Start</button>
+        </div>
         <div id="bubbles"><div class="name-tag" id="nameTag"></div></div>
         <div id="furnitureTools" role="group">
           <button class="button" id="rotateButton" title="Turn (R)" aria-label="Turn"></button>

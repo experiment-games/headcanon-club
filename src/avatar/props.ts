@@ -150,6 +150,12 @@ export const PROPS = {
   shovel: createShovel(0),
   shovelTilted: createShovel(16),
 
+  oar({ addBox }, { x, y, z }) {
+    addBox(x - 0.03, y - 0.03, z - 8, x + 0.03, y + 0.03, z + 10, '#d9a263');
+    addBox(x - 0.03, y - 0.09, z + 9, x + 0.03, y + 0.09, z + 11, '#d9a263');
+    addBox(x - 0.035, y - 0.11, z - 17, x + 0.035, y + 0.11, z - 7, '#4fa59b', { taper: [0, 0.04] });
+  },
+
   chest({ addBox, addMark }, { x, y, z }) {
     addBox(x - 0.13, y - 0.22, z, x + 0.13, y + 0.22, z + 6, '#a5683a');
     addBox(x - 0.13, y - 0.22, z + 6, x + 0.13, y + 0.22, z + 10, '#b9794a', { taper: [0.06, 0] });

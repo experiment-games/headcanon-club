@@ -79,6 +79,8 @@ export interface CloseUp {
   keySpeed: number;
   /** A click, a tap or the space bar. */
   press: () => void;
+  /** Whether nothing happens until the player presses. A start button tells them so. */
+  isWaiting: () => boolean;
 }
 
 /**
