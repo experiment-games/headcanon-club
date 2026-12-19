@@ -1,3 +1,5 @@
+@import './fonts.css';
+
 :root {
   /* One visual world: night-lobby ink panels, sodium-lamp yellow as the single accent. Canvas fills the stage, HUD and tools float on it. */
   --ink: #17142e;
