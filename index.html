@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Headcanon Club</title>
     <meta
       name="claude:search"
@@ -41,9 +41,18 @@
         <div class="card" id="playBar">
           <span id="playStatus"></span>
           <span id="playHint"></span>
-          <button class="button" id="helpButton" aria-pressed="false" title="Make it easier">Help</button>
-          <button class="button" id="stopPlayButton">Stop</button>
+          <div id="playButtons">
+            <button class="button" id="helpButton" aria-pressed="false" title="Make it easier">Help</button>
+            <button class="button" id="turnButton" aria-pressed="false" title="Turn the game sideways">Turn</button>
+            <button class="button" id="chatButton" title="Say something">Chat</button>
+            <button class="button" id="stopPlayButton">Stop</button>
+          </div>
         </div>
+        <button class="card" id="turnTip">
+          <span id="turnTipPhone"></span>
+          <span>Turn your phone to make it bigger</span>
+          <b class="button">Turn</b>
+        </button>
         <div class="card" id="hint">
           <b>Click a tile</b> to walk · <b>click a seat</b> to sit · <b>click a building</b> to go inside
         </div>

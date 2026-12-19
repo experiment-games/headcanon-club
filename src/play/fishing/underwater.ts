@@ -4,7 +4,7 @@ import { drawRows, fill } from '../../drawing/paint';
 import type { Context2D } from '../../types';
 import { LINE_X, WATER } from './lake';
 import { getBedHeight } from './landscape';
-import { getWaterColour, type Setting } from './paint';
+import { countInView, getWaterColour, isInView, PICTURE, type Setting } from './paint';
 
 // Everything that moves in the water around the game.
 
@@ -13,7 +13,10 @@ const INK = '#14233f';
 
 const random = createRandom(17);
 
-const WEEDS = [8, 22, 60, 84, 93, 118, 164, 178, 224, 232, 246, 258].map((x, i) => ({
+const WEED_PLACES = [8, 22, 60, 84, 93, 118, 164, 178, 224, 232, 246, 258];
+const WEED_PLACES_AT_SIDES = [-14, -33, -40, -66, 279, 297, 305, 336, 354];
+
+const WEEDS = [...WEED_PLACES, ...WEED_PLACES_AT_SIDES].map((x, i) => ({
   x,
   colour: WEED_COLOURS[i % WEED_COLOURS.length],
   blades: Array.from({ length: 3 }, (_value, j) => ({
@@ -30,8 +33,12 @@ const BUBBLES = Array.from({ length: 11 }, (_value, i) => ({
   size: i % 3,
 }));
 
-const SPECKS = Array.from({ length: 34 }, () => ({
-  x: random() * WATER.width,
+/** How many specks there are in the picture, and in a view that is three times as wide. */
+const SPECK_COUNT = 34;
+const MOST_SPECKS = SPECK_COUNT * 3;
+
+const SPECKS = Array.from({ length: MOST_SPECKS }, () => ({
+  x: random() * PICTURE.width * 3,
   y: 6 + random() * (WATER.depth - 24),
   speed: 1 + random() * 3,
 }));
@@ -75,12 +82,12 @@ export function drawBeams(context: Context2D, { hasSnow, darkness, now }: Settin
 }
 
 /** Light from the surface that dances over the bed. Ice keeps it out. */
-export function drawCaustics(context: Context2D, { hasSnow, darkness, now }: Setting): void {
+export function drawCaustics(context: Context2D, { view, hasSnow, darkness, now }: Setting): void {
   if (hasSnow) {
     return;
   }
 
-  for (let x = 0; x < WATER.width; x += 2) {
+  for (let x = view.left; x < view.left + view.width; x += 2) {
     const wave = Math.sin(x * 0.16 + now * 0.9) + Math.sin(x * 0.073 - now * 0.6);
 
     if (wave > 0.75) {
@@ -92,11 +99,12 @@ export function drawCaustics(context: Context2D, { hasSnow, darkness, now }: Set
 
 /** A school of tiny fish in the distance, which turns around at the sides. */
 export function drawMinnows(context: Context2D, setting: Setting): void {
-  const length = WATER.width + 120;
+  const { left: viewLeft, width: viewWidth } = setting.view;
+  const length = viewWidth + 120;
   const travelled = setting.now * MINNOW_SPEED;
   const direction = Math.floor(travelled / length) % 2 ? -1 : 1;
   const progress = travelled % length;
-  const schoolX = direction === 1 ? progress - 60 : WATER.width + 60 - progress;
+  const schoolX = viewLeft + (direction === 1 ? progress - 60 : viewWidth + 60 - progress);
   const colour = mixColours(getWaterColour(setting, 40), '#d8f3f7', 0.34);
 
   MINNOWS.forEach(({ x, y }, i) => {
@@ -107,28 +115,63 @@ export function drawMinnows(context: Context2D, setting: Setting): void {
   });
 }
 
-/** Plants that sway with the water, further at the top. */
-export function drawWeeds(context: Context2D, setting: Setting): void {
+/** The colours of one blade, from the bottom to the top. */
+interface BladeShades {
+  stem: string[];
+  leaves: string[];
+}
+
+/** The last colours of all blades of all weeds. Mixing them for every frame would take longer than all other drawing. */
+let weedShades: { deepWater: string; blades: BladeShades[][] } | null = null;
+
+function createBladeShades(colour: string, height: number, index: number, deepWater: string): BladeShades {
+  const bladeColour = shadeColour(colour, index * 0.08 - 0.14);
+  const stem = Array.from({ length: height }, (_value, i) =>
+    mixColours(bladeColour, deepWater, 0.42 - (i / height) * 0.36),
+  );
+
+  return { stem, leaves: stem.map((shade) => shadeColour(shade, 0.14)) };
+}
+
+function getWeedShades(setting: Setting): BladeShades[][] {
   const deepWater = getWaterColour(setting, WATER.depth);
 
-  for (const { x, colour, blades } of WEEDS) {
+  if (weedShades?.deepWater !== deepWater) {
+    const blades = WEEDS.map((weed) =>
+      weed.blades.map(({ height }, i) => createBladeShades(weed.colour, height, i, deepWater)),
+    );
+    weedShades = { deepWater, blades };
+  }
+
+  return weedShades.blades;
+}
+
+/** Plants that sway with the water, further at the top. */
+export function drawWeeds(context: Context2D, setting: Setting): void {
+  const shades = getWeedShades(setting);
+
+  WEEDS.forEach(({ x, blades }, weedIndex) => {
+    if (!isInView(x, setting)) {
+      return;
+    }
+
     blades.forEach(({ offset, height, hasLeaves }, i) => {
+      const { stem, leaves } = shades[weedIndex][i];
       const baseX = x + offset;
       const top = WATER.depth - getBedHeight(baseX) + 1;
 
       for (let j = 0; j < height; j++) {
         const sway = Math.sin(setting.now * 1.1 + x * 0.3 - j * 0.14) * (j / 18) ** 1.4 * 2.4;
-        const shade = mixColours(shadeColour(colour, i * 0.08 - 0.14), deepWater, 0.42 - (j / height) * 0.36);
         const left = baseX + sway;
-        fill(context, left, top - j, j < height * 0.75 ? 2 : 1, 1, shade);
+        fill(context, left, top - j, j < height * 0.75 ? 2 : 1, 1, stem[j]);
 
         if (hasLeaves && j > 3 && j % 5 < 2 && j < height - 2) {
           const side = Math.floor(j / 5) % 2 ? -1 : 1;
-          fill(context, side === 1 ? left + 2 : left - 3, top - j - 1, 3, 1, shadeColour(shade, 0.14));
+          fill(context, side === 1 ? left + 2 : left - 3, top - j - 1, 3, 1, leaves[j]);
         }
       }
     });
-  }
+  });
 }
 
 export function drawBubbles(context: Context2D, { now }: Setting): void {
@@ -154,9 +197,11 @@ export function drawBubbles(context: Context2D, { now }: Setting): void {
 }
 
 /** Dust that floats in the light. */
-export function drawSpecks(context: Context2D, { now }: Setting): void {
-  for (const { x, y, speed } of SPECKS) {
-    const left = (x + now * speed) % WATER.width;
+export function drawSpecks(context: Context2D, setting: Setting): void {
+  const { now, view } = setting;
+
+  for (const { x, y, speed } of SPECKS.slice(0, countInView(SPECK_COUNT, setting))) {
+    const left = view.left + ((x + now * speed) % view.width);
     fill(context, left, y + Math.sin(now * 0.5 + x) * 3, 1, 1, withAlpha('#dff7ff', 0.16 + speed * 0.06));
   }
 }
@@ -169,17 +214,19 @@ export function drawSnail(context: Context2D, { now }: Setting): void {
   drawRows(context, SNAIL, SNAIL_COLOURS, { x, y: WATER.depth - getBedHeight(x + 5) - 4 }, direction);
 }
 
-/** Dark leaves in front of both corners, close to the eye, which give the water its depth. */
+/** Dark leaves in front of both sides, close to the eye, which give the water its depth. */
 export function drawForeground(context: Context2D, setting: Setting): void {
   const colour = mixColours(INK, getWaterColour(setting, WATER.depth), 0.3);
+  const left = setting.view.left;
+  const right = left + setting.view.width;
 
   for (const { x, height, lean } of [
-    { x: -2, height: 44, lean: 9 },
-    { x: 5, height: 30, lean: 15 },
-    { x: 13, height: 17, lean: 12 },
-    { x: 265, height: 50, lean: -10 },
-    { x: 257, height: 33, lean: -16 },
-    { x: 248, height: 19, lean: -13 },
+    { x: left - 2, height: 44, lean: 9 },
+    { x: left + 5, height: 30, lean: 15 },
+    { x: left + 13, height: 17, lean: 12 },
+    { x: right + 1, height: 50, lean: -10 },
+    { x: right - 7, height: 33, lean: -16 },
+    { x: right - 16, height: 19, lean: -13 },
   ]) {
     for (let i = 0; i < height; i++) {
       const progress = i / height;

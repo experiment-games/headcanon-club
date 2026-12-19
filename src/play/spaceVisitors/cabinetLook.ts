@@ -1,6 +1,5 @@
 import type { Area } from '../../drawing/paint';
 import type { FloorStyle, WallStyle } from '../../drawing/palette';
-import { BORDER } from '../closeUpParts';
 import { SCREEN } from './visit';
 
 // What all parts of the picture share. Positions are in pixels from the top left corner of the screen, so that they are
@@ -8,6 +7,8 @@ import { SCREEN } from './visit';
 
 /** Everything that the picture shows besides the game: the room where the cabinet stands, and the time. */
 export interface CabinetLook {
+  /** Everything that there is to see of the room. */
+  view: Area;
   wall: WallStyle;
   floor: FloorStyle;
   /** From 0 (day) to 1 (night). */
@@ -16,14 +17,11 @@ export interface CabinetLook {
   now: number;
 }
 
-/** Everything inside the frame of the picture. */
-export const VIEW: Area = { left: -44, top: -27, width: SCREEN.width + 88, height: SCREEN.height + 50 };
+/** The picture in a frame. A phone shows less or more of the cabinet, depending on how it is held. */
+export const PICTURE: Area = { left: -44, top: -27, width: SCREEN.width + 88, height: SCREEN.height + 50 };
 
-export const PICTURE = { width: VIEW.width + BORDER * 2, height: VIEW.height + BORDER * 2 };
-
-/** Where the screen is in the picture. */
-export const SCREEN_LEFT = BORDER - VIEW.left;
-export const SCREEN_TOP = BORDER - VIEW.top;
+/** The screen with a part of its dark edge. */
+export const FOCUS: Area = { left: -5, top: -5, width: SCREEN.width + 10, height: SCREEN.height + 10 };
 
 /** The sign above the screen, and the panel with the controls below it. */
 export const SIGN: Area = { left: -27, top: -25, width: SCREEN.width + 54, height: 18 };

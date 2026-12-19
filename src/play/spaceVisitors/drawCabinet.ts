@@ -3,9 +3,9 @@ import { fill } from '../../drawing/paint';
 import { COLOURS } from '../../drawing/palette';
 import { fillEllipse } from '../../drawing/pixels';
 import type { Context2D } from '../../types';
-import { BORDER, drawFrame, INK } from '../closeUpParts';
+import { INK } from '../closeUpParts';
 import { BUTTON_X, drawCase, STICK_X } from './cabinetCase';
-import { type CabinetLook, PANEL_TOP, PICTURE, SCREEN_LEFT, SCREEN_TOP, SIGN, VIEW } from './cabinetLook';
+import { type CabinetLook, PANEL_TOP, SIGN } from './cabinetLook';
 import { drawScreen } from './drawScreen';
 import type { Visit } from './visit';
 
@@ -81,16 +81,9 @@ function drawButton(context: Context2D, { phase, seconds, secondsSinceShot }: Vi
 
 /** Draws the cabinet from up close, in the colours that it has in the room. */
 export function drawCabinet(context: Context2D, visit: Visit, look: CabinetLook): void {
-  drawFrame(context, PICTURE);
-  context.save();
-  context.beginPath();
-  context.rect(BORDER, BORDER, VIEW.width, VIEW.height);
-  context.clip();
-  context.translate(SCREEN_LEFT, SCREEN_TOP);
   drawCase(context, look);
   drawBulbs(context, visit, look.now);
   drawScreen(context, visit, look.now);
   drawButton(context, visit);
   drawStick(context, visit);
-  context.restore();
 }

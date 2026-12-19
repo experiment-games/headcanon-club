@@ -11,7 +11,7 @@ import { clubhouse, gym, ownRooms, room } from '../../world/state';
 import { getDoneCount, play, restorePlay } from '../playState';
 import { findActivityAt, startActivity, stopActivity } from '../runActivity';
 import { runFor, runUntil } from '../simulate';
-import { PICTURE } from './tableLook';
+import { FIELD } from './match';
 import { TABLE_FOOTBALL } from './tableFootball';
 
 const getCloseUp = () => TABLE_FOOTBALL.getCloseUp!();
@@ -72,7 +72,7 @@ describe('table football', () => {
 
     const hasScored = runUntil(() => {
       time += 0.05;
-      getCloseUp()!.pointAt({ x: 0, y: PICTURE.height * (0.6 + 0.3 * Math.sin(time * 2)) });
+      getCloseUp()!.pointAt({ x: 0, y: FIELD.depth * (0.5 + 0.5 * Math.sin(time * 2)) });
       getCloseUp()!.press();
 
       return getCoins() === 5;

@@ -10,8 +10,8 @@ import { clubhouse, greenhouse, ownRooms, room } from '../../world/state';
 import { getDoneCount, restorePlay } from '../playState';
 import { canPlayHere, findActivityAt, startActivity, stopActivity } from '../runActivity';
 import { runFor, runUntil } from '../simulate';
-import { PICTURE } from './cabinetLook';
 import { SPACE_VISITORS } from './spaceVisitors';
+import { SCREEN } from './visit';
 
 const getCloseUp = () => SPACE_VISITORS.getCloseUp!();
 const findCabinet = () => room.furniture.find(({ type }) => type === 'arcade')!;
@@ -54,7 +54,7 @@ describe('space visitors', () => {
 
     const hasEarned = runUntil(() => {
       time += 0.05;
-      getCloseUp()!.pointAt({ x: PICTURE.width * (0.5 + 0.4 * Math.sin(time)), y: 0 });
+      getCloseUp()!.pointAt({ x: SCREEN.width * (0.5 + 0.5 * Math.sin(time)), y: 0 });
       getCloseUp()!.press();
 
       return getCoins() === 3;

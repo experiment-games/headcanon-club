@@ -10,8 +10,9 @@ import { facePoint } from '../carrying';
 import { countMistake, getCurrentEase } from '../challenge';
 import { completeTask } from '../completeTask';
 import { play } from '../playState';
-import { drawLake, PICTURE, WATER_TOP } from './drawLake';
+import { drawLake } from './drawLake';
 import { aimAt, createLake, type Lake, press, updateLake } from './lake';
+import { FOCUS, PICTURE } from './paint';
 
 // The player fishes from the jetty, in water that stays open in winter. Every fish is a task, and goes back into the
 // lake.
@@ -71,11 +72,15 @@ function withLake(act: (currentLake: Lake) => void): void {
 }
 
 const CLOSE_UP: CloseUp = {
-  ...PICTURE,
-  draw(context) {
+  picture: PICTURE,
+  focus: FOCUS,
+  isBestSideways: true,
+  keySpeed: KEY_SPEED,
+  draw(context, view) {
     const { hour, now } = clock;
 
     const setting = {
+      view,
       angler: player.look,
       sky: getSky(hour),
       hour,
@@ -85,9 +90,8 @@ const CLOSE_UP: CloseUp = {
     };
     withLake((currentLake) => drawLake(context, currentLake, getCurrentEase(), setting));
   },
-  pointAt: ({ y }) => withLake((currentLake) => aimAt(currentLake, y - WATER_TOP)),
-  steer: ([, directionY], seconds) =>
-    withLake((currentLake) => aimAt(currentLake, currentLake.targetDepth + directionY * KEY_SPEED * seconds)),
+  pointAt: ({ y }) => withLake((currentLake) => aimAt(currentLake, y)),
+  moveBy: ({ y }) => withLake((currentLake) => aimAt(currentLake, currentLake.targetDepth + y)),
   press: () => withLake(press),
 };
 

@@ -4,13 +4,14 @@ import { COLOURS } from '../../drawing/palette';
 import { fillEllipse } from '../../drawing/pixels';
 import { fill } from '../../drawing/paint';
 import type { Context2D } from '../../types';
-import { BORDER, drawArrow, drawFrame, INK, MARKER } from '../closeUpParts';
+import { drawArrow, INK, MARKER } from '../closeUpParts';
 import { drawAngler, drawTackle, getBait, isTugging } from './angler';
 import { drawFishSprite } from './fishSprites';
+import { drawGround } from './ground';
 import { drawJetty, drawLanternLight } from './jetty';
-import { getFishDepth, getReach, type Lake, LINE_X, MOUTH_DISTANCE, WATER } from './lake';
+import { type Fish, getFishDepth, getReach, type Lake, LINE_X, MOUTH_DISTANCE, SIDE_MARGIN, WATER } from './lake';
 import { drawGlitter, drawLandscape } from './landscape';
-import { AIR_HEIGHT, type Setting } from './paint';
+import type { Setting } from './paint';
 import { drawBackSurface, drawFrontSurface, drawLilyStems } from './surface';
 import {
   drawBeams,
@@ -22,10 +23,6 @@ import {
   drawSpecks,
   drawWeeds,
 } from './underwater';
-
-/** Where the surface of the water is in the picture. */
-export const WATER_TOP = BORDER + AIR_HEIGHT;
-export const PICTURE = { width: WATER.width + BORDER * 2, height: WATER_TOP + WATER.depth + BORDER };
 
 const PAPER = '#fffdf6';
 const SPLASH = '#e6f9ff';
@@ -43,6 +40,16 @@ const SPLASH_SECONDS = 0.7;
 /** The distance from the bait that a fish keeps while it looks at it. */
 const SHY_DISTANCE = 5;
 
+/** Over how many pixels a fish comes out of the murky water at the sides. */
+const MURK_WIDTH = 22;
+
+/** Fish come and go at the same distance from the line on every screen, also where there is more to see. */
+function getFishOpacity({ x }: Fish): number {
+  const distance = Math.min(x, WATER.width - x) + SIDE_MARGIN;
+
+  return Math.max(0, Math.min(1, distance / MURK_WIDTH));
+}
+
 function drawSwimmingFish(context: Context2D, lake: Lake, ease: number): void {
   for (const fish of lake.fish) {
     const { kind, direction, isFleeing, seconds } = fish;
@@ -54,7 +61,9 @@ function drawSwimmingFish(context: Context2D, lake: Lake, ease: number): void {
       drawFishSprite(context, { x: bait.x - direction * distance, y: bait.y }, { kind, direction, swings });
     } else {
       const position = { x: fish.x, y: getFishDepth(fish, ease) };
+      context.globalAlpha = getFishOpacity(fish);
       drawFishSprite(context, position, { kind, direction, swings: seconds * (isFleeing ? 5 : 1.4) });
+      context.globalAlpha = 1;
     }
   }
 }
@@ -171,7 +180,9 @@ function drawHints(context: Context2D, lake: Lake): void {
   }
 }
 
-function drawScene(context: Context2D, lake: Lake, ease: number, setting: Setting): void {
+/** Draws a cut through the lake and the ground below it, with the player on the jetty. */
+export function drawLake(context: Context2D, lake: Lake, ease: number, setting: Setting): void {
+  const { view, darkness } = setting;
   drawLandscape(context, setting);
   drawGlitter(context, setting);
   drawBeams(context, setting);
@@ -185,7 +196,7 @@ function drawScene(context: Context2D, lake: Lake, ease: number, setting: Settin
   drawAngler(context, lake, setting);
 
   // At night, everything near the jetty is dark except for what the lantern shines on.
-  fill(context, 0, -AIR_HEIGHT, WATER.width, AIR_HEIGHT, withAlpha('#0e0c34', setting.darkness * 0.3));
+  fill(context, view.left, view.top, view.width, -view.top, withAlpha('#0e0c34', darkness * 0.3));
   drawLanternLight(context, setting);
 
   drawSpecks(context, setting);
@@ -201,17 +212,6 @@ function drawScene(context: Context2D, lake: Lake, ease: number, setting: Settin
   drawCaughtFish(context, lake);
   drawSplashes(context, lake);
   drawForeground(context, setting);
+  drawGround(context, setting);
   drawHints(context, lake);
-}
-
-/** Draws a cut through the lake, with the player on the jetty. */
-export function drawLake(context: Context2D, lake: Lake, ease: number, setting: Setting): void {
-  drawFrame(context, PICTURE);
-  context.save();
-  context.beginPath();
-  context.rect(BORDER, BORDER, WATER.width, AIR_HEIGHT + WATER.depth);
-  context.clip();
-  context.translate(BORDER, WATER_TOP);
-  drawScene(context, lake, ease, setting);
-  context.restore();
 }

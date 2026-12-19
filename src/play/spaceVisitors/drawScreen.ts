@@ -71,7 +71,7 @@ function drawRing(context: Context2D, side: -1 | 1): void {
 
 /** Space is dark, so that the game stands out. Clouds of dust give it some colour. */
 const drawSpace = createLayer<void>(
-  { left: 0, top: 0, ...SCREEN },
+  () => ({ left: 0, top: 0, ...SCREEN }),
   () => 'space',
   (context) => {
     const colours = ['#0f1238', '#161a4c', '#1c2459', '#1a2c60', '#142550'];

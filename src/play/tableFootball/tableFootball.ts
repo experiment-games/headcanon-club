@@ -14,7 +14,7 @@ import { play } from '../playState';
 import { drawTable } from './drawTable';
 import { aimAt, createMatch, FIELD, GOALS_TO_WIN, type Match, OPPONENT, PLAYER, press, updateMatch } from './match';
 import { updateOpponent } from './opponent';
-import { FIELD_TOP, PICTURE } from './tableLook';
+import { FOCUS, PICTURE } from './tableLook';
 
 // The player and a guest walk to both sides of the table, and then play on it from up close. Every goal of the player is
 // a finished task. The first with enough goals wins, but that only decides when the score starts again.
@@ -144,12 +144,16 @@ function movePointer(y: number): void {
 }
 
 const CLOSE_UP: CloseUp = {
-  ...PICTURE,
-  draw(context) {
+  picture: PICTURE,
+  focus: FOCUS,
+  isBestSideways: true,
+  keySpeed: KEY_SPEED,
+  draw(context, view) {
     if (game?.match) {
       const { hour, now } = clock;
 
       drawTable(context, game.match, {
+        view,
         colours: game.colours,
         opponent: game.opponent.look,
         sky: getSky(hour),
@@ -159,8 +163,8 @@ const CLOSE_UP: CloseUp = {
       });
     }
   },
-  pointAt: ({ y }) => movePointer(y - FIELD_TOP),
-  steer: ([, directionY], seconds) => movePointer((game?.pointedY ?? 0) + directionY * KEY_SPEED * seconds),
+  pointAt: ({ y }) => movePointer(y),
+  moveBy: ({ y }) => movePointer((game?.pointedY ?? 0) + y),
   press() {
     if (game?.match) {
       press(game.match);

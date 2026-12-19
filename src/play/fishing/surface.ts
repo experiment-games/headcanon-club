@@ -3,11 +3,21 @@ import { drawLine, fillEllipse, fillPolygon } from '../../drawing/pixels';
 import { SNOW } from '../../drawing/snow';
 import { getGroundStyles } from '../../drawing/snowyGround';
 import { createRandom } from '../../random';
-import { drawRows, fill } from '../../drawing/paint';
+import { drawRows, fill, wrap } from '../../drawing/paint';
 import type { Context2D, Vector } from '../../types';
 import { LINE_X, WATER } from './lake';
 import { getBedHeight } from './landscape';
-import { AIR_HEIGHT, createLakeLayer, dim, getWaterColour, HORIZON, type Setting } from './paint';
+import {
+  countInView,
+  createLakeLayer,
+  dim,
+  getWaterColour,
+  HORIZON,
+  isInView,
+  listColumns,
+  PICTURE,
+  type Setting,
+} from './paint';
 
 // The surface of the lake: waves with water lilies, or ice with a hole that was broken in it.
 
@@ -24,6 +34,10 @@ const LILIES = [
   { x: 197, y: -3, radius: 10, hasBlossom: false },
   { x: 216, y: -6, radius: 7, hasBlossom: true },
   { x: 246, y: -4, radius: 9, hasBlossom: true },
+  { x: 281, y: -5, radius: 8, hasBlossom: false },
+  { x: 304, y: -3, radius: 10, hasBlossom: true },
+  { x: 333, y: -5, radius: 8, hasBlossom: false },
+  { x: 356, y: -4, radius: 9, hasBlossom: true },
 ];
 
 const FROG = ['..gg..gg.', '.gwkggwkg', '.gggggggg', 'ggddddddg', 'glllllll.', 'gg.gg.ggg'];
@@ -44,15 +58,16 @@ const DUCK_COLOURS = { g: '#2f8f6b', k: '#fffdf6', o: '#f2a13a', w: '#fffdf6', b
 
 const random = createRandom(41);
 
+/** Flakes for as much air as there is in the picture. They are repeated in the rest of a larger sky. */
 const SNOWFLAKES = Array.from({ length: 42 }, () => ({
-  x: random() * WATER.width,
-  y: random() * AIR_HEIGHT,
+  x: random() * PICTURE.width,
+  y: random() * -PICTURE.top,
   speed: 7 + random() * 9,
   isLarge: random() < 0.3,
 }));
 
-const ICE_BUBBLES = Array.from({ length: 26 }, () => ({
-  x: Math.floor(random() * WATER.width),
+const ICE_BUBBLES = Array.from({ length: 60 }, () => ({
+  x: -170 + Math.floor(random() * 620),
   y: 4 + Math.floor(random() * 6),
 }));
 
@@ -85,7 +100,7 @@ export function drawLilyStems(context: Context2D, setting: Setting): void {
     return;
   }
 
-  for (const { x } of LILIES) {
+  for (const { x } of LILIES.filter((lily) => isInView(lily.x, setting))) {
     for (let y = 2; y < WATER.depth - getBedHeight(x) + 2; y++) {
       const sway = Math.sin(y * 0.05 + setting.now * 0.7 + x) * Math.sin((y / WATER.depth) * Math.PI) * 5;
       fill(context, x + sway, y, 1, 1, mixColours(LILY, getWaterColour(setting, y), 0.5));
@@ -109,9 +124,11 @@ function drawDuck(context: Context2D, setting: Setting): void {
 }
 
 /** Short dashes of light that come and go on open water. */
-function drawGlints(context: Context2D, { sky, now }: Setting): void {
-  for (let i = 0; i < 26; i++) {
-    const x = (i * 67 + 13) % WATER.width;
+function drawGlints(context: Context2D, setting: Setting): void {
+  const { sky, now, view } = setting;
+
+  for (let i = 0; i < countInView(26, setting); i++) {
+    const x = view.left + ((i * 67 + 13) % view.width);
     const y = HORIZON + 3 + ((i * 5) % 10);
     const glow = Math.sin(now * 1.4 + i * 2.3);
 
@@ -127,14 +144,14 @@ function drawWaves(context: Context2D, setting: Setting): void {
   const foam = dim('#e2fbff', setting, 0.4);
   const light = withAlpha(dim('#a4ecf5', setting, 0.4), 0.5);
 
-  for (let x = 0; x < WATER.width; x++) {
+  for (const x of listColumns(setting)) {
     const height = getWaveHeight(x, setting);
     fill(context, x, height, 1, 1, foam);
     fill(context, x, height + 1, 1, 3, light);
     fill(context, x, height + 4, 1, 1 + Math.round(1 + Math.sin(x * 0.3 + now)), withAlpha('#a4ecf5', 0.2));
   }
 
-  LILIES.forEach((lily) => drawLily(context, setting, lily));
+  LILIES.filter(({ x }) => isInView(x, setting)).forEach((lily) => drawLily(context, setting, lily));
   drawRows(context, FROG, FROG_COLOURS, { x: 193, y: -9 + getWaveHeight(197, setting) * 0.5 });
   drawDuck(context, setting);
 }
@@ -169,7 +186,7 @@ function drawBlock(context: Context2D, ice: string, x: number, y: number, width:
 function drawHole(context: Context2D, setting: Setting, ice: string): void {
   context.save();
   context.beginPath();
-  context.rect(0, HORIZON, WATER.width, 1 - HORIZON);
+  context.rect(setting.view.left, HORIZON, setting.view.width, 1 - HORIZON);
   context.clip();
   fillEllipse(context, LINE_X, 0, HOLE_HALF_WIDTH + 4, 9, shadeColour(ice, 0.75));
   fillEllipse(context, LINE_X, 0, HOLE_HALF_WIDTH + 1, 8, mixColours(ice, '#4d9cc4', 0.6));
@@ -184,7 +201,8 @@ function getEdge(row: number, direction: 1 | -1): number {
 
 /** The ice from the side, with the light of the sky in its top and the water through its bottom. */
 function drawSlab(context: Context2D, setting: Setting, ice: string, direction: 1 | -1): void {
-  const end = direction === 1 ? WATER.width : 0;
+  const { left, width } = setting.view;
+  const end = direction === 1 ? left + width : left;
   const deep = getWaterColour(setting, 10);
 
   for (let i = 0; i < ICE_THICKNESS; i++) {
@@ -197,7 +215,7 @@ function drawSlab(context: Context2D, setting: Setting, ice: string, direction: 
   }
 
   // It is not as thick everywhere.
-  for (let x = 0; x < WATER.width; x++) {
+  for (const x of listColumns(setting)) {
     if ((x - LINE_X) * direction > HOLE_HALF_WIDTH + 8) {
       const extra = Math.round(Math.sin(x * 0.17) * 1.5 + Math.sin(x * 0.43) + 1.4);
       fill(context, x, ICE_THICKNESS, 1, Math.max(0, extra), mixColours(ice, deep, 0.6));
@@ -234,7 +252,7 @@ function drawCracks(context: Context2D, ice: string): void {
 function drawDrifts(context: Context2D, setting: Setting): void {
   const snow = dim(SNOW, setting, 0.45);
 
-  for (let x = 0; x < WATER.width; x++) {
+  for (const x of listColumns(setting)) {
     const distance = Math.abs(x - LINE_X) - HOLE_HALF_WIDTH - 5;
 
     if (distance > 0) {
@@ -250,6 +268,8 @@ function drawDrifts(context: Context2D, setting: Setting): void {
     { x: 96, y: -10, width: 18 },
     { x: 182, y: -9, width: 28 },
     { x: 226, y: -11, width: 22 },
+    { x: 274, y: -9, width: 25 },
+    { x: 322, y: -11, width: 19 },
   ]) {
     fill(context, x, y, width, 1, shadeColour(snow, 0.4));
     fill(context, x + 3, y + 1, width - 5, 1, snow);
@@ -288,11 +308,22 @@ function drawFloatingIce(context: Context2D, setting: Setting): void {
   }
 }
 
-function drawSnowfall(context: Context2D, { now }: Setting): void {
+function drawSnowfall(context: Context2D, { now, view }: Setting): void {
+  const width = PICTURE.width;
+  const height = -PICTURE.top;
+  const firstLeft = Math.floor(view.left / width) * width;
+
   for (const { x, y, speed, isLarge } of SNOWFLAKES) {
-    const top = ((y + now * speed) % AIR_HEIGHT) - AIR_HEIGHT;
-    const left = (x + Math.sin(now * 0.8 + y) * 5 + now * 3) % WATER.width;
-    fill(context, left, top, isLarge ? 2 : 1, isLarge ? 2 : 1, withAlpha('#ffffff', isLarge ? 0.9 : 0.65));
+    const size = isLarge ? 2 : 1;
+    const colour = withAlpha('#ffffff', isLarge ? 0.9 : 0.65);
+    const flakeLeft = firstLeft + wrap(x + Math.sin(now * 0.8 + y) * 5 + now * 3, width);
+    const flakeTop = wrap(y + now * speed, height) - height;
+
+    for (let left = flakeLeft; left < view.left + view.width; left += width) {
+      for (let top = flakeTop; top > view.top - size; top -= height) {
+        fill(context, left, top, size, size, colour);
+      }
+    }
   }
 }
 

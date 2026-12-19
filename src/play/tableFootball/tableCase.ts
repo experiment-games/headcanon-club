@@ -6,7 +6,7 @@ import { createRandom } from '../../random';
 import type { Context2D } from '../../types';
 import { INK } from '../closeUpParts';
 import { FIELD, GOAL_DEPTH } from './match';
-import { CASE, FIELD_DROP, VIEW } from './tableLook';
+import { CASE, FIELD_DROP } from './tableLook';
 
 // The table without anything that moves: a varnished case with the field in it.
 
@@ -18,6 +18,18 @@ const LEFT = -CASE.side;
 const RIGHT = FIELD.width + CASE.side;
 const TOP = -CASE.back;
 const BOTTOM = FIELD.depth + CASE.front;
+
+/** The legs are only there to see on a screen that is higher than wide. */
+const LEG = { width: 17, height: 46, inset: 9 };
+const LEGS_TOP = BOTTOM + CASE.frontHeight;
+const SHADOW_SIZE = 8;
+
+const AREA: Area = {
+  left: LEFT - 1,
+  top: TOP - 1,
+  width: RIGHT - LEFT + 2,
+  height: LEGS_TOP + LEG.height + SHADOW_SIZE - TOP + 1,
+};
 
 const GOAL_TOP = (FIELD.depth - GOAL_DEPTH) / 2;
 
@@ -73,6 +85,30 @@ function drawFront(context: Context2D): void {
   fill(context, LEFT, BOTTOM, area.width, 2, shadeColour(WOOD, -0.62));
   fill(context, LEFT + 8, BOTTOM + 5, area.width - 16, 1, shadeColour(WOOD, -0.55));
   fill(context, LEFT + 8, BOTTOM + 6, area.width - 16, 1, shadeColour(WOOD, -0.2));
+}
+
+/** Two thick legs with a beam between them, and their shadow on the floor. */
+function drawLegs(context: Context2D): void {
+  const bottom = LEGS_TOP + LEG.height;
+  const middle = (LEFT + RIGHT) / 2;
+  fillEllipse(context, middle, bottom - 2, (RIGHT - LEFT) / 2, SHADOW_SIZE, withAlpha('#0d0a24', 0.34));
+  fill(context, LEFT + 6, LEGS_TOP, RIGHT - LEFT - 12, 16, withAlpha('#0d0a24', 0.4));
+
+  const beam = { left: LEFT + LEG.inset, top: LEGS_TOP + 24, width: RIGHT - LEFT - LEG.inset * 2, height: 7 };
+  fill(context, beam.left, beam.top - 1, beam.width, beam.height + 2, INK);
+  fillWood(context, beam, shadeColour(WOOD, -0.44));
+  fill(context, beam.left, beam.top, beam.width, 1, shadeColour(WOOD, -0.2));
+
+  for (const left of [LEFT + LEG.inset, RIGHT - LEG.inset - LEG.width]) {
+    fill(context, left - 1, LEGS_TOP, LEG.width + 2, LEG.height + 1, INK);
+    fillWood(context, { left, top: LEGS_TOP, width: LEG.width, height: LEG.height }, shadeColour(WOOD, -0.3));
+    fill(context, left, LEGS_TOP, 1, LEG.height, shadeColour(WOOD, 0.05));
+    fill(context, left + LEG.width - 4, LEGS_TOP, 4, LEG.height, shadeColour(WOOD, -0.52));
+    fill(context, left, LEGS_TOP, LEG.width, 5, shadeColour(WOOD, -0.6));
+    fill(context, left - 2, bottom - 5, LEG.width + 4, 6, INK);
+    fill(context, left - 1, bottom - 5, LEG.width + 2, 4, shadeColour(BRASS, -0.3));
+    fill(context, left - 1, bottom - 5, LEG.width + 2, 1, BRASS);
+  }
 }
 
 /** Brass on the corners, with a screw. */
@@ -191,9 +227,10 @@ function drawField(context: Context2D): void {
 
 /** It only has to be drawn once, because it always looks the same. */
 export const drawCase = createLayer<void>(
-  VIEW,
+  () => AREA,
   () => 'case',
   (context) => {
+    drawLegs(context);
     drawRails(context);
     drawFront(context);
     drawCorners(context);

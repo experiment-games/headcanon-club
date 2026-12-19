@@ -1,6 +1,7 @@
 import type { PropName } from '../avatar/props';
 import type { IconName } from '../drawing/icons';
-import type { Character, Context2D, Furniture, Point, Point3D, Room, Vector } from '../types';
+import type { Area } from '../drawing/paint';
+import type { Character, Context2D, Furniture, Point, Point3D, Room } from '../types';
 
 /** The parts of the Play menu, in alphabetical order, which is how they are shown. */
 export const ACTIVITY_GROUPS = {
@@ -53,17 +54,24 @@ export interface Aim {
 }
 
 /**
- * A picture that covers the room, for something that has to be played from up close. Its size and all positions in it are
- * in low-resolution pixels.
+ * A picture that covers the room, for something that has to be played from up close. Everything is in low-resolution
+ * pixels, and positions are the same as in the rules of the game.
  */
 export interface CloseUp {
-  width: number;
-  height: number;
-  draw: (context: Context2D) => void;
-  /** Follows the mouse or a finger, also outside of the picture. */
+  /** What a large screen shows, in a frame. */
+  picture: Area;
+  /** What has to be visible to play. It is as large as possible on a small screen, which the surroundings then fill. */
+  focus: Area;
+  /** Whether a phone should offer to turn it, because it gets larger on a screen that is wider than high. */
+  isBestSideways?: boolean;
+  /** Draws everything in the view. This is the picture on a large screen, and can be any area around the focus. */
+  draw: (context: Context2D, view: Area) => void;
+  /** Follows the mouse, also outside of the picture. */
   pointAt: (point: Point) => void;
-  /** Goes left or up (-1), or right or down (1), for as long as a key is held. */
-  steer: (direction: Vector, seconds: number) => void;
+  /** Moves along with a finger, which can be anywhere on the screen, or with the keys. */
+  moveBy: (distance: Point) => void;
+  /** How far the keys move something, in pixels per second. */
+  keySpeed: number;
   /** A click, a tap or the space bar. */
   press: () => void;
 }

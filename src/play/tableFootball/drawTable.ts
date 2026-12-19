@@ -7,12 +7,12 @@ import { DANCE_COLOURS } from '../../drawing/palette';
 import { fillEllipse } from '../../drawing/pixels';
 import { createRandom } from '../../random';
 import type { Context2D } from '../../types';
-import { BORDER, drawArrow, drawFrame, INK, MARKER } from '../closeUpParts';
+import { drawArrow, INK, MARKER } from '../closeUpParts';
 import { drawRods } from './drawRods';
 import { drawGym } from './gymBackground';
 import { FIELD, GOALS_TO_WIN, listFigures, type Match, OPPONENT, PLAYER } from './match';
 import { drawCase } from './tableCase';
-import { CASE, FIELD_LEFT, FIELD_TOP, PICTURE, type TableLook, VIEW } from './tableLook';
+import { CASE, type TableLook } from './tableLook';
 
 const LAMP_SIZE = 6;
 const LAMP_DISTANCE = 9;
@@ -119,12 +119,6 @@ function drawArrows(context: Context2D, match: Match): void {
 
 /** Draws the table from a bit above, with the opponent behind it. */
 export function drawTable(context: Context2D, match: Match, look: TableLook): void {
-  drawFrame(context, PICTURE);
-  context.save();
-  context.beginPath();
-  context.rect(BORDER, BORDER, VIEW.width, VIEW.height);
-  context.clip();
-  context.translate(FIELD_LEFT, FIELD_TOP);
   drawGym(context, look);
   drawOpponent(context, look);
   drawCase(context);
@@ -132,5 +126,4 @@ export function drawTable(context: Context2D, match: Match, look: TableLook): vo
   drawRods(context, match, look.colours);
   drawArrows(context, match);
   drawCelebration(context, match);
-  context.restore();
 }

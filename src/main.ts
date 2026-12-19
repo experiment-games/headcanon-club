@@ -6,7 +6,7 @@ import { renderRoom, resizeRoom } from './rendering/renderRoom';
 import { createSaveData, readSavedGame, restoreGame, type SaveData } from './save';
 import { getBeat } from './sound';
 import { setUpBuildPanel } from './ui/buildPanel';
-import { setUpCloseUp, updateCloseUp } from './ui/closeUp';
+import { isRoomCovered, setUpCloseUp, updateCloseUp } from './ui/closeUp';
 import { getElement } from './ui/elements';
 import { setUpFurnitureTools, updateFurnitureTools } from './ui/furnitureTools';
 import { uiState } from './ui/uiState';
@@ -72,7 +72,11 @@ function runFrame(timestamp: number): void {
 
   updateVisits();
   updateHover();
-  renderRoom();
+
+  if (!isRoomCovered()) {
+    renderRoom();
+  }
+
   updateBubbles(seconds);
   updateStatusBar();
   updateFurnitureTools();

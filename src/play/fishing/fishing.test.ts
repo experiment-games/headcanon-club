@@ -9,8 +9,8 @@ import { clubhouse, grounds, ownRooms, room } from '../../world/state';
 import { getDoneCount, play, restorePlay } from '../playState';
 import { canPlayHere, findActivityAt, startActivity, stopActivity } from '../runActivity';
 import { runFor, runUntil } from '../simulate';
-import { PICTURE, WATER_TOP } from './drawLake';
 import { FISHING } from './fishing';
+import { LINE_X } from './lake';
 
 const getCloseUp = () => FISHING.getCloseUp!();
 const findSpot = () => room.furniture.find(({ type }) => type === 'fishingSpot')!;
@@ -56,7 +56,7 @@ describe('fishing', () => {
   it('counts a fish that gets away as a mistake, and gives no coin for it', () => {
     startActivity(FISHING, 'easy');
     runUntil(() => getCloseUp() !== null);
-    getCloseUp()!.pointAt({ x: PICTURE.width / 2, y: WATER_TOP + 55 });
+    getCloseUp()!.pointAt({ x: LINE_X, y: 55 });
     getCloseUp()!.press();
 
     expect(runUntil(() => play.mistakeCount === 1, 300)).toBe(true);

@@ -10,7 +10,7 @@ import { facePoint } from '../carrying';
 import { countMistake, getCurrentEase } from '../challenge';
 import { completeTask } from '../completeTask';
 import { play } from '../playState';
-import { PICTURE, SCREEN_LEFT } from './cabinetLook';
+import { FOCUS, PICTURE } from './cabinetLook';
 import { drawCabinet } from './drawCabinet';
 import { aimAt, createVisit, press, updateVisit, type Visit } from './visit';
 
@@ -77,15 +77,16 @@ function withVisit(act: (visit: Visit) => void): void {
 }
 
 const CLOSE_UP: CloseUp = {
-  ...PICTURE,
-  draw(context) {
+  picture: PICTURE,
+  focus: FOCUS,
+  keySpeed: KEY_SPEED,
+  draw(context, view) {
     const { hour, now } = clock;
-    const look = { wall: WALLS[room.wall], floor: FLOORS[room.floor], darkness: getDarkness(hour), now };
+    const look = { view, wall: WALLS[room.wall], floor: FLOORS[room.floor], darkness: getDarkness(hour), now };
     withVisit((visit) => drawCabinet(context, visit, look));
   },
-  pointAt: ({ x }) => withVisit((visit) => aimAt(visit, x - SCREEN_LEFT)),
-  steer: ([directionX], seconds) =>
-    withVisit((visit) => aimAt(visit, visit.targetX + directionX * KEY_SPEED * seconds)),
+  pointAt: ({ x }) => withVisit((visit) => aimAt(visit, x)),
+  moveBy: ({ x }) => withVisit((visit) => aimAt(visit, visit.targetX + x)),
   press: () => withVisit(press),
 };
 

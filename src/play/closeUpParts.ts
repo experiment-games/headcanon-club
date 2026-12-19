@@ -1,5 +1,5 @@
 import { shadeColour } from '../drawing/colour';
-import { fill } from '../drawing/paint';
+import { type Area, fill } from '../drawing/paint';
 import { COLOURS } from '../drawing/palette';
 import type { Context2D, Point } from '../types';
 
@@ -11,14 +11,14 @@ export const MARKER = '#ffc94d';
 /** How thick the frame is. */
 export const BORDER = 4;
 
-/** Fills the picture with a wooden frame, and ink inside it. */
-export function drawFrame(context: Context2D, { width, height }: { width: number; height: number }): void {
-  fill(context, 0, 1, width, height - 2, INK);
-  fill(context, 1, 0, width - 2, height, INK);
-  fill(context, 1, 1, width - 2, height - 2, COLOURS.wood);
-  fill(context, 1, 1, width - 2, 1, shadeColour(COLOURS.wood, 0.35));
-  fill(context, 1, height - 2, width - 2, 1, COLOURS.darkWood);
-  fill(context, BORDER - 1, BORDER - 1, width - BORDER * 2 + 2, height - BORDER * 2 + 2, INK);
+/** Fills the area with a wooden frame, and ink inside it. */
+export function drawFrame(context: Context2D, { left, top, width, height }: Area): void {
+  fill(context, left, top + 1, width, height - 2, INK);
+  fill(context, left + 1, top, width - 2, height, INK);
+  fill(context, left + 1, top + 1, width - 2, height - 2, COLOURS.wood);
+  fill(context, left + 1, top + 1, width - 2, 1, shadeColour(COLOURS.wood, 0.35));
+  fill(context, left + 1, top + height - 2, width - 2, 1, COLOURS.darkWood);
+  fill(context, left + BORDER - 1, top + BORDER - 1, width - BORDER * 2 + 2, height - BORDER * 2 + 2, INK);
 }
 
 /** The same arrow as above the player in the room. Its tip is at the point. */

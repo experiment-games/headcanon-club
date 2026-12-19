@@ -3,14 +3,22 @@ import { fillEllipse } from '../../drawing/pixels';
 import { SNOW } from '../../drawing/snow';
 import { getGroundStyles } from '../../drawing/snowyGround';
 import { createRandom } from '../../random';
-import { createShades, fill, fillGradient, isDithered } from '../../drawing/paint';
+import { createShades, fill, fillGradient, isDithered, wrap } from '../../drawing/paint';
 import type { Context2D, Point } from '../../types';
 import { WATER } from './lake';
-import { AIR_HEIGHT, createLakeLayer, dim, getWaterColour, getWaterShades, HORIZON, type Setting } from './paint';
+import {
+  createLakeLayer,
+  createSkyLayer,
+  dim,
+  getWaterColour,
+  getWaterShades,
+  HORIZON,
+  listColumns,
+  PICTURE,
+  type Setting,
+} from './paint';
 
 // Everything behind and below the game that stands still: the sky, the other side of the lake, the water and its bed.
-
-const SKY_HEIGHT = AIR_HEIGHT + HORIZON;
 
 const SUNRISE = 6;
 const SUNSET = 20;
@@ -26,11 +34,23 @@ const BARK = '#7a5638';
 
 const random = createRandom(23);
 
-const STARS = Array.from({ length: 46 }, () => ({
-  x: Math.floor(random() * WATER.width),
-  y: -AIR_HEIGHT + Math.floor(random() * (SKY_HEIGHT - 12)),
+/** Enough for the high sky above a phone. */
+const STARS = Array.from({ length: 1300 }, () => ({
+  x: -200 + Math.floor(random() * 660),
+  y: -460 + Math.floor(random() * 434),
   isBright: random() < 0.3,
 }));
+
+/** High in the sky, so they are only there on a screen that is higher than wide. */
+const CLOUDS = [
+  { x: 74, y: -86, size: 1 },
+  { x: 226, y: -104, size: 1.4 },
+  { x: 128, y: -134, size: 0.8 },
+  { x: 60, y: -164, size: 1.5 },
+  { x: 212, y: -190, size: 1 },
+  { x: 120, y: -226, size: 1.3 },
+  { x: 236, y: -262, size: 0.9 },
+];
 
 const COTTAGES = [
   { x: 186, width: 17, roof: '#d9604c' },
@@ -44,6 +64,12 @@ const ROCKS = [
   { x: 170, radiusX: 5, radiusY: 3 },
   { x: 236, radiusX: 15, radiusY: 10 },
   { x: 251, radiusX: 9, radiusY: 7 },
+  { x: -22, radiusX: 12, radiusY: 9 },
+  { x: 292, radiusX: 8, radiusY: 5 },
+  { x: -47, radiusX: 8, radiusY: 6 },
+  { x: 327, radiusX: 16, radiusY: 11 },
+  { x: -74, radiusX: 15, radiusY: 10 },
+  { x: 346, radiusX: 9, radiusY: 6 },
 ];
 
 /** How high the bed of the lake is above the bottom of the picture. It is lowest below the line. */
@@ -54,12 +80,13 @@ export function getBedHeight(x: number): number {
 }
 
 /** Where the sun or the moon is. Each goes from the left to the right in its part of the day. */
-function getOrbPosition({ hour }: Setting): Point & { isSun: boolean } {
+function getOrbPosition({ hour, view }: Setting): Point & { isSun: boolean } {
   const isSun = hour >= SUNRISE && hour < SUNSET;
   const length = isSun ? SUNSET - SUNRISE : 24 - SUNSET + SUNRISE;
   const progress = ((hour - (isSun ? SUNRISE : SUNSET) + 24) % 24) / length;
+  const climb = 33 + Math.max(0, PICTURE.top - view.top) * 0.4;
 
-  return { x: Math.round(24 + progress * 216), y: Math.round(-20 - Math.sin(progress * Math.PI) * 33), isSun };
+  return { x: Math.round(24 + progress * 216), y: Math.round(-20 - Math.sin(progress * Math.PI) * climb), isSun };
 }
 
 function drawOrb(context: Context2D, setting: Setting): void {
@@ -80,10 +107,39 @@ function drawOrb(context: Context2D, setting: Setting): void {
   }
 }
 
-function drawSky(context: Context2D, setting: Setting): void {
+/** A cloud with a flat bottom, which is darker. */
+function drawCloud(context: Context2D, setting: Setting, { x, y, size }: (typeof CLOUDS)[number]): void {
   const { sky, darkness } = setting;
-  const area = { left: 0, top: -AIR_HEIGHT, width: WATER.width, height: SKY_HEIGHT };
-  fillGradient(context, area, createShades([sky.top, sky.bottom], 9));
+  const light = mixColours(dim('#ffffff', setting, 0.75), sky.bottom, 0.15);
+  const dark = mixColours(light, sky.top, 0.35);
+  context.save();
+  context.beginPath();
+  context.rect(x - 60, y - 60, 120, 62);
+  context.clip();
+
+  for (const { colour, drop } of [
+    { colour: dark, drop: 2 },
+    { colour: light, drop: 0 },
+  ]) {
+    for (const [offset, height, radiusX, radiusY] of [
+      [-13, 0, 11, 5],
+      [-4, 4, 10, 8],
+      [8, 2, 12, 7],
+      [19, 0, 8, 4],
+    ]) {
+      const centreY = Math.round(y - height * size + drop);
+      const cloudColour = withAlpha(colour, 1 - darkness * 0.4);
+      fillEllipse(context, x + offset * size, centreY, radiusX * size, Math.round(radiusY * size), cloudColour);
+    }
+  }
+
+  context.restore();
+}
+
+function drawSky(context: Context2D, setting: Setting): void {
+  const { sky, darkness, view } = setting;
+  const area = { ...view, height: HORIZON - view.top };
+  fillGradient(context, area, createShades([sky.top, sky.bottom], Math.max(9, Math.round(area.height / 8))));
 
   if (darkness > 0.4) {
     for (const { x, y, isBright } of STARS) {
@@ -92,11 +148,12 @@ function drawSky(context: Context2D, setting: Setting): void {
   }
 
   drawOrb(context, setting);
+  CLOUDS.forEach((cloud) => drawCloud(context, setting, cloud));
 }
 
 function getMountainHeight(x: number): number {
-  const peaks = Math.abs(((x * 0.021 + 0.35) % 1) - 0.5) * 34;
-  const ridges = Math.abs(((x * 0.083) % 1) - 0.5) * 9;
+  const peaks = Math.abs(wrap(x * 0.021 + 0.35, 1) - 0.5) * 34;
+  const ridges = Math.abs(wrap(x * 0.083, 1) - 0.5) * 9;
 
   return 7 + peaks + ridges + Math.sin(x * 0.5) * 0.8;
 }
@@ -106,15 +163,16 @@ function drawMountains(context: Context2D, setting: Setting): void {
   const { sky, hasSnow } = setting;
   const light = mixColours(dim(ROCK, setting), sky.bottom, 0.45);
   const dark = mixColours(dim(shadeColour(ROCK, -0.28), setting), sky.bottom, 0.4);
+  const lightSnow = mixColours(dim('#ffffff', setting), sky.bottom, 0.22);
+  const darkSnow = mixColours(dim('#c3d0ea', setting), sky.bottom, 0.22);
   const snowLine = hasSnow ? 10 : 19;
 
-  for (let x = 0; x < WATER.width; x++) {
+  for (const x of listColumns(setting)) {
     const height = Math.round(getMountainHeight(x));
     const isLight = getMountainHeight(x + 2) > getMountainHeight(x - 1);
     const snowHeight = Math.max(0, Math.min(height, height - snowLine + Math.round(Math.sin(x * 1.3) * 2)));
-    const snow = mixColours(dim(isLight ? '#ffffff' : '#c3d0ea', setting), sky.bottom, 0.22);
     fill(context, x, HORIZON - height, 1, height, isLight ? light : dark);
-    fill(context, x, HORIZON - height, 1, snowHeight, snow);
+    fill(context, x, HORIZON - height, 1, snowHeight, isLight ? lightSnow : darkSnow);
   }
 }
 
@@ -136,7 +194,7 @@ function drawPine(context: Context2D, x: number, height: number, colour: string,
 }
 
 function drawForest(context: Context2D, setting: Setting): void {
-  const { sky, hasSnow } = setting;
+  const { sky, hasSnow, view } = setting;
   const treeRandom = createRandom(5);
 
   for (const { colour, haze, spacing, lowest } of [
@@ -146,7 +204,7 @@ function drawForest(context: Context2D, setting: Setting): void {
     const leaves = mixColours(dim(colour, setting), sky.bottom, haze);
     const snow = hasSnow ? mixColours(dim(SNOW, setting), sky.bottom, haze) : null;
 
-    for (let x = 0; x < WATER.width + spacing; x += spacing) {
+    for (let x = view.left; x < view.left + view.width + spacing; x += spacing) {
       drawPine(context, x + Math.floor(treeRandom() * 3), lowest + Math.floor(treeRandom() * 7), leaves, snow);
     }
   }
@@ -176,8 +234,8 @@ function drawCottages(context: Context2D, setting: Setting): void {
 
 /** The surface of the lake, seen a bit from above, up to where the picture cuts through the water. */
 function drawSurface(context: Context2D, setting: Setting): void {
-  const { sky, hasSnow, darkness } = setting;
-  const area = { left: 0, top: HORIZON, width: WATER.width, height: -HORIZON };
+  const { sky, hasSnow, darkness, view } = setting;
+  const area = { ...view, top: HORIZON, height: -HORIZON };
 
   if (hasSnow) {
     const ice = getGroundStyles(true).water.colour;
@@ -193,7 +251,7 @@ function drawSurface(context: Context2D, setting: Setting): void {
   // What is on the shore reflects in the water.
   const reflection = withAlpha(dim(NEAR_FOREST, setting), 0.42);
 
-  for (let x = 0; x < WATER.width; x++) {
+  for (const x of listColumns(setting)) {
     fill(context, x, HORIZON, 1, 3 + Math.round(Math.sin(x * 0.4) + Math.sin(x * 0.9)), reflection);
   }
 
@@ -214,9 +272,9 @@ function drawFarBed(context: Context2D, setting: Setting): void {
     { height: 36, wave: 9, shade: -0.07, shift: 0 },
     { height: 25, wave: 7, shade: -0.16, shift: 40 },
   ]) {
-    for (let x = 0; x < WATER.width; x++) {
-      const top =
-        height + Math.sin((x + shift) * 0.035) * wave + Math.sin(x * 0.11 + shift) * 2 + ((x + shift) % 23 < 2 ? 9 : 0);
+    for (const x of listColumns(setting)) {
+      const plantHeight = wrap(x + shift, 23) < 2 ? 9 : 0;
+      const top = height + Math.sin((x + shift) * 0.035) * wave + Math.sin(x * 0.11 + shift) * 2 + plantHeight;
 
       for (let y = WATER.depth - Math.round(top); y < WATER.depth; y += 8) {
         fill(context, x, y, 1, 8, shadeColour(getWaterColour(setting, y), shade));
@@ -270,7 +328,7 @@ function drawBed(context: Context2D, setting: Setting): void {
   const moss = mixColours(MOSS, deepWater, 0.3);
   ROCKS.filter((_rock, i) => i % 2 === 0).forEach((shape) => drawRock(context, shape, rock, moss));
 
-  for (let x = 0; x < WATER.width; x++) {
+  for (const x of listColumns(setting)) {
     const height = getBedHeight(x);
 
     for (let i = 0; i < height; i++) {
@@ -283,8 +341,8 @@ function drawBed(context: Context2D, setting: Setting): void {
   }
 
   // Pebbles and shells
-  for (let i = 0; i < 46; i++) {
-    const x = Math.floor(bedRandom() * WATER.width);
+  for (let i = 0; i < 110; i++) {
+    const x = -170 + Math.floor(bedRandom() * 620);
     const y = WATER.depth - Math.ceil(bedRandom() * (getBedHeight(x) - 2));
     const colour = shadeColour(sand, bedRandom() < 0.4 ? 0.4 : -0.42);
     fill(context, x, y, 2, 1, colour);
@@ -295,16 +353,24 @@ function drawBed(context: Context2D, setting: Setting): void {
   drawTrunk(context, setting);
 }
 
-export const drawLandscape = createLakeLayer((context, setting) => {
+const drawAir = createSkyLayer((context, setting) => {
   drawSky(context, setting);
   drawMountains(context, setting);
   drawForest(context, setting);
   drawCottages(context, setting);
   drawSurface(context, setting);
-  fillGradient(context, { left: 0, top: 0, width: WATER.width, height: WATER.depth }, getWaterShades(setting));
+});
+
+const drawWater = createLakeLayer((context, setting) => {
+  fillGradient(context, { ...setting.view, top: 0, height: WATER.depth }, getWaterShades(setting));
   drawFarBed(context, setting);
   drawBed(context, setting);
 });
+
+export function drawLandscape(context: Context2D, setting: Setting): void {
+  drawAir(context, setting);
+  drawWater(context, setting);
+}
 
 /** Light of the sun or the moon on the water, in a column of dashes that come and go. */
 export function drawGlitter(context: Context2D, setting: Setting): void {

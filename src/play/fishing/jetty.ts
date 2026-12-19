@@ -1,7 +1,7 @@
 import { mixColours, shadeColour, withAlpha } from '../../drawing/colour';
 import { fillEllipse } from '../../drawing/pixels';
 import { SNOW } from '../../drawing/snow';
-import { fill } from '../../drawing/paint';
+import { fill, wrap } from '../../drawing/paint';
 import type { Context2D } from '../../types';
 import { WATER } from './lake';
 import { getBedHeight } from './landscape';
@@ -29,6 +29,11 @@ const POSTS = [
   { x: 9, width: POST_WIDTH, top: DECK.top, shade: 0 },
   { x: 43, width: POST_WIDTH, top: DECK.top, shade: 0 },
 ];
+
+/** On a wide screen, the jetty goes on towards the shore. */
+const MORE_POSTS = [1, 2, 3, 4].flatMap((i) =>
+  [POSTS[0], POSTS[2]].map((post) => ({ ...post, x: post.x - i * (POSTS[3].x - POSTS[2].x) })),
+);
 
 const LANTERN = { x: 21, y: -47 };
 
@@ -102,42 +107,49 @@ function drawBrace(context: Context2D, setting: Setting, direction: 1 | -1): voi
   }
 }
 
-function drawDeck(context: Context2D, { hasSnow }: Setting): void {
-  const { end, back, top, bottom } = DECK;
-  fill(context, 0, back - 1, end + 1, bottom - back + 2, INK);
+/** Where the part of the jetty that can be seen starts. The grain of its wood starts at 0. */
+function getDeckStart({ view }: Setting): number {
+  return Math.min(view.left, 0);
+}
 
-  for (let x = 0; x < end; x++) {
+function drawDeck(context: Context2D, setting: Setting): void {
+  const { end, back, top, bottom } = DECK;
+  const start = getDeckStart(setting);
+  const length = end - start;
+  fill(context, start, back - 1, length + 1, bottom - back + 2, INK);
+
+  for (let x = start; x < end; x++) {
     const plank = Math.floor(x / PLANK_WIDTH);
-    const isGap = x % PLANK_WIDTH === PLANK_WIDTH - 1;
-    const colour = shadeColour(WOOD, ((plank * 5) % 4) * 0.05 + 0.08);
+    const isGap = wrap(x, PLANK_WIDTH) === PLANK_WIDTH - 1;
+    const colour = shadeColour(WOOD, wrap(plank * 5, 4) * 0.05 + 0.08);
     fill(context, x, back, 1, top - back, isGap ? shadeColour(WOOD, -0.45) : colour);
     fill(context, x, back, 1, 1, shadeColour(colour, isGap ? -0.4 : 0.16));
 
-    if ((x * 5) % 13 < 5 && !isGap) {
-      fill(context, x, back + 2 + (plank % 2), 1, 1, shadeColour(colour, -0.12));
+    if (wrap(x * 5, 13) < 5 && !isGap) {
+      fill(context, x, back + 2 + wrap(plank, 2), 1, 1, shadeColour(colour, -0.12));
     }
 
-    if (x % PLANK_WIDTH === 4) {
+    if (wrap(x, PLANK_WIDTH) === 4) {
       fill(context, x, top - 1, 1, 1, IRON);
     }
   }
 
   // The beam at the front
-  fill(context, 0, top, end, bottom - top, shadeColour(WOOD, -0.1));
-  fill(context, 0, top, end, 1, shadeColour(WOOD, 0.28));
-  fill(context, 0, bottom - 2, end, 2, shadeColour(WOOD, -0.4));
+  fill(context, start, top, length, bottom - top, shadeColour(WOOD, -0.1));
+  fill(context, start, top, length, 1, shadeColour(WOOD, 0.28));
+  fill(context, start, bottom - 2, length, 2, shadeColour(WOOD, -0.4));
 
-  for (let x = 2; x < end - 6; x += 13) {
-    fill(context, x, top + 2 + (x % 2), 8, 1, shadeColour(WOOD, -0.24));
+  for (let x = 2 + Math.floor(start / 13) * 13; x < end - 6; x += 13) {
+    fill(context, x, top + 2 + wrap(x, 2), 8, 1, shadeColour(WOOD, -0.24));
   }
 
-  for (const { x } of POSTS.slice(2)) {
+  for (const { x } of [...POSTS, ...MORE_POSTS].filter((post) => post.top === top)) {
     fill(context, x + 2, top + 2, 2, 2, IRON);
     fill(context, x + 2, top + 2, 1, 1, '#8d96b3');
   }
 
-  if (hasSnow) {
-    for (let x = 0; x < end; x++) {
+  if (setting.hasSnow) {
+    for (let x = start; x < end; x++) {
       const height = Math.round(Math.sin(x * 0.35) + Math.sin(x * 0.13 + 1));
       fill(context, x, back - 1 - Math.max(0, height), 1, top - back + 1 + Math.max(0, height), SNOW);
       fill(context, x, top - 1, 1, 2 + Math.max(0, Math.round(Math.sin(x * 0.9) * 1.4)), shadeColour(SNOW, -0.07));
@@ -205,6 +217,7 @@ function drawBucket(context: Context2D): void {
 
 /** Everything except for who sits on it. */
 export const drawJetty = createLakeLayer((context, setting) => {
+  MORE_POSTS.forEach((post) => drawPost(context, setting, post));
   POSTS.slice(0, 2).forEach((post) => drawPost(context, setting, post));
   drawBrace(context, setting, -1);
   drawBrace(context, setting, 1);
@@ -215,14 +228,16 @@ export const drawJetty = createLakeLayer((context, setting) => {
   drawBucket(context);
 
   // Its shadow in the water
+  const start = getDeckStart(setting);
+
   for (let i = 0; i < 34; i++) {
     const colour = withAlpha('#0b1a3c', 0.24 * (1 - i / 34));
-    fill(context, 0, getOpenWaterTop(setting) + i, DECK.end - 4 + Math.round(i * 0.3), 1, colour);
+    fill(context, start, getOpenWaterTop(setting) + i, DECK.end - 4 - start + Math.round(i * 0.3), 1, colour);
   }
 });
 
 /** The light of the lantern at night. */
-export function drawLanternLight(context: Context2D, { darkness, now }: Setting): void {
+export function drawLanternLight(context: Context2D, { view, darkness, now }: Setting): void {
   if (darkness <= 0.35) {
     return;
   }
@@ -230,7 +245,7 @@ export function drawLanternLight(context: Context2D, { darkness, now }: Setting)
   const flicker = Math.round(Math.sin(now * 7) + Math.sin(now * 3.1));
   context.save();
   context.beginPath();
-  context.rect(0, -100, WATER.width, 100);
+  context.rect(view.left, -100, view.width, 100);
   context.clip();
   context.globalCompositeOperation = 'lighter';
 

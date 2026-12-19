@@ -27,7 +27,7 @@ const FISH_BOTTOM = WATER.depth - 26;
 export const MOUTH_DISTANCE = 13;
 
 /** How far outside of the picture fish turn around. */
-const SIDE_MARGIN = 19;
+export const SIDE_MARGIN = 19;
 
 const SWIM_SPEED: EaseRange = { hard: 50, easy: 22 };
 const FLEE_SPEED = 150;

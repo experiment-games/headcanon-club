@@ -32,12 +32,16 @@ export function fill(
   context.fillRect(Math.round(left), Math.round(top), width, height);
 }
 
+/** What remains after a division. Unlike with %, it is never negative. */
+export function wrap(value: number, length: number): number {
+  return ((value % length) + length) % length;
+}
+
 /** Whether a pixel gets the second of two colours, if that has to cover a part of the surface from 0 to 1. */
 export function isDithered(x: number, y: number, amount: number): boolean {
-  const column = ((x % DITHER_SIZE) + DITHER_SIZE) % DITHER_SIZE;
-  const row = ((y % DITHER_SIZE) + DITHER_SIZE) % DITHER_SIZE;
+  const order = DITHER_ORDER[wrap(y, DITHER_SIZE)][wrap(x, DITHER_SIZE)];
 
-  return amount > (DITHER_ORDER[row][column] + 0.5) / DITHER_SIZE ** 2;
+  return amount > (order + 0.5) / DITHER_SIZE ** 2;
 }
 
 /** Mixes a list of colours into more steps. */
@@ -87,18 +91,19 @@ export function drawRows(
 }
 
 /**
- * Creates a function that draws something which hardly ever changes. It is only drawn again when its key does, and
- * otherwise copied.
+ * Creates a function that draws something which hardly ever changes. It is only drawn again when its key or its area
+ * does, and otherwise copied.
  */
 export function createLayer<Look>(
-  { left, top, width, height }: Area,
+  getArea: (look: Look) => Area,
   getKey: (look: Look) => string,
   draw: (context: Context2D, look: Look) => void,
 ): (context: Context2D, look: Look) => void {
   let layer: { canvas: HTMLCanvasElement; key: string } | null = null;
 
   return (context, look) => {
-    const key = getKey(look);
+    const { left, top, width, height } = getArea(look);
+    const key = [getKey(look), left, top, width, height].join('|');
 
     if (layer?.key !== key) {
       const sprite = createSpriteCanvas(width, height);
