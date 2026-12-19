@@ -7,8 +7,8 @@ import type { Activity } from './activity';
 import { bring, pickUpAt, type Product } from './carrying';
 import { completeTask } from './completeTask';
 import { showEffect } from './effects';
-import { getWishLimit, play } from './playState';
-import { listWishMarkers } from './wishes';
+import { play } from './playState';
+import { createWishTimer, listWishMarkers } from './wishes';
 
 const PRODUCTS: Record<GrowthNeed, Product> = {
   seeds: {
@@ -42,17 +42,12 @@ const PRODUCT_LIST = Object.values(PRODUCTS);
 /** How high above the floor wishes float, in pixels. Nothing that still needs something grows higher. */
 const WISH_HEIGHT = 30;
 
-const FIRST_WISH_SECONDS = 0.6;
-const MINIMUM_WISH_SECONDS = 1;
-const EXTRA_WISH_SECONDS = 2;
-
 /** How long flowers stay, before they go to a new home and there is space for seeds again. */
 const BLOOM_SECONDS = 14;
 
 /** The plants that need something now. They wait as long as needed, and never wilt. */
 const thirstyPlants: Furniture[] = [];
 const bloomSecondsLeft = new Map<Furniture, number>();
-let secondsUntilWish = 0;
 
 function getNeeds({ type }: Furniture): GrowthNeed[] {
   return CATALOGUE[type].growthNeeds ?? [];
@@ -76,7 +71,7 @@ function forgetPlants(): void {
 
 function start(): void {
   forgetPlants();
-  secondsUntilWish = FIRST_WISH_SECONDS;
+  wishTimer.start();
 
   listPlants().forEach((plant, i) => {
     plant.state = i % getNeeds(plant).length;
@@ -127,14 +122,17 @@ function updateBlooms(seconds: number): void {
   }
 }
 
-function addWish(): void {
+function addWish(): boolean {
   const contentPlants = listPlants().filter((plant) => getNeededProduct(plant) && !thirstyPlants.includes(plant));
 
   if (contentPlants.length) {
     thirstyPlants.push(pickRandom(contentPlants));
-    secondsUntilWish = MINIMUM_WISH_SECONDS + Math.random() * EXTRA_WISH_SECONDS;
   }
+
+  return contentPlants.length > 0;
 }
+
+const wishTimer = createWishTimer(addWish);
 
 export const GARDEN: Activity = {
   id: 'garden',
@@ -153,14 +151,7 @@ export const GARDEN: Activity = {
     }
 
     updateBlooms(seconds);
-
-    if (thirstyPlants.length < getWishLimit()) {
-      secondsUntilWish -= seconds;
-
-      if (secondsUntilWish <= 0) {
-        addWish();
-      }
-    }
+    wishTimer.update(seconds, thirstyPlants.length);
   },
   clickFurniture,
   listMarkers() {

@@ -97,6 +97,8 @@ interface BaseDefinition {
   isCounter?: boolean;
   /** Whether guests come here to dance. */
   isDanceFloor?: boolean;
+  /** Whether animals like to sit here. */
+  isPetSpot?: boolean;
   /** Goes before sitting down, if the item also has seats. */
   interaction?: Interaction;
   /** Runs after a player has removed a piece from the room. */

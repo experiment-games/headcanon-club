@@ -5,7 +5,7 @@ import { EFFECT_SECONDS, effects } from '../play/effects';
 import { play } from '../play/playState';
 import type { Character, Context2D, Furniture, Vector } from '../types';
 import { getLift } from '../world/animation';
-import { player } from '../world/characters';
+import { getHeight, player } from '../world/characters';
 import { clock } from '../world/state';
 import { fillTile, getCharacterPosition, toScreen } from './view';
 
@@ -28,8 +28,8 @@ const TAG_SIZE = 13;
 const AIM_BAR_WIDTH = 61;
 const AIM_BAR_HEIGHT = 7;
 
-/** How high markers float above the hips of a character, and the bar above the feet of the player, in pixels. */
-const CHARACTER_MARKER_HEIGHT = 38;
+/** How high markers float above the feet or seat of an avatar, and the bar above the feet of the player, in pixels. */
+const AVATAR_MARKER_HEIGHT = 38;
 const AIM_BAR_LIFT = 66;
 
 function listMarkers(): Marker[] {
@@ -45,7 +45,9 @@ function getAnchor({ target, height = 0 }: Marker): Vector {
   if (isCharacter(target)) {
     const [x, y] = getCharacterPosition(target);
 
-    return [Math.round(x), Math.round(y - getLift(target)) - CHARACTER_MARKER_HEIGHT];
+    const markerHeight = target.kind === 'avatar' ? AVATAR_MARKER_HEIGHT + getLift(target) : getHeight(target);
+
+    return [Math.round(x), Math.round(y - markerHeight)];
   }
 
   const [x, y] = toScreen(target.x + 0.5, target.y + 0.5, height);
@@ -94,9 +96,9 @@ function drawSource(context: Context2D, marker: Marker): void {
 }
 
 function drawEffects(context: Context2D): void {
-  for (const { icon, x, y, createdAt } of effects) {
+  for (const { icon, x, y, height, createdAt } of effects) {
     const progress = (clock.now - createdAt) / EFFECT_SECONDS;
-    const [screenX, screenY] = toScreen(x + 0.5, y + 0.5, 46 + progress * 14);
+    const [screenX, screenY] = toScreen(x + 0.5, y + 0.5, height + progress * 14);
     context.globalAlpha = Math.max(0, Math.min(1, 2 - progress * 2));
     drawIcon(context, icon, Math.round(screenX) - 4, Math.round(screenY));
     context.globalAlpha = 1;

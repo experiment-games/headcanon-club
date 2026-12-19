@@ -652,6 +652,10 @@ button {
   display: contents;
 }
 #playGroups .choice-card {
-  gap: 8px;
-  padding: 12px 8px 10px;
+  gap: 7px;
+  padding: 11px 8px 9px;
+}
+#playGroups .choice-card > .icon {
+  width: 36px;
+  height: 36px;
 }

@@ -8,6 +8,7 @@ export const CATEGORIES = {
   decoration: { name: 'Cosy', picture: 'plant' },
   garden: { name: 'Garden', picture: 'planter' },
   sport: { name: 'Sport', picture: 'hoop' },
+  pets: { name: 'Pets', picture: 'petBowls' },
   walls: { name: 'Walls', picture: 'painting' },
 };
 

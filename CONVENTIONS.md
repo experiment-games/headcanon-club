@@ -53,7 +53,7 @@ Coins give players something to save up for. They must never become a way to pre
 
 The Play menu has everything that earns coins: work, sport and helping. Players try things out there, without anything to lose.
 
-- Nothing has a time limit. Customers and plants wait as long as needed, and a player can stop at any time.
+- Nothing has a time limit. Customers, plants and animals wait as long as needed, and a player can stop at any time.
 - No stock or other things to manage. It gets busier only because the player does more.
 - Nobody can lose, and a mistake costs nothing. If something can be missed, it gets easier after every miss.
 - No records or rankings, also not in sport. Never comment on someone's body or fitness.

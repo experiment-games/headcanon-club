@@ -2,11 +2,11 @@ import type { PropName } from '../avatar/props';
 import type { IconName } from '../drawing/icons';
 import type { Character, Furniture, Point, Point3D, Room } from '../types';
 
-/** The parts of the Play menu, in the order in which they are shown. */
+/** The parts of the Play menu, in alphabetical order, which is how they are shown. */
 export const ACTIVITY_GROUPS = {
-  work: 'Work',
-  sport: 'Sport',
   help: 'Help',
+  sport: 'Sport',
+  work: 'Work',
 };
 
 export type ActivityGroup = keyof typeof ACTIVITY_GROUPS;

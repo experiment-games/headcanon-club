@@ -70,7 +70,7 @@ describe('own rooms', () => {
   it('can be changed, but public rooms can not', () => {
     const newRoom = createOwnRoom(ROOM_SHAPES.long);
 
-    expect(listRooms().map(isOwnRoom)).toEqual([false, false, false, true]);
+    expect(listRooms().map(isOwnRoom)).toEqual([...PUBLIC_ROOMS.map(() => false), true]);
     expect([getRoomName(lobby), getRoomName(newRoom)]).toEqual(['The Lobby', 'My room 1']);
   });
 

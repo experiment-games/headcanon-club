@@ -2,7 +2,7 @@ import { showBotLine } from '../chat/bubbles';
 import { CATALOGUE } from '../furniture/catalogue';
 import { isPlaying, play } from '../play/playState';
 import { pickRandom, randomBelow } from '../random';
-import type { Character, Furniture } from '../types';
+import type { Character, Furniture, Point } from '../types';
 import { sitOn, walkTo } from './characters';
 import { STRAIGHT_DIRECTIONS } from './pathfinding';
 import { findPublicRoom } from './publicRooms';
@@ -26,6 +26,20 @@ function moveVacuum(vacuum: Character): void {
   }
 
   vacuum.thinkDelay = 0.75 + Math.random() * 0.6;
+}
+
+/** Goes to a free bed or somewhere close by, and sits there for a while. */
+function moveAnimal(animal: Character): void {
+  const isFree = ({ x, y }: Point) => !room.characters.some((other) => other.x === x && other.y === y);
+  const freeBeds = room.furniture.filter((furniture) => CATALOGUE[furniture.type].isPetSpot && isFree(furniture));
+  const nearbyTile = { x: animal.x - 2 + randomBelow(5), y: animal.y - 2 + randomBelow(5) };
+  const target = freeBeds.length && Math.random() < 0.5 ? pickRandom(freeBeds) : nearbyTile;
+
+  if (isInsideRoom(target.x, target.y) && !tileMaps.solid[target.y][target.x] && isFree(target)) {
+    walkTo(animal, target.x, target.y);
+  }
+
+  animal.thinkDelay = 4 + Math.random() * 8;
 }
 
 function tendBar(bartender: Character): void {
@@ -97,6 +111,8 @@ function chooseGuestAction(guest: Character): void {
 export function chooseBotAction(bot: Character): void {
   if (bot.kind === 'vacuum') {
     moveVacuum(bot);
+  } else if (bot.kind === 'animal') {
+    moveAnimal(bot);
   } else if (bot.role === 'bartender') {
     tendBar(bot);
   } else if (bot.role !== 'customer') {

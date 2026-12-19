@@ -1,7 +1,7 @@
 import type { BotLineKind } from '../chat/botLines';
 import type { Room } from '../types';
 import { addFurniture, switchRoom } from './room';
-import { greenhouse, gym, lobby, room as currentRoom } from './state';
+import { greenhouse, gym, lobby, room as currentRoom, shelter } from './state';
 
 type Placement = [type: string, x: number, y: number, rotation: number];
 
@@ -137,6 +137,41 @@ const GYM_FURNITURE: Placement[] = [
   ['window', 7.5, 0, 1],
 ];
 
+const SHELTER_FURNITURE: Placement[] = [
+  // Everything to look after animals, along the back walls
+  ['catTree', 4, 1, 0],
+  ['petFoodCupboard', 5, 0, 1],
+  ['groomingTable', 7, 0, 1],
+  ['dogHouse', 9, 0, 1],
+  ['toyBasket', 2, 4, 1],
+  ['plant', 0, 4, 0],
+
+  // Places to sit, for people and for animals
+  ['sofa', 0, 8, 0],
+  ['petBowls', 10, 5, 0],
+  ['pawRug', 6, 6, 0],
+  ['petBed', 5, 4, 0],
+  ['petBed', 8, 3, 0],
+  ['petBed', 9, 6, 0],
+  ['petBed', 8, 9, 0],
+  ['petBed', 5, 9, 0],
+  ['petBed', 3, 7, 0],
+
+  // Corners
+  ['lamp', 3, 4, 0],
+  ['lamp', 10, 3, 0],
+  ['lamp', 0, 10, 0],
+  ['lamp', 10, 9, 0],
+  ['flowerPots', 4, 3, 0],
+
+  // Walls
+  ['fairyLights', 4, 0, 0],
+  ['window', 4.5, 0, 1],
+  ['petPortraits', 7.5, 0, 1],
+  ['window', 1, 4, 1],
+  ['bunting', 0, 8, 0],
+];
+
 /** The rooms that everyone can visit and play in, but that players can't change. */
 export const PUBLIC_ROOMS: PublicRoom[] = [
   { id: 'lobby', name: 'The Lobby', room: lobby, smallTalk: 'general', furniture: LOBBY_FURNITURE },
@@ -148,6 +183,7 @@ export const PUBLIC_ROOMS: PublicRoom[] = [
     furniture: GREENHOUSE_FURNITURE,
   },
   { id: 'gym', name: 'The Gym', room: gym, smallTalk: 'gym', furniture: GYM_FURNITURE },
+  { id: 'shelter', name: 'The Animal Shelter', room: shelter, smallTalk: 'shelter', furniture: SHELTER_FURNITURE },
 ];
 
 export function findPublicRoom(room: Room): PublicRoom | undefined {

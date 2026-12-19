@@ -78,6 +78,17 @@ export interface Look {
   pants: string;
 }
 
+export interface AnimalLook {
+  species: 'cat' | 'dog' | 'rabbit';
+  fur: string;
+  /** The colour of the paws, chest and muzzle. */
+  light: string;
+  ears: string;
+  /** Has to stand out from the fur. */
+  eyes: string;
+  collar: string;
+}
+
 /** What a character does when it arrives. */
 export interface Goal {
   seat?: Seat;
@@ -99,7 +110,7 @@ export interface Animation {
 }
 
 export interface Character {
-  kind: 'avatar' | 'vacuum';
+  kind: 'avatar' | 'animal' | 'vacuum';
   name: string;
   x: number;
   y: number;
@@ -128,7 +139,9 @@ export interface Character {
   thinkDelay: number;
   isPlayer?: boolean;
   role?: 'bartender' | 'customer';
-  /** Avatars have a look. The vacuum does not. */
+  /** Only for animals. */
+  animal?: AnimalLook;
+  /** Only for avatars. */
   look?: Look;
   lastDirection?: Vector;
 }

@@ -11,6 +11,7 @@ export function createRoom(shape: RoomShape, floor = 0, wall = 0): Room {
 export const lobby = createRoom(ROOM_SHAPES.big);
 export const greenhouse = createRoom(ROOM_SHAPES.corner, 7, 6);
 export const gym = createRoom(ROOM_SHAPES.big, 0, 5);
+export const shelter = createRoom(ROOM_SHAPES.nook, 2, 4);
 
 /** The rooms that the player has made, oldest first. Only these can be changed and are saved. */
 export const ownRooms: Room[] = [];

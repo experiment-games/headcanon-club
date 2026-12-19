@@ -3,7 +3,7 @@ import { getDarkness, getSky } from '../rendering/sky';
 import { getCharacterPosition, view } from '../rendering/view';
 import { toggleMuted } from '../sound';
 import type { Character } from '../types';
-import { player } from '../world/characters';
+import { getHeight, player } from '../world/characters';
 import { getRoomName } from '../world/rooms';
 import { clock, room } from '../world/state';
 import { getElement, setPressed } from './elements';
@@ -52,7 +52,7 @@ function updateNameTag(): void {
 
   if (character) {
     const [x, y] = getCharacterPosition(character);
-    const height = character.kind === 'vacuum' ? 14 : 48;
+    const height = character.kind === 'avatar' ? 48 : getHeight(character);
     nameTag.textContent = describeCharacter(character);
     nameTag.style.left = `${x * view.scale}px`;
     nameTag.style.top = `${(y - height) * view.scale}px`;

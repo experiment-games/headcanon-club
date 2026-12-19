@@ -15,6 +15,7 @@ const ICON_COLOURS: Record<string, string> = {
   p: '#f08bb8', // pink
   o: '#ee8a3c', // orange
   s: '#e8b48c', // skin
+  g: '#b9cf3a', // lime
 };
 
 const ICONS = {
@@ -83,6 +84,61 @@ const ICONS = {
     'yyynnnyyy',
     '.yyyyyyy.',
     '..yyyyy..',
+  ],
+  paw: [
+    '..nn.nn..',
+    '..nn.nn..',
+    'nn.....nn',
+    'nn.nnn.nn',
+    '..nnnnn..',
+    '.nnnnnnn.',
+    '.nnnnnnn.',
+    '.nnnnnnn.',
+    '..nn.nn..',
+  ],
+  heart: [
+    '.........',
+    '.rr...rr.',
+    'rrrr.rrrr',
+    'rwrrrrrrr',
+    'rrrrrrrrr',
+    '.rrrrrrr.',
+    '..rrrrr..',
+    '...rrr...',
+    '....r....',
+  ],
+  petFood: [
+    '.........',
+    '...nnn...',
+    '..nnnnn..',
+    '.nnnnnnn.',
+    'rrrrrrrrr',
+    'rrrrrrrrr',
+    'rrwwwwwrr',
+    '.rrrrrrr.',
+    '.........',
+  ],
+  brush: [
+    '.......nn',
+    '......nnn',
+    '.....nnn.',
+    '.aannnn..',
+    'aaannn...',
+    'aaaannn..',
+    '.aaaann..',
+    '..aaaa...',
+    '...aa....',
+  ],
+  toy: [
+    '..ggggg..',
+    '.gwgggwg.',
+    'ggwgggwgg',
+    'ggwgggwgg',
+    'gggwgwggg',
+    'ggwgggwgg',
+    'ggwgggwgg',
+    '.gwgggwg.',
+    '..ggggg..',
   ],
   asterisk: [
     '...www...',

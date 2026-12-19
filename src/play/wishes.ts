@@ -1,7 +1,7 @@
 import type { Character, Furniture } from '../types';
 import type { Marker } from './activity';
 import { carrying, listSourceMarkers, type Product } from './carrying';
-import { isNewTo, play } from './playState';
+import { getWishLimit, isNewTo, play } from './playState';
 
 /** Something that someone or something needs. */
 export interface Wish {
@@ -26,4 +26,30 @@ export function listWishMarkers(wishes: Wish[], products: Product[], height?: nu
   }));
 
   return [...listSourceMarkers(products, pointedProduct), ...wishMarkers];
+}
+
+const FIRST_WISH_SECONDS = 0.6;
+const MINIMUM_WISH_SECONDS = 1;
+const EXTRA_WISH_SECONDS = 2;
+
+/** Adds wishes one by one, up to the limit. The function that adds one returns false if nobody can want anything now. */
+export function createWishTimer(addWish: () => boolean) {
+  let secondsLeft = 0;
+
+  return {
+    start() {
+      secondsLeft = FIRST_WISH_SECONDS;
+    },
+    update(seconds: number, wishCount: number) {
+      if (wishCount >= getWishLimit()) {
+        return;
+      }
+
+      secondsLeft -= seconds;
+
+      if (secondsLeft <= 0 && addWish()) {
+        secondsLeft = MINIMUM_WISH_SECONDS + Math.random() * EXTRA_WISH_SECONDS;
+      }
+    },
+  };
 }

@@ -1,8 +1,8 @@
-import type { Character, Furniture, Goal, Look, Room, Seat, Vector } from '../types';
+import type { AnimalLook, Character, Furniture, Goal, Look, Room, Seat, Vector } from '../types';
 import { createAnimation, updateAnimation } from './animation';
 import { findPath, getFacing } from './pathfinding';
 import { getSeatTiles, switchRoom } from './room';
-import { clock, greenhouse, gym, room, tileMaps } from './state';
+import { clock, greenhouse, gym, room, shelter, tileMaps } from './state';
 
 const WAVE_SECONDS = 1.6;
 const THROW_SECONDS = 0.5;
@@ -136,6 +136,97 @@ addCharacter(
   },
   gym,
 );
+
+addCharacter(
+  {
+    name: 'Robin',
+    x: 5,
+    y: 2,
+    facing: 2,
+    look: { skin: '#f6d7c0', hair: '#3b2a1f', style: 1, shirt: '#5fb8a8', pants: '#2f376b' },
+  },
+  shelter,
+);
+
+addCharacter(
+  {
+    name: 'Wren',
+    x: 2,
+    y: 9,
+    facing: 0,
+    look: { skin: '#6b4430', hair: '#2b2238', style: 5, shirt: '#f08bb8', pants: '#4a3b6b' },
+  },
+  shelter,
+);
+
+const ANIMALS: { name: string; x: number; y: number; animal: AnimalLook }[] = [
+  {
+    name: 'Mochi',
+    x: 6,
+    y: 4,
+    animal: { species: 'cat', fur: '#ee9a4a', light: '#fff3e0', ears: '#d97f33', eyes: '#2a2740', collar: '#4fa59b' },
+  },
+  {
+    name: 'Pixel',
+    x: 9,
+    y: 5,
+    animal: { species: 'cat', fur: '#4a4662', light: '#f1ecf7', ears: '#37334c', eyes: '#ffe06b', collar: '#f2637e' },
+  },
+  {
+    name: 'Biscuit',
+    x: 8,
+    y: 8,
+    animal: { species: 'dog', fur: '#dba869', light: '#fff3e0', ears: '#b07a42', eyes: '#2a2740', collar: '#e4503f' },
+  },
+  {
+    name: 'Waffles',
+    x: 4,
+    y: 6,
+    animal: { species: 'dog', fur: '#fbf3e6', light: '#ffffff', ears: '#7a4a30', eyes: '#2a2740', collar: '#4a86d8' },
+  },
+  {
+    name: 'Clover',
+    x: 6,
+    y: 10,
+    animal: {
+      species: 'rabbit',
+      fur: '#f4f0f7',
+      light: '#ffffff',
+      ears: '#e3dcea',
+      eyes: '#2a2740',
+      collar: '#8f6fe0',
+    },
+  },
+  {
+    name: 'Pebble',
+    x: 3,
+    y: 10,
+    animal: {
+      species: 'rabbit',
+      fur: '#9c95a8',
+      light: '#ded9e6',
+      ears: '#857e93',
+      eyes: '#2a2740',
+      collar: '#ffc94d',
+    },
+  },
+];
+
+for (const animal of ANIMALS) {
+  addCharacter({ ...animal, kind: 'animal', facing: 1, baseStepDuration: 0.34 }, shelter);
+}
+
+/** How high someone reaches above the floor, in pixels. */
+export function getHeight({ kind, seat }: Character): number {
+  switch (kind) {
+    case 'vacuum':
+      return 14;
+    case 'animal':
+      return 27;
+    default:
+      return seat ? 40 : 46;
+  }
+}
 
 /** Whether a character has nowhere to go. */
 export function isStandingStill({ nextTile, path, goal }: Character): boolean {

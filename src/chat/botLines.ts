@@ -27,6 +27,14 @@ export const BOT_LINES = {
     'someone left a towel on the lockers',
     'my locker is the yellow one',
   ],
+  shelter: [
+    'Mochi just blinked at me. best day ever',
+    'rabbits jump when they are happy, did you know?',
+    'Waffles likes everyone',
+    'this is the softest room in the building',
+    'I only came to say hi and that was an hour ago',
+    'Pixel sits in every box we get',
+  ],
   music: ['THIS SONG', 'dance floor, now', 'ok this one slaps', 'turn it up!'],
   bar: [
     'One sparkling lemonade, coming up.',
@@ -39,6 +47,9 @@ export const BOT_LINES = {
   greeting: ['hey {name}!', 'hi {name}, welcome in', 'oh hey {name}'],
   goodbye: ['see you, {name}!', 'bye {name}!', 'come back soon'],
   vacuum: ['bzzt', '*whirr*', 'beep boop'],
+  cat: ['meow', 'prrrr', 'mrrp?'],
+  dog: ['woof!', '*wags tail*', 'arf!'],
+  rabbit: ['*wiggles nose*', '*happy hop*', '*sniff sniff*'],
 };
 
 export type BotLineKind = keyof typeof BOT_LINES;

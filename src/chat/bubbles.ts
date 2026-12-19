@@ -4,7 +4,7 @@ import { getCharacterPosition, view } from '../rendering/view';
 import { playBlip } from '../sound';
 import type { Character } from '../types';
 import { getElement } from '../ui/elements';
-import { player } from '../world/characters';
+import { getHeight, player } from '../world/characters';
 import { clock, room } from '../world/state';
 import { BOT_LINES, type BotLineKind } from './botLines';
 
@@ -20,14 +20,6 @@ interface Bubble {
 }
 
 const bubbles: Bubble[] = [];
-
-function getBubbleHeight(character: Character): number {
-  if (character.kind === 'vacuum') {
-    return 14;
-  }
-
-  return character.seat ? 40 : 46;
-}
 
 function createBubbleElement(character: Character, text: string): HTMLElement {
   const name = document.createElement('b');
@@ -64,7 +56,7 @@ export function showBubble(character: Character, text: string): void {
   const bubble: Bubble = {
     element: createBubbleElement(character, text),
     x: x * view.scale,
-    y: (y - getBubbleHeight(character)) * view.scale,
+    y: (y - getHeight(character)) * view.scale,
     createdAt: clock.now,
   };
 

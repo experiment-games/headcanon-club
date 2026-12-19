@@ -1,3 +1,4 @@
+import { ANIMAL_SIZE, getAnimalSprite } from '../avatar/animalSprites';
 import { AVATAR_SIZE, getAvatarSprites } from '../avatar/avatarSprites';
 import { getPropSprite, PROP_SIZE } from '../avatar/propSprites';
 import { getVacuumSprite, VACUUM_FRAME_COUNT, VACUUM_SIZE } from '../avatar/vacuumSprites';
@@ -8,12 +9,12 @@ import { getFootprint } from '../furniture/geometry';
 import { getInitialState, getVariant } from '../furniture/states';
 import type { FlyingProp } from '../play/activity';
 import { play } from '../play/playState';
-import type { Character, Context2D, Furniture, Look, Sprite } from '../types';
+import type { AnimalLook, Character, Context2D, Furniture, Look, Sprite } from '../types';
 import { uiState } from '../ui/uiState';
 import { getLift, getShownFacing } from '../world/animation';
 import { getPosition } from '../world/characters';
 import { clock, room } from '../world/state';
-import { getStance } from './stance';
+import { getAnimalStance, getHopHeight, getStance } from './stance';
 import { getSurroundings } from './surroundings';
 import { getCharacterPosition, toScreen } from './view';
 
@@ -30,9 +31,9 @@ export interface DrawItem {
   isPreview?: boolean;
 }
 
-// These keep things on the same tile in order: legs behind a seat, furniture, vacuum, avatar, front of the furniture.
+// These keep things on the same tile in order: legs behind a seat, furniture, vacuum or animal, avatar, front of the furniture.
 const LEGS_BEHIND_SEAT_DEPTH_OFFSET = -0.01;
-const VACUUM_DEPTH_OFFSET = 0.005;
+const LOW_CHARACTER_DEPTH_OFFSET = 0.005;
 const AVATAR_DEPTH_OFFSET = 0.01;
 const LAYER_DEPTH_OFFSET = 0.02;
 
@@ -69,12 +70,33 @@ function createVacuumItem(vacuum: Character): DrawItem {
   const sprite = getVacuumSprite(getShownFacing(vacuum), Math.floor(clock.now * 2) % VACUUM_FRAME_COUNT);
 
   return {
-    depth: tileX + tileY + VACUUM_DEPTH_OFFSET,
+    depth: tileX + tileY + LOW_CHARACTER_DEPTH_OFFSET,
     sprite,
     x: Math.round(screenX) - VACUUM_SIZE.feetX,
     y: Math.round(screenY) - VACUUM_SIZE.feetY,
     character: vacuum,
   };
+}
+
+function createAnimalItem(animal: Character, look: AnimalLook): DrawItem {
+  const [tileX, tileY] = getPosition(animal);
+  const [screenX, screenY] = getCharacterPosition(animal);
+
+  return {
+    depth: tileX + tileY + LOW_CHARACTER_DEPTH_OFFSET,
+    sprite: getAnimalSprite(look, getShownFacing(animal), getAnimalStance(animal)),
+    x: Math.round(screenX) - ANIMAL_SIZE.feetX,
+    y: Math.round(screenY - getHopHeight(animal)) - ANIMAL_SIZE.feetY,
+    character: animal,
+  };
+}
+
+function createCharacterItems(character: Character): DrawItem[] {
+  if (character.look) {
+    return createAvatarItems(character, character.look);
+  }
+
+  return [character.animal ? createAnimalItem(character, character.animal) : createVacuumItem(character)];
 }
 
 function createAvatarItems(character: Character, look: Look): DrawItem[] {
@@ -144,13 +166,10 @@ function createPreviewItems(): DrawItem[] {
 
 /** Draws everything that stands in the room, from back to front. */
 export function drawStandingItems(context: Context2D): void {
-  const characterItems = room.characters.flatMap((character) =>
-    character.look ? createAvatarItems(character, character.look) : createVacuumItem(character),
-  );
   const flyingItems = (play.activity?.listFlyingProps?.() ?? []).map(createFlyingItem);
   lastDrawList = [
     ...room.furniture.flatMap(createFurnitureItems),
-    ...characterItems,
+    ...room.characters.flatMap(createCharacterItems),
     ...flyingItems,
     ...createPreviewItems(),
   ];

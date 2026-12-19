@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { CATALOGUE } from '../furniture/catalogue';
-import type { Furniture, Point } from '../types';
+import type { Character, Furniture, Point } from '../types';
 import { getCoins, restoreWallet } from '../unlocks';
 import { player } from '../world/characters';
 import { furnishPublicRooms } from '../world/publicRooms';
@@ -8,6 +8,7 @@ import { goToRoom } from '../world/rooms';
 import { lobby, room } from '../world/state';
 import { ACTIVITY_GROUPS } from './activity';
 import { ACTIVITIES } from './activityList';
+import { ANIMAL_SHELTER } from './animalShelter';
 import { BASKETBALL } from './basketball';
 import { carrying } from './carrying';
 import { DANCE_STEPS } from './danceSteps';
@@ -124,6 +125,74 @@ describe('the garden', () => {
     runFor(5);
 
     expect(getCoins()).toBe(0);
+  });
+});
+
+describe('the animal shelter', () => {
+  const getWish = () => ANIMAL_SHELTER.listMarkers!().find(({ kind }) => kind === 'wish');
+  const getAnimal = () => getWish()!.target as Character;
+
+  function pickUpWish(): void {
+    const { icon } = getWish()!;
+    const source = ANIMAL_SHELTER.listMarkers!().find((marker) => marker.kind === 'source' && marker.icon === icon)!;
+    ANIMAL_SHELTER.clickFurniture!(source.target as Furniture);
+    runUntil(() => carrying.product !== null);
+  }
+
+  beforeEach(() => {
+    begin(ANIMAL_SHELTER);
+    runUntil(() => getWish() !== undefined);
+  });
+
+  it('can be looked after for as long as the player likes', () => {
+    for (let i = 0; i < 25; i++) {
+      expect(runUntil(() => getWish() !== undefined)).toBe(true);
+      pickUpWish();
+      ANIMAL_SHELTER.clickCharacter!(getAnimal());
+
+      expect(runUntil(() => getDoneCount(ANIMAL_SHELTER) > i)).toBe(true);
+    }
+
+    expect(getCoins()).toBe(25);
+  });
+
+  it('has animals that stay where they are while they wait, however long it takes', () => {
+    const animal = getAnimal();
+    const { x, y } = animal;
+    runFor(600);
+
+    expect(animal).toMatchObject({ x, y, thinkDelay: Infinity });
+    expect(getAnimal()).toBe(animal);
+  });
+
+  it('lets animals go again when the player stops', () => {
+    const animal = getAnimal();
+    stopActivity();
+
+    expect(animal.thinkDelay).toBeLessThan(10);
+  });
+
+  it('keeps the player next to the animal, and not on top of it', () => {
+    const animal = getAnimal();
+    pickUpWish();
+    ANIMAL_SHELTER.clickCharacter!(animal);
+    runUntil(() => getDoneCount(ANIMAL_SHELTER) > 0);
+
+    expect([player.x, player.y]).not.toEqual([animal.x, animal.y]);
+    expect(animal.gesture).toBe('wave');
+  });
+
+  it('only helps with what the animal asked for', () => {
+    ANIMAL_SHELTER.clickCharacter!(getAnimal());
+    runFor(5);
+
+    expect(getCoins()).toBe(0);
+  });
+
+  it('leaves other animals for the player to pet', () => {
+    const otherAnimal = room.characters.find((character) => character.animal && character !== getAnimal())!;
+
+    expect(ANIMAL_SHELTER.clickCharacter!(otherAnimal)).toBe(false);
   });
 });
 
@@ -261,8 +330,13 @@ describe('saving', () => {
     play.doneCounts = { cafe: 7, garden: 2 };
     restorePlay(JSON.parse(JSON.stringify(createPlaySave())));
 
-    expect(ACTIVITIES.map(getDoneCount)).toEqual([7, 0, 0, 0, 2]);
-    expect(ACTIVITIES.filter(isNewTo).map(({ id }) => id)).toEqual(['bookshop', 'danceSteps', 'basketball']);
+    expect(ACTIVITIES.map(getDoneCount)).toEqual([7, 0, 0, 0, 2, 0]);
+    expect(ACTIVITIES.filter(isNewTo).map(({ id }) => id)).toEqual([
+      'bookshop',
+      'danceSteps',
+      'basketball',
+      'animalShelter',
+    ]);
   });
 
   it.each([undefined, {}, { done: null }, { done: { cafe: -1 } }, { done: { cafe: 'many' } }])(

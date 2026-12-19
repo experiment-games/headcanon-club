@@ -65,6 +65,22 @@ export const PROPS = {
     addBall({ x, y, z: z + 6 }, { x: 0.13, y: 0.13, z: 2.6 }, '#5b3a2c', { minZ: z + 6 });
     addMark({ x: x + 0.14, y, z: z + 3.5 }, 2, 2, '#a7e0a0');
   },
+
+  petBowl({ addCylinder, addBall }, { x, y, z }) {
+    addCylinder(x, y, 0.15, z, z + 4, '#ee6a5b', { taper: -0.03 });
+    addBall({ x, y, z: z + 4 }, { x: 0.14, y: 0.14, z: 2.4 }, '#a8683a', { minZ: z + 4 });
+  },
+
+  brush({ addBox }, { x, y, z }) {
+    addBox(x - 0.05, y - 0.04, z, x + 0.03, y + 0.04, z + 5, '#b9733f');
+    addBox(x - 0.06, y - 0.1, z + 5, x + 0.02, y + 0.1, z + 12, '#b9733f', { chamfer: 0.03 });
+    addBox(x + 0.02, y - 0.08, z + 6, x + 0.08, y + 0.08, z + 11, '#e9edf6');
+  },
+
+  toyBall({ addBall, addMark }, { x, y, z }) {
+    addBall({ x, y, z: z + 3.2 }, { x: 0.14, y: 0.14, z: 3.2 }, '#cfe34a');
+    addMark({ x: x + 0.13, y, z: z + 3.5 }, 4, 1, PAPER);
+  },
 } satisfies Record<string, BuildProp>;
 
 export type PropName = keyof typeof PROPS;

@@ -1,3 +1,4 @@
+import { showEffect } from '../play/effects';
 import { play } from '../play/playState';
 import { showBotLine } from '../chat/bubbles';
 import { CATALOGUE } from '../furniture/catalogue';
@@ -8,7 +9,7 @@ import { getTileAt, view } from '../rendering/view';
 import { getWallPointAt } from '../rendering/walls';
 import { saveGame } from '../save';
 import { unlockAudio } from '../sound';
-import type { Character, Furniture, Point, Vector, WallPoint } from '../types';
+import type { AnimalLook, Character, Furniture, Point, Vector, WallPoint } from '../types';
 import { findNearestBot, player, sitOn, togglePlayerDance, walkTo, wave } from '../world/characters';
 import { useFurniture } from '../world/furnitureActions';
 import { getFacing } from '../world/pathfinding';
@@ -31,9 +32,22 @@ function getPointerPosition(event: PointerEvent): Vector {
   return [(event.clientX - left) / view.scale, (event.clientY - top) / view.scale];
 }
 
+/** Every animal likes attention, also when it doesn't need anything. */
+function pet(animal: Character, { species }: AnimalLook): void {
+  wave(animal);
+  showEffect(animal, 'heart');
+  showBotLine(animal, species);
+}
+
 function greet(character: Character): void {
   if (character.kind === 'vacuum') {
     showBotLine(character, 'vacuum');
+
+    return;
+  }
+
+  if (character.animal) {
+    pet(character, character.animal);
 
     return;
   }

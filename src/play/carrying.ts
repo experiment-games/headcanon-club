@@ -66,7 +66,7 @@ export function facePoint({ x, y }: Point): void {
   player.facing = getFacing(Math.sign(x - player.x), Math.sign(y - player.y));
 }
 
-/** Has the player walk next to something, turn to it, and then do something. */
+/** Has the player walk next to someone or something, turn to it, and then do something. */
 function walkUpTo(target: Point, onArrive: () => void): void {
   walkTo(player, target.x, target.y, {
     onArrive: () => {
@@ -76,6 +76,13 @@ function walkUpTo(target: Point, onArrive: () => void): void {
       }
     },
   });
+
+  // Nothing stops the player from walking on to the tile of someone who stands there.
+  const lastTile = player.path.at(-1);
+
+  if (lastTile?.x === target.x && lastTile.y === target.y) {
+    player.path.pop();
+  }
 }
 
 /** Handles a click on furniture. Returns false if it isn't a station of one of these products. */

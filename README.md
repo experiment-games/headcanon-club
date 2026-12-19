@@ -30,7 +30,7 @@ npm run dev
 | `src/world/`     | The rooms and their shapes, characters, pathfinding and bots. `state.ts` holds everything that changes |
 | `src/play/`      | Everything that earns coins, listed in `activityList.ts`. The jobs are in `jobs/`                      |
 | `src/furniture/` | The furniture catalogue, with a file for each item in `items/`. Shapes become cached sprites           |
-| `src/avatar/`    | Avatars, what they carry and the vacuum                                                                |
+| `src/avatar/`    | Avatars, animals, the vacuum and what avatars carry                                                    |
 | `src/drawing/`   | Colours, pixel shapes, and the renderer that turns solid shapes into sprites                           |
 | `src/rendering/` | Draws the room: background, wall items, depth-sorted items and lighting                                |
 | `src/chat/`      | The approved phrases, the search that suggests them, the chat box and speech bubbles                   |
