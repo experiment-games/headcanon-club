@@ -1,6 +1,6 @@
 import type { PropName } from '../avatar/props';
 import type { IconName } from '../drawing/icons';
-import type { Character, Furniture, Point, Point3D, Room } from '../types';
+import type { Character, Context2D, Furniture, Point, Point3D, Room } from '../types';
 
 /** The parts of the Play menu, in alphabetical order, which is how they are shown. */
 export const ACTIVITY_GROUPS = {
@@ -52,6 +52,22 @@ export interface Aim {
 }
 
 /**
+ * A picture that covers the room, for something that has to be played from up close. Its size and all positions in it are
+ * in low-resolution pixels.
+ */
+export interface CloseUp {
+  width: number;
+  height: number;
+  draw: (context: Context2D) => void;
+  /** Follows the mouse or a finger, also outside of the picture. */
+  pointAt: (point: Point) => void;
+  /** Goes up (-1) or down (1), for as long as a key is held. */
+  steer: (direction: -1 | 1, seconds: number) => void;
+  /** A click, a tap or the space bar. */
+  press: () => void;
+}
+
+/**
  * Something that the player can do to earn coins. The rest of the game works with any activity, so extend this when an
  * activity needs something special.
  */
@@ -72,6 +88,8 @@ export interface Activity {
   isForOwnRooms?: boolean;
   /** Whether a room already has all furniture for this. Only for what can be done in a player's own room. */
   hasFurnitureFor?: (room: Room) => boolean;
+  /** Key in the furniture catalogue. In its home, a click on this piece starts the activity. */
+  startsAt?: string;
   /** Whether bots have to stay off the dance floor. */
   needsDanceFloor?: boolean;
   start: () => void;
@@ -91,4 +109,5 @@ export interface Activity {
   listLitTiles?: () => LitTile[];
   listFlyingProps?: () => FlyingProp[];
   getAim?: () => Aim | null;
+  getCloseUp?: () => CloseUp | null;
 }

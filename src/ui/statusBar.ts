@@ -1,9 +1,12 @@
 import { DOOR_HEIGHT } from '../config';
 import { mixColours } from '../drawing/colour';
+import { findActivityAt } from '../play/runActivity';
+import { CATALOGUE } from '../furniture/catalogue';
+import { getFootprint } from '../furniture/geometry';
 import { getDarkness, getSky } from '../rendering/sky';
 import { getCharacterPosition, toScreen, view } from '../rendering/view';
 import { toggleMuted } from '../sound';
-import type { Character, Point, Vector } from '../types';
+import type { Character, Furniture, Point, Vector } from '../types';
 import { getHeight, player } from '../world/characters';
 import { EXIT_NAME, getEntranceName, getEntranceTile } from '../world/doors';
 import { getRoomName } from '../world/rooms';
@@ -54,9 +57,18 @@ interface Tag {
   position: Vector;
 }
 
+const PLAY_TAG_HEIGHT = 34;
+
 /** The name of the place behind a door or building, at the height of a door. */
 function createEntranceTag(text: string, { x, y }: Point): Tag {
   return { text, position: toScreen(x + 0.5, y + 0.5, DOOR_HEIGHT + 4) };
+}
+
+/** The name of what a click on a piece starts, above its middle. */
+function createPlayTag(text: string, { type, x, y, rotation }: Furniture): Tag {
+  const { width, depth } = getFootprint(CATALOGUE[type], rotation);
+
+  return { text, position: toScreen(x + width / 2, y + depth / 2, PLAY_TAG_HEIGHT) };
 }
 
 function findTag(): Tag | null {
@@ -73,6 +85,12 @@ function findTag(): Tag | null {
 
   if (entranceTile) {
     return createEntranceTag(getEntranceName(furniture), entranceTile);
+  }
+
+  const activity = furniture && findActivityAt(furniture);
+
+  if (activity) {
+    return createPlayTag(activity.name, furniture);
   }
 
   return isDoorHovered() ? createEntranceTag(EXIT_NAME, room.shape.door) : null;

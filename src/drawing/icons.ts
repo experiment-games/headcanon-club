@@ -305,6 +305,17 @@ const ICONS = {
     '.nonoono.',
     '..oonoo..',
   ],
+  football: [
+    '..wwwww..',
+    '.wwkkkww.',
+    'wwwkkkwww',
+    'awwwkwwwa',
+    'aawwwwwaa',
+    'awwwwwwwa',
+    'wwkwwwkww',
+    '.wkkwkkw.',
+    '..wwwww..',
+  ],
   flower: [
     '...pp....',
     '.pppppp..',

@@ -1,5 +1,6 @@
 import { showEffect } from '../play/effects';
 import { play } from '../play/playState';
+import { findActivityAt, stopActivity } from '../play/runActivity';
 import { showBotLine } from '../chat/bubbles';
 import { CATALOGUE } from '../furniture/catalogue';
 import { roomCanvas } from '../rendering/canvases';
@@ -17,6 +18,7 @@ import { findOnWall, isInsideRoom } from '../world/room';
 import { tileMaps } from '../world/state';
 import { cancelPlacement, deselect, placeAtMouse, rotate, selectAt, updateBuildPanel } from './buildPanel';
 import { createIcon, getElement } from './elements';
+import { goPlay } from './playPanel';
 import { setMode, toggleMode } from './sidePanel';
 import { goThroughDoor, goThroughFurniture } from './goThrough';
 import { uiState } from './uiState';
@@ -80,6 +82,14 @@ function findFurnitureAt(
 /** Plays with, uses, goes through or sits on a clicked piece. Returns false if it does nothing. */
 function clickFurniture(furniture: Furniture): boolean {
   if (play.activity?.clickFurniture?.(furniture)) {
+    return true;
+  }
+
+  const activity = findActivityAt(furniture);
+
+  if (activity) {
+    goPlay(activity);
+
     return true;
   }
 
@@ -185,6 +195,8 @@ function handleEscape(): void {
     updateBuildPanel();
   } else if (uiState.mode) {
     setMode(null);
+  } else if (play.activity?.getCloseUp?.()) {
+    stopActivity();
   }
 }
 

@@ -168,7 +168,7 @@ export function renderRoom(): void {
 }
 
 /** The part of the stage that the side panel leaves free. It is the same while the panel is closed. */
-function getFreeSize(stage: Size): Size {
+export function getFreeSize(stage: Size): Size {
   const { offsetLeft, offsetTop } = getElement('sidePanel');
   const isAtBottom = offsetLeft === 0;
 

@@ -28,7 +28,7 @@ function createCount(activity: Activity): HTMLElement {
 }
 
 /** Starts an activity here if that is possible, or else in the room that is made for it. */
-function goPlay(activity: Activity): void {
+export function goPlay(activity: Activity): void {
   const canStay = activity.home === room || (activity.isForOwnRooms && isOwnRoom(room));
 
   if (!canStay) {

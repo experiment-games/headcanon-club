@@ -69,6 +69,35 @@ button {
 #roomCanvas.walk {
   cursor: pointer;
 }
+/* Covers the room, but nothing that floats on it, so that a player can still chat or stop. */
+#closeUp {
+  position: absolute;
+  inset: 0;
+  display: none;
+  background: rgba(14, 12, 32, 0.78);
+  touch-action: none;
+  cursor: pointer;
+}
+#closeUp.open {
+  display: block;
+  animation: fade-in 0.25s;
+}
+#closeUpCanvas {
+  position: absolute;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  animation: zoom-in 0.25s;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes zoom-in {
+  from {
+    transform: scale(0.5);
+  }
+}
 #bubbles {
   position: absolute;
   inset: 0;

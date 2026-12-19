@@ -1,3 +1,5 @@
+import type { Furniture } from '../types';
+import { room } from '../world/state';
 import type { Activity } from './activity';
 import { ACTIVITIES } from './activityList';
 import { putEverythingDown, updateCarrying } from './carrying';
@@ -29,6 +31,11 @@ export function startActivity(activity: Activity): void {
   play.doneThisTime = 0;
   activity.prepareRoom?.();
   activity.start();
+}
+
+/** The activity that a click on this piece starts. Only the home of an activity has everything that it needs. */
+export function findActivityAt({ type }: Furniture): Activity | undefined {
+  return ACTIVITIES.find(({ home, startsAt }) => home === room && startsAt === type);
 }
 
 export function updateActivities(seconds: number): void {
