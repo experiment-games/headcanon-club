@@ -8,8 +8,10 @@ import { isInsideRoom } from '../world/room';
 import { gym, room, tileMaps } from '../world/state';
 import type { Activity, Aim, Marker } from './activity';
 import { carrying, facePoint, hold, listSourceMarkers, pickUpAt, type Product, showWhereToGet } from './carrying';
+import { countMistake, getCurrentEase } from './challenge';
 import { completeTask } from './completeTask';
 import { showEffect } from './effects';
+import { type EaseRange, pickByEase } from './level';
 import { isNewTo, play } from './playState';
 
 const BALL: Product = {
@@ -36,10 +38,8 @@ const SPOT_COLOUR = '#ffc94d';
 /** How long the marker takes to go to the other side and back. */
 const AIM_SECONDS = 2.2;
 
-/** How much of the bar is right. Every miss makes it more, so that nobody can fail forever. */
-const TARGET_SIZE = 0.26;
-const EXTRA_SIZE_PER_MISS = 0.14;
-const MAXIMUM_TARGET_SIZE = 0.8;
+/** How much of the bar is right. */
+const TARGET_SIZE: EaseRange = { hard: 0.16, easy: 0.56 };
 
 const THROW_SECONDS = 0.75;
 const FALL_SECONDS = 0.4;
@@ -58,7 +58,6 @@ interface Throw {
 let spot: Point | null = null;
 let aim: { seconds: number; targetStart: number; targetEnd: number } | null = null;
 let flight: Throw | null = null;
-let missCount = 0;
 
 function findHoop(): Furniture | undefined {
   return room.furniture.find(({ type }) => type === 'hoop');
@@ -136,7 +135,7 @@ function startAiming(): void {
     return;
   }
 
-  const size = Math.min(MAXIMUM_TARGET_SIZE, TARGET_SIZE + missCount * EXTRA_SIZE_PER_MISS);
+  const size = pickByEase(TARGET_SIZE, getCurrentEase());
   const targetStart = (1 - size) * (0.25 + Math.random() * 0.5);
   facePoint(hoop);
   aim = { seconds: 0, targetStart, targetEnd: targetStart + size };
@@ -186,11 +185,10 @@ function finishThrow({ isHit }: Throw): void {
   flight = null;
 
   if (isHit) {
-    missCount = 0;
     chooseSpot();
     completeTask();
   } else {
-    missCount++;
+    countMistake();
     hold(BALL);
     startAiming();
   }
@@ -217,7 +215,6 @@ function stop(): void {
   spot = null;
   aim = null;
   flight = null;
-  missCount = 0;
 }
 
 function listMarkers(): Marker[] {

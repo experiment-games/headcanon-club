@@ -21,7 +21,7 @@ const saveData: SaveData = {
     { shape: 'zigzag', floor: 0, wall: 3, furniture: [{ type: 'chair', x: 11, y: 0, rotation: 2, state: 0 }] },
   ],
   currentRoom: 1,
-  play: { done: { cafe: 3 } },
+  play: { done: { cafe: 3 }, rows: { 'hurdles.easy': { current: 1, best: 2 } } },
   wallet: { coins: 4, unlocked: ['beanbag'] },
 };
 

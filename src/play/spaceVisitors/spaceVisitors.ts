@@ -5,8 +5,8 @@ import { player, walkTo } from '../../world/characters';
 import { clubhouse, room } from '../../world/state';
 import type { Activity, CloseUp } from '../activity';
 import { facePoint } from '../carrying';
+import { countMistake, getCurrentEase } from '../challenge';
 import { completeTask } from '../completeTask';
-import { makeEasier, makeHarder, START_EASE } from '../ease';
 import { play } from '../playState';
 import { drawCabinet, PICTURE, SCREEN_LEFT } from './drawCabinet';
 import { aimAt, createVisit, press, updateVisit, type Visit } from './visit';
@@ -27,7 +27,6 @@ interface Game {
   cabinet: Furniture;
   /** Null until the player is at the cabinet. */
   visit: Visit | null;
-  ease: number;
 }
 
 let game: Game | null = null;
@@ -98,7 +97,7 @@ export const SPACE_VISITORS: Activity = {
 
   start() {
     const cabinet = findNearestCabinet();
-    game = cabinet ? { cabinet, visit: null, ease: START_EASE } : null;
+    game = cabinet ? { cabinet, visit: null } : null;
     goToCabinet();
   },
 
@@ -111,12 +110,11 @@ export const SPACE_VISITORS: Activity = {
       return;
     }
 
-    for (const event of updateVisit(game.visit, game.ease, seconds)) {
+    for (const event of updateVisit(game.visit, getCurrentEase(), seconds)) {
       if (event === 'cleared') {
-        game.ease = makeHarder(game.ease);
         completeTask();
       } else {
-        game.ease = makeEasier(game.ease);
+        countMistake();
       }
     }
   },

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CATALOGUE } from '../furniture/catalogue';
+import { createRandom } from '../random';
 import type { Character, Furniture, Point } from '../types';
 import { getCoins, restoreWallet } from '../unlocks';
 import { isLeaping } from '../world/animation';
@@ -12,9 +13,11 @@ import { ACTIVITIES } from './activityList';
 import { ANIMAL_SHELTER } from './animalShelter';
 import { BASKETBALL } from './basketball';
 import { carrying } from './carrying';
+import { toggleHelp } from './challenge';
 import { DANCE_STEPS } from './danceSteps';
 import { GARDEN } from './garden';
 import { HURDLES } from './hurdles';
+import { type Level, LEVEL_NAMES } from './level';
 import { createPlaySave, getDoneCount, getWishLimit, isNewTo, play, restorePlay } from './playState';
 import { startActivity, stopActivity } from './runActivity';
 import { runFor, runUntil } from './simulate';
@@ -188,12 +191,18 @@ describe('the hurdles', () => {
     expect(player.x).toBe(getLight()[0].tile.x);
   });
 
-  it('gets easier after a miss', () => {
+  it('has as much light after a miss, and more with help or at the easiest level', () => {
     startRun();
     const { length } = getLight();
     runFor(10);
+    expect(getLight()).toHaveLength(length);
 
-    expect(getLight().length).toBeGreaterThan(length);
+    toggleHelp();
+    expect(getLight()).toHaveLength(length + 1);
+
+    startActivity(HURDLES, 'easy');
+    startRun();
+    expect(getLight()).toHaveLength(length + 1);
   });
 
   it('only lets the player jump from the light', () => {
@@ -221,12 +230,6 @@ describe('the hurdles', () => {
   describe('a race', () => {
     const listBots = () => room.characters.filter(({ role }) => role === 'runner');
     const listPlaces = () => HURDLES.listMarkers!().map(({ target }) => target as Character);
-    const getLitTilesAtStart = () => {
-      startRun();
-
-      return getLight();
-    };
-
     const getPlayerTile = () => Math.round(getPosition(player)[0]);
 
     /** Jumps from one of the lit tiles, counted from the hurdle. Returns how long the run took. */
@@ -256,29 +259,6 @@ describe('the hurdles', () => {
 
       expect(perfectSeconds).toBeLessThan(earlySeconds - 1);
       expect(perfectSeconds).toBeLessThan(lateSeconds - 1);
-    });
-
-    it('only stays easier until the player has recovered', () => {
-      startRun();
-      const { length } = getLight();
-      runFor(10);
-      expect(getLight()).toHaveLength(length + 1);
-
-      const jumpFrom = (tileIndex: number) => {
-        runUntil(() => !isLeaping(player) && getLight()[tileIndex].tile.x === getPlayerTile());
-        HURDLES.clickAnywhere!();
-      };
-
-      // Too late, so this doesn't count, and then only one perfect jump before another one that is too early
-      jumpFrom(0);
-      jumpFrom(1);
-      jumpFrom(3);
-      expect(getLight()).toHaveLength(length + 1);
-
-      jumpFrom(1);
-      expect(getLight()).toHaveLength(length + 1);
-      jumpFrom(1);
-      expect(getLight()).toHaveLength(length);
     });
 
     it('has one colour in the middle of the light, and another one on both sides', () => {
@@ -333,18 +313,51 @@ describe('the hurdles', () => {
       expect(getCoins()).toBe(0);
     });
 
-    it('gets easier after a lost race, also without a miss', () => {
-      const { length } = getLitTilesAtStart();
-      stopActivity();
-      startActivity(HURDLES);
-
-      // Without any luck in the numbers, all jumps of the bots are perfect.
-      const random = vi.spyOn(Math, 'random').mockReturnValue(0);
-      race(2);
-      random.mockRestore();
+    it('counts a lost race as a mistake', () => {
+      race(0, 4);
+      const { mistakeCount } = play;
       expect(listPlaces()[2]).toBe(player);
+      expect(mistakeCount).toBeGreaterThan(0);
 
-      expect(getLitTilesAtStart().length).toBeGreaterThan(length);
+      race(0, 4);
+      expect(play.mistakeCount).toBeGreaterThan(mistakeCount);
+    });
+
+    it('can be won at every level, but less often at a harder one', () => {
+      vi.spyOn(Math, 'random').mockImplementation(createRandom(1));
+
+      const countWins = (level: Level) => {
+        startActivity(HURDLES, level);
+        let winCount = 0;
+
+        for (let i = 0; i < 40; i++) {
+          // One jump from the edge of the light, and the others from the middle
+          startRun();
+          let jumpCount = 0;
+
+          while (isRunning()) {
+            runFor(0.05);
+            const tileIndex = jumpCount === 0 ? 0 : 1;
+
+            if (!isLeaping(player) && getLight()[tileIndex]?.tile.x === getPlayerTile()) {
+              HURDLES.clickAnywhere!();
+              jumpCount++;
+            }
+          }
+
+          winCount += listPlaces()[0] === player ? 1 : 0;
+          runUntil(() => listPlaces().length === 3);
+        }
+
+        return winCount;
+      };
+
+      const [easy, medium, hard] = LEVEL_NAMES.map(countWins);
+      vi.restoreAllMocks();
+
+      expect(easy).toBeGreaterThan(medium);
+      expect(medium).toBeGreaterThan(hard);
+      expect(hard).toBeGreaterThan(0);
     });
   });
 
@@ -476,7 +489,7 @@ describe('basketball', () => {
     }
   });
 
-  it('gives the ball back after a miss, and makes it easier', () => {
+  it('gives the ball back after a miss, and only makes it easier with help', () => {
     goToLight();
     const getTargetSize = () => BASKETBALL.getAim!()!.targetEnd - BASKETBALL.getAim!()!.targetStart;
     const size = getTargetSize();
@@ -484,10 +497,27 @@ describe('basketball', () => {
 
     expect(getCoins()).toBe(0);
     expect(player.heldProp).toBe('basketball');
+    expect(getTargetSize()).toBeCloseTo(size);
+
+    toggleHelp();
+    throwBall(false);
     expect(getTargetSize()).toBeGreaterThan(size);
 
     throwBall(true);
     expect(getCoins()).toBe(1);
+  });
+
+  it('has a smaller target at a harder level', () => {
+    const sizes = LEVEL_NAMES.map((level) => {
+      startActivity(BASKETBALL, level);
+      goToLight();
+      const { targetStart, targetEnd } = BASKETBALL.getAim!()!;
+
+      return targetEnd - targetStart;
+    });
+
+    expect(sizes).toEqual(sizes.toSorted((first, second) => second - first));
+    expect(new Set(sizes).size).toBe(3);
   });
 
   it('waits for the player to throw', () => {
@@ -536,10 +566,15 @@ describe('dance steps', () => {
     Object.assign(player, { x, y });
   });
 
-  it('gives a coin for following the steps, which slowly get longer', () => {
+  it.each([
+    ['easy', [2, 2, 3, 3, 4, 4, 4, 4, 4, 4]],
+    ['medium', [3, 3, 4, 4, 5, 5, 6, 6, 6, 6]],
+    ['hard', [4, 4, 5, 5, 6, 6, 7, 7, 8, 8]],
+  ] as const)('gives a coin for following the steps, which slowly get longer at %s', (level, expectedLengths) => {
+    startActivity(DANCE_STEPS, level);
     const lengths: number[] = [];
 
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < expectedLengths.length; i++) {
       const steps = watch();
       player.goal = null;
       steps.forEach(stepOn);
@@ -548,7 +583,7 @@ describe('dance steps', () => {
       expect(getCoins()).toBe(i + 1);
     }
 
-    expect(lengths).toEqual([2, 2, 3, 3, 4, 4, 5, 5]);
+    expect(lengths).toEqual(expectedLengths);
   });
 
   it('shows the same steps again after a wrong one', () => {
@@ -560,7 +595,19 @@ describe('dance steps', () => {
     stepOn(wrongTile);
 
     expect(getCoins()).toBe(0);
+    expect(play.mistakeCount).toBe(1);
     expect(watch()).toEqual(steps);
+  });
+
+  it('points out the next step sooner with help', () => {
+    play.doneCounts = { danceSteps: 10 };
+    watch();
+    player.goal = null;
+    runFor(4);
+    expect(getLitTile()).toBeUndefined();
+
+    toggleHelp();
+    expect(runUntil(() => getLitTile() !== undefined, 1)).toBe(true);
   });
 
   it('points out the next step to someone who waits', () => {

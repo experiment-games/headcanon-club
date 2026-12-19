@@ -41,6 +41,7 @@
         <div class="card" id="playBar">
           <span id="playStatus"></span>
           <span id="playHint"></span>
+          <button class="button" id="helpButton" aria-pressed="false" title="Make it easier">Help</button>
           <button class="button" id="stopPlayButton">Stop</button>
         </div>
         <div class="card" id="hint">
@@ -129,10 +130,10 @@
           </section>
           <section id="playPanel">
             <div class="panel-header">
-              <h2>Play</h2>
-              <button class="button" id="closePlayButton">Done</button>
+              <h2 id="playTitle">Play</h2>
+              <button class="button" id="playPanelButton">Done</button>
             </div>
-            <div id="playGroups"></div>
+            <div id="playScreen"></div>
           </section>
           <section id="unlockPanel">
             <div class="panel-header">

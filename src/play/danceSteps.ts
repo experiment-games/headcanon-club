@@ -6,11 +6,17 @@ import type { Point } from '../types';
 import { player, walkTo } from '../world/characters';
 import { clubhouse, room } from '../world/state';
 import type { Activity, LitTile } from './activity';
+import { countMistake } from './challenge';
 import { completeTask } from './completeTask';
+import type { Level } from './level';
 import { isNewTo, play } from './playState';
 
-const FIRST_LENGTH = 2;
-const MAXIMUM_LENGTH = 5;
+/** How many steps the first dance and the longest ones have. */
+const LENGTHS: Record<Level, { first: number; longest: number }> = {
+  easy: { first: 2, longest: 4 },
+  medium: { first: 3, longest: 6 },
+  hard: { first: 4, longest: 8 },
+};
 
 /** The steps get longer after this many dances. */
 const DANCES_PER_EXTRA_STEP = 2;
@@ -23,7 +29,7 @@ const LIT_SECONDS = 0.5;
 
 /** How long the player can think before the next step starts to blink. There is no limit after that. */
 const HINT_SECONDS = 6;
-const HINT_SECONDS_WHEN_NEW = 2;
+const HINT_SECONDS_WITH_HELP = 2;
 const BLINKS_PER_SECOND = 2;
 
 /** Notes that sound good in any order. */
@@ -58,7 +64,8 @@ function enterPhase(phase: typeof dance.phase, seconds = 0): void {
 
 function createSteps(): Point[] {
   const tiles = listDanceTiles();
-  const length = Math.min(MAXIMUM_LENGTH, FIRST_LENGTH + Math.floor(play.doneThisTime / DANCES_PER_EXTRA_STEP));
+  const { first, longest } = LENGTHS[play.level];
+  const length = Math.min(longest, first + Math.floor(play.doneThisTime / DANCES_PER_EXTRA_STEP));
   const steps: Point[] = [];
 
   for (let i = 0; i < length; i++) {
@@ -87,6 +94,7 @@ function stepOn(tile: Point): void {
 
   if (!isSameTile(dance.steps[dance.stepCount], tile)) {
     playErrorBlip();
+    countMistake();
     enterPhase('showing', -REST_SECONDS / 2);
 
     return;
@@ -126,7 +134,7 @@ function getLitTile(): Point | undefined {
     return undefined;
   }
 
-  const hintSeconds = isNewTo(DANCE_STEPS) ? HINT_SECONDS_WHEN_NEW : HINT_SECONDS;
+  const hintSeconds = play.hasHelp || isNewTo(DANCE_STEPS) ? HINT_SECONDS_WITH_HELP : HINT_SECONDS;
 
   if (seconds > hintSeconds) {
     return Math.floor(seconds * BLINKS_PER_SECOND) % 2 ? steps[stepCount] : undefined;

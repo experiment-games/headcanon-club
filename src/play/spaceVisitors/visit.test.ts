@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRandom } from '../../random';
-import { MAXIMUM_EASE, START_EASE } from '../ease';
+import { getEase, MAXIMUM_EASE } from '../level';
 import {
   aimAt,
   createVisit,
@@ -16,6 +16,7 @@ import {
 } from './visit';
 
 const FRAME_SECONDS = 1 / 60;
+const EASE = getEase('medium', false);
 
 /** Runs until something happens, or until the time is over. Returns everything that did. */
 function runFor(visit: Visit, seconds: number, onFrame = () => {}, stopAt?: VisitEvent): VisitEvent[] {
@@ -23,7 +24,7 @@ function runFor(visit: Visit, seconds: number, onFrame = () => {}, stopAt?: Visi
 
   for (let time = 0; time < seconds && !(stopAt && events.includes(stopAt)); time += FRAME_SECONDS) {
     onFrame();
-    events.push(...updateVisit(visit, START_EASE, FRAME_SECONDS));
+    events.push(...updateVisit(visit, EASE, FRAME_SECONDS));
   }
 
   return events;
@@ -132,7 +133,7 @@ describe('the rocket', () => {
     visit.shots = [];
     const dropOnRocket = () => visit.blobs.push({ x: visit.rocketX, y: ROCKET_Y });
     dropOnRocket();
-    expect(updateVisit(visit, START_EASE, FRAME_SECONDS)).toEqual(['hit']);
+    expect(updateVisit(visit, EASE, FRAME_SECONDS)).toEqual(['hit']);
     expect(isDizzy(visit)).toBe(true);
 
     const { length } = visit.visitors;
@@ -142,7 +143,7 @@ describe('the rocket', () => {
     runFor(visit, 1);
     expect(isDizzy(visit)).toBe(false);
     dropOnRocket();
-    expect(updateVisit(visit, START_EASE, FRAME_SECONDS)).toEqual([]);
+    expect(updateVisit(visit, EASE, FRAME_SECONDS)).toEqual([]);
 
     press(visit);
     expect(visit.shots).toHaveLength(1);

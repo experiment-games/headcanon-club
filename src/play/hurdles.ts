@@ -5,8 +5,10 @@ import { isLeaping } from '../world/animation';
 import { getPosition, isStandingStill, leapTo, placeAt, player, walkTo, wave } from '../world/characters';
 import { room, sportsGrounds } from '../world/state';
 import type { Activity, LitTile, Marker } from './activity';
+import { countMistake } from './challenge';
 import { completeTask } from './completeTask';
 import { showEffect } from './effects';
+import type { Level } from './level';
 import { play } from './playState';
 
 // The player races two bots to the other end of the track, and back again the next time. Every jump decides how fast
@@ -18,19 +20,18 @@ type JumpTiming = 'early' | 'perfect' | 'late';
 const STEP_AFTER_JUMP: Record<JumpTiming, number> = { early: 0.27, perfect: 0.165, late: 0.27 };
 const FIRST_STEP = 0.21;
 
-/**
- * The tiles before a hurdle that are good to jump from. The ones on both sides of them are too early or too late. Every
- * hurdle that the player stops for and every lost run adds one, so that nobody can fail forever. A few perfect jumps in
- * a row take it away again, because otherwise it would pay off to fail once on purpose.
- */
-const PERFECT_TILES = 1;
-const MAXIMUM_EXTRA_TILES = 2;
-const JUMPS_TO_RECOVER = 2;
+/** The tiles before a hurdle that are good to jump from. The ones on both sides of them are too early or too late. */
+const PERFECT_TILES: Record<Level, number> = { easy: 2, medium: 1, hard: 1 };
+const EXTRA_TILES_WITH_HELP = 1;
 
 /** How far from the hurdle bots jump, in tiles. */
 const BOT_JUMP_DISTANCES: Record<JumpTiming, number> = { early: 3.2, perfect: 2.2, late: 1.3 };
 
-/** The chances of a bot in the worst and in the best form. It has another form in every run. */
+/** How well bots do at least, from 0 to 1, and how much better they can be. They have another form in every run. */
+const LOWEST_FORM: Record<Level, number> = { easy: 0, medium: 0.3, hard: 0.6 };
+const FORM_DIFFERENCE = 0.4;
+
+/** The chances of a bot in the worst and in the best form. */
 const PERFECT_CHANCE = { worst: 0.1, best: 0.75 };
 const MISS_CHANCE = { worst: 0.3, best: 0 };
 
@@ -70,10 +71,6 @@ const run = {
   seconds: 0,
   /** The end of the track where everyone is going, or where they wait for the next run. */
   endX: 0,
-  /** How many perfect tiles there are more than usual. */
-  extraTiles: 0,
-  /** Perfect jumps in a row since the last change of that. */
-  perfectJumps: 0,
   /** The hurdle that the player stands in front of, if they were too late for it. */
   missedHurdle: null as number | null,
   /** Everyone who still has to finish, and everyone who did in the order of their places. */
@@ -157,22 +154,7 @@ function jump(runner: Character, hurdleX: number, timing: JumpTiming): void {
 }
 
 function getPerfectTiles(): number {
-  return PERFECT_TILES + run.extraTiles;
-}
-
-function makeEasier(): void {
-  run.extraTiles = Math.min(MAXIMUM_EXTRA_TILES, run.extraTiles + 1);
-  run.perfectJumps = 0;
-}
-
-/** Makes it harder again for a player who has recovered. */
-function countJump(timing: JumpTiming): void {
-  run.perfectJumps = timing === 'perfect' ? run.perfectJumps + 1 : 0;
-
-  if (run.perfectJumps >= JUMPS_TO_RECOVER) {
-    run.extraTiles = Math.max(0, run.extraTiles - 1);
-    run.perfectJumps = 0;
-  }
+  return PERFECT_TILES[play.level] + (play.hasHelp ? EXTRA_TILES_WITH_HELP : 0);
 }
 
 /** What a jump is like from a tile, counted from the hurdle. Null if it is too far away to jump at all. */
@@ -255,7 +237,7 @@ function go(track: Track): void {
   run.racers.forEach((racer) => {
     racer.runStepDuration = FIRST_STEP;
   });
-  listBots().forEach((bot) => botForms.set(bot, Math.random()));
+  listBots().forEach((bot) => botForms.set(bot, LOWEST_FORM[play.level] + Math.random() * FORM_DIFFERENCE));
   playBlip(GO_NOTE, 0.25);
 }
 
@@ -315,7 +297,7 @@ function forgetPlaces(): void {
   run.finishers = [];
 }
 
-/** Only a win is a finished task. A lost run makes the next one easier. */
+/** Only a win is a finished task. */
 function finish(): void {
   const hasWon = run.finishers[0] === player;
   run.phase = 'gathering';
@@ -325,7 +307,7 @@ function finish(): void {
   if (hasWon) {
     completeTask();
   } else {
-    makeEasier();
+    countMistake();
   }
 }
 
@@ -346,7 +328,7 @@ function updatePlayer(): void {
 
   if (run.missedHurdle !== hurdleX) {
     run.missedHurdle = hurdleX;
-    makeEasier();
+    countMistake();
     playErrorBlip();
   }
 }
@@ -412,7 +394,6 @@ function jumpWithPlayer(): void {
 
   if (hurdle && timing && !isLeaping(player)) {
     jump(player, hurdle.x, timing);
-    countJump(timing);
     playBlip(timing === 'perfect' ? 988 : 330, 0.1);
     run.missedHurdle = null;
   }
@@ -437,12 +418,7 @@ export const HURDLES: Activity = {
     }
 
     const isLeftNearest = player.x - track.left < track.right - player.x;
-    Object.assign(run, {
-      phase: 'gathering',
-      endX: isLeftNearest ? track.left : track.right,
-      extraTiles: 0,
-      perfectJumps: 0,
-    });
+    Object.assign(run, { phase: 'gathering', endX: isLeftNearest ? track.left : track.right });
     botPlans.clear();
 
     for (const bot of listBots()) {

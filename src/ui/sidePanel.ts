@@ -7,6 +7,7 @@ import { room } from '../world/state';
 import { deselect, updateBuildPanel } from './buildPanel';
 import { createIcon, getElement, setPressed } from './elements';
 import { showMap } from './mapPanel';
+import { showActivities } from './playPanel';
 import { type Mode, uiState } from './uiState';
 import { drawLookPreview } from './youPanel';
 
@@ -52,6 +53,8 @@ export function setMode(mode: Mode): void {
     drawLookPreview();
   } else if (mode === 'map') {
     showMap(() => setMode(null));
+  } else if (mode === 'play') {
+    showActivities();
   }
 }
 
@@ -71,7 +74,7 @@ export function setUpSidePanel(): void {
     button.onclick = () => toggleMode(mode);
   }
 
-  for (const closeButton of ['closeBuildButton', 'closeYouButton', 'closePlayButton', 'closeUnlockButton']) {
+  for (const closeButton of ['closeBuildButton', 'closeYouButton', 'closeUnlockButton']) {
     getElement(closeButton).onclick = () => setMode(null);
   }
 }

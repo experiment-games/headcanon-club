@@ -220,7 +220,7 @@ button {
   font: 400 var(--display-size) / 1 var(--display);
   box-shadow: inset 0 0 0 1px var(--line);
 }
-.button:hover:enabled {
+.button:hover:enabled:not([aria-pressed='true']) {
   background: #2e2958;
 }
 .button:disabled {
@@ -753,27 +753,36 @@ button {
 #stopPlayButton {
   flex: none;
 }
+#helpButton {
+  display: none;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+}
+#helpButton.offered {
+  display: flex;
+}
 #playHint {
   font-size: 13px;
 }
 #playHint:empty {
   display: none;
 }
-#playGroups {
+#playScreen {
   display: contents;
 }
-#playGroups .choice-grid {
+#playScreen .choice-grid {
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
 }
-#playGroups .choice-card {
+#playScreen .choice-card {
   justify-content: space-between;
   gap: 7px;
   padding: 11px 4px 9px;
   font-size: 14px;
   line-height: 1.15;
 }
-#playGroups .choice-card > .icon {
+#playScreen .choice-card > .icon {
   width: 36px;
   height: 36px;
 }

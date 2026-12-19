@@ -1,4 +1,6 @@
+import type { Activity } from '../play/activity';
 import { showEffect } from '../play/effects';
+import { isChallenge } from '../play/challenge';
 import { play } from '../play/playState';
 import { findActivityAt, stopActivity } from '../play/runActivity';
 import { showBotLine } from '../chat/bubbles';
@@ -15,10 +17,10 @@ import { findNearestBot, player, sitOn, togglePlayerDance, walkTo, wave } from '
 import { useFurniture } from '../world/furnitureActions';
 import { getFacing } from '../world/pathfinding';
 import { findOnWall, isInsideRoom } from '../world/room';
-import { tileMaps } from '../world/state';
+import { room, tileMaps } from '../world/state';
 import { cancelPlacement, deselect, placeAtMouse, rotate, selectAt, updateBuildPanel } from './buildPanel';
 import { createIcon, getElement } from './elements';
-import { goPlay } from './playPanel';
+import { goPlay, showLevels } from './playPanel';
 import { setMode, toggleMode } from './sidePanel';
 import { goThroughDoor, goThroughFurniture } from './goThrough';
 import { uiState } from './uiState';
@@ -79,6 +81,24 @@ function findFurnitureAt(
   return standing ?? (isInsideRoom(x, y) ? tileMaps.flat[y][x] : wallPoint && findOnWall(wallPoint));
 }
 
+/** Starts an activity at a piece, after the player has picked a level if it has those. */
+function playAt(furniture: Furniture, activity: Activity): void {
+  // There can be more of these pieces in the room, and the player can leave it before picking a level.
+  const goToPiece = () => {
+    if (room.furniture.includes(furniture)) {
+      activity.clickFurniture?.(furniture);
+    }
+  };
+
+  if (isChallenge(activity)) {
+    setMode('play');
+    showLevels(activity, goToPiece);
+  } else {
+    goPlay(activity);
+    goToPiece();
+  }
+}
+
 /** Plays with, uses, goes through or sits on a clicked piece. Returns false if it does nothing. */
 function clickFurniture(furniture: Furniture): boolean {
   if (play.activity?.clickFurniture?.(furniture)) {
@@ -88,10 +108,7 @@ function clickFurniture(furniture: Furniture): boolean {
   const activity = findActivityAt(furniture);
 
   if (activity) {
-    goPlay(activity);
-
-    // There can be more of them in the room.
-    activity.clickFurniture?.(furniture);
+    playAt(furniture, activity);
 
     return true;
   }

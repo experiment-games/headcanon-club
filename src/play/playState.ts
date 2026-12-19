@@ -1,8 +1,17 @@
 import type { Activity } from './activity';
+import type { Level } from './level';
+
+/** Finished tasks without a mistake in between. */
+export interface Row {
+  current: number;
+  best: number;
+}
 
 export interface PlaySave {
   /** How often each activity was completed, by id. */
   done: Record<string, number>;
+  /** The rows of every sport and game, by id and level. A row goes on after a break, so that stopping costs nothing. */
+  rows: Record<string, Row>;
 }
 
 export const play = {
@@ -12,6 +21,13 @@ export const play = {
   doneThisTime: 0,
   /** Tasks ever completed, per activity. */
   doneCounts: {} as Record<string, number>,
+  /** How hard it is. Only sport and games look at this. */
+  level: 'medium' as Level,
+  /** Mistakes since the last finished task. */
+  mistakeCount: 0,
+  isHelpOffered: false,
+  hasHelp: false,
+  rows: {} as Record<string, Row>,
 };
 
 /** It starts with one wish at a time, and gets busier as the player fulfils more of them. */
@@ -39,13 +55,19 @@ export function getWishLimit(): number {
 }
 
 export function createPlaySave(): PlaySave {
-  return { done: { ...play.doneCounts } };
+  return { done: { ...play.doneCounts }, rows: { ...play.rows } };
 }
 
-/** Restores the counts. Anything unusable counts as zero. */
+function isCount(count: unknown): boolean {
+  return Number.isSafeInteger(count) && Number(count) >= 0;
+}
+
+/** Restores the counts and rows. Anything unusable counts as zero. */
 export function restorePlay(saved: PlaySave | undefined): void {
-  const isCount = (count: unknown) => Number.isSafeInteger(count) && Number(count) > 0;
   play.activity = null;
   play.doneThisTime = 0;
   play.doneCounts = Object.fromEntries(Object.entries(saved?.done ?? {}).filter(([, count]) => isCount(count)));
+  play.rows = Object.fromEntries(
+    Object.entries(saved?.rows ?? {}).filter(([, row]) => isCount(row?.current) && isCount(row?.best)),
+  );
 }

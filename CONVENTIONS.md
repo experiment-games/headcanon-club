@@ -35,7 +35,7 @@ Phrases are in `src/chat/phrases.ts`. Ids are permanent, so don't rename or reus
 
 The game only has to cover its costs. It must never push players to spend money or to gain wealth.
 
-- No purchases, trading, gifts, loot boxes, rarity, limited offers, daily rewards, streaks or rankings.
+- No purchases, trading, gifts, loot boxes, rarity, limited offers or daily rewards, and nothing that is lost by staying away, such as a streak.
 - All clothing is free, and so is all furniture without an `unlockPrice`. Never put a price on something that was free, or on anything that others see on an avatar.
 
 ### Coins
@@ -53,15 +53,25 @@ Coins give players something to save up for. They must never become a way to pre
 
 The Play menu has everything that earns coins: work, sport, games and helping. Players try things out there, without anything to lose.
 
-- Nothing has a time limit. Customers, plants and animals wait as long as needed, and a player can stop at any time.
+- Work and helping never have a time limit. Customers, plants and animals wait as long as needed. Sport and games can be against the clock, because the player chooses those. A player can stop anything at any time.
 - No stock or other things to manage. It gets busier only because the player does more.
-- Sport and games can be a competition in which only the winner earns a coin. In a longer one, every goal is a task instead. Losing never takes anything away, the player can try again right away, and it gets easier after every miss or loss. That wears off once the player does well again, so that failing on purpose never pays off.
-- No records or rankings. Places are only shown until the next game. Only the number of times that the player has won is saved, for the player alone. Never comment on someone's body or fitness.
+- Never comment on someone's body or fitness.
 - Helping never makes anyone feel guilty. Nothing wilts, gets sad or suffers while the player is away. No real charities, and never ask for donations.
 - Add an activity to `src/play/activityList.ts`, and a job to `src/play/jobs/jobList.ts`. Other code has to work for every activity, so extend `Activity` when one needs something special.
 - What is too small to play in the room gets a close-up that covers it, with `getCloseUp`. It opens once the player is there, starts after their first click, and leaves the chat and the Stop button free.
-- Call `completeTask()` for every finished task, and nothing else that gives coins.
+- Call `completeTask()` for every finished task, and nothing else that gives coins. Sport and games also call `countMistake()` for everything that goes wrong.
 - The home of an activity needs all furniture for it, in `src/world/publicRooms.ts`. Jobs can also be done in a player's own room, where missing workstations are added. So can a game for one player, on a machine that is already there.
+
+### Sport and games
+
+Losing a game is a safe way to learn to deal with disappointment, and only a challenge that stays the same shows a player that they got better. So these can be hard, as long as that is the choice of the player and losing costs nothing.
+
+- The player picks a level before the start, from `src/play/level.ts`. It never gets easier or harder without them knowing, also not to be kind. Steps that always get harder in the same way, such as longer dances, are part of a level.
+- Every level can be won, and every level earns the same. Nobody should have to play at a level that they like less.
+- After a few mistakes in a row, the player is offered help. They can ignore it, and turn it off again. Show what it does where that is possible, such as with a larger target. Never call it easy, or say that someone needs it.
+- It can be a competition in which only the winner earns a coin. In a longer one, every goal is a task instead. Losing never takes away coins or anything else that the player has, and they can try again right away.
+- The personal best is the most tasks in a row without a mistake, at each level. Only the player sees it. It goes on after a break, so that nobody has to keep playing, and what happens with help doesn't count for it.
+- The places in a game can be shown to everyone who plays it, until the next one. No rankings that last longer or go beyond one game, because children compare themselves with others and those at the bottom lose heart. A goal that players reach together is fine, if it never shows who did how much.
 
 ## Furniture
 

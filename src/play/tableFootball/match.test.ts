@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRandom } from '../../random';
-import { MAXIMUM_EASE } from '../ease';
+import { getEase, LEVEL_NAMES } from '../level';
 import {
   aimAt,
   canReach,
@@ -211,10 +211,14 @@ describe('the opponent', () => {
     expect(opponentGoals).toBeGreaterThan(10);
   });
 
-  it('is easier to beat with more ease', () => {
+  it('is easier to beat at an easier level, and with help', () => {
     const getShare = ([playerGoals, opponentGoals]: [number, number]) => playerGoals / (playerGoals + opponentGoals);
+    const [easy, medium, hard] = LEVEL_NAMES.map((level) => getShare(play(getEase(level, false))));
+    const hardWithHelp = getShare(play(getEase('hard', true)));
 
-    expect(getShare(play(MAXIMUM_EASE))).toBeGreaterThan(getShare(play(0)) + 0.1);
+    expect(easy).toBeGreaterThan(medium);
+    expect(medium).toBeGreaterThan(hard);
+    expect(hardWithHelp).toBeGreaterThan(hard);
   });
 
   it('does not score against someone who is away while the ball is theirs', () => {

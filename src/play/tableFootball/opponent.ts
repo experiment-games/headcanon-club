@@ -1,4 +1,4 @@
-import { type EaseRange, pickByEase } from '../ease';
+import { type EaseRange, pickByEase } from '../level';
 import { aimAt, canReach, FIELD, kick, listFigures, type Match, OPPONENT } from './match';
 
 /** In pixels per second. */

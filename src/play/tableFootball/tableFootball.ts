@@ -7,8 +7,8 @@ import { getFacing } from '../../world/pathfinding';
 import { isInsideRoom } from '../../world/room';
 import { gym, room, tileMaps } from '../../world/state';
 import type { Activity, CloseUp } from '../activity';
+import { countMistake, getCurrentEase } from '../challenge';
 import { completeTask } from '../completeTask';
-import { makeEasier, makeHarder, START_EASE } from '../ease';
 import { play } from '../playState';
 import { drawTable, FIELD_TOP, PICTURE } from './drawTable';
 import { aimAt, createMatch, FIELD, GOALS_TO_WIN, type Match, OPPONENT, PLAYER, press, updateMatch } from './match';
@@ -39,7 +39,6 @@ interface Game {
   colours: [player: string, opponent: string];
   /** Null until both are at the table. */
   match: Match | null;
-  ease: number;
   /** The height on the field that the player points at. */
   pointedY: number;
 }
@@ -95,7 +94,6 @@ function createGame(): Game | null {
     places: isFirstNearest ? [firstPlace, secondPlace] : [secondPlace, firstPlace],
     colours: isFirstNearest ? [firstColour, secondColour] : [secondColour, firstColour],
     match: null,
-    ease: START_EASE,
     pointedY: FIELD.depth / 2,
   };
 }
@@ -121,14 +119,13 @@ function gather(currentGame: Game): void {
   }
 }
 
-/** A goal against the player makes the opponent easier, until the player scores again. */
 function countGoal(currentGame: Game, match: Match, scorer: typeof PLAYER | typeof OPPONENT): void {
   const isPlayerGoal = scorer === PLAYER;
-  currentGame.ease = isPlayerGoal ? makeHarder(currentGame.ease) : makeEasier(currentGame.ease);
 
   if (isPlayerGoal) {
     completeTask();
   } else {
+    countMistake();
     playBlip(262, 0.15);
   }
 
@@ -193,7 +190,7 @@ export const TABLE_FOOTBALL: Activity = {
       return;
     }
 
-    const { match, ease } = game;
+    const { match } = game;
 
     if (!match) {
       gather(game);
@@ -201,7 +198,7 @@ export const TABLE_FOOTBALL: Activity = {
       return;
     }
 
-    updateOpponent(match, ease, seconds);
+    updateOpponent(match, getCurrentEase(), seconds);
     const scorer = updateMatch(match, seconds);
 
     if (scorer !== null) {

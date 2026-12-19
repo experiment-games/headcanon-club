@@ -4,6 +4,7 @@ import type { Activity } from './activity';
 import { ACTIVITIES } from './activityList';
 import { putEverythingDown, updateCarrying } from './carrying';
 import { removeAllEffects, removeOldEffects } from './effects';
+import type { Level } from './level';
 import { play } from './playState';
 
 export function stopActivity(): void {
@@ -20,15 +21,14 @@ export function leaveActivity(): void {
   removeAllEffects();
 }
 
-/** Starts an activity in the current room. */
-export function startActivity(activity: Activity): void {
-  if (play.activity === activity) {
+/** Starts an activity in the current room, or starts it again at another level. */
+export function startActivity(activity: Activity, level: Level = 'medium'): void {
+  if (play.activity === activity && play.level === level) {
     return;
   }
 
   stopActivity();
-  play.activity = activity;
-  play.doneThisTime = 0;
+  Object.assign(play, { activity, level, doneThisTime: 0, mistakeCount: 0, isHelpOffered: false, hasHelp: false });
   activity.prepareRoom?.();
   activity.start();
 }

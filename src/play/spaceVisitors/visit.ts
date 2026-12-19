@@ -1,7 +1,7 @@
 import { pickRandom } from '../../random';
 import { playBlip } from '../../sound';
 import type { Point } from '../../types';
-import { type EaseRange, pickByEase } from '../ease';
+import { type EaseRange, pickByEase } from '../level';
 
 // The rules of the arcade game: visitors from space march down, and a rocket shoots stars at them. Everything is in
 // pixels of the screen, and positions are the middle of something. Nothing can be lost: visitors who get all the way
