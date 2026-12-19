@@ -2,10 +2,10 @@ import { TILE_HALF_HEIGHT, TILE_HALF_WIDTH } from '../config';
 import { createModelSprites } from '../drawing/modelSprites';
 import { createSculptor, type Model } from '../drawing/solids';
 import type { Sprite, Vector } from '../types';
-import type { SeatPart, SolidDefinition } from './definition';
+import type { SolidDefinition, SurroundingPart } from './definition';
 import { getFootprint, rotatePoint } from './geometry';
 
-/** Seats have a second layer that is drawn in front of whoever is sitting. */
+/** What people can be in has a second layer that is drawn in front of them. */
 type Layer = 0 | 1;
 
 /** The part of an item that is equally far from the camera, in one layer. */
@@ -25,18 +25,22 @@ const DEFAULT_HEIGHT = 62;
 const TILE_MARGIN = 1e-3;
 
 /** The layers of the model are indexes in this list. */
-const SEAT_PARTS: (SeatPart | undefined)[] = [undefined, 'back', 'leftArm', 'rightArm'];
+const PARTS: (SurroundingPart | undefined)[] = [undefined, 'back', 'left', 'right', 'front', 'top'];
 
 const spriteCache = new Map<string, FurnitureSprite[]>();
 
-function getLayer(seatPart: SeatPart | undefined, rotation: number): Layer {
-  switch (seatPart) {
+function getLayer(part: SurroundingPart | undefined, rotation: number): Layer {
+  switch (part) {
     case 'back':
       return rotation >= 2 ? 1 : 0;
-    case 'leftArm':
+    case 'left':
       return rotation === 1 || rotation === 2 ? 1 : 0;
-    case 'rightArm':
+    case 'right':
       return rotation === 0 || rotation === 3 ? 1 : 0;
+    case 'front':
+      return rotation <= 1 ? 1 : 0;
+    case 'top':
+      return 1;
     default:
       return 0;
   }
@@ -47,7 +51,7 @@ function buildModel(definition: SolidDefinition, variant: number, frame: number)
 
   const shapes = {
     ...sculptor,
-    startShape: (seatPart?: SeatPart) => sculptor.startShape(SEAT_PARTS.indexOf(seatPart)),
+    startShape: (part?: SurroundingPart) => sculptor.startShape(PARTS.indexOf(part)),
   };
   definition.build(shapes, variant, frame);
 
@@ -83,7 +87,7 @@ function createSprites(
     getSpriteIndex(modelLayer, x, y) {
       const tileDepth = limitToTiles(x, width) + limitToTiles(y, depth);
 
-      return tileDepth * 2 + getLayer(SEAT_PARTS[modelLayer], rotation);
+      return tileDepth * 2 + getLayer(PARTS[modelLayer], rotation);
     },
     hasSnow,
   });

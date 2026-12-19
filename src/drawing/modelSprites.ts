@@ -10,6 +10,14 @@ import type { Glass, Hull, Mark, Model, Part, Solid } from './solids';
 
 type Colour = [red: number, green: number, blue: number];
 
+/** A pixel of glass on another sprite than what is behind it, so that someone in between is behind the glass too. */
+interface GlassPixel {
+  index: number;
+  spriteIndex: number;
+  colour: Colour;
+  opacity: number;
+}
+
 /** The pixels of a model while it is drawn. */
 interface Picture {
   raster: Raster<Surface>;
@@ -18,6 +26,7 @@ interface Picture {
   colours: Float32Array;
   /** From 0 to 1. Only between those where there is nothing behind glass. */
   opacities: Float32Array;
+  separateGlass: GlassPixel[];
   /** 1 for every pixel with snow on it. Null without any snow. */
   snow: Uint8Array | null;
 }
@@ -241,8 +250,18 @@ function inkPixels({ raster, colours }: Picture): void {
   });
 }
 
+function findSpriteIndex(frame: Frame, { part }: Surface, pixelX: number, pixelY: number, depth: number): number {
+  const { x, y } = getScenePoint(frame, pixelX, pixelY, depth);
+
+  return frame.getSpriteIndex(part.layer, x, y);
+}
+
 /** Tints everything behind glass. Of glass behind other glass, only the one in front is visible. */
-function drawGlasses({ raster, glassRaster, colours, opacities }: Picture, glasses: Glass[], frame: Frame): void {
+function drawGlasses(
+  { raster, glassRaster, colours, opacities, separateGlass }: Picture,
+  glasses: Glass[],
+  frame: Frame,
+): void {
   for (const glass of glasses) {
     drawSolid(glassRaster, glass, frame);
   }
@@ -258,11 +277,17 @@ function drawGlasses({ raster, glassRaster, colours, opacities }: Picture, glass
     }
 
     const below = glassRaster.surfaces[glassRaster.getIndex(x, y + 1)];
-    const edgeLight = surface.isTop && below && !below.isTop ? GLASS_EDGE_LIGHT : 0;
+    const isEdge = surface.isTop && below && !below.isTop && !surface.part.isGlowing;
+    const edgeLight = isEdge ? GLASS_EDGE_LIGHT : 0;
     const colour = mix(getSurfaceColour(surface, frame, x, y, depth), WHITE, edgeLight);
     const opacity = Math.min(1, (opacityOfPart.get(surface.part) ?? 0) + edgeLight);
 
-    if (opacities[i]) {
+    const behind = raster.surfaces[i];
+    const spriteIndex = findSpriteIndex(frame, surface, x, y, depth);
+
+    if (behind && spriteIndex > findSpriteIndex(frame, behind, x, y, raster.depths[i])) {
+      separateGlass.push({ index: i, spriteIndex, colour, opacity });
+    } else if (behind) {
       colours.set(mix(getColour(colours, i), colour, opacity), i * 3);
     } else {
       colours.set(colour, i * 3);
@@ -272,7 +297,7 @@ function drawGlasses({ raster, glassRaster, colours, opacities }: Picture, glass
 }
 
 /** Divides the pixels over the sprites, and draws a single outline around all of them. */
-function splitIntoSprites({ raster, glassRaster, colours, opacities }: Picture, frame: Frame): Sprite[] {
+function splitIntoSprites({ raster, glassRaster, colours, opacities, separateGlass }: Picture, frame: Frame): Sprite[] {
   const { width, height } = frame;
   const spriteIndexes = new Int16Array(width * height).fill(-1);
 
@@ -282,14 +307,15 @@ function splitIntoSprites({ raster, glassRaster, colours, opacities }: Picture, 
     return { canvas, context, image: context.createImageData(width, height), mask: new Uint8Array(width * height) };
   });
 
+  /** Whether there is only light in a pixel. Light has no outline. */
+  const isLight = (i: number) => !raster.surfaces[i] && glassRaster.surfaces[i]?.part.isGlowing;
   const getPixelDepth = (i: number) => (raster.surfaces[i] ? raster.depths[i] : glassRaster.depths[i]);
 
   raster.forEachPixel((i, x, y) => {
     const surface = raster.surfaces[i] ?? glassRaster.surfaces[i];
 
     if (surface) {
-      const point = getScenePoint(frame, x, y, getPixelDepth(i));
-      spriteIndexes[i] = frame.getSpriteIndex(surface.part.layer, point.x, point.y);
+      spriteIndexes[i] = findSpriteIndex(frame, surface, x, y, getPixelDepth(i));
       const { image, mask } = sprites[spriteIndexes[i]];
       image.data.set([...getColour(colours, i), opacities[i] * 255], i * 4);
       mask[i] = 1;
@@ -308,7 +334,7 @@ function splitIntoSprites({ raster, glassRaster, colours, opacities }: Picture, 
     for (const [stepX, stepY] of NEIGHBOURS) {
       const j = raster.getIndex(x + stepX, y + stepY);
 
-      if (j >= 0 && spriteIndexes[j] >= 0) {
+      if (j >= 0 && spriteIndexes[j] >= 0 && !isLight(j)) {
         spriteIndex = Math.max(spriteIndex, spriteIndexes[j]);
         closest = closest < 0 || getPixelDepth(j) > getPixelDepth(closest) ? j : closest;
       }
@@ -320,6 +346,12 @@ function splitIntoSprites({ raster, glassRaster, colours, opacities }: Picture, 
       mask[i] = 2;
     }
   });
+
+  for (const { index, spriteIndex, colour, opacity } of separateGlass) {
+    const { image, mask } = sprites[spriteIndex];
+    image.data.set([...colour, opacity * 255], index * 4);
+    mask[index] = 1;
+  }
 
   return sprites.map(({ canvas, context, image, mask }) => {
     context.putImageData(image, 0, 0);
@@ -337,6 +369,7 @@ export function createModelSprites(model: Model, frame: Frame): Sprite[] {
     glassRaster: new Raster(width, height),
     colours: new Float32Array(width * height * 3),
     opacities: new Float32Array(width * height),
+    separateGlass: [],
     snow: null,
   };
 

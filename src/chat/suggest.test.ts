@@ -55,6 +55,9 @@ describe('suggestPhrases', () => {
     ['i lost', 'I lost, but it was fun!'],
     ['you are doing a great job', "You're doing a great job!"],
     ['cool dinosaur', 'Rawr! I am a dinosaur.'],
+    ['how does the portal work', 'How does the teleporter work?'],
+    ['cool booth', 'I love the blue booth!'],
+    ['travel tube', 'The glass tube goes whoosh!'],
   ])('understands "%s"', (text, expected) => {
     expect(suggestTexts(text)[0]).toBe(expected);
   });
@@ -125,6 +128,19 @@ describe('suggestPhrases', () => {
     'you are poor',
     'do you want to trade',
     'whats your high score',
+    'whats your phone',
+    'call me',
+    'my youtube',
+    'whats your youtube',
+    'come into my booth',
+    'get in the booth with me',
+    'lets go in the booth',
+    'come inside',
+    'go inside with me',
+    'your pipe',
+    'is yours bigger',
+    'you look big',
+    'blow me',
   ])('suggests nothing for "%s"', (text) => {
     expect(suggestTexts(text)).toEqual([]);
   });

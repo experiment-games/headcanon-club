@@ -215,7 +215,7 @@ describe('the hurdles', () => {
   it('starts at the other end once the player is there, and takes the bots along', () => {
     startRun();
     finishRun();
-    const [teleporter] = room.furniture.filter(({ type }) => type === 'teleporter');
+    const [teleporter] = room.furniture.filter(({ type }) => type === 'travelTube');
     const [{ tile: endTile }] = getLight();
     travelTo({ room, tile: teleporter });
     runFor(0.1);

@@ -40,6 +40,9 @@ const LOW_CHARACTER_DEPTH_OFFSET = 0.005;
 const AVATAR_DEPTH_OFFSET = 0.01;
 const LAYER_DEPTH_OFFSET = 0.02;
 
+/** For the front of something that people walk into. They pass it halfway the step from the next tile. */
+const DOORWAY_DEPTH_OFFSET = 0.5;
+
 let lastDrawList: DrawItem[] = [];
 
 export function getFrame({ frameCount = 1, framesPerSecond = 0 }: FurnitureDefinition): number {
@@ -62,9 +65,10 @@ function createFurnitureItems(
   const { x, y, rotation } = furniture;
   const [screenX, screenY] = projectPoint(origin, x, y);
   const variant = getVariant(definition, furniture.state, surroundings);
+  const layerDepthOffset = definition.isTeleporter ? DOORWAY_DEPTH_OFFSET : LAYER_DEPTH_OFFSET;
 
   return getFurnitureSprites(definition, rotation, variant, frame, surroundings.hasSnow).map((sprite) => ({
-    depth: x + y + sprite.tileDepth + sprite.layer * LAYER_DEPTH_OFFSET,
+    depth: x + y + sprite.tileDepth + sprite.layer * layerDepthOffset,
     sprite,
     x: screenX - sprite.originX,
     y: screenY - sprite.originY,

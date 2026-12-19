@@ -36,6 +36,11 @@ export function listTiles({ width, depth }: Size): Vector[] {
   return tiles;
 }
 
+/** The room tile in front of the middle of an item. */
+export function getFrontTile(size: Size, x: number, y: number, rotation: number): Point {
+  return getCoveredTiles(size, x, y, rotation, [[size.width, Math.floor(size.depth / 2)]])[0];
+}
+
 /** The room tiles that an item covers. Pass some of the item's own tiles, such as its seats, to only get those. */
 export function getCoveredTiles(
   size: Size,

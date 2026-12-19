@@ -1,9 +1,10 @@
 import { CATALOGUE } from '../furniture/catalogue';
 import type { FurnitureDefinition } from '../furniture/definition';
-import { getCoveredTiles } from '../furniture/geometry';
+import { getCoveredTiles, getFrontTile } from '../furniture/geometry';
 import { getInitialState } from '../furniture/states';
-import type { Destination, Furniture, Point, Room } from '../types';
+import type { Furniture, Point, Room } from '../types';
 import { isOwnRoom } from './rooms';
+import { isInsideShape } from './roomShapes';
 import { ownRooms, room } from './state';
 
 interface PlacedTeleporter {
@@ -22,27 +23,36 @@ function listTeleporters(): PlacedTeleporter[] {
   );
 }
 
-/** Whether something stands on a tile, such as a chair on top of a teleporter. */
-function isBlocked({ furniture }: Room, { x, y }: Point): boolean {
-  return furniture.some((piece) => {
-    const definition = CATALOGUE[piece.type];
-    const isSolid = !definition.isFlat && !definition.isOnWall;
-
-    return (
-      isSolid &&
-      getCoveredTiles(definition, piece.x, piece.y, piece.rotation).some((tile) => tile.x === x && tile.y === y)
-    );
-  });
+/** Where people stand before they step into a teleporter, and after they step out. */
+export function getTeleporterFront({ type, x, y, rotation }: Furniture): Point {
+  return getFrontTile(CATALOGUE[type], x, y, rotation);
 }
 
-/** Where a teleporter in the current room leads: to the next one in the same state. Null if there is no other one. */
-export function findTeleporterExit(teleporter: Furniture): Destination | null {
+/** Whether someone can't step out of a teleporter, because of a wall or a chair in front of it. */
+function isBlocked({ room: { shape, furniture: pieces }, furniture: teleporter }: PlacedTeleporter): boolean {
+  const { x, y } = getTeleporterFront(teleporter);
+
+  return (
+    !isInsideShape(shape, x, y) ||
+    pieces.some((piece) => {
+      const definition = CATALOGUE[piece.type];
+      const isSolid = !definition.isFlat && !definition.isOnWall;
+
+      return (
+        isSolid &&
+        getCoveredTiles(definition, piece.x, piece.y, piece.rotation).some((tile) => tile.x === x && tile.y === y)
+      );
+    })
+  );
+}
+
+/** The teleporter that one in the current room leads to: the next one in the same state. Null if there is no other one. */
+export function findTeleporterExit(teleporter: Furniture): PlacedTeleporter | null {
   const connected = listTeleporters().filter(({ furniture }) => furniture.state === teleporter.state);
   const index = connected.findIndex(({ furniture }) => furniture === teleporter);
   const others = [...connected.slice(index + 1), ...connected.slice(0, index)];
-  const exit = others.find((other) => !isBlocked(other.room, other.furniture));
 
-  return exit ? { room: exit.room, tile: { x: exit.furniture.x, y: exit.furniture.y } } : null;
+  return others.find((other) => !isBlocked(other)) ?? null;
 }
 
 /**
