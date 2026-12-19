@@ -5,7 +5,7 @@ import type { Furniture, Point, WallPoint } from '../types';
 import { room, tileMaps } from '../world/state';
 import { updateSeatedCharacters, vacateFurniture } from '../world/characters';
 import { discardFurniture } from '../world/furnitureActions';
-import { addFurniture, canPlace, findOnWall, isInsideRoom, rebuildTileMaps, removeFurniture } from '../world/room';
+import { addFurniture, canPlace, findOnWall, rebuildTileMaps, removeFurniture } from '../world/room';
 import { getNewState } from '../world/teleporters';
 import { setPressedItem, setUpCataloguePicker } from './cataloguePicker';
 import { getPlacementSpot } from './placementSpot';
@@ -68,7 +68,7 @@ export function putDown(): void {
 
 /** Selects the clicked piece, or else whatever is on the clicked tile or part of the wall. */
 export function selectAt(furniture: Furniture | undefined, { x, y }: Point, wallPoint: WallPoint | null): void {
-  const furnitureOnTile = isInsideRoom(x, y) ? (tileMaps.solid[y][x] ?? tileMaps.flat[y][x]) : null;
+  const furnitureOnTile = tileMaps.solid[y]?.[x] ?? tileMaps.flat[y]?.[x];
   uiState.selectedFurniture = furniture ?? furnitureOnTile ?? (wallPoint && findOnWall(wallPoint));
   updateBuildPanel();
 }
@@ -131,7 +131,7 @@ export function removeSelected(): void {
   updateBuildPanel();
 }
 
-function startPlacing(type: string): void {
+export function startPlacing(type: string): void {
   cancelPlacement();
   uiState.placement = { type, rotation: 0, position: null };
   uiState.selectedFurniture = null;

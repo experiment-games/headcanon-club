@@ -4,6 +4,7 @@ import type { Character, Furniture } from '../types';
 import { getCoins, restoreWallet } from '../unlocks';
 import { player, walkTo } from '../world/characters';
 import { furnishPublicRooms } from '../world/publicRooms';
+import { findPlace, isReachable } from '../world/findPlace';
 import { goToRoom } from '../world/rooms';
 import { getGround, isInsideShape, isWater } from '../world/roomShapes';
 import { grounds, pirateCove, room } from '../world/state';
@@ -63,10 +64,13 @@ describe('the turtle beach', () => {
     runFor(20);
     expect(Math.hypot(turtle.x - player.x, turtle.y - player.y)).toBeLessThan(3);
 
-    for (const [x, y] of [
-      [24, 9],
-      [12, 14],
-    ]) {
+    const places = ['treasureChest', 'campfire'].map((type) => {
+      const piece = room.furniture.find((furniture) => furniture.type === type)!;
+
+      return findPlace((tile) => Math.hypot(tile.x - piece.x, tile.y - piece.y) < 4 && isReachable(tile));
+    });
+
+    for (const { x, y } of places) {
       walkTo(player, x, y);
       runFor(15);
       expect(Math.hypot(turtle.x - x, turtle.y - y)).toBeLessThan(3);

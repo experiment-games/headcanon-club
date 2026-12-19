@@ -2,6 +2,7 @@ import type { AnimalLook, Character, Furniture, Goal, Look, Point, Room, Seat, V
 import { wear } from '../clothing/wardrobe';
 import { createAnimation, updateAnimation } from './animation';
 import { findPath, getFacing, isBelowBroom } from './pathfinding';
+import { getPlaceData, type PlaceId } from './places';
 import { getSeatTiles, switchRoom } from './room';
 import { getFloorHeight } from './roomShapes';
 import {
@@ -65,7 +66,20 @@ export function removeCharacter(character: Character): void {
   room.characters = room.characters.filter((other) => other !== character);
 }
 
-// The player starts on the grounds. Bots always stay in their own public room.
+/** Adds someone who always stays in a public room. The file of that room has the place where they start. */
+function addGuest(properties: Partial<Character> & { name: string }, home: Room): Character {
+  const start = getPlaceData(home.shape.id as PlaceId).guests.find(([name]) => name === properties.name);
+
+  if (!start) {
+    throw new Error(`${properties.name} has no place in ${home.shape.name}`);
+  }
+
+  const [, x, y, facing] = start;
+
+  return addCharacter({ ...properties, x, y, facing }, home);
+}
+
+// The player starts on the grounds.
 export const player = addCharacter({
   name: 'Guest',
   ...grounds.shape.door,
@@ -80,12 +94,9 @@ export const player = addCharacter({
 }) as Character & { look: Look };
 
 /** Welcomes new players at the gate. */
-export const poppy = addCharacter(
+export const poppy = addGuest(
   {
     name: 'Poppy',
-    x: 10,
-    y: 34,
-    facing: 3,
     look: {
       body: 3,
       skin: '#c98d63',
@@ -97,12 +108,9 @@ export const poppy = addCharacter(
   grounds,
 );
 
-addCharacter(
+addGuest(
   {
     name: 'Otis',
-    x: 12,
-    y: 16,
-    facing: 1,
     look: {
       body: 1,
       skin: '#6b4430',
@@ -114,12 +122,9 @@ addCharacter(
   grounds,
 );
 
-addCharacter(
+addGuest(
   {
     name: 'Marlow',
-    x: 24,
-    y: 26,
-    facing: 0,
     look: {
       body: 0,
       skin: '#f6d7c0',
@@ -131,12 +136,9 @@ addCharacter(
   grounds,
 );
 
-addCharacter(
+addGuest(
   {
     name: 'Suki',
-    x: 10,
-    y: 7,
-    facing: 0,
     look: {
       body: 2,
       skin: '#e8b48c',
@@ -148,12 +150,9 @@ addCharacter(
   grounds,
 );
 
-addCharacter(
+addGuest(
   {
     name: 'Theo',
-    x: 27,
-    y: 7,
-    facing: 4,
     look: {
       body: 1,
       skin: '#8a5a3c',
@@ -165,12 +164,9 @@ addCharacter(
   grounds,
 );
 
-export const mika = addCharacter(
+export const mika = addGuest(
   {
     name: 'Mika',
-    x: 5,
-    y: 5,
-    facing: 2,
     look: {
       body: 2,
       skin: '#f6d7c0',
@@ -182,12 +178,9 @@ export const mika = addCharacter(
   clubhouse,
 );
 
-addCharacter(
+addGuest(
   {
     name: 'Juno',
-    x: 7,
-    y: 8,
-    facing: 4,
     look: {
       body: 3,
       skin: '#8a5a3c',
@@ -199,12 +192,9 @@ addCharacter(
   clubhouse,
 );
 
-export const bram = addCharacter(
+export const bram = addGuest(
   {
     name: 'Bram',
-    x: 9,
-    y: 0,
-    facing: 2,
     role: 'bartender',
     look: {
       body: 0,
@@ -217,12 +207,9 @@ export const bram = addCharacter(
   clubhouse,
 );
 
-addCharacter(
+addGuest(
   {
     name: 'Sol',
-    x: 3,
-    y: 9,
-    facing: 6,
     look: {
       body: 0,
       skin: '#c98d63',
@@ -234,12 +221,9 @@ addCharacter(
   clubhouse,
 );
 
-addCharacter(
+addGuest(
   {
     name: 'Odile',
-    x: 8,
-    y: 4,
-    facing: 2,
     look: {
       body: 2,
       skin: '#f6d7c0',
@@ -251,14 +235,11 @@ addCharacter(
   clubhouse,
 );
 
-addCharacter({ kind: 'vacuum', name: 'Dusty', x: 5, y: 8, baseStepDuration: 0.7, thinkDelay: 1 }, clubhouse);
+addGuest({ kind: 'vacuum', name: 'Dusty', baseStepDuration: 0.7, thinkDelay: 1 }, clubhouse);
 
-addCharacter(
+addGuest(
   {
     name: 'Fern',
-    x: 4,
-    y: 3,
-    facing: 2,
     look: {
       body: 3,
       skin: '#8a5a3c',
@@ -270,12 +251,9 @@ addCharacter(
   greenhouse,
 );
 
-addCharacter(
+addGuest(
   {
     name: 'Basil',
-    x: 1,
-    y: 9,
-    facing: 6,
     look: {
       body: 1,
       skin: '#e8b48c',
@@ -287,12 +265,9 @@ addCharacter(
   greenhouse,
 );
 
-addCharacter(
+addGuest(
   {
     name: 'Ace',
-    x: 8,
-    y: 3,
-    facing: 4,
     look: {
       body: 0,
       skin: '#c98d63',
@@ -304,12 +279,9 @@ addCharacter(
   gym,
 );
 
-addCharacter(
+addGuest(
   {
     name: 'Pippa',
-    x: 5,
-    y: 8,
-    facing: 1,
     look: {
       body: 2,
       skin: '#f6d7c0',
@@ -321,12 +293,9 @@ addCharacter(
   gym,
 );
 
-addCharacter(
+addGuest(
   {
     name: 'Robin',
-    x: 5,
-    y: 2,
-    facing: 2,
     look: {
       body: 1,
       skin: '#f6d7c0',
@@ -338,12 +307,9 @@ addCharacter(
   shelter,
 );
 
-addCharacter(
+addGuest(
   {
     name: 'Wren',
-    x: 2,
-    y: 9,
-    facing: 0,
     look: {
       body: 3,
       skin: '#6b4430',
@@ -355,11 +321,9 @@ addCharacter(
   shelter,
 );
 
-addCharacter(
+addGuest(
   {
     name: 'Dash',
-    x: 4,
-    y: 3,
     role: 'runner',
     look: {
       body: 2,
@@ -372,11 +336,9 @@ addCharacter(
   sportsGrounds,
 );
 
-addCharacter(
+addGuest(
   {
     name: 'Nova',
-    x: 4,
-    y: 5,
     role: 'runner',
     look: {
       body: 3,
@@ -389,11 +351,9 @@ addCharacter(
   sportsGrounds,
 );
 
-addCharacter(
+addGuest(
   {
     name: 'Kit',
-    x: 12,
-    y: 7,
     look: {
       body: 0,
       skin: '#c98d63',
@@ -405,11 +365,9 @@ addCharacter(
   sportsGrounds,
 );
 
-addCharacter(
+addGuest(
   {
     name: 'Lumi',
-    x: 8,
-    y: 2,
     look: {
       body: 1,
       skin: '#6b4430',
@@ -421,12 +379,9 @@ addCharacter(
   sportsGrounds,
 );
 
-addCharacter(
+addGuest(
   {
     name: 'Quill',
-    x: 11,
-    y: 3,
-    facing: 2,
     look: {
       body: 0,
       skin: '#8a5a3c',
@@ -438,12 +393,9 @@ addCharacter(
   castleHall,
 );
 
-addCharacter(
+addGuest(
   {
     name: 'Hazel',
-    x: 15,
-    y: 8,
-    facing: 4,
     look: {
       body: 3,
       skin: '#f6d7c0',
@@ -455,12 +407,9 @@ addCharacter(
   castleHall,
 );
 
-addCharacter(
+addGuest(
   {
     name: 'Tuck',
-    x: 5,
-    y: 9,
-    facing: 0,
     look: {
       body: 1,
       skin: '#c98d63',
@@ -473,11 +422,9 @@ addCharacter(
 );
 
 /** Who is at the castle, besides the guests in its hall. */
-const CASTLE_GUESTS: { name: string; x: number; y: number; home: Room; look: Look; isFlying?: true }[] = [
+const CASTLE_GUESTS: { name: string; home: Room; look: Look; isFlying?: true }[] = [
   {
     name: 'Bramble',
-    x: 13,
-    y: 22,
     home: castle,
     look: {
       body: 1,
@@ -489,8 +436,6 @@ const CASTLE_GUESTS: { name: string; x: number; y: number; home: Room; look: Loo
   },
   {
     name: 'Piper',
-    x: 27,
-    y: 14,
     home: castle,
     isFlying: true,
     look: {
@@ -503,8 +448,6 @@ const CASTLE_GUESTS: { name: string; x: number; y: number; home: Room; look: Loo
   },
   {
     name: 'Flint',
-    x: 17,
-    y: 10,
     home: castle,
     look: {
       body: 0,
@@ -516,8 +459,6 @@ const CASTLE_GUESTS: { name: string; x: number; y: number; home: Room; look: Loo
   },
   {
     name: 'Velvet',
-    x: 3,
-    y: 3,
     home: robeTower,
     look: {
       body: 3,
@@ -529,8 +470,6 @@ const CASTLE_GUESTS: { name: string; x: number; y: number; home: Room; look: Loo
   },
   {
     name: 'Thimble',
-    x: 5,
-    y: 5,
     home: robeTower,
     look: {
       body: 1,
@@ -542,8 +481,6 @@ const CASTLE_GUESTS: { name: string; x: number; y: number; home: Room; look: Loo
   },
   {
     name: 'Maple',
-    x: 2,
-    y: 7,
     home: dragonNursery,
     look: {
       body: 2,
@@ -555,8 +492,6 @@ const CASTLE_GUESTS: { name: string; x: number; y: number; home: Room; look: Loo
   },
   {
     name: 'Sage',
-    x: 8,
-    y: 9,
     home: dragonNursery,
     look: {
       body: 0,
@@ -568,8 +503,6 @@ const CASTLE_GUESTS: { name: string; x: number; y: number; home: Room; look: Loo
   },
   {
     name: 'Juniper',
-    x: 4,
-    y: 5,
     home: wandShop,
     look: {
       body: 1,
@@ -581,8 +514,6 @@ const CASTLE_GUESTS: { name: string; x: number; y: number; home: Room; look: Loo
   },
   {
     name: 'Wick',
-    x: 7,
-    y: 4,
     home: wandShop,
     look: {
       body: 3,
@@ -595,14 +526,12 @@ const CASTLE_GUESTS: { name: string; x: number; y: number; home: Room; look: Loo
 ];
 
 for (const { home, ...guest } of CASTLE_GUESTS) {
-  addCharacter({ ...guest, facing: 2 }, home);
+  addGuest(guest, home);
 }
 
-const COVE_GUESTS: { name: string; x: number; y: number; look: Look }[] = [
+const COVE_GUESTS: { name: string; look: Look }[] = [
   {
     name: 'Barnacle',
-    x: 16,
-    y: 9,
     look: {
       body: 1,
       skin: '#8a5a3c',
@@ -619,8 +548,6 @@ const COVE_GUESTS: { name: string; x: number; y: number; look: Look }[] = [
   },
   {
     name: 'Coral',
-    x: 10,
-    y: 16,
     look: {
       body: 2,
       skin: '#f6d7c0',
@@ -637,8 +564,6 @@ const COVE_GUESTS: { name: string; x: number; y: number; look: Look }[] = [
   },
   {
     name: 'Squid',
-    x: 24,
-    y: 10,
     look: {
       body: 0,
       skin: '#c98d63',
@@ -650,42 +575,32 @@ const COVE_GUESTS: { name: string; x: number; y: number; look: Look }[] = [
 ];
 
 /** The pirates of the cove, also while they are out with the boat. The last two race on the rafts. */
-export const coveGuests = COVE_GUESTS.map((guest) => addCharacter({ ...guest, facing: 2 }, pirateCove));
+export const coveGuests = COVE_GUESTS.map((guest) => addGuest(guest, pirateCove));
 
 /** All dragons have light horns and dark eyes. */
 function dragon(scales: string, belly: string, wings: string): AnimalLook {
   return { species: 'dragon', fur: scales, light: belly, ears: '#fff3d9', eyes: '#2a2740', collar: wings };
 }
 
-const ANIMALS: { name: string; x: number; y: number; animal: AnimalLook }[] = [
+const ANIMALS: { name: string; animal: AnimalLook }[] = [
   {
     name: 'Mochi',
-    x: 6,
-    y: 4,
     animal: { species: 'cat', fur: '#ee9a4a', light: '#fff3e0', ears: '#d97f33', eyes: '#2a2740', collar: '#4fa59b' },
   },
   {
     name: 'Pixel',
-    x: 9,
-    y: 5,
     animal: { species: 'cat', fur: '#4a4662', light: '#f1ecf7', ears: '#37334c', eyes: '#ffe06b', collar: '#f2637e' },
   },
   {
     name: 'Biscuit',
-    x: 8,
-    y: 8,
     animal: { species: 'dog', fur: '#dba869', light: '#fff3e0', ears: '#b07a42', eyes: '#2a2740', collar: '#e4503f' },
   },
   {
     name: 'Waffles',
-    x: 4,
-    y: 6,
     animal: { species: 'dog', fur: '#fbf3e6', light: '#ffffff', ears: '#7a4a30', eyes: '#2a2740', collar: '#4a86d8' },
   },
   {
     name: 'Clover',
-    x: 6,
-    y: 10,
     animal: {
       species: 'rabbit',
       fur: '#f4f0f7',
@@ -697,8 +612,6 @@ const ANIMALS: { name: string; x: number; y: number; animal: AnimalLook }[] = [
   },
   {
     name: 'Pebble',
-    x: 3,
-    y: 10,
     animal: {
       species: 'rabbit',
       fur: '#9c95a8',
@@ -713,32 +626,22 @@ const ANIMALS: { name: string; x: number; y: number; animal: AnimalLook }[] = [
 const DRAGONS: typeof ANIMALS = [
   {
     name: 'Ember',
-    x: 5,
-    y: 6,
     animal: dragon('#e4604f', '#ffd9a8', '#ffc94d'),
   },
   {
     name: 'Pickle',
-    x: 8,
-    y: 5,
     animal: dragon('#6dbb5a', '#f4efb8', '#e08a3c'),
   },
   {
     name: 'Fizz',
-    x: 7,
-    y: 7,
     animal: dragon('#5b9fe0', '#d9f1ff', '#b58ad0'),
   },
   {
     name: 'Toast',
-    x: 9,
-    y: 8,
     animal: dragon('#d99a52', '#fff0d0', '#4fa59b'),
   },
   {
     name: 'Marble',
-    x: 3,
-    y: 8,
     animal: dragon('#a78fd6', '#f3e6ff', '#f08bb8'),
   },
 ];
@@ -748,7 +651,7 @@ for (const [home, animals] of [
   [dragonNursery, DRAGONS],
 ] as const) {
   for (const animal of animals) {
-    addCharacter({ ...animal, kind: 'animal', facing: 1, baseStepDuration: 0.34 }, home);
+    addGuest({ ...animal, kind: 'animal', baseStepDuration: 0.34 }, home);
   }
 }
 

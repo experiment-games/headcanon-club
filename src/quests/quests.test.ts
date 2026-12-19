@@ -8,6 +8,7 @@ import { THING_IDS } from '../things';
 import { getCoins, pickUpThing, restoreWallet } from '../unlocks';
 import { placeAt, player } from '../world/characters';
 import { findPublicRoom, furnishPublicRooms } from '../world/publicRooms';
+import { findPlace, isSurroundedBy } from '../world/findPlace';
 import { goToRoom } from '../world/rooms';
 import { castleHall, clock, clubhouse, grounds, room } from '../world/state';
 import { noteDeed, takeDeeds } from './deeds';
@@ -23,8 +24,6 @@ import {
   talkAboutQuest,
   updateQuests,
 } from './questProgress';
-
-const LAKE = { x: 28, y: 18 };
 
 function findPiece(wantedType: string) {
   return room.furniture.find(({ type }) => type === wantedType)!;
@@ -54,7 +53,10 @@ function perform(step: QuestStep): void {
   } else if (target && 'name' in target) {
     danceWith(target.name);
   } else if (!target) {
-    placeAt(player, LAKE);
+    placeAt(
+      player,
+      findPlace((tile) => isSurroundedBy('water', tile)),
+    );
     player.isFlying = true;
   } else if (target.type === 'jukebox') {
     room.musicOn = true;

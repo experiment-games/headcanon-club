@@ -20,6 +20,9 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 /** What the view has to fit, since the last time that the window or the room changed. */
 let layout: { stage: Stage; bounds: Bounds } | null = null;
 
+/** How large everything is while a developer edits a room. Null for the size that players get. */
+let zoom: number | null = null;
+
 /** Where the view looks in build mode after dragging the room, and where it looked when the drag started. */
 let pannedFocus: Vector | null = null;
 let panStart: Vector = [0, 0];
@@ -45,7 +48,7 @@ export function updateCamera(): void {
   const target = pannedFocus ?? getWatchedFocus(stage);
   const isDirect = pannedFocus !== null || reducedMotion.matches;
   const focus = isDirect ? glide.snapTo(target, clock.now) : glide.follow(target, clock.now, view.width);
-  Object.assign(view, fitRoom(stage, bounds, focus));
+  Object.assign(view, fitRoom(stage, bounds, focus, zoom));
 }
 
 /** Shows a room, or the same one in a window with another size. */
@@ -69,6 +72,11 @@ export function startPanning(): void {
 /** Moves the room along with the pointer, by the distance in CSS pixels since the start. */
 export function panBy([x, y]: Vector): void {
   pannedFocus = [panStart[0] - x / view.scale, panStart[1] - y / view.scale];
+}
+
+/** Shows everything at another scale. The canvas has to be resized after this. */
+export function setZoom(scale: number | null): void {
+  zoom = scale;
 }
 
 /** Goes back to the player. */

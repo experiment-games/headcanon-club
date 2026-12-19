@@ -30,6 +30,19 @@ The time of day in the game is the local time. To see another one while developi
 | `debug.resumeTime()` | Makes the clock follow the local time again              |
 | `debug.showIds()`    | Shows the id of what you point at while you hold Control |
 | `debug.hideIds()`    | Stops showing ids                                        |
+| `debug.edit()`       | Opens the editor of the public rooms, like F2            |
+
+## Editing the public rooms
+
+Press F2 while `npm run dev` runs. The editor has a tool for furniture, where the guests start, the ground (also water), how high it is, steps, and the door. The number keys pick a tool.
+
+- Drag with the right mouse button or use the arrow keys to look around, and the wheel to zoom.
+- The floor can only get lower towards the front, so raising a spot also raises what is behind it, and lowering it lowers what is in front. Everything that is going to change lights up before you let go.
+- Paint right next to a place to make it larger, or paint its edge with Nothing to make it smaller.
+- The list of problems shows what doesn't fit any more, and everywhere that nobody can get to. You can save anyway, but the tests fail until it's empty.
+- Save writes all changed rooms to their JSON files in `src/world/places/`. Until then, changes are only in that tab of the browser.
+
+A new public room needs a JSON file there, its id in `src/world/places.ts`, and a room in `src/world/state.ts` and `src/world/publicRooms.ts`.
 
 ## Where everything is
 
@@ -50,6 +63,7 @@ The time of day in the game is the local time. To see another one while developi
 | `src/chat/`      | The approved phrases, the search that suggests them, the chat box and speech bubbles                                                |
 | `src/ui/`        | Mouse and keyboard, build mode, the panels and the status bar                                                                       |
 | `src/debug.ts`   | Commands for developers, which aren't in the built game                                                                             |
+| `src/editor/`    | The editor of the public rooms, which isn't in the built game either. `tools/placeFiles.js` saves the files                         |
 | `src/brand/`     | The logo, the icon for the tab of the browser, and the tiles of the start screen                                                    |
 | `src/sound.ts`   | Sound effects and the jukebox song                                                                                                  |
 | `src/unlocks.ts` | The player's coins, and the furniture and clothing that they unlock                                                                 |

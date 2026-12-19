@@ -71,9 +71,14 @@ export function getMiddleY({ free, clear }: Stage, scale: number): number {
 
 /**
  * Fits a room in the free part of the stage, at the largest whole scale. The focus is what to look at if the room doesn't
- * fit, in low-resolution pixels from tile 0,0.
+ * fit, in low-resolution pixels from tile 0,0. Only developers choose the scale themselves.
  */
-export function fitRoom(stage: Stage, bounds: Bounds, [focusX, focusY]: Vector): View {
+export function fitRoom(
+  stage: Stage,
+  bounds: Bounds,
+  [focusX, focusY]: Vector,
+  chosenScale: number | null = null,
+): View {
   const { size, free } = stage;
   const { left, right, top, bottom } = bounds;
   const roomWidth = right - left;
@@ -86,7 +91,7 @@ export function fitRoom(stage: Stage, bounds: Bounds, [focusX, focusY]: Vector):
     ),
   );
 
-  const scale = Math.max(MINIMUM_SCALE, Math.min(MAXIMUM_SCALE, fittingScale));
+  const scale = chosenScale ?? Math.max(MINIMUM_SCALE, Math.min(MAXIMUM_SCALE, fittingScale));
   const width = Math.ceil(size.width / scale);
   const height = Math.ceil(size.height / scale);
 

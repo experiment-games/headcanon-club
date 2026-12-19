@@ -53,24 +53,8 @@ const MAXIMUM_FRAME_SECONDS = 0.05;
 
 let lastTimestamp = 0;
 
-function runFrame(timestamp: number): void {
-  const seconds = Math.min(MAXIMUM_FRAME_SECONDS, (timestamp - lastTimestamp) / 1000);
-  lastTimestamp = timestamp;
-
-  // Nothing happens in a room before the player can see it.
-  if (updateTravelScreen(seconds)) {
-    requestAnimationFrame(runFrame);
-
-    return;
-  }
-
-  clock.now += seconds;
-  clock.beat = getBeat(room.musicOn, clock.now);
-
-  if (!clock.isPaused) {
-    clock.hour = getLocalHour(new Date());
-  }
-
+/** Moves everything forward in time that happens in the room. */
+function updateWorld(seconds: number): void {
   updateActivities(seconds);
   updateQuests();
   updateCauldron();
@@ -98,6 +82,30 @@ function runFrame(timestamp: number): void {
   }
 
   updateVisits();
+}
+
+function runFrame(timestamp: number): void {
+  const seconds = Math.min(MAXIMUM_FRAME_SECONDS, (timestamp - lastTimestamp) / 1000);
+  lastTimestamp = timestamp;
+
+  // Nothing happens in a room before the player can see it.
+  if (updateTravelScreen(seconds)) {
+    requestAnimationFrame(runFrame);
+
+    return;
+  }
+
+  clock.now += seconds;
+  clock.beat = getBeat(room.musicOn, clock.now);
+
+  if (!clock.isPaused) {
+    clock.hour = getLocalHour(new Date());
+  }
+
+  if (!uiState.isEditing) {
+    updateWorld(seconds);
+  }
+
   updateHover(seconds);
 
   if (!isRoomCovered()) {

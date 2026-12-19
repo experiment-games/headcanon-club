@@ -12,19 +12,18 @@ import { grounds } from '../world/state';
 const HALF_WIDTH = 2;
 const HALF_HEIGHT = 1;
 
-const { width, depth } = grounds.shape;
-const PICTURE_WIDTH = (width + depth) * HALF_WIDTH;
-const PICTURE_HEIGHT = (width + depth) * HALF_HEIGHT;
-
 /** Where a point of the grounds is in the picture: from 0 to 1, from its top left corner. */
 export function getMapPosition([x, y]: Vector): { left: number; top: number } {
+  const { width, depth } = grounds.shape;
+
   return { left: (x - y + depth) / (width + depth), top: (x + y) / (width + depth) };
 }
 
 export function createMapPicture(): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
-  canvas.width = PICTURE_WIDTH;
-  canvas.height = PICTURE_HEIGHT;
+  const { width, depth } = grounds.shape;
+  canvas.width = (width + depth) * HALF_WIDTH;
+  canvas.height = (width + depth) * HALF_HEIGHT;
   const context = getContext(canvas);
   const styles = getGroundStyles(isSnowy(grounds.shape));
 

@@ -61,6 +61,12 @@ function setUpIdTag(): void {
   updateIdTag(idTag);
 }
 
+/** Opens the editor of the public rooms, or closes it. Its code is only loaded for this. */
+async function toggleEditor(): Promise<void> {
+  const editor = await import('./editor/editor');
+  editor.toggleEditor();
+}
+
 /** What developers can do in the console of the browser. Players never get these. */
 const DEBUG_COMMANDS = {
   /** Stops the clock at an hour from 0 to 24, such as 18.5 for half past six in the evening. */
@@ -80,6 +86,11 @@ const DEBUG_COMMANDS = {
   /** Goes back to the local time. */
   resumeTime(): void {
     clock.isPaused = false;
+  },
+
+  /** Opens or closes the editor of the public rooms, like F2. */
+  edit(): void {
+    void toggleEditor();
   },
 
   /** Shows the id of what is under the mouse while Control is held. */
@@ -102,4 +113,11 @@ declare global {
 export function setUpDebugCommands(): void {
   window.debug = DEBUG_COMMANDS;
   setUpIdTag();
+
+  addEventListener('keydown', (event) => {
+    if (event.key === 'F2') {
+      event.preventDefault();
+      void toggleEditor();
+    }
+  });
 }

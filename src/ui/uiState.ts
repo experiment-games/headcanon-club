@@ -21,6 +21,8 @@ export const uiState = {
   hoveredTile: null as Point | null,
   hoveredWallPoint: null as WallPoint | null,
   hoveredItem: null as DrawItem | null,
+  /** Whether a developer is changing a public room, see src/editor/. Nobody moves then. */
+  isEditing: false,
 };
 
 /** Whether the mouse is on the door of the room, and a click would go through it. */

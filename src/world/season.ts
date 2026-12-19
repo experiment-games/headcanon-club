@@ -6,5 +6,5 @@ export function isWinter(date: Date): boolean {
   return WINTER_MONTHS.includes(date.getUTCMonth());
 }
 
-/** Decided once, so that the snow doesn't come or go in front of the player. */
-export const IS_WINTER = isWinter(new Date());
+/** Decided once, so that the snow doesn't come or go in front of the player. Only developers can change it. */
+export const season = { isWinter: isWinter(new Date()) };

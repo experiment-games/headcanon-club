@@ -1,7 +1,7 @@
 import { WALLS } from '../drawing/palette';
 import type { Surroundings, WallSurroundings } from '../furniture/definition';
 import type { RoomShape } from '../types';
-import { IS_WINTER } from '../world/season';
+import { season } from '../world/season';
 import { clock, getHourHere, room } from '../world/state';
 import { getDarkness, getSky } from './sky';
 
@@ -13,7 +13,7 @@ export const PICTURE_SURROUNDINGS: Surroundings = { musicOn: true, beat: 0, isDa
 
 /** Whether snow lies in a place. */
 export function isSnowy({ isOutdoors, isAlwaysSummer }: RoomShape): boolean {
-  return isOutdoors && !isAlwaysSummer && IS_WINTER;
+  return isOutdoors && !isAlwaysSummer && season.isWinter;
 }
 
 /** The conditions in the current room. */
@@ -28,7 +28,7 @@ export function getWallSurroundings(): WallSurroundings {
     trim: WALLS[room.wall].trim,
     sky: getSky(getHourHere()),
     darkness: getDarkness(getHourHere()),
-    hasSnow: IS_WINTER,
+    hasSnow: season.isWinter,
     now: clock.now,
   };
 }

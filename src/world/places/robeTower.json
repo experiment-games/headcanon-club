@@ -1,0 +1,33 @@
+{
+  "name": "The Robe Tower",
+  "icon": "robe",
+  "building": "crookedTower",
+  "smallTalk": "robeTower",
+  "fixedHour": null,
+  "isOutdoors": false,
+  "isAlwaysSummer": false,
+  "floor": 4,
+  "wall": 8,
+  "door": [0, 3],
+  "tiles": ["#######", "#######", "#######", "#######", "#######", "#######", "#######"],
+  "levels": ["0000000", "0000000", "0000000", "0000000", "0000000", "0000000", "0000000"],
+  "landmarks": [],
+  "guests": [
+    ["Velvet", 3, 3, 2],
+    ["Thimble", 5, 5, 2]
+  ],
+  "furniture": [
+    ["robeStand", 2, 0, 1],
+    ["robeStand", 0, 4, 0],
+    ["standingMirror", 4, 0, 1],
+    ["standingMirror", 6, 0, 1],
+    ["candleStand", 0, 0, 0],
+    ["plant", 0, 6, 0],
+    ["starRug", 2, 2, 0],
+    ["sofa", 6, 3, 2],
+    ["lamp", 6, 5, 0],
+    ["castleWindow", 2, 0, 1],
+    ["pennants", 4, 0, 1],
+    ["castleWindow", 0, 0.5, 0]
+  ]
+}

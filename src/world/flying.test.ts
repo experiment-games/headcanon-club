@@ -9,12 +9,13 @@ import { isStandingStill, placeAt, player, walkTo } from './characters';
 import { land, landNow, takeOff } from './flying';
 import { findPath, isPassable } from './pathfinding';
 import { furnishPublicRooms, PUBLIC_ROOMS } from './publicRooms';
+import { findPlace, isReachable, isSurroundedBy } from './findPlace';
 import { goToRoom } from './rooms';
 import { getGround } from './roomShapes';
 import { castle, castleHall, grounds, room } from './state';
 
-const WATER: Point = { x: 28, y: 18 };
-const SHORE: Point = { x: 24, y: 9 };
+let water: Point;
+let onPath: Point;
 
 function isOverWater({ x, y }: Point): boolean {
   return getGround(room.shape, x, y) === 'water';
@@ -31,24 +32,27 @@ beforeEach(() => {
   stopActivity();
   goToRoom(grounds);
   player.isFlying = false;
-  placeAt(player, SHORE);
+  water = findPlace((tile) => isSurroundedBy('water', tile));
+  onPath = findPlace((tile) => getGround(room.shape, tile.x, tile.y) === 'path' && isReachable(tile));
+  placeAt(player, onPath);
 });
 
 describe('flying', () => {
   it('goes over water, where nobody can walk', () => {
-    flyTo(WATER);
+    flyTo(water);
     expect(isOverWater(player)).toBe(false);
 
     takeOff(player);
-    flyTo(WATER);
-    expect(player).toMatchObject(WATER);
+    flyTo(water);
+    runFor(1);
+    expect(player).toMatchObject(water);
     expect(getLift(player)).toBeGreaterThan(25);
   });
 
   it('is faster than walking', () => {
     const measure = () => {
-      placeAt(player, { x: 12, y: 7 });
-      walkTo(player, 30, 7);
+      placeAt(player, onPath);
+      walkTo(player, grounds.shape.door.x, grounds.shape.door.y);
       let seconds = 0;
 
       while (!isStandingStill(player)) {
@@ -103,14 +107,14 @@ describe('landing', () => {
     land(player);
     runFor(0.1);
 
-    expect(player).toMatchObject({ ...SHORE, isFlying: false });
+    expect(player).toMatchObject({ ...onPath, isFlying: false });
     runFor(2);
     expect(getLift(player)).toBe(0);
   });
 
   it('is at the nearest shore for someone over water', () => {
     takeOff(player);
-    flyTo(WATER);
+    flyTo(water);
     land(player);
     expect(runUntil(() => !player.isFlying)).toBe(true);
 
@@ -141,7 +145,7 @@ describe('landing', () => {
 
   it.each([FISHING, ANIMAL_SHELTER])('comes before starting $name', (activity) => {
     takeOff(player);
-    flyTo(WATER);
+    flyTo(water);
 
     if (activity.home !== room) {
       goToRoom(activity.home);

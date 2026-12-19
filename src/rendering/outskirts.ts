@@ -73,15 +73,6 @@ const SCENERY: Record<OuterTile['ground'], [type: string, share: number][]> = {
 /** The share of the tiles with water next to a shore that have reeds. */
 const REEDS_SHARE = 0.3;
 
-/** What can be seen in the distance from a place, by the id of its shape. The road to the castle leads to its towers. */
-const LANDMARKS: Record<string, [type: string, x: number, y: number, rotation: number][]> = {
-  grounds: [
-    ['castleWall', 48, -2, 0],
-    ['castleTower', 47, 1, 0],
-    ['castleTower', 53, 1, 0],
-  ],
-};
-
 interface Scenery {
   definition: SolidDefinition & { id: string };
   tile: OuterTile;
@@ -149,7 +140,7 @@ function listScenery(shape: RoomShape): Scenery[] {
   const isLane = (x: number, y: number) => tilesByKey.get(getKey(x, y))?.ground === 'lane';
   const scenery: Scenery[] = [];
 
-  for (const [type, x, y, rotation] of LANDMARKS[shape.id] ?? []) {
+  for (const [type, x, y, rotation] of shape.landmarks) {
     const tile = tilesByKey.get(getKey(x, y));
     const definition = getSolidDefinition(type);
 

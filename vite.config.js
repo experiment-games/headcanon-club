@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
+import { placeFiles } from './tools/placeFiles.js';
 
 const SITE_PAGES = ['index', 'parents', 'controls', 'clubs', 'legal'];
 
@@ -23,7 +24,7 @@ const siteParts = {
 };
 
 export default defineConfig({
-  plugins: [siteParts],
+  plugins: [siteParts, placeFiles()],
   build: {
     rolldownOptions: {
       input: ['index.html', ...SITE_PAGES.map((page) => `site/${page}.html`)],

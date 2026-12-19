@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { findPath } from './pathfinding';
 import { isInsideRoom, switchRoom } from './room';
-import { CASTLE_SHAPE, GROUNDS_SHAPE, PIRATE_COVE_SHAPE, SPORTS_GROUNDS_SHAPE } from './outdoorShapes';
+import { PUBLIC_ROOMS } from './publicRooms';
 import {
-  CASTLE_HALL_SHAPE,
   createShape,
   getFloorHeight,
   getHeightOn,
@@ -15,38 +14,43 @@ import {
 } from './roomShapes';
 import { createRoom } from './state';
 
-describe.each([...Object.values(ROOM_SHAPES), CASTLE_HALL_SHAPE])('the shape $name', (shape) => {
-  it('has rows of the same length', () => {
-    expect(new Set(shape.tiles.map((row) => row.length)).size).toBe(1);
-  });
+const PUBLIC_SHAPES = PUBLIC_ROOMS.map((publicRoom) => publicRoom.room.shape);
 
-  it('has one wall behind every column of the screen, so that no wall hides the floor', () => {
-    const columns = shape.walls.map(getWallColumns);
+describe.each([...Object.values(ROOM_SHAPES), ...PUBLIC_SHAPES.filter(({ isOutdoors }) => !isOutdoors)])(
+  'the shape $name',
+  (shape) => {
+    it('has rows of the same length', () => {
+      expect(new Set(shape.tiles.map((row) => row.length)).size).toBe(1);
+    });
 
-    columns.slice(1).forEach(({ left }, i) => expect(left).toBe(columns[i].right));
-  });
+    it('has one wall behind every column of the screen, so that no wall hides the floor', () => {
+      const columns = shape.walls.map(getWallColumns);
 
-  it('has a left wall behind the door', () => {
-    const { x, y } = shape.door;
-    const isBehindDoor = shape.walls.some(
-      ({ side, position, start, end }) => side === 'left' && position === x && y >= start && y < end,
-    );
+      columns.slice(1).forEach(({ left }, i) => expect(left).toBe(columns[i].right));
+    });
 
-    expect(isBehindDoor).toBe(true);
-  });
+    it('has a left wall behind the door', () => {
+      const { x, y } = shape.door;
+      const isBehindDoor = shape.walls.some(
+        ({ side, position, start, end }) => side === 'left' && position === x && y >= start && y < end,
+      );
 
-  it('can be walked through completely', () => {
-    switchRoom(createRoom(shape));
+      expect(isBehindDoor).toBe(true);
+    });
 
-    for (let x = 0; x < shape.width; x++) {
-      for (let y = 0; y < shape.depth; y++) {
-        if (isInsideRoom(x, y)) {
-          expect(findPath(shape.door, { x, y })?.at(-1) ?? shape.door).toEqual({ x, y });
+    it('can be walked through completely', () => {
+      switchRoom(createRoom(shape));
+
+      for (let x = 0; x < shape.width; x++) {
+        for (let y = 0; y < shape.depth; y++) {
+          if (isInsideRoom(x, y)) {
+            expect(findPath(shape.door, { x, y })?.at(-1) ?? shape.door).toEqual({ x, y });
+          }
         }
       }
-    }
-  });
-});
+    });
+  },
+);
 
 it('finds the walls around a nook', () => {
   expect(ROOM_SHAPES.nook.walls).toEqual([
@@ -57,14 +61,7 @@ it('finds the walls around a nook', () => {
   ]);
 });
 
-describe.each([
-  ...Object.values(ROOM_SHAPES),
-  CASTLE_HALL_SHAPE,
-  GROUNDS_SHAPE,
-  SPORTS_GROUNDS_SHAPE,
-  CASTLE_SHAPE,
-  PIRATE_COVE_SHAPE,
-])('the floor of the shape $name', (shape) => {
+describe.each([...Object.values(ROOM_SHAPES), ...PUBLIC_SHAPES])('the floor of the shape $name', (shape) => {
   it('has a height for every tile', () => {
     expect(shape.floors.map((row) => row.length)).toEqual(shape.tiles.map((row) => row.length));
   });
@@ -102,7 +99,7 @@ describe.each([
 describe('steps', () => {
   const shape = createShape('test', {
     name: 'Test',
-    door: { x: 0, y: 0 },
+    door: [0, 0],
     tiles: ['#####', '#####'],
     levels: ['22>>0', '22000'],
   });
@@ -129,7 +126,7 @@ describe('steps', () => {
   });
 
   it('need a level at both ends', () => {
-    expect(() => createShape('test', { name: 'Test', door: { x: 0, y: 0 }, tiles: ['###'], levels: ['1>>'] })).toThrow(
+    expect(() => createShape('test', { name: 'Test', door: [0, 0], tiles: ['###'], levels: ['1>>'] })).toThrow(
       'Steps need a level',
     );
   });

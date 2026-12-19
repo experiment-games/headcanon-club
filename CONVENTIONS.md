@@ -102,7 +102,7 @@ The Play menu has everything that earns coins: work, sport, games and helping. P
 - Never make someone turn their phone, only offer it, with `isBestSideways`. Some can't turn it, for example because it is in a holder.
 - A finger can be anywhere on the screen, and only tells how far to move. Otherwise a hand would cover the game.
 - Call `completeTask()` for every finished task, and nothing else that gives coins. Only a step of a quest gives one as well. Work, sport and games also call `countMistake()` for everything that goes wrong.
-- The home of an activity needs all furniture for it, in `src/world/publicRooms.ts`. Jobs can also be done in a player's own room, where missing workstations are added. So can a game for one player, on a machine that is already there.
+- The home of an activity needs all furniture for it, in its file in `src/world/places/`. Jobs can also be done in a player's own room, where missing workstations are added. So can a game for one player, on a machine that is already there.
 
 ### Work
 
@@ -300,12 +300,14 @@ Doors, buildings and teleporters all end in `travelTo()`. They only differ in ho
 
 ## Rooms
 
-- Public rooms are in `src/world/publicRooms.ts`. Players can visit them and play in them, but never change them.
-- Places outside are rooms without walls, in `src/world/outdoorShapes.ts`. Each letter is a kind of ground from `src/drawing/ground.ts`. Only public rooms can be outside.
+- Every public room has a JSON file in `src/world/places/`, with its shape, furniture and where its guests start. What is in it is described in `src/world/places.ts`. Players can visit these rooms and play in them, but never change them.
+- Edit the public rooms with the editor (F2 while `npm run dev` runs), and look at its list of problems before saving. Code and tests never use fixed places in a public room, because those can change at any time. They look for a piece of furniture or a kind of ground instead, such as with `findPlace`.
+- The editor in `src/editor/` is only for developers, and isn't in the built game. Nothing in the game may depend on it.
+- Places outside are public rooms without walls. Each letter of their `tiles` is a kind of ground, see `GROUND_LETTERS`.
 - The land around a place outside continues what is at its edge, see `src/world/outskirts.ts`: grass becomes a meadow and then woods, water becomes a lake, and a path that reaches the edge goes on as a lane. Nobody can go there, and a row of stones shows where it starts.
 - Put tall things at the back of a place outside, or in front of something that nobody needs to see. A building hides about five tiles behind it.
 - Players can only build in rooms of their own. Check `isOwnRoom()` before anything that changes a room.
-- Room shapes are in `src/world/roomShapes.ts`. Only leave out floor at the back or the front of a room, because other walls would hide the floor behind them.
+- The shapes that players can choose for a room are in `src/world/roomShapes.json`. Only leave out floor at the back or the front of a room, because other walls would hide the floor behind them.
 - The floor of a shape can have several heights, with `levels`. It only gets lower towards the front, so along x and along y, because a higher floor would hide who is behind it. That also means that steps always have a wall or a higher floor on their back side.
 - People only get from one height to another over steps or a slope, and furniture never stands on those. Every height needs a way down, and the door has to be on level floor. Outside, grass and sand slope, and everything else gets steps.
 

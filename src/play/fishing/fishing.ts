@@ -3,7 +3,7 @@ import { getCoveredTiles } from '../../furniture/geometry';
 import { getDarkness, getSky } from '../../rendering/sky';
 import type { Furniture, Point } from '../../types';
 import { player, walkTo } from '../../world/characters';
-import { IS_WINTER } from '../../world/season';
+import { season } from '../../world/season';
 import { clock, grounds, room } from '../../world/state';
 import type { Activity, CloseUp } from '../activity';
 import { facePoint } from '../carrying';
@@ -85,7 +85,7 @@ const CLOSE_UP: CloseUp = {
       sky: getSky(hour),
       hour,
       darkness: getDarkness(hour),
-      hasSnow: IS_WINTER,
+      hasSnow: season.isWinter,
       now,
     };
     withLake((currentLake) => drawLake(context, currentLake, getCurrentEase(), setting));

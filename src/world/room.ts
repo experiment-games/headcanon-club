@@ -4,7 +4,7 @@ import type { FurnitureDefinition, WallDefinition } from '../furniture/definitio
 import { getCoveredTiles } from '../furniture/geometry';
 import { getInitialState } from '../furniture/states';
 import { getWallSpan, isSnapped } from '../furniture/wallSpots';
-import type { Furniture, Point, Room, Spot, WallPlane, WallPoint, WallSpan } from '../types';
+import type { Furniture, Placement, Point, Room, Spot, WallPlane, WallPoint, WallSpan } from '../types';
 import { getGround, isEvenFloor, isInsideShape, isWater } from './roomShapes';
 import { room, setCurrentRoom, tileMaps } from './state';
 
@@ -46,6 +46,14 @@ export function switchRoom(newRoom: Room): void {
   rebuildTileMaps();
 }
 
+/** Makes a piece that isn't in a room yet. */
+export function createFurniture(
+  [type, x, y, rotation]: Placement,
+  state = getInitialState(CATALOGUE[type]),
+): Furniture {
+  return { id: nextFurnitureId++, type, x, y, rotation, state, occupants: [] };
+}
+
 export function addFurniture(
   type: string,
   x: number,
@@ -53,7 +61,7 @@ export function addFurniture(
   rotation = 0,
   state = getInitialState(CATALOGUE[type]),
 ): Furniture {
-  const furniture: Furniture = { id: nextFurnitureId++, type, x, y, rotation, state, occupants: [] };
+  const furniture = createFurniture([type, x, y, rotation], state);
   room.furniture.push(furniture);
   rebuildTileMaps();
 

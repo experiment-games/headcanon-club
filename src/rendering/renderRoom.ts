@@ -141,6 +141,10 @@ function getMarkerHeight(): number {
 
 /** Draws the arrow above the player. */
 function drawPlayerMarker(context: Context2D): void {
+  if (!room.characters.includes(player)) {
+    return;
+  }
+
   const [screenX, screenY] = getCharacterPosition(player);
   const height = getLift(player) + getMarkerHeight();
   const bounce = Math.floor(clock.now * 3) % 2;
@@ -163,6 +167,9 @@ function getViewBounds(): Bounds {
 
   return { left: left - across, right: right + across, top: top - down, bottom: bottom + down };
 }
+
+/** What else to draw on top of everything, such as the tools of a developer. */
+export const overlays = new Set<(context: Context2D) => void>();
 
 /** Draws one frame. */
 export function renderRoom(): void {
@@ -189,6 +196,7 @@ export function renderRoom(): void {
   drawPlayerMarker(context);
   drawActivityMarkers(context);
   drawConfetti(context);
+  overlays.forEach((drawOverlay) => drawOverlay(context));
 }
 
 /** The part of the stage that the side panel leaves free. It is the same while the panel is closed. */

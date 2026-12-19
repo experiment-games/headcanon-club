@@ -193,6 +193,27 @@ export type GroundKind = 'grass' | 'path' | 'plaza' | 'sand' | 'water' | 'sea' |
 /** What the land around a place outside is made of. Nobody can go there. */
 export type WildGround = 'meadow' | 'woods' | 'lane' | 'sand' | 'water' | 'sea';
 
+/** The type, x, y and rotation of a piece of furniture. */
+export type Placement = [type: string, x: number, y: number, rotation: number];
+
+/** What a room looks like without its furniture, as it is in JSON files. */
+export interface ShapeData {
+  name: string;
+  /** The tile where people come in. */
+  door: Vector;
+  /** See RoomShape. */
+  tiles: string[];
+  /**
+   * How high the floor is, with a digit for the level of every tile. Tiles with > go down along x, and those with v along
+   * y. Together they go from the level before them to the one after them.
+   */
+  levels: string[];
+  isOutdoors?: boolean;
+  isAlwaysSummer?: boolean;
+  /** What can be seen in the distance from a place outside. */
+  landmarks?: Placement[];
+}
+
 export interface RoomShape {
   id: string;
   name: string;
@@ -211,6 +232,8 @@ export interface RoomShape {
   isOutdoors: boolean;
   /** Whether it never snows there. */
   isAlwaysSummer: boolean;
+  /** What can be seen in the distance from a place outside. */
+  landmarks: Placement[];
 }
 
 /** Somewhere to go to. */

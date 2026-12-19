@@ -1,0 +1,127 @@
+/* The space of the side panel and the toolbar, which are both hidden while editing. */
+#placeEditor {
+  position: absolute;
+  z-index: 2;
+  top: 16px;
+  right: 16px;
+  bottom: 16px;
+  width: 320px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  user-select: none;
+}
+#stage.editing :is(#toolbar, #clock, #roomInfo, #handBar, #playBar, #digBar, #questNote, #cauldronBar, #bubbles) {
+  visibility: hidden;
+}
+#stage.editing #roomCanvas {
+  cursor: crosshair;
+}
+#placeEditor header {
+  display: grid;
+  gap: 8px;
+}
+#placeEditor .name-select {
+  order: 0;
+  width: 100%;
+}
+#placeEditor .row .button {
+  flex: 1;
+}
+#placeEditor .tool-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+#placeEditor :is(p, h3) {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+#placeEditor .message {
+  color: var(--coral);
+}
+#placeEditor .message:empty {
+  display: none;
+}
+#placeEditor .options {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+#placeEditor .tool-options {
+  display: grid;
+  gap: 12px;
+}
+#placeEditor .object-options {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#placeEditor .object-options .search-field {
+  order: 0;
+  flex: none;
+}
+#placeEditor .categories {
+  flex: none;
+  grid-template-columns: repeat(6, 1fr);
+}
+#placeEditor .categories button {
+  height: 44px;
+  overflow: hidden;
+  font: 500 10px var(--body);
+}
+#placeEditor .catalogue {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  align-content: start;
+}
+#placeEditor .swatches {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+#placeEditor .swatches .swatch {
+  height: 34px;
+}
+#placeEditor .named-swatch {
+  display: grid;
+  gap: 3px;
+  justify-items: center;
+  font-size: 11px;
+  color: var(--muted);
+}
+#placeEditor .brush-size {
+  display: grid;
+  grid-template-columns: auto 1fr 1ch;
+  align-items: center;
+  gap: 10px;
+}
+#placeEditor .problems {
+  flex: none;
+  max-height: 30%;
+  overflow-y: auto;
+  font-size: 13px;
+  color: var(--teal);
+}
+#placeEditor .problems.has-problems {
+  color: var(--coral);
+}
+#placeEditor .problems summary {
+  cursor: pointer;
+}
+#placeEditor .problems button {
+  display: block;
+  width: 100%;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--paper);
+  text-align: left;
+}
+#placeEditor .problems button:hover {
+  background: var(--ink-2);
+}

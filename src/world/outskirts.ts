@@ -188,18 +188,18 @@ function createOutskirts(shape: RoomShape): OuterTile[] {
   return tiles;
 }
 
-const outskirts = new Map<string, OuterTile[]>();
+const outskirts = new WeakMap<RoomShape, OuterTile[]>();
 
 /** The same tiles, by their place. */
-const outerTiles = new Map<string, Map<string, OuterTile>>();
+const outerTiles = new WeakMap<RoomShape, Map<string, OuterTile>>();
 
 /** The tiles around a place outside, from the back to the front of each row. */
 export function getOutskirts(shape: RoomShape): OuterTile[] {
-  let tiles = outskirts.get(shape.id);
+  let tiles = outskirts.get(shape);
 
   if (!tiles) {
     tiles = createOutskirts(shape);
-    outskirts.set(shape.id, tiles);
+    outskirts.set(shape, tiles);
   }
 
   return tiles;
@@ -207,11 +207,11 @@ export function getOutskirts(shape: RoomShape): OuterTile[] {
 
 /** The tile at a place in the land around a place outside, if that reaches so far. */
 export function findOuterTile(shape: RoomShape, x: number, y: number): OuterTile | undefined {
-  let tiles = outerTiles.get(shape.id);
+  let tiles = outerTiles.get(shape);
 
   if (!tiles) {
     tiles = new Map(getOutskirts(shape).map((tile) => [`${tile.x},${tile.y}`, tile]));
-    outerTiles.set(shape.id, tiles);
+    outerTiles.set(shape, tiles);
   }
 
   return tiles.get(`${x},${y}`);

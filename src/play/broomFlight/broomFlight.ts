@@ -2,7 +2,7 @@ import { getDarkness, getSky } from '../../rendering/sky';
 import { playBlip } from '../../sound';
 import type { Furniture, Point } from '../../types';
 import { player, walkTo } from '../../world/characters';
-import { IS_WINTER } from '../../world/season';
+import { season } from '../../world/season';
 import { castle, clock, room } from '../../world/state';
 import type { Activity, CloseUp } from '../activity';
 import { countMistake, getCurrentEase } from '../challenge';
@@ -74,7 +74,14 @@ const CLOSE_UP: CloseUp = {
   keySpeed: KEY_SPEED,
   draw(context, view) {
     const { hour, now } = clock;
-    const look = { flyer: player.look, sky: getSky(hour), hour, darkness: getDarkness(hour), hasSnow: IS_WINTER, now };
+    const look = {
+      flyer: player.look,
+      sky: getSky(hour),
+      hour,
+      darkness: getDarkness(hour),
+      hasSnow: season.isWinter,
+      now,
+    };
     withFlight((currentFlight) => drawFlight(context, currentFlight, { view, ...look }));
   },
   pointAt: (point) => withFlight((currentFlight) => steerTo(currentFlight, unproject(point))),

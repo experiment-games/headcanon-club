@@ -1,21 +1,23 @@
 import { LEVEL_HEIGHT, WALL_HEIGHT } from '../config';
-import type { GroundKind, Point, RoomShape, TileFloor, Wall, WallPlane, WallSpan, WildGround } from '../types';
+import type {
+  GroundKind,
+  Point,
+  RoomShape,
+  ShapeData,
+  TileFloor,
+  Wall,
+  WallPlane,
+  WallSpan,
+  WildGround,
+} from '../types';
+import SHAPE_DATA from './roomShapes.json';
 
-interface ShapeDefinition {
-  name: string;
-  door: Point;
-  tiles: string[];
-  /**
-   * How high the floor is, with a digit for the level of every tile. Tiles with > go down along x, and those with v along
-   * y. Together they go from the level before them to the one after them. Without this, the floor is flat.
-   */
-  levels?: string[];
-  isOutdoors?: boolean;
-  isAlwaysSummer?: boolean;
-}
+// The shapes are in JSON files. On the screen, the first letter of the first text is at the back. Only leave out tiles at the
+// back or the front, because further walls would hide the floor behind them. In the same way, the floor may only get lower
+// towards the front, so along x and along y. A higher floor would hide who is behind it.
 
 /** What the ground of a place outside is made of, by its letter. */
-const GROUND_LETTERS: Record<string, GroundKind> = {
+export const GROUND_LETTERS: Record<string, GroundKind> = {
   ',': 'grass',
   '=': 'path',
   o: 'plaza',
@@ -23,141 +25,6 @@ const GROUND_LETTERS: Record<string, GroundKind> = {
   '~': 'water',
   w: 'sea',
   '-': 'jetty',
-};
-
-function createRectangle(width: number, depth: number): string[] {
-  return new Array<string>(depth).fill('#'.repeat(width));
-}
-
-// The x axis goes to the right and the y axis down. On the screen, the top left corner is at the back.
-// Only leave out tiles at the back or the front. Further walls would hide the floor behind them. In the same way, the floor
-// may only get lower towards the front, so along x and along y. A higher floor would hide who is behind it.
-const SHAPE_DEFINITIONS: Record<string, ShapeDefinition> = {
-  small: { name: 'Small', door: { x: 0, y: 3 }, tiles: createRectangle(7, 7) },
-  big: { name: 'Big', door: { x: 0, y: 5 }, tiles: createRectangle(11, 10) },
-  long: { name: 'Long', door: { x: 0, y: 2 }, tiles: createRectangle(14, 6) },
-
-  corner: {
-    name: 'Corner',
-    door: { x: 0, y: 5 },
-    tiles: [
-      '###########',
-      '###########',
-      '###########',
-      '###########',
-      '###########',
-      '###########',
-      '######.....',
-      '######.....',
-      '######.....',
-      '######.....',
-      '######.....',
-    ],
-  },
-
-  nook: {
-    name: 'Nook',
-    door: { x: 0, y: 7 },
-    tiles: [
-      '....#######',
-      '....#######',
-      '....#######',
-      '....#######',
-      '###########',
-      '###########',
-      '###########',
-      '###########',
-      '###########',
-      '###########',
-      '###########',
-    ],
-  },
-
-  zigzag: {
-    name: 'Zigzag',
-    door: { x: 0, y: 8 },
-    tiles: [
-      '.....#######',
-      '.....#######',
-      '.....#######',
-      '.....#######',
-      '.....#######',
-      '############',
-      '############',
-      '#######.....',
-      '#######.....',
-      '#######.....',
-      '#######.....',
-      '#######.....',
-    ],
-  },
-
-  stage: {
-    name: 'Stage',
-    door: { x: 0, y: 7 },
-    tiles: createRectangle(10, 9),
-    levels: [
-      '2222222222',
-      '2222222222',
-      '2222222222',
-      'vv00000000',
-      'vv00000000',
-      '0000000000',
-      '0000000000',
-      '0000000000',
-      '0000000000',
-    ],
-  },
-
-  sunken: {
-    name: 'Sunken',
-    door: { x: 0, y: 5 },
-    tiles: createRectangle(10, 9),
-    levels: [
-      '2222222222',
-      '2222222222',
-      '2222222222',
-      '222>>00000',
-      '222>>00000',
-      '2220000000',
-      '2220000000',
-      '2220000000',
-      '2220000000',
-    ],
-  },
-
-  terraces: {
-    name: 'Terraces',
-    door: { x: 0, y: 4 },
-    tiles: createRectangle(12, 7),
-    levels: [
-      '2222>111>000',
-      '2222>111>000',
-      '2222>111>000',
-      '222211110000',
-      '222211110000',
-      '222211110000',
-      '222211110000',
-    ],
-  },
-
-  balcony: {
-    name: 'Balcony',
-    door: { x: 0, y: 2 },
-    tiles: createRectangle(9, 10),
-    levels: [
-      '222>>0000',
-      '222>>0000',
-      '222000000',
-      '222000000',
-      '000000000',
-      '000000000',
-      '000000000',
-      '000000000',
-      '000000000',
-      '000000000',
-    ],
-  },
 };
 
 function isFloor(tiles: string[], x: number, y: number): boolean {
@@ -333,42 +200,19 @@ function createFloors(levels: string[]): TileFloor[][] {
 
 export function createShape(
   id: string,
-  { name, door, tiles, levels, isOutdoors = false, isAlwaysSummer = false }: ShapeDefinition,
+  { name, door: [doorX, doorY], tiles, levels, isOutdoors = false, isAlwaysSummer = false, landmarks = [] }: ShapeData,
 ): RoomShape {
   const width = tiles[0].length;
   const depth = tiles.length;
-  const floors = createFloors(levels ?? new Array<string>(depth).fill('0'.repeat(width)));
+  const door = { x: doorX, y: doorY };
+  const floors = createFloors(levels);
   const highestFloor = Math.max(...floors.flat().map(({ height }) => height));
   const walls = isOutdoors ? [] : listWalls(tiles, floors, width, depth);
 
-  return { id, name, door, tiles, floors, highestFloor, width, depth, walls, isOutdoors, isAlwaysSummer };
+  return { id, name, door, tiles, floors, highestFloor, width, depth, walls, isOutdoors, isAlwaysSummer, landmarks };
 }
 
 /** Every shape that players can choose for a room. Ids are in saved games, so don't rename them. */
 export const ROOM_SHAPES: Record<string, RoomShape> = Object.fromEntries(
-  Object.entries(SHAPE_DEFINITIONS).map(([id, definition]) => [id, createShape(id, definition)]),
+  Object.entries(SHAPE_DATA as unknown as Record<string, ShapeData>).map(([id, data]) => [id, createShape(id, data)]),
 );
-
-/** The hall of the castle, which players can't choose: a library at the back, and round at the front like a tower. */
-export const CASTLE_HALL_SHAPE = createShape('castleHall', {
-  name: 'Castle hall',
-  door: { x: 0, y: 9 },
-  tiles: [
-    '.....###############',
-    '.....###############',
-    '.....###############',
-    '.....###############',
-    '####################',
-    '####################',
-    '####################',
-    '####################',
-    '####################',
-    '####################',
-    '####################',
-    '####################',
-    '####################',
-    '###################.',
-    '##################..',
-    '#################...',
-  ],
-});

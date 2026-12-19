@@ -10,8 +10,8 @@ import { findPublicRoom } from '../world/publicRooms';
 /** How many tiles the player walks. */
 export const PATH_LENGTH = 5;
 
-/** What to walk to for the place that has no building of its own. */
-const GROUNDS_LANDMARK = 'fountain';
+/** What stands for the place that has no building of its own. */
+export const GROUNDS_LANDMARK = 'fountain';
 
 /** How far from the player the path appears and disappears, in tiles, and how far it moves up and down for that. */
 const PATH_AHEAD = 1.6;

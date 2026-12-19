@@ -11,6 +11,7 @@ import { placeAt, player } from '../world/characters';
 import { useFurniture } from '../world/furnitureActions';
 import { furnishPublicRooms } from '../world/publicRooms';
 import { addFurniture } from '../world/room';
+import { findPlace, isReachable } from '../world/findPlace';
 import { createOwnRoom, goToRoom } from '../world/rooms';
 import { ROOM_SHAPES } from '../world/roomShapes';
 import { clock, grounds, ownRooms, pirateCove, room } from '../world/state';
@@ -52,7 +53,11 @@ beforeEach(() => {
   // Forgets what was said before.
   playerSay('space');
   vi.clearAllMocks();
-  placeAt(player, { x: 14, y: 10 });
+  const perch = findPiece('parrotPerch');
+  placeAt(
+    player,
+    findPlace((tile) => Math.hypot(tile.x - perch.x, tile.y - perch.y) < 3 && isReachable(tile)),
+  );
 });
 
 describe('a parrot', () => {
@@ -94,7 +99,11 @@ describe('a parrot', () => {
   });
 
   it('does not hear who is far away, but remembers it for who asks', () => {
-    placeAt(player, { x: 33, y: 11 });
+    const perch = findPiece('parrotPerch');
+    placeAt(
+      player,
+      findPlace((tile) => Math.hypot(tile.x - perch.x, tile.y - perch.y) > 15 && isReachable(tile)),
+    );
     playerSay('ahoy');
     wait(5);
     expect(listSaid()).toEqual([]);

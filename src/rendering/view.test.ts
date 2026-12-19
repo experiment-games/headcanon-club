@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { GROUNDS_SHAPE } from '../world/outdoorShapes';
 import { switchRoom } from '../world/room';
 import { hasTile, ROOM_SHAPES } from '../world/roomShapes';
-import { createRoom } from '../world/state';
+import { createRoom, grounds } from '../world/state';
 import { getTileAt, toScreen } from './view';
 
-describe.each([ROOM_SHAPES.big, ROOM_SHAPES.stage, ROOM_SHAPES.sunken, ROOM_SHAPES.terraces, GROUNDS_SHAPE])(
+describe.each([ROOM_SHAPES.big, ROOM_SHAPES.stage, ROOM_SHAPES.sunken, ROOM_SHAPES.terraces, grounds.shape])(
   'the shape $name',
   (shape) => {
     it('has every tile where it is drawn', () => {

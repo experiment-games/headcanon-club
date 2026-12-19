@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { FISHING } from '../play/fishing/fishing';
 import { startActivity, stopActivity } from '../play/runActivity';
-import type { Character } from '../types';
+import type { Character, Point } from '../types';
 import { getLift } from '../world/animation';
 import { addCharacter, placeAt, player, removeCharacter } from '../world/characters';
 import { takeOff } from '../world/flying';
 import { furnishPublicRooms } from '../world/publicRooms';
+import { findPlace, isReachable } from '../world/findPlace';
 import { goToRoom } from '../world/rooms';
 import { castle, castleHall, clock, grounds, room } from '../world/state';
 import {
@@ -34,7 +35,6 @@ import {
 import { INGREDIENT_IDS, type IngredientId, MOST_INGREDIENTS } from './ingredients';
 
 const SHELF = { x: 4, y: 4 };
-const OUTSIDE = { x: 17, y: 12 };
 
 let guest: Character;
 
@@ -69,7 +69,8 @@ beforeEach(() => {
   setCauldron(null);
   const [, inside] = listCircleTiles(getCauldron());
   placeAt(player, inside);
-  guest = addCharacter({ name: 'Guest', ...OUTSIDE });
+  const isInCircle = ({ x, y }: Point) => listCircleTiles(getCauldron()).some((tile) => tile.x === x && tile.y === y);
+  guest = addCharacter({ name: 'Guest', ...findPlace((tile) => !isInCircle(tile) && isReachable(tile)) });
 
   return () => removeCharacter(guest);
 });

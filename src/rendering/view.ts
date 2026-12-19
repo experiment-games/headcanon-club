@@ -53,7 +53,7 @@ export function isAreaInView({ x, y }: Point, { width, depth }: { width: number;
 }
 
 /** The point at a screen position that is this high, in pixels. */
-function getPointAt(screenX: number, screenY: number, height: number): Point {
+export function getPointAt(screenX: number, screenY: number, height: number): Point {
   const acrossTiles = (screenX - view.originX) / TILE_HALF_WIDTH;
   const downTiles = (screenY - view.originY + height) / TILE_HALF_HEIGHT;
 

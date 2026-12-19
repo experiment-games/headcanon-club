@@ -117,7 +117,7 @@ describe('the rowing boat', () => {
     const { room: exitRoom, tile, facing } = getExit(pirateCove);
 
     expect(exitRoom).toBe(grounds);
-    expect(tile.y).toBe(27);
+    expect(tile).toEqual(getEntranceTile(grounds.furniture.find(({ type }) => type === 'rowingBoat')!));
     expect(facing).toBe(getFacing(0, -1));
   });
 });

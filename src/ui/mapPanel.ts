@@ -2,6 +2,7 @@ import type { IconName } from '../drawing/icons';
 import { CATALOGUE } from '../furniture/catalogue';
 import { getFootprint } from '../furniture/geometry';
 import { ACTIVITIES } from '../play/activityList';
+import { GROUNDS_LANDMARK } from '../rendering/journeyPath';
 import { createRoomPicture } from '../rendering/roomPicture';
 import type { Room, RoomShape, Vector } from '../types';
 import { GUESTHOUSE } from '../world/doors';
@@ -121,15 +122,12 @@ export function showGuesthouse(close: Action, isFromMap = false): void {
   showScreen('My rooms', isFromMap ? 'Back' : 'Done', goBack, createCardGrid([...roomCards, newRoomCard]));
 }
 
-/** The middle of the square. */
-const SQUARE: Vector = [14.5, 14.5];
-
-/** The middle of a building on the grounds. The grounds themselves have none, so they get the square. */
-function getPinPosition(type: string | null): Vector | null {
+/** The middle of a building on the grounds. The grounds themselves have none, so they get the fountain on the square. */
+function getPinPosition(type = GROUNDS_LANDMARK): Vector | null {
   const building = grounds.furniture.find((furniture) => furniture.type === type);
 
   if (!building) {
-    return type ? null : SQUARE;
+    return null;
   }
 
   const size = getFootprint(CATALOGUE[building.type], building.rotation);
@@ -142,7 +140,7 @@ function listPublicPlaces(close: Action): Place[] {
     name: publicRoom.name.replace('The ', ''),
     icon: publicRoom.icon,
     isCurrent: findPublicRoom(room) === publicRoom,
-    position: getPinPosition(publicRoom.building),
+    position: getPinPosition(publicRoom.building ?? undefined),
     go() {
       enterRoom(publicRoom.room);
       close();

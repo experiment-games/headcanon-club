@@ -5,7 +5,7 @@ import { getDoneCount, play, restorePlay } from '../play/playState';
 import { startActivity, stopActivity } from '../play/runActivity';
 import { runFor, runUntil } from '../play/simulate';
 import { hunt, isPlaceShown, TREASURE_MAPS } from '../play/treasureMaps';
-import type { Point } from '../types';
+import type { GroundKind, Point, ShapeData } from '../types';
 import {
   createWalletSave,
   findNextTreasure,
@@ -16,11 +16,13 @@ import {
   restoreWallet,
 } from '../unlocks';
 import { placeAt, player, walkTo } from '../world/characters';
+import { findPlace, isReachable } from '../world/findPlace';
 import { findPath } from '../world/pathfinding';
 import { furnishPublicRooms, PUBLIC_ROOMS } from '../world/publicRooms';
+import { switchRoom } from '../world/room';
 import { goToRoom } from '../world/rooms';
-import { getGround } from '../world/roomShapes';
-import { castle, clubhouse, grounds, room } from '../world/state';
+import { createShape, getGround } from '../world/roomShapes';
+import { castle, clubhouse, createRoom, grounds, room } from '../world/state';
 import { canDigAt, HOLE_SECONDS, holes, startDigging } from './digging';
 import {
   createMapHere,
@@ -34,9 +36,16 @@ import {
 } from './treasureMap';
 
 const TREASURES = listTreasures();
-const PATH: Point = { x: 8, y: 20 };
-const GRASS: Point = { x: 10, y: 24 };
-const SLOPE: Point = { x: 11, y: 24 };
+
+/** A place where nothing stands or lies, with this kind of ground. */
+function findGround(kind: GroundKind): Point {
+  return findPlace((tile) => getGround(room.shape, tile.x, tile.y) === kind && isReachable(tile));
+}
+
+/** A place where anyone can dig and be seen. */
+function findSoftSpot(): Point {
+  return findPlace((tile) => canDigAt(tile) && !isHidden(tile) && isReachable(tile));
+}
 
 function listMaps(level: Level, count: number) {
   return Array.from({ length: count }, () => createTreasureMap(level, player)!);
@@ -149,7 +158,7 @@ describe('maps', () => {
       expect(isHidden({ x: x - 1, y: y - 1 })).toBe(true);
     }
 
-    expect(isHidden(GRASS)).toBe(false);
+    expect(isHidden(findSoftSpot())).toBe(false);
   });
 
   it('know when the same things stand somewhere else in the same way', () => {
@@ -163,11 +172,16 @@ describe('maps', () => {
 
 describe('digging', () => {
   it('is for soft and level ground outside', () => {
-    expect(getGround(room.shape, PATH.x, PATH.y)).toBe('path');
-    expect([canDigAt(PATH), canDigAt(GRASS), canDigAt(SLOPE)]).toEqual([false, true, false]);
+    const { x, y } = findSoftSpot();
+    expect(['grass', 'sand']).toContain(getGround(room.shape, x, y));
+    expect(canDigAt(findGround('path'))).toBe(false);
+
+    const slope: ShapeData = { name: 'Slope', door: [0, 0], tiles: [',,,'], levels: ['1>0'], isOutdoors: true };
+    switchRoom(createRoom(createShape('slope', slope)));
+    expect([0, 1, 2].map((column) => canDigAt({ x: column, y: 0 }))).toEqual([true, false, true]);
 
     goToRoom(clubhouse);
-    expect(canDigAt({ x: 5, y: 7 })).toBe(false);
+    expect(canDigAt(findPlace(isReachable))).toBe(false);
   });
 
   it('is never under something that lies on the ground', () => {
@@ -178,7 +192,7 @@ describe('digging', () => {
   });
 
   it('makes a hole that closes by itself', () => {
-    digAt(GRASS);
+    digAt(findSoftSpot());
     expect(holes).toHaveLength(1);
 
     runFor(HOLE_SECONDS);
@@ -186,9 +200,9 @@ describe('digging', () => {
   });
 
   it('stops when the player walks away', () => {
-    placeAt(player, GRASS);
+    placeAt(player, findSoftSpot());
     startDigging(player);
-    walkTo(player, GRASS.x, GRASS.y - 2);
+    walkTo(player, room.shape.door.x, room.shape.door.y);
     runFor(3);
 
     expect(holes).toEqual([]);
@@ -197,14 +211,14 @@ describe('digging', () => {
 
   it('earns nothing without a map', () => {
     for (let i = 0; i < 10; i++) {
-      digAt(GRASS);
+      digAt(findSoftSpot());
     }
 
     expect([getCoins(), createWalletSave().unlocked.length]).toEqual([0, 0]);
   });
 
   it('leaves no holes in another room', () => {
-    digAt(GRASS);
+    digAt(findSoftSpot());
     goToRoom(castle);
 
     expect(holes).toEqual([]);
