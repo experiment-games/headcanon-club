@@ -37,6 +37,8 @@ export interface QuestAction {
   talk?: { name: string; reply: string };
   /** A spell on the target that doesn't wear off, until the player casts the same one. Only they can see it. */
   straySpell?: SpellId;
+  /** What the parrot in the target says until this step is done, instead of repeating the player. */
+  clue?: string;
   /** Looked at every frame, and once more for everything that the player does. */
   isDone: (deed: Deed | null) => boolean;
 }
@@ -80,6 +82,16 @@ export function endSpell(spell: SpellId, type: string, home: Room): QuestAction 
     straySpell: spell,
     isDone: (deed) =>
       deed?.kind === 'spell' && deed.spell === spell && !deed.isOn && deed.furniture.type === type && room === home,
+  };
+}
+
+/** Gets a parrot to talk, in any way: by asking it, or by saying something close to it. */
+export function askParrot(type: string, home: Room, clue: string): QuestAction {
+  return {
+    room: home,
+    target: { type },
+    clue,
+    isDone: (deed) => deed?.kind === 'parrot' && deed.furniture.type === type && room === home,
   };
 }
 

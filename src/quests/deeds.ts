@@ -6,7 +6,9 @@ import type { Furniture } from '../types';
 export type Deed =
   | { kind: 'task'; activityId: string }
   /** A spell on a piece went on, or off. */
-  | { kind: 'spell'; spell: SpellId; furniture: Furniture; isOn: boolean };
+  | { kind: 'spell'; spell: SpellId; furniture: Furniture; isOn: boolean }
+  /** The player got a parrot to talk. */
+  | { kind: 'parrot'; furniture: Furniture };
 
 const deeds: Deed[] = [];
 

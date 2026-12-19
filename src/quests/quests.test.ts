@@ -38,13 +38,15 @@ function danceWith(name: string): void {
 
 /** Does what a step asks for, in the way that the rest of the game does it. */
 function perform(step: QuestStep): void {
-  const { target, activity, talk, straySpell } = step;
+  const { target, activity, talk, straySpell, clue } = step;
   goToRoom(step.room);
 
   if (activity) {
     noteDeed({ kind: 'task', activityId: activity.id });
   } else if (talk) {
     expect(talkAboutQuest(findCharacter(talk.name)!)).toBe(talk.reply);
+  } else if (clue && target && 'type' in target) {
+    noteDeed({ kind: 'parrot', furniture: findPiece(target.type) });
   } else if (straySpell && target && 'type' in target) {
     updateQuests();
     const furniture = findPiece(target.type);

@@ -1,8 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CATALOGUE } from '../furniture/catalogue';
 import { isValidState } from '../furniture/states';
-import { play } from '../play/playState';
+import { play, restorePlay } from '../play/playState';
 import type { Activity, CloseUp } from '../play/activity';
+import { takeDeeds } from '../quests/deeds';
+import { QUESTS } from '../quests/questList';
+import { countDoneSteps, startQuest, updateQuests } from '../quests/questProgress';
 import type { Furniture } from '../types';
 import { placeAt, player } from '../world/characters';
 import { useFurniture } from '../world/furnitureActions';
@@ -151,6 +154,26 @@ describe('a parrot', () => {
     expect(listSaid()).toHaveLength(3);
     expect(new Set(listSpeakers()).size).toBe(3);
     expect(listSpeakers().every((speaker) => parrots.includes(speaker))).toBe(true);
+  });
+
+  it('tells what it knows about a quest, until it has done so', () => {
+    const perch = findPiece('parrotPerch');
+    const quest = QUESTS.find(({ steps }) => steps.some(({ clue }) => clue))!;
+    const { clue } = quest.steps[0];
+    takeDeeds();
+    startQuest(quest);
+    updateQuests();
+    playerSay('ahoy');
+    wait(3);
+    expect(listSaid()).toEqual([clue]);
+    expect(countDoneSteps(quest)).toBe(0);
+
+    updateQuests();
+    expect(countDoneSteps(quest)).toBe(1);
+    useFurniture(perch, player);
+    expect(listSaid().map(removeSquawk)).toEqual([removeSquawk(clue!), 'Ahoy!']);
+    restorePlay(undefined);
+    updateQuests();
   });
 
   it('closes its beak in a room that was saved while it talked', () => {

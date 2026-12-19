@@ -1,6 +1,7 @@
 import { CATALOGUE } from '../furniture/catalogue';
 import { getMiddle } from '../furniture/middle';
 import { play } from '../play/playState';
+import { noteDeed } from '../quests/deeds';
 import { pickRandom } from '../random';
 import type { Furniture } from '../types';
 import { player } from '../world/characters';
@@ -37,6 +38,18 @@ const talkingUntil = new Map<Furniture, number>();
 
 let lastPhrase: Phrase | null = null;
 
+/** What a kind of parrot says instead of anything else, by its key in the catalogue. */
+const clues = new Map<string, string>();
+
+/** Gives the parrots of an item something to tell, for a quest, or takes that away again. */
+export function setClue(type: string, clue: string | null): void {
+  if (clue === null) {
+    clues.delete(type);
+  } else {
+    clues.set(type, clue);
+  }
+}
+
 function listParrots(): Furniture[] {
   return room.furniture.filter(({ type }) => CATALOGUE[type].parrot);
 }
@@ -57,7 +70,8 @@ function talk(parrot: Furniture, text: string): void {
   if (speaker) {
     parrot.state = TALKING;
     talkingUntil.set(parrot, clock.now + TALKING_SECONDS);
-    showPieceBubble(parrot, speaker, text);
+    showPieceBubble(parrot, speaker, clues.get(parrot.type) ?? text);
+    noteDeed({ kind: 'parrot', furniture: parrot });
   }
 }
 

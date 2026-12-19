@@ -71,6 +71,7 @@ describe('suggestPhrases', () => {
     ['campfire', 'I love the campfire!'],
     ['raft race', 'Want to do a raft race?'],
     ['juice', 'A fruit juice, please!'],
+    ['captains map', "Let's find the captain's map!"],
     ['baby turtles', "Let's help the baby turtles!"],
     ['eye patch', 'Who turned off the light?'],
     ['potion', "Let's use the cauldron!"],

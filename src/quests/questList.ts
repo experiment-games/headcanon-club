@@ -2,12 +2,14 @@ import { DRAGON_NURSERY } from '../play/dragonNursery';
 import { FISHING } from '../play/fishing/fishing';
 import { GARDEN } from '../play/garden';
 import { JOBS } from '../play/jobs/jobList';
+import { TREASURE_MAPS } from '../play/treasureMaps';
+import { TURTLE_BEACH } from '../play/turtleBeach';
 import { player } from '../world/characters';
 import { getGround } from '../world/roomShapes';
-import { castle, castleHall, clubhouse, dragonNursery, grounds, gym, room, wandShop } from '../world/state';
-import { brewWith, danceWith, endSpell, finishTask, pickUp, type Quest, talkWith } from './quest';
+import { castle, castleHall, clubhouse, dragonNursery, grounds, gym, pirateCove, room, wandShop } from '../world/state';
+import { askParrot, brewWith, danceWith, endSpell, finishTask, pickUp, type Quest, talkWith } from './quest';
 
-const [CAFE] = JOBS;
+const [CAFE, , , JUICE_BAR] = JOBS;
 
 function isOverLake(): boolean {
   return room === grounds && player.isFlying && getGround(room.shape, player.x, player.y) === 'water';
@@ -133,6 +135,46 @@ export const QUESTS: Quest[] = [
         task: 'Tell Juniper',
         story: 'The star went back into its jar. Juniper says it waves at you now.',
         ...talkWith('Juniper', wandShop, 'You found our star! Look how it shines!'),
+      },
+    ],
+  },
+  {
+    id: 'captainsMap',
+    name: "The captain's map",
+    icon: 'treasureMap',
+    giver: 'Barnacle',
+    home: pirateCove,
+    intro: 'The wind tore up our treasure map! Can you help me find the pieces?',
+    steps: [
+      {
+        icon: 'feather',
+        task: 'Ask the parrot',
+        story: 'The parrot had seen it all. One piece went to the turtles, and one to the juice.',
+        ...askParrot('parrotPerch', pirateCove, 'Turtles! Juice! Turtles! Juice! Squawk!'),
+      },
+      {
+        icon: 'turtle',
+        task: 'Help a baby turtle',
+        story: 'A little turtle wore the first piece as a hat. You got it back with a splash.',
+        ...finishTask(TURTLE_BEACH),
+      },
+      {
+        icon: 'orangeJuice',
+        task: 'Mix a fruit juice',
+        story: 'The second piece was under a glass. Now the sea on the map is orange.',
+        ...finishTask(JUICE_BAR),
+      },
+      {
+        icon: 'treasureMap',
+        task: 'Dig up a treasure',
+        story: 'You put the pieces together, followed the map and dug. There was a small chest!',
+        ...finishTask(TREASURE_MAPS),
+      },
+      {
+        icon: 'speech',
+        task: 'Tell Barnacle',
+        story: 'In the chest was a drawing of the whole crew, with one empty spot. Now you are in it.',
+        ...talkWith('Barnacle', pirateCove, 'A drawing of our crew! And look, they left a spot for you.'),
       },
     ],
   },

@@ -461,6 +461,7 @@ export const TOPICS: Record<string, Topic> = {
       { id: 'quest_done', text: 'We did it! Quest done!', search: 'finished yay hooray story' },
       { id: 'dusty_party', text: "Let's throw a party for Dusty!", search: 'quest robot vacuum cake music' },
       { id: 'magic_hiccups', text: 'Every hiccup is a spell!', search: 'quest dragon ember hiccups' },
+      { id: 'captains_map', text: "Let's find the captain's map!", search: 'quest pirate pieces cove parrot' },
       { id: 'star_away', text: 'A star flew away!', search: 'quest jar lake wand shop' },
     ],
   },

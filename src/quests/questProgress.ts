@@ -1,3 +1,6 @@
+import { setClue } from '../chat/parrots';
+import { CATALOGUE } from '../furniture/catalogue';
+import { getModelHeight } from '../furniture/model';
 import { keepSpell } from '../magic/enchantments';
 import type { Marker } from '../play/activity';
 import { giveCoin } from '../play/completeTask';
@@ -11,8 +14,9 @@ import { QUESTS } from './questList';
 
 // How far the player is in every quest. All that were started go on by themselves, so there is nothing to switch between.
 
-/** How high above a piece its marker floats, in pixels. */
+/** How high above the floor the marker of a piece floats at least, and how far above something taller. In pixels. */
 const MARKER_HEIGHT = 50;
+const MARKER_DISTANCE = 6;
 
 /** The last quest in which something happened, and when, so that it can be shown for a moment. */
 export const news = { quest: null as Quest | null, at: 0 };
@@ -98,6 +102,21 @@ function castStraySpells(): void {
   }
 }
 
+/** Tells parrots what they know about the quests that the player is doing, and nothing else. */
+function giveClues(): void {
+  for (const { target, clue } of QUESTS.flatMap(({ steps }) => steps)) {
+    if (clue && target && 'type' in target) {
+      setClue(target.type, null);
+    }
+  }
+
+  for (const { target, clue } of listCurrentSteps()) {
+    if (clue && target && 'type' in target) {
+      setClue(target.type, clue);
+    }
+  }
+}
+
 /** Looks whether the player did what a quest asks for. Called every frame. */
 export function updateQuests(): void {
   const deeds = takeDeeds();
@@ -111,6 +130,13 @@ export function updateQuests(): void {
   }
 
   castStraySpells();
+  giveClues();
+}
+
+function getMarkerHeight(target: Character | Furniture): number {
+  return 'type' in target
+    ? Math.max(MARKER_HEIGHT, getModelHeight(CATALOGUE[target.type]) + MARKER_DISTANCE)
+    : MARKER_HEIGHT;
 }
 
 /** Shows who needs help, and where the next step is. What the player plays goes first. */
@@ -128,7 +154,7 @@ export function listQuestMarkers(): Marker[] {
   const steps = listCurrentSteps().flatMap(({ room: home, target, icon }): Marker[] => {
     const found = target && home === room ? findTarget(target) : undefined;
 
-    return found ? [{ target: found, icon, kind: 'wish', height: MARKER_HEIGHT }] : [];
+    return found ? [{ target: found, icon, kind: 'wish', height: getMarkerHeight(found) }] : [];
   });
 
   return [...givers, ...steps];
