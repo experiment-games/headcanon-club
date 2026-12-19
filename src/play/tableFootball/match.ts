@@ -239,7 +239,7 @@ function findNearestFront({ teams, ball }: Match): number {
   return fronts.reduce((nearest, x) => (Math.abs(x - ball.x) < Math.abs(nearest - ball.x) ? x : nearest));
 }
 
-function rollBall(match: Match, seconds: number): void {
+export function rollBall(match: Match, seconds: number): void {
   const { ball } = match;
   const slowing = ROLL_FACTOR ** seconds;
   ball.velocityX *= slowing;
@@ -259,7 +259,7 @@ function isInGoalMouth({ y }: Point): boolean {
   return Math.abs(y - FIELD.depth / 2) < GOAL_DEPTH / 2;
 }
 
-function bounceOffWalls(ball: Ball): void {
+export function bounceOffWalls(ball: Ball): void {
   const isAtSide = ball.y < BALL_RADIUS || ball.y > FIELD.depth - BALL_RADIUS;
   const isAtEnd = ball.x < BALL_RADIUS || ball.x > FIELD.width - BALL_RADIUS;
 
@@ -274,10 +274,18 @@ function bounceOffWalls(ball: Ball): void {
   }
 }
 
-function hitBall(ball: Ball, figure: Figure, team: Team): void {
+/** How fast the ball goes after a kick. It goes sideways if the figure isn't right behind it. */
+export function getKickVelocity(ball: Ball, figure: Figure, team: Team): Pick<Ball, 'velocityX' | 'velocityY'> {
   const side = (ball.y - figure.y) / REACH.sideways;
-  ball.velocityX = team.direction * team.kickSpeed;
-  ball.velocityY = side * SIDE_SPEED + figure.velocityY * SLIDE_INFLUENCE;
+
+  return {
+    velocityX: team.direction * team.kickSpeed,
+    velocityY: side * SIDE_SPEED + figure.velocityY * SLIDE_INFLUENCE,
+  };
+}
+
+function hitBall(ball: Ball, figure: Figure, team: Team): void {
+  Object.assign(ball, getKickVelocity(ball, figure, team));
   team.hasHit = true;
   playBlip(392, 0.05);
 }
@@ -322,7 +330,7 @@ function touchBall(match: Match, figure: Figure): void {
 }
 
 /** The team that the ball just scored for. */
-function findScorer({ ball }: Match): TeamIndex | null {
+export function findScorer({ ball }: Match): TeamIndex | null {
   if (ball.x < -BALL_RADIUS) {
     return OPPONENT;
   }

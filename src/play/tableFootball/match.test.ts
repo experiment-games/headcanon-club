@@ -17,6 +17,7 @@ import {
   updateMatch,
 } from './match';
 import { updateOpponent } from './opponent';
+import { findBestShot } from './shot';
 
 const FRAME_SECONDS = 1 / 60;
 
@@ -219,6 +220,58 @@ describe('the opponent', () => {
     expect(easy).toBeGreaterThan(medium);
     expect(medium).toBeGreaterThan(hard);
     expect(hardWithHelp).toBeGreaterThan(hard);
+  });
+
+  describe('at its best', () => {
+    /** Puts the ball in front of the front rod of the opponent, with the rods of the player at a height. */
+    function giveBall(ballY: number, playerY: number): Match {
+      const match = startMatch();
+      aimAt(match, PLAYER, playerY);
+      runFor(match, 1);
+      const frontX = Math.min(...listFigures(match).flatMap(({ team, x }) => (team === OPPONENT ? [x] : [])));
+      Object.assign(match.ball, { x: frontX - 8, y: ballY, velocityX: 0, velocityY: 0 });
+
+      return match;
+    }
+
+    /** Lets it play until the ball has been kicked and is in a goal, or is still not after a while. */
+    function scoresWithFirstKick(match: Match): boolean {
+      let kickCount = 0;
+      let hasScored = false;
+
+      for (let time = 0; time < 3 && !hasScored; time += FRAME_SECONDS) {
+        updateOpponent(match, 0, FRAME_SECONDS);
+        kickCount += match.teams[OPPONENT].kickSeconds === 0 ? 1 : 0;
+        hasScored = updateMatch(match, FRAME_SECONDS) === OPPONENT;
+      }
+
+      return hasScored && kickCount === 1;
+    }
+
+    // In the middle is a keeper who stands still, and at both sides the goal is open.
+    it.each([0, FIELD.depth / 2, FIELD.depth])('always scores if there is a way past a keeper at %i', (playerY) => {
+      let shotCount = 0;
+
+      for (let ballY = 5; ballY < FIELD.depth - 4; ballY++) {
+        const match = giveBall(ballY, playerY);
+
+        if (findBestShot(match, OPPONENT)?.isGoal) {
+          shotCount++;
+          expect(scoresWithFirstKick(match), `ball at ${ballY}`).toBe(true);
+        }
+      }
+
+      expect(shotCount).toBeGreaterThan(60);
+    });
+
+    it('finds a way into an open goal from everywhere but the sides of the field', () => {
+      for (let ballY = 12; ballY < FIELD.depth - 11; ballY++) {
+        // Nobody can aim a ball that is right between two figures.
+        if (Math.abs(ballY - FIELD.depth / 2) > 1) {
+          expect(findBestShot(giveBall(ballY, 0), OPPONENT)?.isGoal, `ball at ${ballY}`).toBe(true);
+        }
+      }
+    });
   });
 
   it('does not score against someone who is away while the ball is theirs', () => {
