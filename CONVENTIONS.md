@@ -72,6 +72,8 @@ Every item has its own file in `src/furniture/items/`, which is all it takes to 
 - See "Models" for how to make an item look like the others.
 - Give an item `searchWords` for other names that players may look for, such as "couch" for a sofa.
 - Categories are in `src/furniture/categories.ts`. Each needs a free item for its picture.
+- Items in the category `scenery` are only for public rooms: buildings, gates, trees and anything else that players shouldn't have. They are never in the catalogue or the shop, and are removed from a player's own room when it is loaded. A future server should refuse them too.
+- A solid item that is taller than others needs a `height`. Only scenery should, because the walls of a room are 76 pixels high.
 
 ### Models
 
@@ -100,9 +102,29 @@ Players may not read well yet.
 - Show what happens in the room itself, not in a panel.
 - Opening a panel never moves or resizes the room. The room always stays clear of the place where the panel opens.
 
+## Places
+
+The grounds of a holiday club connect everything. Everyone is welcome there, so nothing is only for members or more exclusive than something else.
+
+- Every public room has a building or gate on the grounds, and its door leads back to there. The player's own rooms are all in the guesthouse.
+- The Map and the Play menu go everywhere right away. Never make walking the only way to get somewhere.
+- Every place for players' rooms is free and as good as any other, so that a room never shows status.
+- Nothing on the grounds shows whose room is where, or who is inside. Nobody should be able to follow someone home.
+- A room of a player is where a stranger could be alone with a child. Visiting the rooms of others needs its own design for safety first.
+
+### Ways through
+
+Doors, buildings and teleporters all end in `travelTo()`. They only differ in how they find the destination.
+
+- An item with an `entrance` is a building or gate. On the grounds it leads to the public room that has it as its `building`, and anywhere else it leads back to the grounds.
+- An item with `isTeleporter` leads to the next one in the same state, which is its colour. Players never have to connect them: a new one completes a pair, or starts the next. They are connected within one public room, and through all rooms of one player.
+- A door always lets the player out, also when furniture is in the way.
+
 ## Rooms
 
 - Public rooms are in `src/world/publicRooms.ts`. Players can visit them and play in them, but never change them.
+- Places outside are rooms without walls, in `src/world/outdoorShapes.ts`. Each letter is a kind of ground from `src/drawing/ground.ts`. Only public rooms can be outside.
+- Put tall things at the back of a place outside, or in front of something that nobody needs to see. A building hides about five tiles behind it.
 - Players can only build in rooms of their own. Check `isOwnRoom()` before anything that changes a room.
 - Room shapes are in `src/world/roomShapes.ts`. Only leave out floor at the back or the front of a room, because other walls would hide the floor behind them.
 

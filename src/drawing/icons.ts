@@ -371,6 +371,39 @@ const ICONS = {
     '.wwwwnnw.',
     '.wwwwnnw.',
   ],
+  map: [
+    '.........',
+    'ww.ttt.ww',
+    'wwwtttwww',
+    'wrwtttwww',
+    'wwrttrwrw',
+    'wwwrttrww',
+    'wwwtttwrw',
+    'ww.ttt.ww',
+    '.........',
+  ],
+  tree: [
+    '..ttttt..',
+    '.ttttttt.',
+    'ttttgtttt',
+    'tgttttttt',
+    'ttttttgtt',
+    '.ttttttt.',
+    '...nnn...',
+    '...nnn...',
+    '..nnnnn..',
+  ],
+  bus: [
+    '.........',
+    '.rrrrrrrr',
+    '.rbbrbbrb',
+    '.rbbrbbrb',
+    'rrrrrrrrr',
+    'rrrrrrrry',
+    'rrkkrrkkr',
+    '..kk..kk.',
+    '.........',
+  ],
   rotate: [
     '...www..w',
     '.ww...w.w',
@@ -410,15 +443,23 @@ export type IconName = keyof typeof ICONS;
 
 export const ICON_NAMES = Object.keys(ICONS) as IconName[];
 
+interface IconPixel {
+  x: number;
+  y: number;
+  colour: string;
+}
+
+export function listIconPixels(name: IconName): IconPixel[] {
+  return ICONS[name].flatMap((row, y) =>
+    [...row].flatMap((letter, x) => (letter === '.' ? [] : [{ x, y, colour: ICON_COLOURS[letter] }])),
+  );
+}
+
 export function drawIcon(context: Context2D, name: IconName, left: number, top: number): void {
-  ICONS[name].forEach((row, y) => {
-    [...row].forEach((letter, x) => {
-      if (letter !== '.') {
-        context.fillStyle = ICON_COLOURS[letter];
-        context.fillRect(left + x, top + y, 1, 1);
-      }
-    });
-  });
+  for (const { x, y, colour } of listIconPixels(name)) {
+    context.fillStyle = colour;
+    context.fillRect(left + x, top + y, 1, 1);
+  }
 }
 
 /** Lists what is wrong with an icon's pixels. */

@@ -1,0 +1,148 @@
+import { createRandom } from '../random';
+import type { Context2D, GroundKind, Vector } from '../types';
+import { shadeColour } from './colour';
+import type { FloorSurface } from './floors';
+import { drawLine, fillEllipse } from './pixels';
+
+interface GroundStyle {
+  /** What it looks like from far away. */
+  colour: string;
+  /** The colour of its side, where the ground ends or is next to water. */
+  edge: string;
+  draw: (surface: FloorSurface) => void;
+}
+
+const EARTH = '#8a6244';
+const GRASS = '#6fb35c';
+const FLOWER_COLOURS = ['#fffdf6', '#ffd84a', '#f7a8c4'];
+const BLADE_COUNT = 13;
+
+const GRAVEL = '#d8c7a3';
+const STONE = '#a7a5b8';
+const PEBBLE_COUNT = 9;
+
+/** The middle of every stone in tiles, and its size in pixels. */
+const STONES = [
+  { x: 0.27, y: 0.27, radiusX: 5, radiusY: 2 },
+  { x: 0.76, y: 0.24, radiusX: 4, radiusY: 2 },
+  { x: 0.24, y: 0.76, radiusX: 4, radiusY: 2 },
+  { x: 0.73, y: 0.73, radiusX: 5, radiusY: 2 },
+];
+
+const SLAB = '#e0d2b8';
+const SAND = '#eed9a4';
+const WATER = '#4fb2dc';
+const WATER_LILY = '#4c9f5b';
+const PLANK = '#b98552';
+
+/** Every tile has its own details, which are always in the same place. */
+function createTileRandom({ tile }: FloorSurface, factorX: number, factorY: number, seed: number): () => number {
+  return createRandom(tile ? tile.x * factorX + tile.y * factorY + seed : seed);
+}
+
+/** A random pixel on the tile, at least a margin away from its sides. */
+function pickPixel({ toScreen }: FloorSurface, random: () => number, margin: number): Vector {
+  const size = 1 - margin * 2;
+  const [x, y] = toScreen(margin + random() * size, margin + random() * size);
+
+  return [Math.round(x), Math.round(y)];
+}
+
+function drawFlower(context: Context2D, [x, y]: Vector, colour: string): void {
+  context.fillStyle = colour;
+  context.fillRect(x - 1, y, 3, 1);
+  context.fillRect(x, y - 1, 1, 3);
+}
+
+export function drawGrass(surface: FloorSurface): void {
+  const { context, fill } = surface;
+  const random = createTileRandom(surface, 31, 97, 5);
+  fill(0, GRASS);
+
+  for (let i = 0; i < BLADE_COUNT; i++) {
+    const [x, y] = pickPixel(surface, random, 0.08);
+    context.fillStyle = shadeColour(GRASS, random() < 0.5 ? -0.2 : 0.2);
+    context.fillRect(x, y - 1, 1, 2);
+  }
+
+  if (random() < 0.45) {
+    const pixel = pickPixel(surface, random, 0.2);
+    drawFlower(context, pixel, FLOWER_COLOURS[Math.floor(random() * FLOWER_COLOURS.length)]);
+  }
+}
+
+export function drawGardenPath(surface: FloorSurface): void {
+  const { context, fill, toScreen } = surface;
+  const random = createTileRandom(surface, 53, 17, 9);
+  fill(0, GRAVEL);
+
+  for (let i = 0; i < PEBBLE_COUNT; i++) {
+    const [x, y] = pickPixel(surface, random, 0.08);
+    context.fillStyle = shadeColour(GRAVEL, random() < 0.5 ? -0.18 : 0.3);
+    context.fillRect(x, y, 1, 1);
+  }
+
+  for (const { x, y, radiusX, radiusY } of STONES) {
+    const [screenX, screenY] = toScreen(x, y).map(Math.round);
+    const colour = shadeColour(STONE, random() * 0.24 - 0.08);
+    fillEllipse(context, screenX, screenY + 1, radiusX, radiusY, shadeColour(STONE, -0.38));
+    fillEllipse(context, screenX, screenY, radiusX, radiusY, colour);
+    fillEllipse(context, screenX - 1, screenY - 1, radiusX - 2, 1, shadeColour(colour, 0.18));
+  }
+}
+
+function drawPlaza(surface: FloorSurface): void {
+  const { context, fill, toScreen } = surface;
+  const random = createTileRandom(surface, 41, 67, 3);
+  fill(0, shadeColour(SLAB, random() * 0.16 - 0.08));
+  const line = shadeColour(SLAB, -0.2);
+  drawLine(context, toScreen(0, 0), toScreen(1, 0), line);
+  drawLine(context, toScreen(0, 0), toScreen(0, 1), line);
+}
+
+function drawSand(surface: FloorSurface): void {
+  const { context, fill } = surface;
+  const random = createTileRandom(surface, 29, 71, 13);
+  fill(0, SAND);
+
+  for (let i = 0; i < PEBBLE_COUNT; i++) {
+    const [x, y] = pickPixel(surface, random, 0.08);
+    context.fillStyle = shadeColour(SAND, random() < 0.6 ? -0.13 : 0.4);
+    context.fillRect(x, y, 1, 1);
+  }
+}
+
+function drawWater(surface: FloorSurface): void {
+  const { context, fill } = surface;
+  const random = createTileRandom(surface, 37, 59, 21);
+  fill(0, WATER);
+
+  for (let i = 0; i < 3; i++) {
+    const [x, y] = pickPixel(surface, random, 0.2);
+    context.fillStyle = shadeColour(WATER, random() < 0.5 ? 0.3 : -0.12);
+    context.fillRect(x - 2, y, 3 + Math.floor(random() * 4), 1);
+  }
+
+  if (random() < 0.1) {
+    const [x, y] = pickPixel(surface, random, 0.35);
+    fillEllipse(context, x, y, 4, 2, WATER_LILY);
+    drawFlower(context, [x + 1, y - 1], FLOWER_COLOURS[2]);
+  }
+}
+
+function drawJetty({ context, fill, toScreen }: FloorSurface): void {
+  fill(0, PLANK);
+
+  for (let i = 0; i < 4; i++) {
+    drawLine(context, toScreen(i / 4, 0), toScreen(i / 4, 1), shadeColour(PLANK, -0.25));
+  }
+}
+
+export const GROUNDS: Record<GroundKind, GroundStyle> = {
+  grass: { colour: GRASS, edge: EARTH, draw: drawGrass },
+  path: { colour: GRAVEL, edge: EARTH, draw: drawGardenPath },
+  plaza: { colour: SLAB, edge: shadeColour(STONE, -0.2), draw: drawPlaza },
+  sand: { colour: SAND, edge: shadeColour(SAND, -0.25), draw: drawSand },
+  water: { colour: WATER, edge: shadeColour(WATER, -0.2), draw: drawWater },
+  jetty: { colour: PLANK, edge: shadeColour(PLANK, -0.35), draw: drawJetty },
+};

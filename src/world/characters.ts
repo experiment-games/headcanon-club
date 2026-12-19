@@ -2,7 +2,7 @@ import type { AnimalLook, Character, Furniture, Goal, Look, Point, Room, Seat, V
 import { createAnimation, updateAnimation } from './animation';
 import { findPath, getFacing } from './pathfinding';
 import { getSeatTiles, switchRoom } from './room';
-import { clock, greenhouse, gym, room, shelter, stadium, tileMaps } from './state';
+import { clock, clubhouse, greenhouse, grounds, gym, room, shelter, sportsGrounds, tileMaps } from './state';
 
 const WAVE_SECONDS = 1.6;
 const THROW_SECONDS = 0.5;
@@ -43,56 +43,127 @@ export function removeCharacter(character: Character): void {
   room.characters = room.characters.filter((other) => other !== character);
 }
 
-// The player starts in the lobby. Bots always stay in their own public room.
+// The player starts on the grounds. Bots always stay in their own public room.
 export const player = addCharacter({
   name: 'Guest',
-  ...room.shape.door,
+  ...grounds.shape.door,
   isPlayer: true,
   look: { skin: '#e8b48c', hair: '#3b2a1f', style: 0, shirt: '#3f7fe0', pants: '#2a2740' },
 }) as Character & { look: Look };
 
-export const mika = addCharacter({
-  name: 'Mika',
-  x: 5,
-  y: 5,
-  facing: 2,
-  look: { skin: '#f6d7c0', hair: '#2b2238', style: 1, shirt: '#ff7a6b', pants: '#2f376b' },
-});
+/** Welcomes new players at the gate. */
+export const poppy = addCharacter(
+  {
+    name: 'Poppy',
+    x: 18,
+    y: 29,
+    facing: 3,
+    look: { skin: '#c98d63', hair: '#7a3f2a', style: 4, shirt: '#ffc94d', pants: '#2f376b' },
+  },
+  grounds,
+);
 
-addCharacter({
-  name: 'Juno',
-  x: 7,
-  y: 8,
-  facing: 4,
-  look: { skin: '#8a5a3c', hair: '#f4d35e', style: 5, shirt: '#4fd1b8', pants: '#4a3b6b' },
-});
+addCharacter(
+  {
+    name: 'Otis',
+    x: 14,
+    y: 16,
+    facing: 1,
+    look: { skin: '#6b4430', hair: '#d9d4e8', style: 0, shirt: '#5c8fd6', pants: '#4a3b6b' },
+  },
+  grounds,
+);
 
-export const bram = addCharacter({
-  name: 'Bram',
-  x: 9,
-  y: 0,
-  facing: 2,
-  role: 'bartender',
-  look: { skin: '#e8b48c', hair: '#b5522f', style: 0, shirt: '#f6efe2', pants: '#2a2740' },
-});
+addCharacter(
+  {
+    name: 'Marlow',
+    x: 22,
+    y: 25,
+    facing: 0,
+    look: { skin: '#f6d7c0', hair: '#c9622f', style: 2, shirt: '#6cc873', pants: '#2a2740' },
+  },
+  grounds,
+);
 
-addCharacter({
-  name: 'Sol',
-  x: 3,
-  y: 9,
-  facing: 6,
-  look: { skin: '#c98d63', hair: '#3fb8d9', style: 2, shirt: '#ffc94d', pants: '#4a3b6b' },
-});
+addCharacter(
+  {
+    name: 'Suki',
+    x: 10,
+    y: 7,
+    facing: 0,
+    look: { skin: '#e8b48c', hair: '#2b2238', style: 1, shirt: '#f08bb8', pants: '#2f376b' },
+  },
+  grounds,
+);
 
-addCharacter({
-  name: 'Odile',
-  x: 8,
-  y: 4,
-  facing: 2,
-  look: { skin: '#f6d7c0', hair: '#d94f8a', style: 4, shirt: '#7b6cf6', pants: '#2a2740' },
-});
+addCharacter(
+  {
+    name: 'Theo',
+    x: 27,
+    y: 7,
+    facing: 4,
+    look: { skin: '#8a5a3c', hair: '#3b2a1f', style: 5, shirt: '#ff7a6b', pants: '#4a3b6b' },
+  },
+  grounds,
+);
 
-addCharacter({ kind: 'vacuum', name: 'Dusty', x: 5, y: 8, baseStepDuration: 0.7, thinkDelay: 1 });
+export const mika = addCharacter(
+  {
+    name: 'Mika',
+    x: 5,
+    y: 5,
+    facing: 2,
+    look: { skin: '#f6d7c0', hair: '#2b2238', style: 1, shirt: '#ff7a6b', pants: '#2f376b' },
+  },
+  clubhouse,
+);
+
+addCharacter(
+  {
+    name: 'Juno',
+    x: 7,
+    y: 8,
+    facing: 4,
+    look: { skin: '#8a5a3c', hair: '#f4d35e', style: 5, shirt: '#4fd1b8', pants: '#4a3b6b' },
+  },
+  clubhouse,
+);
+
+export const bram = addCharacter(
+  {
+    name: 'Bram',
+    x: 9,
+    y: 0,
+    facing: 2,
+    role: 'bartender',
+    look: { skin: '#e8b48c', hair: '#b5522f', style: 0, shirt: '#f6efe2', pants: '#2a2740' },
+  },
+  clubhouse,
+);
+
+addCharacter(
+  {
+    name: 'Sol',
+    x: 3,
+    y: 9,
+    facing: 6,
+    look: { skin: '#c98d63', hair: '#3fb8d9', style: 2, shirt: '#ffc94d', pants: '#4a3b6b' },
+  },
+  clubhouse,
+);
+
+addCharacter(
+  {
+    name: 'Odile',
+    x: 8,
+    y: 4,
+    facing: 2,
+    look: { skin: '#f6d7c0', hair: '#d94f8a', style: 4, shirt: '#7b6cf6', pants: '#2a2740' },
+  },
+  clubhouse,
+);
+
+addCharacter({ kind: 'vacuum', name: 'Dusty', x: 5, y: 8, baseStepDuration: 0.7, thinkDelay: 1 }, clubhouse);
 
 addCharacter(
   {
@@ -168,7 +239,7 @@ addCharacter(
     role: 'runner',
     look: { skin: '#8a5a3c', hair: '#2b2238', style: 2, shirt: '#ffc94d', pants: '#2f376b' },
   },
-  stadium,
+  sportsGrounds,
 );
 
 addCharacter(
@@ -179,7 +250,7 @@ addCharacter(
     role: 'runner',
     look: { skin: '#f6d7c0', hair: '#7b6cf6', style: 1, shirt: '#4fd1b8', pants: '#2a2740' },
   },
-  stadium,
+  sportsGrounds,
 );
 
 addCharacter(
@@ -189,7 +260,7 @@ addCharacter(
     y: 7,
     look: { skin: '#c98d63', hair: '#c9622f', style: 0, shirt: '#5c8fd6', pants: '#4a3b6b' },
   },
-  stadium,
+  sportsGrounds,
 );
 
 addCharacter(
@@ -199,7 +270,7 @@ addCharacter(
     y: 2,
     look: { skin: '#6b4430', hair: '#f08bb8', style: 4, shirt: '#fffdf6', pants: '#2f376b' },
   },
-  stadium,
+  sportsGrounds,
 );
 
 const ANIMALS: { name: string; x: number; y: number; animal: AnimalLook }[] = [
@@ -484,18 +555,18 @@ export function findNearestBot(): Character | null {
   return nearestBot;
 }
 
-/** Puts someone on a tile right away, looking towards +x. */
-export function placeAt(character: Character, { x, y }: Point): void {
+/** Puts someone on a tile right away. */
+export function placeAt(character: Character, { x, y }: Point, facing = 0): void {
   stopMoving(character);
-  Object.assign(character, { x, y, facing: 0, runStepDuration: null, animation: createAnimation(0) });
+  Object.assign(character, { x, y, facing, runStepDuration: null, animation: createAnimation(facing) });
 }
 
-/** Takes the player to the door of a room, and makes it the current one. */
-export function movePlayerTo(newRoom: Room): void {
+/** Takes the player to another room, and makes it the current one. Without a tile, they come in through the door. */
+export function movePlayerTo(newRoom: Room, tile = newRoom.shape.door, facing = 0): void {
   stopMoving(player);
   removeCharacter(player);
   switchRoom(newRoom);
-  placeAt(player, newRoom.shape.door);
+  placeAt(player, tile, facing);
   newRoom.characters.push(player);
 }
 

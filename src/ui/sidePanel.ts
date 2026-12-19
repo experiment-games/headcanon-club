@@ -4,7 +4,7 @@ import { isOwnRoom } from '../world/rooms';
 import { room } from '../world/state';
 import { deselect, updateBuildPanel } from './buildPanel';
 import { createIcon, getElement, setPressed } from './elements';
-import { showRooms } from './roomsPanel';
+import { showMap } from './mapPanel';
 import { type Mode, uiState } from './uiState';
 import { drawLookPreview } from './youPanel';
 
@@ -14,7 +14,7 @@ const MODE_ICONS: Record<NonNullable<Mode>, IconName> = {
   you: 'person',
   play: 'gamepad',
   unlock: 'padlock',
-  rooms: 'house',
+  map: 'map',
 };
 
 const MODES = Object.keys(MODE_ICONS) as NonNullable<Mode>[];
@@ -43,8 +43,8 @@ export function setMode(mode: Mode): void {
 
   if (mode === 'you') {
     drawLookPreview();
-  } else if (mode === 'rooms') {
-    showRooms(() => setMode(null));
+  } else if (mode === 'map') {
+    showMap(() => setMode(null));
   }
 }
 

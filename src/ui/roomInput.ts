@@ -18,6 +18,7 @@ import { tileMaps } from '../world/state';
 import { cancelPlacement, deselect, placeAtMouse, rotate, selectAt, updateBuildPanel } from './buildPanel';
 import { createIcon, getElement } from './elements';
 import { setMode, toggleMode } from './sidePanel';
+import { goThroughDoor, goThroughFurniture } from './goThrough';
 import { uiState } from './uiState';
 
 const LEFT_BUTTON = 0;
@@ -68,11 +69,15 @@ function greet(character: Character): void {
 }
 
 /** What was clicked: a piece that stands there, or else one that lies on the floor or hangs on the wall. */
-function findFurnitureAt(standing: Furniture | undefined, { x, y }: Point, wallPoint: WallPoint): Furniture | null {
-  return standing ?? (isInsideRoom(x, y) ? tileMaps.flat[y][x] : findOnWall(wallPoint));
+function findFurnitureAt(
+  standing: Furniture | undefined,
+  { x, y }: Point,
+  wallPoint: WallPoint | null,
+): Furniture | null {
+  return standing ?? (isInsideRoom(x, y) ? tileMaps.flat[y][x] : wallPoint && findOnWall(wallPoint));
 }
 
-/** Plays with, uses or sits on a clicked piece. Returns false if it does nothing. */
+/** Plays with, uses, goes through or sits on a clicked piece. Returns false if it does nothing. */
 function clickFurniture(furniture: Furniture): boolean {
   if (play.activity?.clickFurniture?.(furniture)) {
     return true;
@@ -81,6 +86,10 @@ function clickFurniture(furniture: Furniture): boolean {
   if (useFurniture(furniture, player)) {
     saveGame();
 
+    return true;
+  }
+
+  if (goThroughFurniture(furniture)) {
     return true;
   }
 
@@ -110,7 +119,12 @@ function goToTile({ x, y }: Point): void {
 }
 
 /** Places or selects with the left mouse button, and lets go of the current piece with the right one. */
-function handleBuildClick(button: number, furniture: Furniture | undefined, tile: Point, wallPoint: WallPoint): void {
+function handleBuildClick(
+  button: number,
+  furniture: Furniture | undefined,
+  tile: Point,
+  wallPoint: WallPoint | null,
+): void {
   if (button === RIGHT_BUTTON) {
     deselect();
   } else if (button === LEFT_BUTTON && uiState.placement) {
@@ -121,7 +135,7 @@ function handleBuildClick(button: number, furniture: Furniture | undefined, tile
 }
 
 /** Does whatever there is to do at the clicked place, outside build mode. */
-function handlePlayClick(position: Vector, tile: Point, wallPoint: WallPoint): void {
+function handlePlayClick(position: Vector, tile: Point, wallPoint: WallPoint | null): void {
   const { activity } = play;
 
   if (activity?.clickAnywhere?.()) {
@@ -144,7 +158,7 @@ function handlePlayClick(position: Vector, tile: Point, wallPoint: WallPoint): v
     if (!activity?.clickCharacter?.(character)) {
       greet(character);
     }
-  } else if (!furniture || !clickFurniture(furniture)) {
+  } else if (!(furniture && clickFurniture(furniture)) && !(!item && goThroughDoor(wallPoint))) {
     goToTile(tile);
   }
 }

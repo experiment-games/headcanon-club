@@ -1,11 +1,12 @@
 import { withAlpha } from '../drawing/colour';
 import { CATALOGUE } from '../furniture/catalogue';
+import type { FurnitureLight } from '../furniture/definition';
+import { rotatePoint } from '../furniture/geometry';
 import { getWallSpan } from '../furniture/wallSpots';
 import { play } from '../play/playState';
 import type { Context2D, Furniture, Vector } from '../types';
 import { room } from '../world/state';
-import { drawBackground } from './background';
-import { lightCanvas, lightContext } from './canvases';
+import { lightCanvas, lightContext, roomCanvas } from './canvases';
 import { getSurroundings } from './surroundings';
 import { toScreen, view } from './view';
 import { getGlassCorners } from './wallFurniture';
@@ -22,14 +23,19 @@ interface Light {
 
 const LIT_TILE_RADIUS = 26;
 
-/** The screen position of the middle of a piece, at a height above the floor. */
-function getMiddle(furniture: Furniture, height: number): Vector {
+/** The screen position of a light: where the item has it, or else in the middle of its first tile. */
+function getLightPosition(furniture: Furniture, { z, position }: FurnitureLight): Vector {
   const definition = CATALOGUE[furniture.type];
+
+  if (position) {
+    const [x, y] = rotatePoint(...position, furniture.rotation, definition);
+
+    return toScreen(furniture.x + x, furniture.y + y, z);
+  }
+
   const span = definition.isOnWall ? getWallSpan(definition, furniture) : null;
 
-  return span
-    ? toWallScreen(span, (span.start + span.end) / 2, height)
-    : toScreen(furniture.x + 0.5, furniture.y + 0.5, height);
+  return span ? toWallScreen(span, (span.start + span.end) / 2, z) : toScreen(furniture.x + 0.5, furniture.y + 0.5, z);
 }
 
 function collectLights(): Light[] {
@@ -40,7 +46,7 @@ function collectLights(): Light[] {
     const light = CATALOGUE[furniture.type].getLight?.(furniture, surroundings);
 
     if (light) {
-      const [x, y] = getMiddle(furniture, light.z);
+      const [x, y] = getLightPosition(furniture, light);
       lights.push({ ...light, x, y });
     }
   }
@@ -62,10 +68,10 @@ function fillLightCircle(context: Context2D, { x, y, radius }: Light, size: numb
   context.fill();
 }
 
-/** Removes everything outside the room from the light canvas. */
-function clipToRoom(context: Context2D): void {
+/** Removes everything from the light canvas where nothing is drawn in the view. Buildings stick out above the ground. */
+function clipToDrawing(context: Context2D): void {
   context.globalCompositeOperation = 'destination-in';
-  drawBackground(context);
+  context.drawImage(roomCanvas, 0, 0);
 }
 
 function drawDarkness(context: Context2D, lights: Light[], darkness: number): void {
@@ -96,7 +102,7 @@ function drawDarkness(context: Context2D, lights: Light[], darkness: number): vo
     context.fill();
   }
 
-  clipToRoom(context);
+  clipToDrawing(context);
 }
 
 function drawGlow(context: Context2D, lights: Light[], darkness: number): void {
@@ -110,7 +116,7 @@ function drawGlow(context: Context2D, lights: Light[], darkness: number): void {
     }
   }
 
-  clipToRoom(context);
+  clipToDrawing(context);
 }
 
 /** Darkens the room for the time of day, except around its lights. */

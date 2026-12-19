@@ -1,10 +1,21 @@
-import type { Point, RoomShape, WallPlane, WallSpan } from '../types';
+import type { GroundKind, Point, RoomShape, WallPlane, WallSpan } from '../types';
 
 interface ShapeDefinition {
   name: string;
   door: Point;
   tiles: string[];
+  isOutdoors?: boolean;
 }
+
+/** What the ground of a place outside is made of, by its letter. */
+const GROUND_LETTERS: Record<string, GroundKind> = {
+  ',': 'grass',
+  '=': 'path',
+  o: 'plaza',
+  _: 'sand',
+  '~': 'water',
+  '-': 'jetty',
+};
 
 function createRectangle(width: number, depth: number): string[] {
   return new Array<string>(depth).fill('#'.repeat(width));
@@ -77,8 +88,19 @@ function isFloor(tiles: string[], x: number, y: number): boolean {
   return tiles[y]?.[x] === '#';
 }
 
-export function isInsideShape({ tiles }: RoomShape, x: number, y: number): boolean {
-  return isFloor(tiles, x, y);
+/** Whether there is anything at all on this tile, which can also be water. */
+export function hasTile({ tiles }: RoomShape, x: number, y: number): boolean {
+  return (tiles[y]?.[x] ?? '.') !== '.';
+}
+
+/** What a tile outside is made of. Null for the floor of a room, and where there is nothing. */
+export function getGround({ tiles }: RoomShape, x: number, y: number): GroundKind | null {
+  return GROUND_LETTERS[tiles[y]?.[x]] ?? null;
+}
+
+/** Whether a tile is a place where someone can be. */
+export function isInsideShape(shape: RoomShape, x: number, y: number): boolean {
+  return hasTile(shape, x, y) && getGround(shape, x, y) !== 'water';
 }
 
 /** Where a wall is on the screen from left to right: x - y, in tiles. */
@@ -122,19 +144,14 @@ function listWalls(tiles: string[], width: number, depth: number): WallSpan[] {
   return walls.sort((first, second) => getWallColumns(first).left - getWallColumns(second).left);
 }
 
-function createShape(id: string, { name, door, tiles }: ShapeDefinition): RoomShape {
+export function createShape(id: string, { name, door, tiles, isOutdoors = false }: ShapeDefinition): RoomShape {
   const width = tiles[0].length;
   const depth = tiles.length;
 
-  return { id, name, door, tiles, width, depth, walls: listWalls(tiles, width, depth) };
-}
+  const walls = isOutdoors ? [] : listWalls(tiles, width, depth);
 
-/** Larger than anything that players can make, so it is not in their list of shapes. */
-export const STADIUM_SHAPE = createShape('stadium', {
-  name: 'Stadium',
-  door: { x: 0, y: 6 },
-  tiles: createRectangle(56, 9),
-});
+  return { id, name, door, tiles, width, depth, walls, isOutdoors };
+}
 
 /** Every shape that players can choose for a room. Ids are in saved games, so don't rename them. */
 export const ROOM_SHAPES: Record<string, RoomShape> = Object.fromEntries(

@@ -1,15 +1,18 @@
+import { DOOR_HEIGHT } from '../config';
 import { createFloorSurface } from '../drawing/floors';
 import { projectPoint } from '../drawing/pixels';
+import { createWallSurface } from '../drawing/walls';
 import { CATALOGUE } from '../furniture/catalogue';
 import { getCoveredTiles, getFootprint } from '../furniture/geometry';
-import { getInitialState, getVariant } from '../furniture/states';
+import { getVariant } from '../furniture/states';
 import type { Context2D, Point } from '../types';
 import { getElement } from '../ui/elements';
 import { getPlacementSpot } from '../ui/placementSpot';
-import { uiState } from '../ui/uiState';
+import { isDoorHovered, uiState } from '../ui/uiState';
 import { getPosition, player } from '../world/characters';
-import { canPlace, isInsideRoom } from '../world/room';
+import { canPlace, getDoorSpan, isInsideRoom } from '../world/room';
 import { clock, room } from '../world/state';
+import { getNewState } from '../world/teleporters';
 import { drawActivityMarkers, drawLitTiles } from './activityMarkers';
 import { type Bounds, drawBackground, getRoomBounds, paintBackground } from './background';
 import { lightCanvas, roomCanvas, roomContext } from './canvases';
@@ -73,7 +76,7 @@ function drawPlacement(context: Context2D): void {
   const { x, y, rotation } = spot;
   const definition = CATALOGUE[placement.type];
   const fits = canPlace(definition, x, y, rotation, placement.movedFurniture);
-  const state = placement.movedFurniture?.state ?? getInitialState(definition);
+  const state = placement.movedFurniture?.state ?? getNewState(definition);
   const colour = fits ? 'rgba(79,209,184,.5)' : 'rgba(255,90,90,.55)';
 
   if (definition.isOnWall) {
@@ -94,11 +97,18 @@ function drawPlacement(context: Context2D): void {
   highlightTiles(context, getCoveredTiles(definition, x, y, rotation), colour);
 }
 
+function highlightDoor(context: Context2D): void {
+  const surface = createWallSurface(context, [view.originX, view.originY], getDoorSpan());
+  surface.fill(0.05, 0.95, 0, DOOR_HEIGHT, 'rgba(255,255,255,.25)');
+}
+
 function drawHighlights(context: Context2D): void {
   const { mode, placement, hoveredTile } = uiState;
 
   if (placement) {
     drawPlacement(context);
+  } else if (isDoorHovered()) {
+    highlightDoor(context);
   } else if (hoveredTile && mode !== 'build') {
     highlightTiles(context, [hoveredTile], 'rgba(255,255,255,.2)');
   }

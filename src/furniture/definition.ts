@@ -18,6 +18,10 @@ export interface ShapeBuilder extends Omit<Sculptor, 'startShape'> {
 export interface Surroundings {
   musicOn: boolean;
   beat: number;
+  /** Whether it is dark enough for lights to go on by themselves. */
+  isDark: boolean;
+  /** Seconds since the start. */
+  now: number;
 }
 
 /** Room conditions that change how items on a wall look. */
@@ -34,6 +38,8 @@ export interface WallSurroundings {
 export interface FurnitureLight {
   /** Height above the floor. */
   z: number;
+  /** In tiles from the back corner of the item, before rotation. Without this, it is the middle of the first tile. */
+  position?: Vector;
   radius: number;
   colour: string;
   intensity: number;
@@ -95,6 +101,13 @@ interface BaseDefinition {
   framesPerSecond?: number;
   /** Whether it is a bar counter with something on it, so it can stand between other counters. */
   isCounter?: boolean;
+  /** The tile in front of the door, for a building or a gate that leads somewhere else. It is next to the item. */
+  entrance?: Vector;
+  /**
+   * Whether it takes people to the next one in the same state, such as a colour. They are connected within a public
+   * room, and through all rooms of a player.
+   */
+  isTeleporter?: boolean;
   /** Whether guests come here to dance. */
   isDanceFloor?: boolean;
   /** Whether animals like to sit here. */
@@ -109,6 +122,8 @@ interface BaseDefinition {
 export interface SolidDefinition extends BaseDefinition {
   isFlat?: false;
   isOnWall?: false;
+  /** In pixels. Only for an item that is too tall to stand in a room. */
+  height?: number;
   build: (shapes: ShapeBuilder, variant: number, frame: number) => void;
 }
 

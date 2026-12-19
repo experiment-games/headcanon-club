@@ -1,13 +1,15 @@
+import { DOOR_HEIGHT } from '../config';
 import { mixColours } from '../drawing/colour';
 import { getDarkness, getSky } from '../rendering/sky';
-import { getCharacterPosition, view } from '../rendering/view';
+import { getCharacterPosition, toScreen, view } from '../rendering/view';
 import { toggleMuted } from '../sound';
-import type { Character } from '../types';
+import type { Character, Point, Vector } from '../types';
 import { getHeight, player } from '../world/characters';
+import { EXIT_NAME, getEntranceName, getEntranceTile } from '../world/doors';
 import { getRoomName } from '../world/rooms';
 import { clock, room } from '../world/state';
 import { getElement, setPressed } from './elements';
-import { uiState } from './uiState';
+import { isDoorHovered, uiState } from './uiState';
 
 const FRAMES_BETWEEN_UPDATES = 20;
 
@@ -46,16 +48,45 @@ function describeCharacter({ name, isPlayer, role }: Character): string {
   return role === 'customer' ? `${name} (customer)` : name;
 }
 
-function updateNameTag(): void {
-  const character = uiState.hoveredItem?.character;
-  nameTag.style.display = character ? 'block' : 'none';
+/** What the name tag says, and where it is in the view. */
+interface Tag {
+  text: string;
+  position: Vector;
+}
+
+/** The name of the place behind a door or building, at the height of a door. */
+function createEntranceTag(text: string, { x, y }: Point): Tag {
+  return { text, position: toScreen(x + 0.5, y + 0.5, DOOR_HEIGHT + 4) };
+}
+
+function findTag(): Tag | null {
+  const { character, furniture } = uiState.hoveredItem ?? {};
 
   if (character) {
     const [x, y] = getCharacterPosition(character);
     const height = character.kind === 'avatar' ? 48 : getHeight(character);
-    nameTag.textContent = describeCharacter(character);
+
+    return { text: describeCharacter(character), position: [x, y - height] };
+  }
+
+  const entranceTile = furniture && getEntranceTile(furniture);
+
+  if (entranceTile) {
+    return createEntranceTag(getEntranceName(furniture), entranceTile);
+  }
+
+  return isDoorHovered() ? createEntranceTag(EXIT_NAME, room.shape.door) : null;
+}
+
+function updateNameTag(): void {
+  const tag = findTag();
+  nameTag.style.display = tag ? 'block' : 'none';
+
+  if (tag) {
+    const [x, y] = tag.position;
+    nameTag.textContent = tag.text;
     nameTag.style.left = `${x * view.scale}px`;
-    nameTag.style.top = `${(y - height) * view.scale}px`;
+    nameTag.style.top = `${y * view.scale}px`;
   }
 }
 
@@ -72,7 +103,7 @@ export function updateStatusBar(): void {
   }
 
   const guestCount = room.characters.filter((character) => character.kind === 'avatar').length;
-  getElement('roomInfo').textContent = `${getRoomName(room)} · ${guestCount} inside`;
+  getElement('roomInfo').textContent = `${getRoomName(room)} · ${guestCount} here`;
   updateClock();
   framesUntilUpdate = FRAMES_BETWEEN_UPDATES - 1;
 }

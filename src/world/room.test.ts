@@ -1,16 +1,16 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { CATALOGUE } from '../furniture/catalogue';
 import { getNearestWallSpot, getWallSpan } from '../furniture/wallSpots';
-import { player } from './characters';
+import { movePlayerTo, player } from './characters';
 import { addFurniture, canPlace, findOnWall, getSeatTiles, rebuildTileMaps, removeFurniture, switchRoom } from './room';
 import { ROOM_SHAPES } from './roomShapes';
-import { createRoom, lobby, room, tileMaps } from './state';
+import { createRoom, clubhouse, room, tileMaps } from './state';
 
-const { door: DOOR, width: ROOM_WIDTH, walls: LOBBY_WALLS } = lobby.shape;
-const [LEFT_WALL, RIGHT_WALL] = LOBBY_WALLS;
+const { door: DOOR, width: ROOM_WIDTH, walls: CLUBHOUSE_WALLS } = clubhouse.shape;
+const [LEFT_WALL, RIGHT_WALL] = CLUBHOUSE_WALLS;
 
 beforeEach(() => {
-  switchRoom(lobby);
+  movePlayerTo(clubhouse);
   room.furniture = [];
   rebuildTileMaps();
   player.x = DOOR.x;
@@ -106,7 +106,7 @@ describe('items on a wall', () => {
   });
 
   it('always snap to a spot that is on the wall', () => {
-    for (const wall of LOBBY_WALLS) {
+    for (const wall of CLUBHOUSE_WALLS) {
       for (const distance of [0, 0.7, 4.3, 8.9, 30]) {
         for (const definition of [CATALOGUE.window, CATALOGUE.neonSign, CATALOGUE.painting]) {
           const spot = getNearestWallSpot(definition, { wall, distance, height: 50 });

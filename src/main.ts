@@ -1,4 +1,4 @@
-import { showBotLine, showBubble, updateBubbles } from './chat/bubbles';
+import { showBubble, updateBubbles } from './chat/bubbles';
 import { setUpChatBox } from './chat/chatBox';
 import { play } from './play/playState';
 import { updateActivities } from './play/runActivity';
@@ -16,8 +16,9 @@ import { setMode, setUpSidePanel } from './ui/sidePanel';
 import { setUpStatusBar, updateStatusBar } from './ui/statusBar';
 import { setUpYouPanel } from './ui/youPanel';
 import { chooseBotAction } from './world/bots';
-import { bram, mika, updateCharacter } from './world/characters';
-import { clock, lobby, room } from './world/state';
+import { updateVisits } from './world/buildingVisits';
+import { poppy, updateCharacter } from './world/characters';
+import { clock, grounds, room } from './world/state';
 
 declare global {
   interface Window {
@@ -68,6 +69,7 @@ function runFrame(timestamp: number): void {
     }
   }
 
+  updateVisits();
   updateHover();
   renderRoom();
   updateBubbles(seconds);
@@ -83,17 +85,17 @@ function hideHint(): void {
 }
 
 function welcomePlayer(): void {
-  // The hint and what the bots say are about the lobby.
-  if (room !== lobby) {
+  // The hint and the welcome are about the grounds.
+  if (room !== grounds) {
     hideHint();
 
     return;
   }
 
-  setTimeout(() => showBubble(mika, 'hey, welcome in! click any tile to walk over'), 1200);
-  setTimeout(() => showBotLine(bram, 'bar'), 4200);
+  setTimeout(() => showBubble(poppy, 'hey, welcome to the club! click any tile to walk'), 1200);
+  setTimeout(() => showBubble(poppy, 'click a building to go inside'), 5200);
 
-  setTimeout(hideHint, 9000);
+  setTimeout(hideHint, 11000);
 }
 
 function startGame(hotData?: SaveData): void {

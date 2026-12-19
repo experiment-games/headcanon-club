@@ -4,7 +4,7 @@ import { pickRandom } from '../random';
 import { playBlip, playErrorBlip } from '../sound';
 import type { Point } from '../types';
 import { player, walkTo } from '../world/characters';
-import { lobby, room } from '../world/state';
+import { clubhouse, room } from '../world/state';
 import type { Activity, LitTile } from './activity';
 import { completeTask } from './completeTask';
 import { isNewTo, play } from './playState';
@@ -152,7 +152,7 @@ export const DANCE_STEPS: Activity = {
   hint: 'Watch the lights, then step on the same tiles.',
   countIcon: 'note',
   countLabel: 'Dances',
-  home: lobby,
+  home: clubhouse,
   needsDanceFloor: true,
   start,
   stop: () => enterPhase('resting'),

@@ -1,7 +1,8 @@
 import type { BotLineKind } from '../chat/botLines';
+import type { IconName } from '../drawing/icons';
 import type { Room } from '../types';
 import { addFurniture, switchRoom } from './room';
-import { greenhouse, gym, lobby, room as currentRoom, shelter, stadium } from './state';
+import { clubhouse, greenhouse, grounds, gym, room as currentRoom, shelter, sportsGrounds } from './state';
 
 type Placement = [type: string, x: number, y: number, rotation: number];
 
@@ -9,6 +10,9 @@ export interface PublicRoom {
   /** Ids are in saved games, so don't rename them. */
   id: string;
   name: string;
+  icon: IconName;
+  /** The item on the grounds that leads here. Null for the grounds themselves. */
+  building: string | null;
   room: Room;
   /** What the guests talk about here. */
   smallTalk: BotLineKind;
@@ -24,9 +28,107 @@ function createArea(type: string, minX: number, minY: number, width: number, dep
   ]);
 }
 
+function placeAll(type: string, places: [x: number, y: number][]): Placement[] {
+  return places.map(([x, y]) => [type, x, y, 0]);
+}
+
+/** Tall things stand at the back, because they hide what is behind them. */
+const GROUNDS_FURNITURE: Placement[] = [
+  ['clubhouse', 3, 3, 0],
+  ['animalHouse', 1, 13, 0],
+  ['guesthouse', 1, 21, 0],
+  ['glasshouse', 12, 1, 1],
+  ['gymHall', 20, 1, 1],
+  ['sportsGate', 29, 1, 1],
+
+  // Square
+  ['fountain', 16, 16, 0],
+  ['gardenBench', 13, 18, 0],
+  ['gardenBench', 18, 13, 1],
+  ['gardenBench', 20, 17, 2],
+
+  // Lake
+  ['gardenBench', 24, 18, 1],
+
+  // Gate
+  ['busStop', 14, 30, 0],
+  ['gardenBench', 13, 28, 0],
+
+  ...placeAll('tree', [
+    [1, 1],
+    [0, 4],
+    [0, 7],
+    [1, 10],
+    [4, 0],
+    [7, 0],
+    [9, 1],
+    [17, 1],
+    [26, 0],
+    [1, 18],
+    [1, 26],
+    [8, 19],
+    [8, 29],
+    [23, 13],
+    [27, 14],
+    [31, 13],
+  ]),
+  ...placeAll('pine', [
+    [0, 10],
+    [0, 12],
+    [0, 13],
+    [0, 17],
+    [0, 20],
+    [0, 23],
+    [3, 11],
+    [4, 19],
+    [4, 28],
+    [10, 0],
+    [11, 0],
+    [12, 0],
+    [17, 0],
+    [19, 0],
+    [19, 3],
+    [25, 0],
+    [28, 0],
+    [33, 10],
+    [25, 12],
+    [30, 16],
+  ]),
+  ...placeAll('streetLamp', [
+    [8, 4],
+    [8, 9],
+    [19, 8],
+    [28, 5],
+    [8, 14],
+    [8, 22],
+    [15, 11],
+    [18, 22],
+    [18, 30],
+    [25, 24],
+  ]),
+  ...placeAll('flowerPots', [
+    [8, 5],
+    [8, 8],
+    [5, 13],
+    [5, 17],
+    [5, 21],
+    [5, 25],
+    [12, 5],
+    [16, 5],
+    [20, 6],
+    [24, 6],
+  ]),
+  ...placeAll('hedge', [
+    [15, 32],
+    [15, 33],
+    [18, 32],
+    [18, 33],
+  ]),
+];
+
 // Nothing is ever added to a public room, so each needs everything for the activities that have it as their home.
 
-const LOBBY_FURNITURE: Placement[] = [
+const CLUBHOUSE_FURNITURE: Placement[] = [
   // Lounge
   ['shelf', 0, 1, 0],
   ['shelf', 0, 2, 0],
@@ -195,50 +297,98 @@ function createLane(y: number): Placement[] {
   ];
 }
 
-const STADIUM_FURNITURE: Placement[] = [
+const SPORTS_GROUNDS_FURNITURE: Placement[] = [
   ...TRACK_LANES.flatMap(createLane),
 
-  // The same along the whole back wall: a stand with a window above it, banners and a light
+  ['sportsGate', 0, 5, 0],
+
+  // One at each end, so that nobody has to walk back
+  ['teleporter', 3, 7, 0],
+  ['teleporter', 53, 6, 0],
+
+  // The same along the whole back: a stand, trees and a light
   ...[6, 15, 24, 33, 42].flatMap((x): Placement[] => [
     ['bleachers', x, 0, 1],
-    ['window', x, 0, 1],
-    ['pennants', x + 3.5, 0, 1],
+    ['tree', x + 3, 0, 0],
     ['floodlight', x + 5, 0, 1],
+    ['pine', x + 6, 0, 0],
+    ['pine', x + 7, 0, 0],
   ]),
 
   // Both ends
+  ['tree', 0, 0, 0],
   ['floodlight', 2, 0, 1],
-  ['window', 2, 0, 1],
-  ['lemonTree', 0, 0, 0],
   ['waterCooler', 4, 0, 1],
-  ['pennants', 0, 2, 0],
   ['gymBench', 0, 2, 0],
   ['waterCooler', 51, 0, 1],
   ['gymBench', 52, 0, 1],
-  ['window', 51, 0, 1],
-  ['lemonTree', 55, 0, 0],
+  ['pine', 55, 0, 0],
   ['floodlight', 55, 2, 0],
 
   ...[4, 51].flatMap((x): Placement[] => [
     ['trafficCone', x, 2, 0],
     ['trafficCone', x, 6, 0],
   ]),
-  ...[13, 27, 41, 55].map((x): Placement => ['flowerPots', x, 8, 0]),
+  ...[13, 27, 41].map((x): Placement => ['flowerPots', x, 8, 0]),
+  ...Array.from({ length: 51 }, (_value, i): Placement => ['hedge', i + 5, 9, 1]),
 ];
 
 /** The rooms that everyone can visit and play in, but that players can't change. */
 export const PUBLIC_ROOMS: PublicRoom[] = [
-  { id: 'lobby', name: 'The Lobby', room: lobby, smallTalk: 'general', furniture: LOBBY_FURNITURE },
+  {
+    id: 'grounds',
+    name: 'The Club Grounds',
+    icon: 'tree',
+    building: null,
+    room: grounds,
+    smallTalk: 'grounds',
+    furniture: GROUNDS_FURNITURE,
+  },
+  {
+    id: 'clubhouse',
+    name: 'The Clubhouse',
+    icon: 'coffee',
+    building: 'clubhouse',
+    room: clubhouse,
+    smallTalk: 'general',
+    furniture: CLUBHOUSE_FURNITURE,
+  },
   {
     id: 'greenhouse',
     name: 'The Greenhouse',
+    icon: 'flower',
+    building: 'glasshouse',
     room: greenhouse,
     smallTalk: 'greenhouse',
     furniture: GREENHOUSE_FURNITURE,
   },
-  { id: 'gym', name: 'The Gym', room: gym, smallTalk: 'gym', furniture: GYM_FURNITURE },
-  { id: 'shelter', name: 'The Animal Shelter', room: shelter, smallTalk: 'shelter', furniture: SHELTER_FURNITURE },
-  { id: 'stadium', name: 'The Stadium', room: stadium, smallTalk: 'stadium', furniture: STADIUM_FURNITURE },
+  {
+    id: 'gym',
+    name: 'The Gym',
+    icon: 'basketball',
+    building: 'gymHall',
+    room: gym,
+    smallTalk: 'gym',
+    furniture: GYM_FURNITURE,
+  },
+  {
+    id: 'shelter',
+    name: 'The Animal Shelter',
+    icon: 'paw',
+    building: 'animalHouse',
+    room: shelter,
+    smallTalk: 'shelter',
+    furniture: SHELTER_FURNITURE,
+  },
+  {
+    id: 'sportsGrounds',
+    name: 'The Sports Grounds',
+    icon: 'shoe',
+    building: 'sportsGate',
+    room: sportsGrounds,
+    smallTalk: 'sportsGrounds',
+    furniture: SPORTS_GROUNDS_FURNITURE,
+  },
 ];
 
 export function findPublicRoom(room: Room): PublicRoom | undefined {

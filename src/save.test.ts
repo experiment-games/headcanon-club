@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { isValidName } from './chat/names';
 import { createSaveData, restoreGame, type SaveData } from './save';
 import { player } from './world/characters';
-import { gym, lobby, ownRooms, room } from './world/state';
+import { grounds, gym, ownRooms, room } from './world/state';
 
 const saveData: SaveData = {
   version: 1,
@@ -46,18 +46,18 @@ describe('restoreGame', () => {
     expect(createSaveData().currentRoom).toBe('gym');
   });
 
-  it.each(['castle', 7])('starts in the lobby when the current room is %s', (currentRoom) => {
+  it.each(['castle', 7])('starts on the grounds when the current room is %s', (currentRoom) => {
     restoreGame({ ...saveData, currentRoom });
 
-    expect(room).toBe(lobby);
+    expect(room).toBe(grounds);
     expect(ownRooms).toHaveLength(2);
     expect(room.characters.filter((character) => character === player)).toHaveLength(1);
   });
 
-  it('starts in the furnished lobby without a save', () => {
+  it('starts on the furnished grounds without a save', () => {
     restoreGame(null);
 
-    expect(room).toBe(lobby);
+    expect(room).toBe(grounds);
     expect(ownRooms).toEqual([]);
     expect(room.furniture.length).toBeGreaterThan(20);
   });
@@ -65,7 +65,7 @@ describe('restoreGame', () => {
   it('never saves the furniture of public rooms', () => {
     restoreGame(null);
 
-    expect(createSaveData()).toMatchObject({ rooms: [], currentRoom: 'lobby' });
+    expect(createSaveData()).toMatchObject({ rooms: [], currentRoom: 'grounds' });
   });
 
   it('skips furniture that does not exist or does not fit', () => {
@@ -75,6 +75,14 @@ describe('restoreGame', () => {
     restoreGame({ ...saveData, rooms: [{ ...firstRoom, furniture }] });
 
     expect(ownRooms[0].furniture).toHaveLength(1);
+  });
+
+  it('never brings scenery into a room of the player', () => {
+    const [firstRoom] = saveData.rooms;
+    const furniture = [{ type: 'hedge', x: 3, y: 3, rotation: 0, state: 0 }];
+    restoreGame({ ...saveData, rooms: [{ ...firstRoom, furniture }] });
+
+    expect(ownRooms[0].furniture).toEqual([]);
   });
 
   it.each([2, -1, 0.5, undefined])('replaces the unknown state %s of a piece', (state) => {
@@ -96,7 +104,7 @@ describe('restoreGame', () => {
   ])('does not use a save with %j', (change) => {
     restoreGame({ ...saveData, ...change } as never);
 
-    expect(room).toBe(lobby);
+    expect(room).toBe(grounds);
     expect(ownRooms).toEqual([]);
   });
 

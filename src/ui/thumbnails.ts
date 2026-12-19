@@ -43,7 +43,12 @@ function createWallThumbnail(definition: WallDefinition, variant: number): HTMLC
 
 function drawItem(definition: FurnitureDefinition): HTMLCanvasElement {
   // With music, so that everything looks its best.
-  const variant = getVariant(definition, getInitialState(definition), { musicOn: true, beat: 0 });
+  const variant = getVariant(definition, getInitialState(definition), {
+    musicOn: true,
+    beat: 0,
+    isDark: false,
+    now: 0,
+  });
 
   if (definition.isOnWall) {
     return createWallThumbnail(definition, variant);

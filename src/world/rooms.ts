@@ -1,6 +1,6 @@
 import { leaveActivity } from '../play/runActivity';
-import type { Room, RoomShape } from '../types';
-import { movePlayerTo } from './characters';
+import type { Destination, Room, RoomShape } from '../types';
+import { movePlayerTo, placeAt, player } from './characters';
 import { setMusic } from './music';
 import { findPublicRoom, PUBLIC_ROOMS } from './publicRooms';
 import { createRoom, ownRooms, room } from './state';
@@ -26,11 +26,22 @@ export function createOwnRoom(shape: RoomShape): Room {
   return newRoom;
 }
 
-/** Takes the player to another room. What they were playing stops, because it belongs to the room. */
+/** Takes the player somewhere. What they are playing stops in another room, because it belongs to the room. */
+export function travelTo({ room: newRoom, tile, facing = 0 }: Destination): void {
+  if (newRoom === room) {
+    placeAt(player, tile, facing);
+
+    return;
+  }
+
+  leaveActivity();
+  movePlayerTo(newRoom, tile, facing);
+  setMusic(newRoom.musicOn);
+}
+
+/** Takes the player to the door of another room. */
 export function goToRoom(newRoom: Room): void {
   if (newRoom !== room) {
-    leaveActivity();
-    movePlayerTo(newRoom);
-    setMusic(newRoom.musicOn);
+    travelTo({ room: newRoom, tile: newRoom.shape.door });
   }
 }

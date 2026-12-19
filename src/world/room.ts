@@ -1,3 +1,4 @@
+import { DOOR_HEIGHT } from '../config';
 import { CATALOGUE } from '../furniture/catalogue';
 import type { FurnitureDefinition, WallDefinition } from '../furniture/definition';
 import { getCoveredTiles } from '../furniture/geometry';
@@ -83,7 +84,8 @@ function getCoveredSpan(furniture: Furniture): WallSpan | null {
   return definition.isOnWall ? getWallSpan(definition, furniture) : null;
 }
 
-function getDoorSpan(): WallSpan {
+/** The part of the wall that the door takes up. Outside, there is no wall there. */
+export function getDoorSpan(): WallSpan {
   const { x, y } = room.shape.door;
 
   return { side: 'left', position: x, start: y, end: y + 1 };
@@ -113,6 +115,15 @@ function canHang(definition: WallDefinition, spot: Spot, ignoredFurniture: Furni
 
     return furniture === ignoredFurniture || !otherSpan || !isOverlapping(span, otherSpan);
   });
+}
+
+/** Whether a point on the walls is on the door of the room. */
+export function isDoorAt({ wall, distance, height }: WallPoint): boolean {
+  const door = getDoorSpan();
+
+  return (
+    isOnSamePlane(wall, door) && distance >= door.start && distance < door.end && height >= 0 && height < DOOR_HEIGHT
+  );
 }
 
 /** Finds what hangs at a point on the walls. */

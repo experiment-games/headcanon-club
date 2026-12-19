@@ -1,6 +1,6 @@
 # Headcanon Club
 
-An isometric social game in pixel art, in the style of classic hotel chat games. Players meet and play in public rooms, and make and furnish rooms of their own. It is a singleplayer prototype: the other guests are bots.
+An isometric social game in pixel art, in the style of classic hotel chat games. Players walk around the grounds of a holiday club, meet and play in its buildings, and make and furnish rooms of their own in the guesthouse. It is a singleplayer prototype: the other guests are bots.
 
 ## Getting started
 
@@ -23,21 +23,21 @@ npm run dev
 
 ## Where everything is
 
-| Folder or file   | Contents                                                                                               |
-| ---------------- | ------------------------------------------------------------------------------------------------------ |
-| `index.html`     | The page, with all panels and buttons                                                                  |
-| `src/main.ts`    | Starts the game and runs every frame                                                                   |
-| `src/world/`     | The rooms and their shapes, characters, pathfinding and bots. `state.ts` holds everything that changes |
-| `src/play/`      | Everything that earns coins, listed in `activityList.ts`. The jobs are in `jobs/`                      |
-| `src/furniture/` | The furniture catalogue, with a file for each item in `items/`. Shapes become cached sprites           |
-| `src/avatar/`    | Avatars, animals, the vacuum and what avatars carry                                                    |
-| `src/drawing/`   | Colours, pixel shapes, and the renderer that turns solid shapes into sprites                           |
-| `src/rendering/` | Draws the room: background, wall items, depth-sorted items and lighting                                |
-| `src/chat/`      | The approved phrases, the search that suggests them, the chat box and speech bubbles                   |
-| `src/ui/`        | Mouse and keyboard, build mode, the panels and the status bar                                          |
-| `src/sound.ts`   | Sound effects and the jukebox song                                                                     |
-| `src/unlocks.ts` | The player's coins, and the furniture that they unlock                                                 |
-| `src/save.ts`    | Saves the player's own rooms, look and coins in the browser                                            |
+| Folder or file   | Contents                                                                                                                            |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `index.html`     | The page, with all panels and buttons                                                                                               |
+| `src/main.ts`    | Starts the game and runs every frame                                                                                                |
+| `src/world/`     | The grounds, rooms and their shapes, doors, teleporters, characters, pathfinding and bots. `state.ts` holds everything that changes |
+| `src/play/`      | Everything that earns coins, listed in `activityList.ts`. The jobs are in `jobs/`                                                   |
+| `src/furniture/` | The furniture catalogue, with a file for each item in `items/`. Shapes become cached sprites                                        |
+| `src/avatar/`    | Avatars, animals, the vacuum and what avatars carry                                                                                 |
+| `src/drawing/`   | Colours, pixel shapes, and the renderer that turns solid shapes into sprites                                                        |
+| `src/rendering/` | Draws the room: background, wall items, depth-sorted items and lighting                                                             |
+| `src/chat/`      | The approved phrases, the search that suggests them, the chat box and speech bubbles                                                |
+| `src/ui/`        | Mouse and keyboard, build mode, the panels and the status bar                                                                       |
+| `src/sound.ts`   | Sound effects and the jukebox song                                                                                                  |
+| `src/unlocks.ts` | The player's coins, and the furniture that they unlock                                                                              |
+| `src/save.ts`    | Saves the player's own rooms, look and coins in the browser                                                                         |
 
 Tests are next to the file they test, as `*.test.ts`.
 

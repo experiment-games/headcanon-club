@@ -1,5 +1,6 @@
 import type { Furniture, Room, RoomShape } from '../types';
-import { ROOM_SHAPES, STADIUM_SHAPE } from './roomShapes';
+import { GROUNDS_SHAPE, SPORTS_GROUNDS_SHAPE } from './outdoorShapes';
+import { ROOM_SHAPES } from './roomShapes';
 
 // Everything that changes while playing. Modules share these objects and change them in place.
 
@@ -8,17 +9,18 @@ export function createRoom(shape: RoomShape, floor = 0, wall = 0): Room {
 }
 
 // The public rooms. Everyone can visit them and play in them, but players can't change them.
-export const lobby = createRoom(ROOM_SHAPES.big);
+export const grounds = createRoom(GROUNDS_SHAPE);
+export const clubhouse = createRoom(ROOM_SHAPES.big);
 export const greenhouse = createRoom(ROOM_SHAPES.corner, 7, 6);
 export const gym = createRoom(ROOM_SHAPES.big, 0, 5);
 export const shelter = createRoom(ROOM_SHAPES.nook, 2, 4);
-export const stadium = createRoom(STADIUM_SHAPE, 6, 7);
+export const sportsGrounds = createRoom(SPORTS_GROUNDS_SHAPE);
 
 /** The rooms that the player has made, oldest first. Only these can be changed and are saved. */
 export const ownRooms: Room[] = [];
 
 /** The room that the player is in. */
-export let room = lobby;
+export let room = grounds;
 
 /** Use switchRoom() instead, which also updates the tile maps. */
 export function setCurrentRoom(newRoom: Room): void {

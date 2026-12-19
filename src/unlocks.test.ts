@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { CATALOGUE } from './furniture/catalogue';
+import { CATALOGUE, isScenery } from './furniture/catalogue';
 import { JOB_DEFINITIONS } from './play/jobs/jobList';
 import {
   canUnlock,
@@ -37,8 +37,18 @@ describe('what can be unlocked', () => {
     }
   });
 
+  it('is never scenery, which is only for public rooms', () => {
+    const scenery = Object.values(CATALOGUE).filter(isScenery);
+
+    expect(scenery.length).toBeGreaterThan(0);
+    expect(scenery.some(isUnlocked)).toBe(false);
+    expect(scenery.some(canUnlock)).toBe(false);
+    expect(unlockables.some(isScenery)).toBe(false);
+  });
+
   it('leaves all other furniture free', () => {
-    const locked = Object.values(CATALOGUE).filter((definition) => !isUnlocked(definition));
+    const furniture = Object.values(CATALOGUE).filter((definition) => !isScenery(definition));
+    const locked = furniture.filter((definition) => !isUnlocked(definition));
 
     expect(locked).toHaveLength(unlockables.length);
     expect(Object.keys(CATALOGUE).length).toBeGreaterThan(unlockables.length * 2);

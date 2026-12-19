@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { CATALOGUE } from './catalogue';
+import { CATALOGUE, isScenery } from './catalogue';
 import { searchItems } from './catalogueSearch';
 
-const items = Object.values(CATALOGUE);
+const items = Object.values(CATALOGUE).filter((item) => !isScenery(item));
 
 function search(text: string): string[] {
   return searchItems(items, text).map(({ id }) => id);

@@ -1,17 +1,29 @@
 import { removeAllBubbles } from '../chat/bubbles';
 import { resizeRoom } from '../rendering/renderRoom';
 import { saveGame } from '../save';
-import type { Room } from '../types';
-import { goToRoom } from '../world/rooms';
+import type { Destination, Room } from '../types';
+import { travelTo } from '../world/rooms';
+import { room } from '../world/state';
 import { getElement } from './elements';
 import { uiState } from './uiState';
 
-/** Takes the player to another room, and shows it. */
+/** Takes the player somewhere, and shows it. */
+export function travel(destination: Destination): void {
+  const isOtherRoom = destination.room !== room;
+  travelTo(destination);
+
+  if (isOtherRoom) {
+    removeAllBubbles();
+    Object.assign(uiState, { hoveredTile: null, hoveredWallPoint: null, hoveredItem: null });
+    getElement('hint').style.opacity = '0';
+    resizeRoom();
+    saveGame();
+  }
+}
+
+/** Takes the player to the door of a room. Does nothing if they are in it already. */
 export function enterRoom(newRoom: Room): void {
-  goToRoom(newRoom);
-  removeAllBubbles();
-  Object.assign(uiState, { hoveredTile: null, hoveredWallPoint: null, hoveredItem: null });
-  getElement('hint').style.opacity = '0';
-  resizeRoom();
-  saveGame();
+  if (newRoom !== room) {
+    travel({ room: newRoom, tile: newRoom.shape.door });
+  }
 }

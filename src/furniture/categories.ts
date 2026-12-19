@@ -10,6 +10,8 @@ export const CATEGORIES = {
   sport: { name: 'Sport', picture: 'hoop' },
   pets: { name: 'Pets', picture: 'petBowls' },
   walls: { name: 'Walls', picture: 'painting' },
+  /** Only for public rooms, so players never see it. */
+  scenery: { name: 'Scenery', picture: 'tree' },
 };
 
 export type Category = keyof typeof CATEGORIES;

@@ -3,23 +3,23 @@ import { createModelSprites } from '../drawing/modelSprites';
 import { createSculptor, type Model } from '../drawing/solids';
 import type { Sprite, Vector } from '../types';
 import type { SeatPart, SolidDefinition } from './definition';
-import { getFootprint, listTiles, rotatePoint } from './geometry';
+import { getFootprint, rotatePoint } from './geometry';
 
 /** Seats have a second layer that is drawn in front of whoever is sitting. */
 type Layer = 0 | 1;
 
-/** The part of an item that stands on one tile, in one layer. */
+/** The part of an item that is equally far from the camera, in one layer. */
 export interface FurnitureSprite extends Sprite {
   /** Where the back corner of the item is inside the sprite. */
   originX: number;
   originY: number;
-  /** How much closer to the camera its tile is than the back tile of the item: x + y in tiles. */
+  /** How much closer to the camera its tiles are than the back tile of the item: x + y in tiles. */
   tileDepth: number;
   layer: Layer;
 }
 
-/** Space above the floor for the tallest item. */
-const MAXIMUM_HEIGHT = 62;
+/** Space above the floor for the tallest item in a room. */
+const DEFAULT_HEIGHT = 62;
 
 /** Keeps the surface of a part that ends where two tiles meet on its own tile. */
 const TILE_MARGIN = 1e-3;
@@ -67,27 +67,22 @@ function createSprites(
 ): FurnitureSprite[] {
   const footprint = getFootprint(definition, rotation);
   const { width, depth } = footprint;
-  const origin: Vector = [depth * TILE_HALF_WIDTH + 1, MAXIMUM_HEIGHT + 1];
+  const { height = DEFAULT_HEIGHT } = definition;
+  const origin: Vector = [depth * TILE_HALF_WIDTH + 1, height + 1];
   const backwards = (4 - rotation) % 4;
-
-  // From back to front, because an outline goes on the last sprite that it touches.
-  const tileDepths = listTiles(footprint)
-    .map(([x, y]) => ({ x, y, tileDepth: x + y }))
-    .sort((first, second) => first.tileDepth - second.tileDepth);
 
   const sprites = createModelSprites(buildModel(definition, variant, frame), {
     width: (width + depth) * TILE_HALF_WIDTH + 2,
-    height: MAXIMUM_HEIGHT + (width + depth) * TILE_HALF_HEIGHT + 3,
+    height: height + (width + depth) * TILE_HALF_HEIGHT + 3,
     origin,
     toScene: ([x, y]) => rotatePoint(x, y, rotation, definition),
     toModel: ([x, y]) => rotatePoint(x, y, backwards, footprint),
-    spriteCount: tileDepths.length * 2,
+    // From back to front, because an outline goes on the last sprite that it touches.
+    spriteCount: (width + depth - 1) * 2,
     getSpriteIndex(modelLayer, x, y) {
-      const tileX = limitToTiles(x, width);
-      const tileY = limitToTiles(y, depth);
-      const tileIndex = tileDepths.findIndex((tile) => tile.x === tileX && tile.y === tileY);
+      const tileDepth = limitToTiles(x, width) + limitToTiles(y, depth);
 
-      return tileIndex * 2 + getLayer(SEAT_PARTS[modelLayer], rotation);
+      return tileDepth * 2 + getLayer(SEAT_PARTS[modelLayer], rotation);
     },
   });
 
@@ -96,7 +91,7 @@ function createSprites(
       ...sprite,
       originX: origin[0],
       originY: origin[1],
-      tileDepth: tileDepths[Math.floor(i / 2)].tileDepth,
+      tileDepth: Math.floor(i / 2),
       layer: i % 2 ? 1 : 0,
     }))
     .filter(({ mask }) => mask.some((value) => value > 0));

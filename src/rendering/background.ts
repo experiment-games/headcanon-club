@@ -1,17 +1,23 @@
-import { TILE_HALF_HEIGHT, TILE_HALF_WIDTH, WALL_HEIGHT } from '../config';
+import { DOOR_HEIGHT, TILE_HALF_HEIGHT, TILE_HALF_WIDTH, WALL_HEIGHT } from '../config';
 import { createSpriteCanvas } from '../drawing/canvas';
 import { shadeColour } from '../drawing/colour';
+import { createFloorSurface } from '../drawing/floors';
+import { GROUNDS } from '../drawing/ground';
 import { type FloorStyle, FLOORS, WALLS, type WallStyle } from '../drawing/palette';
 import { drawLine, fillPolygon, projectPoint } from '../drawing/pixels';
-import { createWallSurface, shadeWall } from '../drawing/walls';
+import { createWallSurface, shadeWall, type WallSurface } from '../drawing/walls';
 import type { Context2D, Room, RoomShape, Vector, WallSpan } from '../types';
-import { isInsideShape } from '../world/roomShapes';
+import { getGround, hasTile } from '../world/roomShapes';
 import { room } from '../world/state';
 import { backgroundCanvas, backgroundContext } from './canvases';
 import { view } from './view';
 
 const PANELLING_HEIGHT = 22;
 const FLOOR_THICKNESS = 6;
+
+/** How far water is below the land next to it, in pixels. */
+const BANK_HEIGHT = 3;
+
 const IMAGE_MARGIN = 4;
 
 /** The part of a room that stays empty: its walls and floor. */
@@ -106,12 +112,21 @@ function drawWallEdges(context: Context2D, origin: Vector, { walls }: RoomShape,
   );
 }
 
+/** Draws a small sign above the door with an arrow, which shows that the door can be used. */
+function drawExitSign({ fill }: WallSurface): void {
+  fill(0.2, 0.8, DOOR_HEIGHT + 7, DOOR_HEIGHT + 17, '#2fa59a');
+  fill(0.44, 0.56, DOOR_HEIGHT + 11, DOOR_HEIGHT + 15, '#fffdf6');
+  fill(0.32, 0.68, DOOR_HEIGHT + 10, DOOR_HEIGHT + 12, '#fffdf6');
+  fill(0.44, 0.56, DOOR_HEIGHT + 9, DOOR_HEIGHT + 10, '#fffdf6');
+}
+
 function drawDoor(context: Context2D, origin: Vector, { door }: RoomShape, style: WallStyle): void {
   const span: WallSpan = { side: 'left', position: door.x, start: door.y, end: door.y + 1 };
   const surface = createWallSurface(context, origin, span);
-  surface.fill(-0.08, 1.08, 0, 57, shadeColour(style.trim, -0.1));
-  surface.fill(0.05, 0.95, 0, 53, '#15122b');
+  surface.fill(-0.08, 1.08, 0, DOOR_HEIGHT + 4, shadeColour(style.trim, -0.1));
+  surface.fill(0.05, 0.95, 0, DOOR_HEIGHT, '#15122b');
   surface.fill(0.05, 0.95, 0, 3, '#3a3566');
+  drawExitSign(surface);
 }
 
 function drawFloorTile(context: Context2D, origin: Vector, tileX: number, tileY: number, style: FloorStyle): void {
@@ -141,25 +156,25 @@ function drawFloorEdges(
   const rightCorner = projectPoint(origin, x + 1, y);
   const lower = (point: Vector) => offsetPoint(point, 0, FLOOR_THICKNESS);
 
-  if (!isInsideShape(shape, x, y + 1)) {
+  if (!hasTile(shape, x, y + 1)) {
     const corners = [leftCorner, frontCorner, lower(frontCorner), lower(leftCorner)];
     fillPolygon(context, corners, shadeColour(line, -0.2));
   }
 
-  if (!isInsideShape(shape, x + 1, y)) {
+  if (!hasTile(shape, x + 1, y)) {
     const corners = [rightCorner, frontCorner, lower(frontCorner), lower(rightCorner)];
     fillPolygon(context, corners, shadeColour(line, -0.42));
   }
 }
 
-function listFloorTiles(shape: RoomShape): Vector[] {
+function listTiles(shape: RoomShape): Vector[] {
   return shape.tiles.flatMap((row, y) =>
-    [...row].flatMap((_letter, x): Vector[] => (isInsideShape(shape, x, y) ? [[x, y]] : [])),
+    [...row].flatMap((_letter, x): Vector[] => (hasTile(shape, x, y) ? [[x, y]] : [])),
   );
 }
 
 function drawFloor(context: Context2D, origin: Vector, shape: RoomShape, style: FloorStyle): void {
-  const tiles = listFloorTiles(shape);
+  const tiles = listTiles(shape);
 
   for (const [x, y] of tiles) {
     drawFloorTile(context, origin, x, y, style);
@@ -170,7 +185,44 @@ function drawFloor(context: Context2D, origin: Vector, shape: RoomShape, style: 
   }
 }
 
+/** Draws the sides of the land at the back of a tile with water. */
+function drawBanks(context: Context2D, origin: Vector, shape: RoomShape, x: number, y: number): void {
+  const backCorner = projectPoint(origin, x, y);
+
+  const drawBank = (neighbourX: number, neighbourY: number, corner: Vector, shade: number) => {
+    const neighbour = getGround(shape, neighbourX, neighbourY);
+
+    if (neighbour && neighbour !== 'water') {
+      const lower = (point: Vector) => offsetPoint(point, 0, BANK_HEIGHT);
+      const corners = [backCorner, corner, lower(corner), lower(backCorner)];
+      fillPolygon(context, corners, shadeColour(GROUNDS[neighbour].edge, shade));
+    }
+  };
+
+  drawBank(x - 1, y, projectPoint(origin, x, y + 1), -0.2);
+  drawBank(x, y - 1, projectPoint(origin, x + 1, y), 0);
+}
+
+function drawGround(context: Context2D, origin: Vector, shape: RoomShape): void {
+  for (const [x, y] of listTiles(shape)) {
+    const ground = getGround(shape, x, y) ?? 'grass';
+    const surface = createFloorSurface(context, projectPoint(origin, x, y), { width: 1, depth: 1 }, { x, y });
+    GROUNDS[ground].draw(surface);
+    drawFloorEdges(context, origin, shape, x, y, GROUNDS[ground].edge);
+
+    if (ground === 'water') {
+      drawBanks(context, origin, shape, x, y);
+    }
+  }
+}
+
 function drawEmptyRoom(context: Context2D, origin: Vector, { shape, floor, wall }: RoomLook): void {
+  if (shape.isOutdoors) {
+    drawGround(context, origin, shape);
+
+    return;
+  }
+
   const wallStyle = WALLS[wall];
 
   for (const span of shape.walls) {
@@ -184,7 +236,7 @@ function drawEmptyRoom(context: Context2D, origin: Vector, { shape, floor, wall 
 
 /** How far a room reaches on the screen from its tile 0,0, which doesn't have to be part of the room. */
 export function getRoomBounds(shape: RoomShape): Bounds {
-  const tiles = listFloorTiles(shape);
+  const tiles = listTiles(shape);
   const columns = tiles.map(([x, y]) => x - y);
   const rows = tiles.map(([x, y]) => x + y);
 

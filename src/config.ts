@@ -7,3 +7,6 @@ export const TILE_LENGTH = 20;
 
 /** Wall height in low-resolution pixels. */
 export const WALL_HEIGHT = 76;
+
+/** The height of the opening of a door, in low-resolution pixels. */
+export const DOOR_HEIGHT = 53;

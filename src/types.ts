@@ -148,17 +148,29 @@ export interface Character {
   lastDirection?: Vector;
 }
 
+/** What a place outside is made of. Nobody can walk on water. */
+export type GroundKind = 'grass' | 'path' | 'plaza' | 'sand' | 'water' | 'jetty';
+
 export interface RoomShape {
   id: string;
   name: string;
   width: number;
   depth: number;
-  /** One text per y and one letter per x, with a # for every tile of the floor. */
+  /** One text per y and one letter per x: a # for floor, a dot for nothing, or the letter of a kind of ground. */
   tiles: string[];
-  /** The tile in front of the door, which is in a left wall. */
+  /** The tile where people come in. Inside, the door is behind it in a left wall. */
   door: Point;
-  /** From left to right on the screen. */
+  /** From left to right on the screen. There are none outside. */
   walls: WallSpan[];
+  isOutdoors: boolean;
+}
+
+/** Somewhere to go to. */
+export interface Destination {
+  room: Room;
+  tile: Point;
+  /** Like the facing of a character. Without this, it is 0. */
+  facing?: number;
 }
 
 export interface Room {

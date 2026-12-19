@@ -6,7 +6,7 @@ import { CATALOGUE } from '../furniture/catalogue';
 import type { FurnitureDefinition } from '../furniture/definition';
 import { getFurnitureSprites } from '../furniture/furnitureSprites';
 import { getFootprint } from '../furniture/geometry';
-import { getInitialState, getVariant } from '../furniture/states';
+import { getVariant } from '../furniture/states';
 import type { FlyingProp } from '../play/activity';
 import { play } from '../play/playState';
 import type { AnimalLook, Character, Context2D, Furniture, Look, Sprite } from '../types';
@@ -14,6 +14,7 @@ import { uiState } from '../ui/uiState';
 import { getLift, getShownFacing } from '../world/animation';
 import { getPosition } from '../world/characters';
 import { clock, room } from '../world/state';
+import { getNewState } from '../world/teleporters';
 import { getAnimalStance, getHopHeight, getStance } from './stance';
 import { getSurroundings } from './surroundings';
 import { getCharacterPosition, toScreen } from './view';
@@ -152,7 +153,7 @@ function createPreviewItems(): DrawItem[] {
 
   const { width, depth } = getFootprint(definition, placement.rotation);
   const [screenX, screenY] = toScreen(hoveredTile.x, hoveredTile.y);
-  const state = placement.movedFurniture?.state ?? getInitialState(definition);
+  const state = placement.movedFurniture?.state ?? getNewState(definition);
   const variant = getVariant(definition, state, getSurroundings());
 
   return getFurnitureSprites(definition, placement.rotation, variant, 0).map((sprite) => ({

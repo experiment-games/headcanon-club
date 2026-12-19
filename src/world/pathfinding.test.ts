@@ -1,12 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { findPath, getFacing } from './pathfinding';
-import { addFurniture, rebuildTileMaps } from './room';
-import { room } from './state';
+import { addFurniture, switchRoom } from './room';
+import { ROOM_SHAPES } from './roomShapes';
+import { createRoom } from './state';
 
-beforeEach(() => {
-  room.furniture = [];
-  rebuildTileMaps();
-});
+beforeEach(() => switchRoom(createRoom(ROOM_SHAPES.big)));
 
 describe('findPath', () => {
   it('walks diagonally through an empty room', () => {

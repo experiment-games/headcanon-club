@@ -3,7 +3,7 @@ import { playBlip, playErrorBlip } from '../sound';
 import type { Character, Point } from '../types';
 import { isLeaping } from '../world/animation';
 import { getPosition, isStandingStill, leapTo, placeAt, player, walkTo, wave } from '../world/characters';
-import { room, stadium } from '../world/state';
+import { room, sportsGrounds } from '../world/state';
 import type { Activity, LitTile, Marker } from './activity';
 import { completeTask } from './completeTask';
 import { showEffect } from './effects';
@@ -49,6 +49,9 @@ const COUNTDOWN = [
 const COUNT_SECONDS = 0.6;
 const GO_NOTE = 784;
 
+/** How close to the other end of the track the player has to be to start there instead, in tiles. */
+const OTHER_END_DISTANCE = 4;
+
 const START_COLOUR = '#ffc94d';
 const JUMP_COLOURS: Record<JumpTiming, string> = { early: '#ffc94d', perfect: '#3fcf6b', late: '#ffc94d' };
 
@@ -92,7 +95,7 @@ const botPlans = new Map<Character, BotPlan>();
 const botForms = new Map<Character, number>();
 
 function getTrack(): Track | null {
-  const ends = stadium.furniture.filter(({ type }) => type === 'finishLine');
+  const ends = sportsGrounds.furniture.filter(({ type }) => type === 'finishLine');
 
   if (!ends.length) {
     return null;
@@ -109,7 +112,7 @@ function getPlayerLane({ lanes }: Track): number {
 }
 
 function listBots(): Character[] {
-  return stadium.characters.filter(({ role }) => role === 'runner');
+  return sportsGrounds.characters.filter(({ role }) => role === 'runner');
 }
 
 function getDirection(runner: Character): number {
@@ -122,7 +125,7 @@ function findHurdle(runner: Character): { x: number; distance: number } | undefi
   const [currentX] = getPosition(runner);
   const fromX = isLeaping(runner) ? runner.nextTile!.x : currentX;
 
-  return stadium.furniture
+  return sportsGrounds.furniture
     .filter(({ type, y }) => type === 'hurdle' && y === Math.round(runner.y))
     .map(({ x }) => ({ x, distance: (x - fromX) * direction }))
     .filter(({ distance }) => distance > 0)
@@ -254,6 +257,24 @@ function go(track: Track): void {
   });
   listBots().forEach((bot) => botForms.set(bot, Math.random()));
   playBlip(GO_NOTE, 0.25);
+}
+
+/** Puts the bots in their lanes at the end where everyone is going. */
+function placeBotsAtEnd(track: Track): void {
+  const botLanes = track.lanes.filter((lane) => lane !== getPlayerLane(track));
+  listBots().forEach((bot, i) => placeAt(bot, { x: run.endX, y: botLanes[i] }));
+}
+
+/** Lets a player who went to the other end between two runs start there, such as with the teleporter. The bots come along. */
+function followPlayer(track: Track): void {
+  const otherEnd = run.endX === track.left ? track.right : track.left;
+
+  if (Math.abs(player.x - otherEnd) <= OTHER_END_DISTANCE) {
+    run.endX = otherEnd;
+    forgetPlaces();
+    placeBotsAtEnd(track);
+    listBots().forEach((bot) => showEffect(bot, 'star'));
+  }
 }
 
 function updateCountdown(seconds: number): void {
@@ -405,7 +426,7 @@ export const HURDLES: Activity = {
   hint: 'Stand in the light to start, then click on green to jump.',
   countIcon: 'shoe',
   countLabel: 'Races won',
-  home: stadium,
+  home: sportsGrounds,
 
   /** The run starts at the nearest end. Bots who are not there yet come running. */
   start() {
@@ -442,14 +463,13 @@ export const HURDLES: Activity = {
     const track = getTrack();
 
     if (track) {
-      const botLanes = track.lanes.filter((lane) => lane !== getPlayerLane(track));
       run.endX = track.left;
-      listBots().forEach((bot, i) => placeAt(bot, { x: track.left, y: botLanes[i] }));
+      placeBotsAtEnd(track);
     }
   },
 
   update(seconds) {
-    if (room !== stadium) {
+    if (room !== sportsGrounds) {
       return;
     }
 
@@ -466,9 +486,12 @@ export const HURDLES: Activity = {
     }
 
     updatePlaces();
+    const track = getTrack();
 
     if (run.phase === 'running') {
       updatePlayer();
+    } else if (track) {
+      followPlayer(track);
     }
   },
 

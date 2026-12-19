@@ -5,8 +5,8 @@ import { getCoins, restoreWallet } from '../unlocks';
 import { isLeaping } from '../world/animation';
 import { getPosition, player } from '../world/characters';
 import { furnishPublicRooms } from '../world/publicRooms';
-import { goToRoom } from '../world/rooms';
-import { lobby, room } from '../world/state';
+import { goToRoom, travelTo } from '../world/rooms';
+import { clubhouse, room } from '../world/state';
 import { ACTIVITY_GROUPS } from './activity';
 import { ACTIVITIES } from './activityList';
 import { ANIMAL_SHELTER } from './animalShelter';
@@ -29,7 +29,7 @@ function findFurniture(type: string): Furniture {
 }
 
 beforeEach(() => {
-  goToRoom(lobby);
+  goToRoom(clubhouse);
   stopActivity();
   restorePlay(undefined);
   restoreWallet();
@@ -60,7 +60,7 @@ describe('the activities', () => {
   it.each(ACTIVITIES)('leave nothing behind when the player goes away from $name', (activity) => {
     begin(activity);
     runFor(10);
-    goToRoom(activity.home === lobby ? GARDEN.home : lobby);
+    goToRoom(activity.home === clubhouse ? GARDEN.home : clubhouse);
 
     expect(play.activity).toBeNull();
     expect(player.heldProp).toBeNull();
@@ -201,6 +201,21 @@ describe('the hurdles', () => {
     HURDLES.clickAnywhere!();
 
     expect(isLeaping(player)).toBe(false);
+  });
+
+  it('starts at the other end once the player is there, and takes the bots along', () => {
+    startRun();
+    finishRun();
+    const [teleporter] = room.furniture.filter(({ type }) => type === 'teleporter');
+    const [{ tile: endTile }] = getLight();
+    travelTo({ room, tile: teleporter });
+    runFor(0.1);
+    const [{ tile }] = getLight();
+
+    expect(tile.x).toBeLessThan(endTile.x);
+    expect(room.characters.filter(({ role }) => role === 'runner').every(({ x }) => x === tile.x)).toBe(true);
+    startRun();
+    expect(finishRun()).toBe(6);
   });
 
   describe('a race', () => {
@@ -350,7 +365,7 @@ describe('the hurdles', () => {
   it('has the bots back at the door when the player comes in again', () => {
     startRun();
     finishRun();
-    goToRoom(lobby);
+    goToRoom(clubhouse);
     goToRoom(HURDLES.home);
     startActivity(HURDLES);
     const [{ tile }] = getLight();

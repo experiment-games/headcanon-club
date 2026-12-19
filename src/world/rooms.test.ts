@@ -10,10 +10,10 @@ import { furnishPublicRooms, PUBLIC_ROOMS } from './publicRooms';
 import { addFurniture, canPlace, rebuildTileMaps } from './room';
 import { createOwnRoom, getRoomName, goToRoom, isOwnRoom, listRooms } from './rooms';
 import { ROOM_SHAPES } from './roomShapes';
-import { lobby, ownRooms, room, tileMaps } from './state';
+import { clubhouse, ownRooms, room, tileMaps } from './state';
 
 beforeEach(() => {
-  goToRoom(lobby);
+  goToRoom(clubhouse);
   ownRooms.length = 0;
   furnishPublicRooms();
 });
@@ -26,19 +26,19 @@ describe('going to another room', () => {
     expect(room).toBe(newRoom);
     expect(room.characters).toEqual([player]);
     expect(player).toMatchObject(ROOM_SHAPES.zigzag.door);
-    expect(lobby.characters).toContain(mika);
-    expect(lobby.characters).not.toContain(player);
+    expect(clubhouse.characters).toContain(mika);
+    expect(clubhouse.characters).not.toContain(player);
     expect(tileMaps.solid).toHaveLength(ROOM_SHAPES.zigzag.depth);
   });
 
   it('keeps the furniture of every room', () => {
-    const lobbyFurniture = [...lobby.furniture];
+    const clubhouseFurniture = [...clubhouse.furniture];
     const newRoom = createOwnRoom(ROOM_SHAPES.small);
     goToRoom(newRoom);
     const chair = addFurniture('chair', 2, 2);
-    goToRoom(lobby);
+    goToRoom(clubhouse);
 
-    expect(lobby.furniture).toEqual(lobbyFurniture);
+    expect(clubhouse.furniture).toEqual(clubhouseFurniture);
     expect(newRoom.furniture).toEqual([chair]);
   });
 
@@ -61,8 +61,8 @@ describe('going to another room', () => {
 
     expect(play.activity).toBeNull();
     expect(customers).toEqual([]);
-    expect(lobby.characters.some(({ role }) => role === 'customer')).toBe(false);
-    expect(lobby.furniture.flatMap(({ occupants }) => occupants).some((occupant) => occupant?.role)).toBe(false);
+    expect(clubhouse.characters.some(({ role }) => role === 'customer')).toBe(false);
+    expect(clubhouse.furniture.flatMap(({ occupants }) => occupants).some((occupant) => occupant?.role)).toBe(false);
   });
 });
 
@@ -71,7 +71,7 @@ describe('own rooms', () => {
     const newRoom = createOwnRoom(ROOM_SHAPES.long);
 
     expect(listRooms().map(isOwnRoom)).toEqual([...PUBLIC_ROOMS.map(() => false), true]);
-    expect([getRoomName(lobby), getRoomName(newRoom)]).toEqual(['The Lobby', 'My room 1']);
+    expect([getRoomName(clubhouse), getRoomName(newRoom)]).toEqual(['The Clubhouse', 'My room 1']);
   });
 
   it.each(Object.values(ROOM_SHAPES))('have space for every job in the shape $name', (shape) => {

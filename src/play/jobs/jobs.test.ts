@@ -5,7 +5,7 @@ import { player } from '../../world/characters';
 import { furnishPublicRooms } from '../../world/publicRooms';
 import { removeFurniture } from '../../world/room';
 import { goToRoom } from '../../world/rooms';
-import { lobby, room } from '../../world/state';
+import { clubhouse, room } from '../../world/state';
 import { carrying, getHintedProduct, type Product } from '../carrying';
 import { getDoneCount, play, restorePlay } from '../playState';
 import { startActivity, stopActivity } from '../runActivity';
@@ -42,7 +42,7 @@ function getPointedTarget() {
 }
 
 beforeEach(() => {
-  goToRoom(lobby);
+  goToRoom(clubhouse);
   stopActivity();
   runUntil(() => customers.length === 0);
   restorePlay(undefined);

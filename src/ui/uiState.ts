@@ -1,7 +1,8 @@
 import type { DrawItem } from '../rendering/drawList';
 import type { Furniture, Point, WallPoint } from '../types';
+import { isDoorAt } from '../world/room';
 
-export type Mode = 'build' | 'you' | 'play' | 'unlock' | 'rooms' | null;
+export type Mode = 'build' | 'you' | 'play' | 'unlock' | 'map' | null;
 
 /** A piece that follows the mouse until it is put down. */
 export interface Placement {
@@ -19,3 +20,10 @@ export const uiState = {
   hoveredWallPoint: null as WallPoint | null,
   hoveredItem: null as DrawItem | null,
 };
+
+/** Whether the mouse is on the door of the room, and a click would go through it. */
+export function isDoorHovered(): boolean {
+  const { mode, hoveredItem, hoveredWallPoint } = uiState;
+
+  return mode !== 'build' && !hoveredItem && hoveredWallPoint !== null && isDoorAt(hoveredWallPoint);
+}

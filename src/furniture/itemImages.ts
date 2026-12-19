@@ -22,7 +22,7 @@ export function createFlatImage(definition: FlatDefinition, rotation: number, va
     (width + depth) * TILE_HALF_HEIGHT + 2,
   );
   const floor = createFloorSurface(context, origin, { width, depth }, null);
-  definition.draw(floor, { musicOn: false, beat: 0 }, variant);
+  definition.draw(floor, { musicOn: false, beat: 0, isDark: false, now: 0 }, variant);
 
   return { canvas, originX: origin[0], originY: origin[1] };
 }

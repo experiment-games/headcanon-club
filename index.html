@@ -6,7 +6,7 @@
     <title>Headcanon Club</title>
     <meta
       name="claude:search"
-      content="Headcanon Club is a playable isometric pixel-art social room, in the style of classic hotel chat-room games. You walk an avatar around a lobby, sit on furniture, chat with bot guests in speech bubbles, dance to a jukebox, change your outfit, and make your own rooms: pick a shape and colours, and furnish them in build mode. It has a day and night cycle with lamp lighting. Also called an isometric hangout, virtual hotel room or pixel chat world demo."
+      content="Headcanon Club is a playable isometric pixel-art social room, in the style of classic hotel chat-room games. You walk an avatar around the grounds of a holiday club, go into its buildings, sit on furniture, chat with bot guests in speech bubbles, dance to a jukebox, change your outfit, and make your own rooms: pick a shape and colours, and furnish them in build mode. It has a day and night cycle with lamp lighting. Also called an isometric hangout, virtual hotel room or pixel chat world demo."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link
@@ -27,7 +27,7 @@
         </div>
         <div class="overlay card" id="brand">
           <h1>Headcanon Club</h1>
-          <span><span id="roomInfo">The Lobby</span></span>
+          <span><span id="roomInfo">The Club Grounds</span></span>
         </div>
         <div class="overlay card" id="clock">
           <span id="clockOrb"></span><span id="clockText">18:12</span>
@@ -43,7 +43,7 @@
           <button class="button" id="stopPlayButton">Stop</button>
         </div>
         <div class="card" id="hint">
-          <b>Click a tile</b> to walk · <b>click a seat</b> to sit · click the <b>jukebox</b> on the back wall
+          <b>Click a tile</b> to walk · <b>click a seat</b> to sit · <b>click a building</b> to go inside
         </div>
         <div id="toolbar">
           <div class="button-group card">
@@ -72,7 +72,7 @@
             ><button class="button" id="youButton" aria-pressed="false">You</button
             ><button class="button" id="playButton" aria-pressed="false">Play</button
             ><button class="button" id="unlockButton" aria-pressed="false">Unlock</button
-            ><button class="button" id="roomsButton" aria-pressed="false">Rooms</button>
+            ><button class="button" id="mapButton" aria-pressed="false">Map</button>
           </div>
         </div>
         <aside class="card" id="sidePanel" aria-label="Tools">
@@ -154,12 +154,12 @@
             <p class="catalogue-message" role="status"></p>
             <div class="catalogue" id="unlockItems"></div>
           </section>
-          <section id="roomsPanel">
+          <section id="mapPanel">
             <div class="panel-header">
-              <h2 id="roomsTitle">Rooms</h2>
-              <button class="button" id="roomsPanelButton">Done</button>
+              <h2 id="mapTitle">Map</h2>
+              <button class="button" id="mapPanelButton">Done</button>
             </div>
-            <div id="roomsScreen"></div>
+            <div id="mapScreen"></div>
           </section>
         </aside>
       </main>

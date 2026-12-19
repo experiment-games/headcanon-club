@@ -574,13 +574,58 @@ button {
   height: 84px;
   object-fit: contain;
 }
-#roomsScreen .choice-card {
+#mapScreen .choice-card {
   justify-content: flex-end;
   gap: 8px;
   padding: 10px 8px;
 }
-#roomsScreen .choice-card > .icon {
+#mapScreen .choice-card > .icon {
   margin: 15px;
+}
+#mapScreen .places {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+#mapScreen .places .choice-card {
+  justify-content: flex-start;
+  padding: 9px 4px 8px;
+  font-size: 14px;
+  line-height: 1.15;
+}
+#mapScreen .places .icon {
+  width: 36px;
+  height: 36px;
+  margin: 0;
+}
+.map {
+  position: relative;
+  margin: 14px 0 18px;
+}
+.map > canvas {
+  display: block;
+  width: 100%;
+  image-rendering: pixelated;
+}
+.map-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  background: var(--ink-2);
+  border: 2px solid #0b0920;
+  border-radius: 50%;
+}
+.map-pin:hover {
+  background: #2e2958;
+}
+.map-pin[aria-pressed='true'] {
+  border-color: var(--sun);
+}
+.map-pin .icon {
+  width: 18px;
+  height: 18px;
 }
 .large-swatches {
   gap: 12px;

@@ -1,5 +1,5 @@
 import type { Character } from '../../types';
-import { lobby, ownRooms, room } from '../../world/state';
+import { clubhouse, ownRooms, room } from '../../world/state';
 import type { Activity } from '../activity';
 import { bring, pickUpAt } from '../carrying';
 import { completeTask } from '../completeTask';
@@ -55,7 +55,7 @@ export function createJob(job: JobDefinition): Activity {
     hint: 'Bring customers what they want.',
     countIcon: 'happy',
     countLabel: 'Happy customers',
-    home: lobby,
+    home: clubhouse,
     isForOwnRooms: true,
     start: prepareFirstCustomer,
     stop: sendCustomersAway,

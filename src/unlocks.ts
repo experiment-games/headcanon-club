@@ -1,4 +1,4 @@
-import { CATALOGUE } from './furniture/catalogue';
+import { CATALOGUE, isScenery } from './furniture/catalogue';
 import type { FurnitureDefinition } from './furniture/definition';
 
 export interface WalletSave {
@@ -31,11 +31,15 @@ export function earnCoin(): void {
 
 /** Whether the player can place this item, as often as they like. */
 export function isUnlocked(definition: FurnitureDefinition): boolean {
-  return definition.unlockPrice === undefined || wallet.unlocked.has(definition.id);
+  const isFree = definition.unlockPrice === undefined && !isScenery(definition);
+
+  return isFree || wallet.unlocked.has(definition.id);
 }
 
 export function canUnlock(definition: FurnitureDefinition): boolean {
-  return !isUnlocked(definition) && wallet.coins >= getUnlockPrice(definition);
+  const hasPrice = definition.unlockPrice !== undefined;
+
+  return hasPrice && !isUnlocked(definition) && wallet.coins >= getUnlockPrice(definition);
 }
 
 /** Pays for an item, which then stays unlocked forever. Returns false if it can't be unlocked. */

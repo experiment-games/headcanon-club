@@ -1,6 +1,6 @@
 import { createRandomName, isValidName } from './chat/names';
 import { FLOORS, WALLS } from './drawing/palette';
-import { CATALOGUE } from './furniture/catalogue';
+import { CATALOGUE, isScenery } from './furniture/catalogue';
 import { getInitialState, isValidState } from './furniture/states';
 import { createPlaySave, type PlaySave, restorePlay } from './play/playState';
 import type { Furniture, Look, Room } from './types';
@@ -9,7 +9,7 @@ import { movePlayerTo, player } from './world/characters';
 import { findPublicRoom, furnishPublicRooms, PUBLIC_ROOMS } from './world/publicRooms';
 import { addFurniture, canPlace, switchRoom } from './world/room';
 import { ROOM_SHAPES } from './world/roomShapes';
-import { createRoom, lobby, ownRooms, room } from './world/state';
+import { createRoom, grounds, ownRooms, room } from './world/state';
 
 const STORAGE_KEY = 'headcanon-club.room.v1';
 
@@ -85,7 +85,7 @@ function isComplete(saveData: SaveData | null): saveData is SaveData {
   );
 }
 
-/** Creates a room from a save, skipping furniture that doesn't exist or doesn't fit. */
+/** Creates a room from a save, skipping furniture that doesn't exist, doesn't fit or isn't for players. */
 function restoreRoom(saved: RoomSave): Room {
   const restoredRoom = createRoom(
     ROOM_SHAPES[saved.shape],
@@ -97,7 +97,7 @@ function restoreRoom(saved: RoomSave): Room {
   for (const { type, x, y, rotation, state } of saved.furniture) {
     const definition = CATALOGUE[type];
 
-    if (definition && canPlace(definition, x, y, rotation)) {
+    if (definition && !isScenery(definition) && canPlace(definition, x, y, rotation)) {
       addFurniture(type, x, y, rotation, isValidState(definition, state) ? state : getInitialState(definition));
     }
   }
@@ -119,16 +119,16 @@ function findSavedRoom(currentRoom: number | string | undefined): Room | undefin
     : PUBLIC_ROOMS.find(({ id }) => id === currentRoom)?.room;
 }
 
-/** Restores the player and their rooms. Without a usable save, the player starts in the lobby without any rooms. */
+/** Restores the player and their rooms. Without a usable save, the player starts on the grounds without any rooms. */
 export function restoreGame(saveData: SaveData | null): void {
   const usableSave = isComplete(saveData) ? saveData : null;
-  movePlayerTo(lobby);
+  movePlayerTo(grounds);
   ownRooms.splice(0, Infinity, ...(usableSave?.rooms.map(restoreRoom) ?? []));
   furnishPublicRooms();
 
-  // Restoring a room makes it the current one, but the player is still in the lobby.
-  switchRoom(lobby);
-  movePlayerTo(findSavedRoom(usableSave?.currentRoom) ?? lobby);
+  // Restoring a room makes it the current one, but the player is still on the grounds.
+  switchRoom(grounds);
+  movePlayerTo(findSavedRoom(usableSave?.currentRoom) ?? grounds);
 
   if (usableSave) {
     restorePlayer(usableSave);

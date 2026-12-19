@@ -17,6 +17,11 @@ function compareItems(first: FurnitureDefinition, second: FurnitureDefinition): 
   );
 }
 
+/** Whether an item is only for public rooms, and never for players to place. */
+export function isScenery({ category }: ItemDefinition): boolean {
+  return category === 'scenery';
+}
+
 /** Every item, by id and sorted by category. The id is the name of its file in `items/`. */
 export const CATALOGUE: Record<string, FurnitureDefinition> = Object.fromEntries(
   Object.entries(ITEM_FILES)

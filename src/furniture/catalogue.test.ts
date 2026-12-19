@@ -80,7 +80,7 @@ describe.each(items)('$name', (item) => {
       for (const musicOn of [false, true]) {
         for (let frame = 0; frame < (item.frameCount ?? 1); frame++) {
           const { shapes, getCount } = createPartCounter();
-          item.build(shapes, getVariant(item, state, { musicOn, beat: 0 }), frame);
+          item.build(shapes, getVariant(item, state, { musicOn, beat: 0, isDark: musicOn, now: 0 }), frame);
 
           expect(getCount()).toBeGreaterThan(0);
         }
