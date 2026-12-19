@@ -115,6 +115,8 @@ export function chooseBotAction(bot: Character): void {
     moveAnimal(bot);
   } else if (bot.role === 'bartender') {
     tendBar(bot);
+  } else if (bot.role === 'runner') {
+    makeConversation(bot);
   } else if (bot.role !== 'customer') {
     chooseGuestAction(bot);
   }

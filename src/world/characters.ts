@@ -1,8 +1,8 @@
-import type { AnimalLook, Character, Furniture, Goal, Look, Room, Seat, Vector } from '../types';
+import type { AnimalLook, Character, Furniture, Goal, Look, Point, Room, Seat, Vector } from '../types';
 import { createAnimation, updateAnimation } from './animation';
 import { findPath, getFacing } from './pathfinding';
 import { getSeatTiles, switchRoom } from './room';
-import { clock, greenhouse, gym, room, shelter, tileMaps } from './state';
+import { clock, greenhouse, gym, room, shelter, stadium, tileMaps } from './state';
 
 const WAVE_SECONDS = 1.6;
 const THROW_SECONDS = 0.5;
@@ -20,6 +20,7 @@ export function addCharacter(properties: Partial<Character> & { name: string }, 
     stepProgress: 0,
     stepDuration: 0.3,
     baseStepDuration: 0.3,
+    runStepDuration: null,
     path: [],
     goal: null,
     facing: 0,
@@ -157,6 +158,48 @@ addCharacter(
     look: { skin: '#6b4430', hair: '#2b2238', style: 5, shirt: '#f08bb8', pants: '#4a3b6b' },
   },
   shelter,
+);
+
+addCharacter(
+  {
+    name: 'Dash',
+    x: 4,
+    y: 3,
+    role: 'runner',
+    look: { skin: '#8a5a3c', hair: '#2b2238', style: 2, shirt: '#ffc94d', pants: '#2f376b' },
+  },
+  stadium,
+);
+
+addCharacter(
+  {
+    name: 'Nova',
+    x: 4,
+    y: 5,
+    role: 'runner',
+    look: { skin: '#f6d7c0', hair: '#7b6cf6', style: 1, shirt: '#4fd1b8', pants: '#2a2740' },
+  },
+  stadium,
+);
+
+addCharacter(
+  {
+    name: 'Kit',
+    x: 12,
+    y: 7,
+    look: { skin: '#c98d63', hair: '#c9622f', style: 0, shirt: '#5c8fd6', pants: '#4a3b6b' },
+  },
+  stadium,
+);
+
+addCharacter(
+  {
+    name: 'Lumi',
+    x: 8,
+    y: 2,
+    look: { skin: '#6b4430', hair: '#f08bb8', style: 4, shirt: '#fffdf6', pants: '#2f376b' },
+  },
+  stadium,
 );
 
 const ANIMALS: { name: string; x: number; y: number; animal: AnimalLook }[] = [
@@ -315,6 +358,10 @@ export function sitOn(character: Character, furniture: Furniture): boolean {
   return true;
 }
 
+function getStepDuration({ baseStepDuration, runStepDuration }: Character): number {
+  return runStepDuration ?? baseStepDuration;
+}
+
 function startNextStep(character: Character): void {
   const tile = character.path[0];
   const seat = character.goal?.seat;
@@ -337,7 +384,16 @@ function startNextStep(character: Character): void {
   character.path.shift();
   character.nextTile = tile;
   character.facing = getFacing(tile.x - character.x, tile.y - character.y);
-  character.stepDuration = character.baseStepDuration * (isDiagonal ? DIAGONAL_STEP_FACTOR : 1);
+  character.stepDuration = getStepDuration(character) * (isDiagonal ? DIAGONAL_STEP_FACTOR : 1);
+}
+
+/** Jumps to a tile that is further away, over anything in between. This can start halfway a step. */
+export function leapTo(character: Character, tile: Point): void {
+  const [x, y] = getPosition(character);
+  const distance = Math.hypot(tile.x - x, tile.y - y);
+  character.facing = getFacing(Math.sign(tile.x - x), Math.sign(tile.y - y));
+  Object.assign(character, { x, y, path: [], nextTile: tile, stepProgress: 0 });
+  character.stepDuration = getStepDuration(character) * distance;
 }
 
 function arrive(character: Character, { seat, onArrive }: Goal): void {
@@ -428,12 +484,18 @@ export function findNearestBot(): Character | null {
   return nearestBot;
 }
 
+/** Puts someone on a tile right away, looking towards +x. */
+export function placeAt(character: Character, { x, y }: Point): void {
+  stopMoving(character);
+  Object.assign(character, { x, y, facing: 0, runStepDuration: null, animation: createAnimation(0) });
+}
+
 /** Takes the player to the door of a room, and makes it the current one. */
 export function movePlayerTo(newRoom: Room): void {
   stopMoving(player);
   removeCharacter(player);
   switchRoom(newRoom);
-  Object.assign(player, { ...newRoom.shape.door, facing: 0, animation: createAnimation(0) });
+  placeAt(player, newRoom.shape.door);
   newRoom.characters.push(player);
 }
 

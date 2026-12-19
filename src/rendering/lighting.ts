@@ -4,7 +4,8 @@ import { getWallSpan } from '../furniture/wallSpots';
 import { play } from '../play/playState';
 import type { Context2D, Furniture, Vector } from '../types';
 import { room } from '../world/state';
-import { backgroundCanvas, lightCanvas, lightContext } from './canvases';
+import { drawBackground } from './background';
+import { lightCanvas, lightContext } from './canvases';
 import { getSurroundings } from './surroundings';
 import { toScreen, view } from './view';
 import { getGlassCorners } from './wallFurniture';
@@ -64,7 +65,7 @@ function fillLightCircle(context: Context2D, { x, y, radius }: Light, size: numb
 /** Removes everything outside the room from the light canvas. */
 function clipToRoom(context: Context2D): void {
   context.globalCompositeOperation = 'destination-in';
-  context.drawImage(backgroundCanvas, 0, 0);
+  drawBackground(context);
 }
 
 function drawDarkness(context: Context2D, lights: Light[], darkness: number): void {

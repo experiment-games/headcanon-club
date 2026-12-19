@@ -57,13 +57,13 @@ function getAnchor({ target, height = 0 }: Marker): Vector {
 
 function getBox(marker: Marker): Box {
   const [x, y] = getAnchor(marker);
-  const size = marker.kind === 'wish' ? BALLOON_SIZE : TAG_SIZE;
+  const size = marker.kind === 'source' ? TAG_SIZE : BALLOON_SIZE;
 
   return { left: x - Math.floor(size / 2), top: y - size, width: size, height: size };
 }
 
-/** Draws a balloon with what is needed here. */
-function drawWish(context: Context2D, marker: Marker): void {
+/** Draws a balloon with what is needed here, or how it went. */
+function drawBalloon(context: Context2D, marker: Marker): void {
   const { left, top } = getBox(marker);
   context.fillStyle = INK;
   context.fillRect(left + 1, top, BALLOON_SIZE - 2, BALLOON_SIZE);
@@ -161,7 +161,7 @@ export function drawActivityMarkers(context: Context2D): void {
   const aim = play.activity?.getAim?.();
   drawEffects(context);
   markers.filter(({ kind }) => kind === 'source').forEach((marker) => drawSource(context, marker));
-  markers.filter(({ kind }) => kind === 'wish').forEach((marker) => drawWish(context, marker));
+  markers.filter(({ kind }) => kind !== 'source').forEach((marker) => drawBalloon(context, marker));
   markers.filter(({ hasArrow }) => hasArrow).forEach((marker) => drawArrow(context, getBox(marker)));
 
   if (aim) {
@@ -178,7 +178,7 @@ function isInBox([x, y]: Vector, { left, top, width, height }: Box): boolean {
  * carrying which one is meant.
  */
 export function findMarkerTargetAt(position: Vector): Character | Furniture | undefined {
-  const markers = listMarkers().filter((marker) => isInBox(position, getBox(marker)));
+  const markers = listMarkers().filter((marker) => marker.kind !== 'result' && isInBox(position, getBox(marker)));
   const readyMarker = markers.findLast(({ isReady }) => isReady);
   const sourceMarker = markers.findLast(({ kind }) => kind === 'source');
 

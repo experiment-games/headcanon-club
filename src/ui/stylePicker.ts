@@ -1,5 +1,5 @@
 import { FLOORS, WALLS } from '../drawing/palette';
-import { drawBackground } from '../rendering/background';
+import { paintBackground } from '../rendering/background';
 import { saveGame } from '../save';
 import { room } from '../world/state';
 import { setPressed } from './elements';
@@ -37,7 +37,7 @@ export function fillStylePicker(container: HTMLElement, surface: Surface): void 
 
     button.onclick = () => {
       room[surface] = i;
-      drawBackground();
+      paintBackground();
       saveGame();
       updateStylePicker(container, surface);
     };

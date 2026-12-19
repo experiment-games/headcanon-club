@@ -11,7 +11,7 @@ import { setUpFurnitureTools, updateFurnitureTools } from './ui/furnitureTools';
 import { uiState } from './ui/uiState';
 import { setUpUnlockShop, updateUnlockShop } from './ui/unlockShop';
 import { setUpPlayPanel, updatePlayPanel } from './ui/playPanel';
-import { setUpRoomInput } from './ui/roomInput';
+import { setUpRoomInput, updateHover } from './ui/roomInput';
 import { setMode, setUpSidePanel } from './ui/sidePanel';
 import { setUpStatusBar, updateStatusBar } from './ui/statusBar';
 import { setUpYouPanel } from './ui/youPanel';
@@ -68,6 +68,7 @@ function runFrame(timestamp: number): void {
     }
   }
 
+  updateHover();
   renderRoom();
   updateBubbles(seconds);
   updateStatusBar();

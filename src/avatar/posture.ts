@@ -1,6 +1,6 @@
 import type { PropName } from './props';
 
-export type Pose = 'stand' | 'walk' | 'dance' | 'danceArmsUp' | 'wave' | 'throw';
+export type Pose = 'stand' | 'walk' | 'dance' | 'danceArmsUp' | 'wave' | 'throw' | 'run' | 'jump';
 
 /** How many frames each pose takes before it repeats. */
 export const POSE_FRAME_COUNTS: Record<Pose, number> = {
@@ -13,6 +13,9 @@ export const POSE_FRAME_COUNTS: Record<Pose, number> = {
   // From side to side and back
   wave: 8,
   throw: 1,
+  // Two steps
+  run: 8,
+  jump: 1,
 };
 
 /** How many steps it takes to get from standing into a pose, and to hold out an arm. */
@@ -140,6 +143,43 @@ function createWalkingPosture(phase: number): Posture {
   };
 }
 
+/** Like walking, but with longer steps, the knees higher and the elbows bent. */
+function createRunningPosture(phase: number): Posture {
+  const createFoot = (footPhase: number): Foot => ({
+    forward: 0.34 * Math.sin(footPhase),
+    lift: 5 * Math.max(0, Math.cos(footPhase)),
+    pitch: -38 * Math.max(0, Math.cos(footPhase + 0.8)),
+  });
+
+  const createArm = (footPhase: number): Arm => {
+    const swing = -42 * Math.sin(footPhase);
+
+    return { upper: { forward: swing, outward: 8 }, fore: { forward: swing + 78, outward: -6 } };
+  };
+
+  return {
+    ...STRAIGHT,
+    lean: 13,
+    twist: -12 * Math.sin(phase),
+    feet: [createFoot(phase), createFoot(phase + Math.PI)],
+    arms: [createArm(phase), createArm(phase + Math.PI)],
+  };
+}
+
+/** Over a hurdle, with one leg stretched forward and the other one behind. */
+const JUMPING_POSTURE: Posture = {
+  ...STRAIGHT,
+  lean: 16,
+  feet: [
+    { forward: 0.42, lift: 7, pitch: 12 },
+    { forward: -0.34, lift: 6, pitch: -40 },
+  ],
+  arms: [
+    { upper: { forward: -38, outward: 24 }, fore: { forward: 20, outward: 12 } },
+    { upper: { forward: 74, outward: 14 }, fore: { forward: 98, outward: 4 } },
+  ],
+};
+
 /** Steps from side to side, with the hips furthest out and lowest on the beat. */
 function createDancingPosture(phase: number): Posture {
   const sway = Math.cos(phase);
@@ -185,6 +225,10 @@ function createPosture(pose: Pose, frame: number): Posture {
       return createDancingPosture(phase);
     case 'danceArmsUp':
       return createArmsUpPosture(phase);
+    case 'run':
+      return createRunningPosture(phase);
+    case 'jump':
+      return JUMPING_POSTURE;
     case 'throw':
       return { ...STRAIGHT, lean: 3, arms: [THROWING_ARM, THROWING_ARM] };
     default:

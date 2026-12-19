@@ -1,4 +1,5 @@
 import { createFloorSurface } from '../drawing/floors';
+import { projectPoint } from '../drawing/pixels';
 import { CATALOGUE } from '../furniture/catalogue';
 import { getCoveredTiles, getFootprint } from '../furniture/geometry';
 import { getInitialState, getVariant } from '../furniture/states';
@@ -6,12 +7,12 @@ import type { Context2D, Point } from '../types';
 import { getElement } from '../ui/elements';
 import { getPlacementSpot } from '../ui/placementSpot';
 import { uiState } from '../ui/uiState';
-import { player } from '../world/characters';
+import { getPosition, player } from '../world/characters';
 import { canPlace, isInsideRoom } from '../world/room';
 import { clock, room } from '../world/state';
 import { drawActivityMarkers, drawLitTiles } from './activityMarkers';
-import { drawBackground, getRoomBounds } from './background';
-import { backgroundCanvas, lightCanvas, roomCanvas, roomContext } from './canvases';
+import { type Bounds, drawBackground, getRoomBounds, paintBackground } from './background';
+import { lightCanvas, roomCanvas, roomContext } from './canvases';
 import { getLift } from '../world/animation';
 import { drawStandingItems } from './drawList';
 import { drawLighting } from './lighting';
@@ -19,11 +20,14 @@ import { fitRoom, type Size } from './roomFit';
 import { drawSelection } from './selection';
 import { getDarkness } from './sky';
 import { getSurroundings } from './surroundings';
-import { fillTile, getCharacterPosition, toScreen, view } from './view';
+import { fillTile, getCharacterPosition, isAreaInView, toScreen, view } from './view';
 import { drawWallFurniture, drawWallPreview, highlightWallSpot } from './wallFurniture';
 
 /** Space to keep free for the toolbar, in CSS pixels. */
 const TOOLBAR_HEIGHT = 70;
+
+/** What the view has to fit, since the last time that the window or the room changed. */
+let layout: { stage: Size; free: Size; bounds: Bounds } | null = null;
 
 function highlightTiles(context: Context2D, tiles: Point[], colour: string): void {
   for (const tile of tiles) {
@@ -47,9 +51,11 @@ function drawFlatFurniture(context: Context2D): void {
   for (const furniture of flatFurniture) {
     const definition = CATALOGUE[furniture.type];
 
-    if (definition.isFlat) {
-      const { x, y, rotation, state } = furniture;
-      const floor = createFloorSurface(context, toScreen(x, y), getFootprint(definition, rotation), { x, y });
+    const { x, y, rotation, state } = furniture;
+    const footprint = getFootprint(definition, rotation);
+
+    if (definition.isFlat && isAreaInView({ x, y }, footprint)) {
+      const floor = createFloorSurface(context, toScreen(x, y), footprint, { x, y });
       definition.draw(floor, surroundings, getVariant(definition, state, surroundings));
     }
   }
@@ -98,11 +104,11 @@ function drawHighlights(context: Context2D): void {
   }
 }
 
-/** Marks the tile that the player is walking to. */
+/** Marks the tile that the player is walking to. While running, there are other tiles to look at. */
 function drawDestination(context: Context2D): void {
   const destination = player.path.at(-1) ?? player.nextTile;
 
-  if (destination) {
+  if (destination && player.runStepDuration === null) {
     const shrink = Math.floor(clock.now * 4) % 2;
     fillTile(context, destination, 10 - shrink * 2, 5 - shrink, 'rgba(255,201,77,.6)');
   }
@@ -124,7 +130,7 @@ function drawShadows(context: Context2D): void {
 /** Draws the arrow above the player. */
 function drawPlayerMarker(context: Context2D): void {
   const [screenX, screenY] = getCharacterPosition(player);
-  const height = player.seat ? getLift(player) + 38 : 48;
+  const height = getLift(player) + (player.seat ? 38 : 48);
   const bounce = Math.floor(clock.now * 3) % 2;
   const x = Math.round(screenX);
   const y = Math.round(screenY - height - bounce);
@@ -138,13 +144,22 @@ function drawPlayerMarker(context: Context2D): void {
   context.fillRect(x - 1, y - 1, 2, 1);
 }
 
+/** Moves the view along with the player, if the room is too large to fit in it. */
+function followPlayer(): void {
+  if (layout) {
+    const [x, y] = getPosition(player);
+    Object.assign(view, fitRoom(layout.stage, layout.free, layout.bounds, projectPoint([0, 0], x + 0.5, y + 0.5)));
+  }
+}
+
 /** Draws one frame. */
 export function renderRoom(): void {
+  followPlayer();
   const context = roomContext;
   const darkness = getDarkness(clock.hour);
 
   context.clearRect(0, 0, view.width, view.height);
-  context.drawImage(backgroundCanvas, 0, 0);
+  drawBackground(context);
   drawWallFurniture(context);
   drawFlatFurniture(context);
   drawLitTiles(context);
@@ -177,7 +192,8 @@ export function resizeRoom(): void {
   }
 
   const stage = { width: clientWidth, height: clientHeight };
-  Object.assign(view, fitRoom(stage, getFreeSize(stage), getRoomBounds(room.shape)));
+  layout = { stage, free: getFreeSize(stage), bounds: getRoomBounds(room.shape) };
+  followPlayer();
 
   for (const canvas of [roomCanvas, lightCanvas]) {
     canvas.width = view.width;
@@ -187,5 +203,5 @@ export function resizeRoom(): void {
   roomCanvas.style.width = `${view.width * view.scale}px`;
   roomCanvas.style.height = `${view.height * view.scale}px`;
   roomContext.imageSmoothingEnabled = false;
-  drawBackground();
+  paintBackground();
 }

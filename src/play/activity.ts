@@ -11,12 +11,15 @@ export const ACTIVITY_GROUPS = {
 
 export type ActivityGroup = keyof typeof ACTIVITY_GROUPS;
 
-/** An icon that floats above someone or something, and that can be clicked as well. */
+/** An icon that floats above someone or something. */
 export interface Marker {
   target: Character | Furniture;
   icon: IconName;
-  /** A wish is what someone or something needs. A source is where to get it. */
-  kind: 'wish' | 'source';
+  /**
+   * A wish is what someone or something needs, and a source is where to get it. A result only shows how it went, and
+   * can't be clicked.
+   */
+  kind: 'wish' | 'source' | 'result';
   /** In pixels above the floor. Only for furniture, because markers above characters follow their height. */
   height?: number;
   /** Whether the player is carrying what is wished for. */

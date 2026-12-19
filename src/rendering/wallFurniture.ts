@@ -3,10 +3,10 @@ import { CATALOGUE } from '../furniture/catalogue';
 import type { WallDefinition } from '../furniture/definition';
 import { getVariant } from '../furniture/states';
 import { getWallSpan } from '../furniture/wallSpots';
-import type { Context2D, Spot, Vector } from '../types';
+import type { Context2D, Spot, Vector, WallSpan } from '../types';
 import { room } from '../world/state';
 import { getSurroundings, getWallSurroundings } from './surroundings';
-import { view } from './view';
+import { isAreaInView, view } from './view';
 
 interface HangingItem {
   definition: WallDefinition;
@@ -20,12 +20,18 @@ function createSurface(context: Context2D, definition: WallDefinition, spot: Spo
   return span && createWallSurface(context, [view.originX, view.originY], span);
 }
 
+function isInView({ side, position, start, end }: WallSpan): boolean {
+  return side === 'left'
+    ? isAreaInView({ x: position, y: start }, { width: 0, depth: end - start })
+    : isAreaInView({ x: start, y: position }, { width: end - start, depth: 0 });
+}
+
 function listHangingItems(context: Context2D): HangingItem[] {
   return room.furniture.flatMap((furniture) => {
     const definition = CATALOGUE[furniture.type];
     const surface = definition.isOnWall ? createSurface(context, definition, furniture) : null;
 
-    return definition.isOnWall && surface ? [{ definition, surface, state: furniture.state }] : [];
+    return definition.isOnWall && surface && isInView(surface) ? [{ definition, surface, state: furniture.state }] : [];
   });
 }
 

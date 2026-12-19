@@ -17,6 +17,8 @@ const BLEND_SECONDS: Record<Pose, number> = {
   danceArmsUp: 0.3,
   wave: 0.25,
   throw: 0.1,
+  run: 0.1,
+  jump: 0.08,
 };
 
 /** In pixels per second. */
@@ -28,6 +30,10 @@ const HIP_DIFFERENCE = LEG_LENGTH - SEATED_HEIGHT;
 /** How far into the step onto a seat someone starts to turn and climb. */
 const SIT_START = 0.35;
 const HOP_HEIGHT = 4;
+
+/** In tiles. This is a bit more than a diagonal step. */
+const LONGEST_STEP = 1.5;
+const LEAP_HEIGHT = 19;
 
 /** Beats before dancers move on to another dance. The last one is for a twirl. */
 const BEATS_PER_DANCE = 8;
@@ -58,9 +64,18 @@ function getDanceBeat({ x, y, animationTime }: Character): number {
   return beat + (x + y) * BEATS_PER_DANCE;
 }
 
+/** Steps go to one of the tiles around someone. Anything further is a leap. */
+export function isLeaping({ x, y, nextTile }: Character): boolean {
+  return nextTile !== null && Math.hypot(nextTile.x - x, nextTile.y - y) > LONGEST_STEP;
+}
+
 function getWantedPose(character: Character): Pose {
+  if (isLeaping(character)) {
+    return 'jump';
+  }
+
   if (character.nextTile) {
-    return 'walk';
+    return character.runStepDuration === null ? 'walk' : 'run';
   }
 
   if (character.gesture === 'dance') {
@@ -157,6 +172,8 @@ export function getPoseProgress(character: Character): number {
   switch (animation.pose) {
     case 'walk':
       return animation.walkedDistance * 0.72;
+    case 'run':
+      return animation.walkedDistance * 0.5;
     case 'dance':
     case 'danceArmsUp':
       return getDanceBeat(character) / 2;
@@ -169,6 +186,10 @@ export function getPoseProgress(character: Character): number {
 
 /** How far a character is above the floor, in pixels. Someone seated is as high as the seat. */
 export function getLift(character: Character): number {
+  if (isLeaping(character)) {
+    return Math.sin(character.stepProgress * Math.PI) * LEAP_HEIGHT;
+  }
+
   const isSittingDown = getSeatAhead(character) !== null;
   const hopProgress = (character.stepProgress - SIT_START) / (1 - SIT_START);
 

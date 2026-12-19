@@ -14,6 +14,7 @@ const RISE_PIXELS_PER_SECOND = 7;
 
 interface Bubble {
   element: HTMLElement;
+  /** In CSS pixels from tile 0,0, because the view can move. */
   x: number;
   y: number;
   createdAt: number;
@@ -55,8 +56,8 @@ export function showBubble(character: Character, text: string): void {
   const [x, y] = getCharacterPosition(character);
   const bubble: Bubble = {
     element: createBubbleElement(character, text),
-    x: x * view.scale,
-    y: (y - getHeight(character)) * view.scale,
+    x: (x - view.originX) * view.scale,
+    y: (y - getHeight(character) - view.originY) * view.scale,
     createdAt: clock.now,
   };
 
@@ -82,8 +83,13 @@ export function updateBubbles(seconds: number): void {
     const { element, createdAt } = bubble;
     const age = clock.now - createdAt;
     bubble.y -= seconds * RISE_PIXELS_PER_SECOND;
-    element.style.left = `${Math.max(60, Math.min(view.width * view.scale - 60, bubble.x))}px`;
-    element.style.top = `${Math.max(22, bubble.y)}px`;
+    const x = bubble.x + view.originX * view.scale;
+    const stageWidth = view.width * view.scale;
+    element.style.left = `${Math.max(60, Math.min(stageWidth - 60, x))}px`;
+    element.style.top = `${Math.max(22, bubble.y + view.originY * view.scale)}px`;
+
+    // In a large room, whoever said it can be out of the view.
+    element.style.visibility = x >= 0 && x <= stageWidth ? '' : 'hidden';
 
     if (age > FADE_AFTER_SECONDS) {
       element.style.opacity = '0';

@@ -205,9 +205,19 @@ export function createRoomImage(look: RoomLook): HTMLCanvasElement {
   return canvas;
 }
 
-/** Repaints the walls and floor. Only needed after a resize, or when the room or its style changes. */
-export function drawBackground(): void {
-  backgroundCanvas.width = view.width;
-  backgroundCanvas.height = view.height;
-  drawEmptyRoom(backgroundContext, [view.originX, view.originY], room);
+/** Where the repainted background starts, in low-resolution pixels from tile 0,0. */
+let backgroundStart: Vector = [0, 0];
+
+/** Repaints the walls and floor. Only needed when the room or its style changes. */
+export function paintBackground(): void {
+  const { left, right, top, bottom } = getRoomBounds(room.shape);
+  backgroundStart = [left - IMAGE_MARGIN, top - IMAGE_MARGIN];
+  backgroundCanvas.width = right - left + IMAGE_MARGIN * 2;
+  backgroundCanvas.height = bottom - top + IMAGE_MARGIN * 2;
+  drawEmptyRoom(backgroundContext, [-backgroundStart[0], -backgroundStart[1]], room);
+}
+
+/** Draws the painted walls and floor where they are in the view. */
+export function drawBackground(context: Context2D): void {
+  context.drawImage(backgroundCanvas, view.originX + backgroundStart[0], view.originY + backgroundStart[1]);
 }

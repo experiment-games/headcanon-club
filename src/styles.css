@@ -651,9 +651,16 @@ button {
 #playGroups {
   display: contents;
 }
+#playGroups .choice-grid {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
 #playGroups .choice-card {
+  justify-content: space-between;
   gap: 7px;
-  padding: 11px 8px 9px;
+  padding: 11px 4px 9px;
+  font-size: 14px;
+  line-height: 1.15;
 }
 #playGroups .choice-card > .icon {
   width: 36px;

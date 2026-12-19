@@ -35,6 +35,16 @@ export const BOT_LINES = {
     'I only came to say hi and that was an hour ago',
     'Pixel sits in every box we get',
   ],
+  stadium: [
+    'one more run? I have time',
+    'first I stretch, then I run, then I nap',
+    'the trick is to look at the light',
+    'I stopped at every hurdle today and it was lovely',
+    'running back is my favourite part',
+    'can you hear the crowd? it is mostly Kit',
+    'green means go. yellow means oops',
+    'good run! same time tomorrow? or now?',
+  ],
   music: ['THIS SONG', 'dance floor, now', 'ok this one slaps', 'turn it up!'],
   bar: [
     'One sparkling lemonade, coming up.',

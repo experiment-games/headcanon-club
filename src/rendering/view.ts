@@ -1,7 +1,7 @@
 import { fillPolygon, projectPoint } from '../drawing/pixels';
 import type { Character, Context2D, Point, Vector } from '../types';
 import { getPosition } from '../world/characters';
-import { TILE_HALF_HEIGHT, TILE_HALF_WIDTH } from '../config';
+import { TILE_HALF_HEIGHT, TILE_HALF_WIDTH, WALL_HEIGHT } from '../config';
 
 /** How the room fits on the screen. Everything is in low-resolution pixels, which are scaled up by a whole number. */
 export interface View {
@@ -41,6 +41,16 @@ export function fillTile(
     ],
     colour,
   );
+}
+
+/** Whether any part of an area on the floor is in the view, or of the wall behind it. */
+export function isAreaInView({ x, y }: Point, { width, depth }: { width: number; depth: number }): boolean {
+  const [left] = toScreen(x, y + depth);
+  const [right] = toScreen(x + width, y);
+  const [, top] = toScreen(x, y, WALL_HEIGHT);
+  const [, bottom] = toScreen(x + width, y + depth);
+
+  return right >= 0 && left <= view.width && bottom >= 0 && top <= view.height;
 }
 
 /** The tile at a screen position. It may be outside the room. */

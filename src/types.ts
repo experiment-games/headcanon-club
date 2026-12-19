@@ -114,13 +114,15 @@ export interface Character {
   name: string;
   x: number;
   y: number;
-  /** The tile being stepped onto, if walking. */
+  /** The tile being stepped onto, if walking. If it is further away, the character leaps over what is in between. */
   nextTile: Point | null;
   /** How far along the current step is, from 0 to 1. */
   stepProgress: number;
   stepDuration: number;
   /** Seconds per straight step. Diagonal steps take longer. */
   baseStepDuration: number;
+  /** Seconds per straight step for someone who runs, or null for someone who walks. */
+  runStepDuration: number | null;
   path: Point[];
   goal: Goal | null;
   /** 0-7, in steps of 45 degrees: 0 = +x, 2 = +y, 4 = -x, 6 = -y. */
@@ -138,7 +140,7 @@ export interface Character {
   /** Seconds until a bot decides what to do next. */
   thinkDelay: number;
   isPlayer?: boolean;
-  role?: 'bartender' | 'customer';
+  role?: 'bartender' | 'customer' | 'runner';
   /** Only for animals. */
   animal?: AnimalLook;
   /** Only for avatars. */

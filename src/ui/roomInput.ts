@@ -26,6 +26,9 @@ const RIGHT_BUTTON = 2;
 /** How close a bot has to be to wave back. */
 const WAVE_DISTANCE = 5;
 
+/** The last event of the pointer, while it is over the room. */
+let pointer: PointerEvent | null = null;
+
 function getPointerPosition(event: PointerEvent): Vector {
   const { left, top } = roomCanvas.getBoundingClientRect();
 
@@ -219,6 +222,16 @@ function waveAtNearestBot(): void {
   }
 }
 
+/** Finds out what is under the pointer. Called every frame, because the view and the characters move. */
+export function updateHover(): void {
+  if (pointer) {
+    const position = getPointerPosition(pointer);
+    uiState.hoveredTile = getTileAt(...position);
+    uiState.hoveredWallPoint = getWallPointAt(...position);
+    uiState.hoveredItem = findItemAt(...position);
+  }
+}
+
 export function setUpRoomInput(): void {
   roomCanvas.addEventListener('pointerdown', handlePointerDown);
 
@@ -229,16 +242,12 @@ export function setUpRoomInput(): void {
   });
 
   roomCanvas.addEventListener('pointermove', (event) => {
-    const position = getPointerPosition(event);
-    uiState.hoveredTile = getTileAt(...position);
-    uiState.hoveredWallPoint = getWallPointAt(...position);
-    uiState.hoveredItem = findItemAt(...position);
+    pointer = event;
   });
 
   roomCanvas.addEventListener('pointerleave', () => {
-    uiState.hoveredTile = null;
-    uiState.hoveredWallPoint = null;
-    uiState.hoveredItem = null;
+    pointer = null;
+    Object.assign(uiState, { hoveredTile: null, hoveredWallPoint: null, hoveredItem: null });
   });
 
   addEventListener('keydown', handleKey);

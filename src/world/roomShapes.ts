@@ -129,7 +129,14 @@ function createShape(id: string, { name, door, tiles }: ShapeDefinition): RoomSh
   return { id, name, door, tiles, width, depth, walls: listWalls(tiles, width, depth) };
 }
 
-/** Every shape that a room can have. Ids are in saved games, so don't rename them. */
+/** Larger than anything that players can make, so it is not in their list of shapes. */
+export const STADIUM_SHAPE = createShape('stadium', {
+  name: 'Stadium',
+  door: { x: 0, y: 6 },
+  tiles: createRectangle(56, 9),
+});
+
+/** Every shape that players can choose for a room. Ids are in saved games, so don't rename them. */
 export const ROOM_SHAPES: Record<string, RoomShape> = Object.fromEntries(
   Object.entries(SHAPE_DEFINITIONS).map(([id, definition]) => [id, createShape(id, definition)]),
 );

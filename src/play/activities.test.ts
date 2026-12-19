@@ -1,8 +1,9 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CATALOGUE } from '../furniture/catalogue';
 import type { Character, Furniture, Point } from '../types';
 import { getCoins, restoreWallet } from '../unlocks';
-import { player } from '../world/characters';
+import { isLeaping } from '../world/animation';
+import { getPosition, player } from '../world/characters';
 import { furnishPublicRooms } from '../world/publicRooms';
 import { goToRoom } from '../world/rooms';
 import { lobby, room } from '../world/state';
@@ -13,6 +14,7 @@ import { BASKETBALL } from './basketball';
 import { carrying } from './carrying';
 import { DANCE_STEPS } from './danceSteps';
 import { GARDEN } from './garden';
+import { HURDLES } from './hurdles';
 import { createPlaySave, getDoneCount, getWishLimit, isNewTo, play, restorePlay } from './playState';
 import { startActivity, stopActivity } from './runActivity';
 import { runFor, runUntil } from './simulate';
@@ -125,6 +127,236 @@ describe('the garden', () => {
     runFor(5);
 
     expect(getCoins()).toBe(0);
+  });
+});
+
+describe('the hurdles', () => {
+  const getLight = () => HURDLES.listLitTiles!();
+  const isRunning = () => player.runStepDuration !== null;
+  const isInLight = () => {
+    const x = Math.round(getPosition(player)[0]);
+
+    return !isLeaping(player) && getLight().some(({ tile }) => tile.x === x);
+  };
+
+  function startRun(): void {
+    expect(HURDLES.clickTile!(getLight()[0].tile)).toBe(true);
+    expect(runUntil(isRunning)).toBe(true);
+  }
+
+  /** Jumps as soon as that is possible, until the end of the track. Returns how many hurdles there were. */
+  function finishRun(): number {
+    let jumpCount = 0;
+
+    while (isRunning()) {
+      runUntil(() => !isRunning() || isInLight());
+
+      if (isRunning()) {
+        HURDLES.clickAnywhere!();
+        jumpCount++;
+        runUntil(() => !isLeaping(player));
+      }
+    }
+
+    return jumpCount;
+  }
+
+  beforeEach(() => begin(HURDLES));
+
+  it('goes to the one end and to the other in turns', () => {
+    const [{ tile: firstStart }] = getLight();
+
+    for (let i = 0; i < 4; i++) {
+      startRun();
+
+      expect(finishRun()).toBe(6);
+      expect(getLight()[0].tile.x === firstStart.x).toBe(i % 2 === 1);
+    }
+  });
+
+  it('lets someone who is too late stand still for as long as needed, and then go on', () => {
+    startRun();
+    runFor(120);
+    const { x } = player;
+    expect(isRunning()).toBe(true);
+
+    HURDLES.clickAnywhere!();
+    runUntil(() => !isLeaping(player));
+    expect(player.x).toBeGreaterThan(x + 1);
+
+    finishRun();
+    expect(player.x).toBe(getLight()[0].tile.x);
+  });
+
+  it('gets easier after a miss', () => {
+    startRun();
+    const { length } = getLight();
+    runFor(10);
+
+    expect(getLight().length).toBeGreaterThan(length);
+  });
+
+  it('only lets the player jump from the light', () => {
+    startRun();
+    HURDLES.clickAnywhere!();
+
+    expect(isLeaping(player)).toBe(false);
+  });
+
+  describe('a race', () => {
+    const listBots = () => room.characters.filter(({ role }) => role === 'runner');
+    const listPlaces = () => HURDLES.listMarkers!().map(({ target }) => target as Character);
+    const getLitTilesAtStart = () => {
+      startRun();
+
+      return getLight();
+    };
+
+    const getPlayerTile = () => Math.round(getPosition(player)[0]);
+
+    /** Jumps from one of the lit tiles, counted from the hurdle. Returns how long the run took. */
+    function race(tileIndex: number, waitSeconds = 0): number {
+      startRun();
+      let seconds = 0;
+
+      while (isRunning()) {
+        runFor(0.05);
+        seconds += 0.05;
+
+        if (!isLeaping(player) && getLight()[tileIndex]?.tile.x === getPlayerTile()) {
+          runFor(waitSeconds);
+          HURDLES.clickAnywhere!();
+        }
+      }
+
+      runUntil(() => listPlaces().length === 3);
+
+      return seconds;
+    }
+
+    it('is faster with jumps from the middle of the light than from its edges', () => {
+      const perfectSeconds = race(1);
+      const earlySeconds = race(2);
+      const lateSeconds = race(0);
+
+      expect(perfectSeconds).toBeLessThan(earlySeconds - 1);
+      expect(perfectSeconds).toBeLessThan(lateSeconds - 1);
+    });
+
+    it('only stays easier until the player has recovered', () => {
+      startRun();
+      const { length } = getLight();
+      runFor(10);
+      expect(getLight()).toHaveLength(length + 1);
+
+      const jumpFrom = (tileIndex: number) => {
+        runUntil(() => !isLeaping(player) && getLight()[tileIndex].tile.x === getPlayerTile());
+        HURDLES.clickAnywhere!();
+      };
+
+      // Too late, so this doesn't count, and then only one perfect jump before another one that is too early
+      jumpFrom(0);
+      jumpFrom(1);
+      jumpFrom(3);
+      expect(getLight()).toHaveLength(length + 1);
+
+      jumpFrom(1);
+      expect(getLight()).toHaveLength(length + 1);
+      jumpFrom(1);
+      expect(getLight()).toHaveLength(length);
+    });
+
+    it('has one colour in the middle of the light, and another one on both sides', () => {
+      startRun();
+      const [late, perfect, early] = getLight().map(({ colour }) => colour);
+
+      expect(late).toBe(early);
+      expect(perfect).not.toBe(early);
+    });
+
+    it('can be won with perfect jumps, and only then gives a coin', () => {
+      let winCount = 0;
+
+      for (let i = 0; i < 10; i++) {
+        race(1);
+        winCount += listPlaces()[0] === player ? 1 : 0;
+        expect(getCoins()).toBe(winCount);
+      }
+
+      expect(winCount).toBeGreaterThan(6);
+      race(0, 4);
+      expect(listPlaces()[2]).toBe(player);
+      expect(getCoins()).toBe(winCount);
+    });
+
+    it('goes differently for the bots every time', () => {
+      const fasterBots = new Set<Character>();
+
+      for (let i = 0; i < 25; i++) {
+        race(1);
+        fasterBots.add(listPlaces().find((racer) => racer !== player)!);
+      }
+
+      expect(fasterBots).toEqual(new Set(listBots()));
+    });
+
+    it('shows the places until the next run', () => {
+      race(1);
+      expect(new Set(listPlaces())).toEqual(new Set([player, ...listBots()]));
+      expect(new Set(HURDLES.listMarkers!().map(({ icon }) => icon)).size).toBe(3);
+
+      startRun();
+      expect(listPlaces()).toEqual([]);
+    });
+
+    it('does not make the bots wait, but the player can always finish', () => {
+      startRun();
+      expect(runUntil(() => listPlaces().length === 2)).toBe(true);
+      finishRun();
+
+      expect(listPlaces()).toHaveLength(3);
+      expect(getCoins()).toBe(0);
+    });
+
+    it('gets easier after a lost race, also without a miss', () => {
+      const { length } = getLitTilesAtStart();
+      stopActivity();
+      startActivity(HURDLES);
+
+      // Without any luck in the numbers, all jumps of the bots are perfect.
+      const random = vi.spyOn(Math, 'random').mockReturnValue(0);
+      race(2);
+      random.mockRestore();
+      expect(listPlaces()[2]).toBe(player);
+
+      expect(getLitTilesAtStart().length).toBeGreaterThan(length);
+    });
+  });
+
+  it('can be stopped in the air, and started again', () => {
+    startRun();
+    runUntil(isInLight);
+    HURDLES.clickAnywhere!();
+    runFor(0.1);
+    stopActivity();
+    runFor(2);
+    expect(Number.isInteger(player.x)).toBe(true);
+
+    startActivity(HURDLES);
+    startRun();
+    expect(finishRun()).toBe(6);
+  });
+
+  it('has the bots back at the door when the player comes in again', () => {
+    startRun();
+    finishRun();
+    goToRoom(lobby);
+    goToRoom(HURDLES.home);
+    startActivity(HURDLES);
+    const [{ tile }] = getLight();
+
+    expect(tile.x).toBeLessThan(10);
+    expect(room.characters.filter(({ role }) => role === 'runner').every(({ x }) => x === tile.x)).toBe(true);
   });
 });
 
@@ -330,11 +562,12 @@ describe('saving', () => {
     play.doneCounts = { cafe: 7, garden: 2 };
     restorePlay(JSON.parse(JSON.stringify(createPlaySave())));
 
-    expect(ACTIVITIES.map(getDoneCount)).toEqual([7, 0, 0, 0, 2, 0]);
+    expect(ACTIVITIES.map(getDoneCount)).toEqual([7, 0, 0, 0, 0, 2, 0]);
     expect(ACTIVITIES.filter(isNewTo).map(({ id }) => id)).toEqual([
       'bookshop',
       'danceSteps',
       'basketball',
+      'hurdles',
       'animalShelter',
     ]);
   });

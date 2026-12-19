@@ -55,8 +55,8 @@ The Play menu has everything that earns coins: work, sport and helping. Players 
 
 - Nothing has a time limit. Customers, plants and animals wait as long as needed, and a player can stop at any time.
 - No stock or other things to manage. It gets busier only because the player does more.
-- Nobody can lose, and a mistake costs nothing. If something can be missed, it gets easier after every miss.
-- No records or rankings, also not in sport. Never comment on someone's body or fitness.
+- Sport can be a competition in which only the winner earns a coin. Losing never takes anything away, the player can try again right away, and it gets easier after every miss or loss. That wears off once the player does well again, so that failing on purpose never pays off.
+- No records or rankings. Places are only shown until the next game. Only the number of times that the player has won is saved, for the player alone. Never comment on someone's body or fitness.
 - Helping never makes anyone feel guilty. Nothing wilts, gets sad or suffers while the player is away. No real charities, and never ask for donations.
 - Add an activity to `src/play/activityList.ts`, and a job to `src/play/jobs/jobList.ts`. Other code has to work for every activity, so extend `Activity` when one needs something special.
 - Call `completeTask()` for every finished task, and nothing else that gives coins.
@@ -108,6 +108,7 @@ Players may not read well yet.
 
 ## Room and drawing
 
+- A room that doesn't fit in the view moves along with the player, see `src/rendering/roomFit.ts`. Keep positions that last longer than a frame in tiles, or from tile 0,0.
 - A tile is 32 by 16 pixels. The canvas is drawn at low resolution and scaled up by a whole number, `view.scale`.
 - From room to screen: `screenX = originX + (x - y) * 16` and `screenY = originY + (x + y) * 8 - z`. The camera looks from +x +y.
 - Furniture `rotation` is 0-3, in steps of 90 degrees. Character `facing` is 0-7, in steps of 45 degrees. Someone seated gets `facing = rotation * 2`.
@@ -119,4 +120,5 @@ Players may not read well yet.
 
 - The poses of avatars are in `src/avatar/posture.ts`, as angles of the limbs. Feet are placed on the floor, and the legs bend to reach them.
 - `src/world/animation.ts` makes changes gradual, such as turning, sitting down and getting into a pose. It only changes how a character looks: game rules use the character itself, such as `facing` and `seat`.
+- A step to a tile that is further than the next one is a leap, over everything in between.
 - Every combination in a `Stance` is a sprite of its own, so keep the number of frames and steps low.

@@ -1,7 +1,7 @@
 import type { BotLineKind } from '../chat/botLines';
 import type { Room } from '../types';
 import { addFurniture, switchRoom } from './room';
-import { greenhouse, gym, lobby, room as currentRoom, shelter } from './state';
+import { greenhouse, gym, lobby, room as currentRoom, shelter, stadium } from './state';
 
 type Placement = [type: string, x: number, y: number, rotation: number];
 
@@ -172,6 +172,60 @@ const SHELTER_FURNITURE: Placement[] = [
   ['bunting', 0, 8, 0],
 ];
 
+const TRACK_LEFT = 4;
+const TRACK_RIGHT = 51;
+const TRACK_LANES = [3, 4, 5];
+
+/** At the same distance from both ends, because runs go both ways. */
+const HURDLE_COLUMNS = [10, 17, 24, 31, 38, 45];
+
+function createLane(y: number): Placement[] {
+  const pieces = Array.from({ length: (TRACK_RIGHT - TRACK_LEFT - 1) / 2 }, (_value, i): Placement => [
+    'runningTrack',
+    TRACK_LEFT + 1 + i * 2,
+    y,
+    0,
+  ]);
+
+  return [
+    ['finishLine', TRACK_LEFT, y, 0],
+    ...pieces,
+    ['finishLine', TRACK_RIGHT, y, 0],
+    ...HURDLE_COLUMNS.map((x): Placement => ['hurdle', x, y, 0]),
+  ];
+}
+
+const STADIUM_FURNITURE: Placement[] = [
+  ...TRACK_LANES.flatMap(createLane),
+
+  // The same along the whole back wall: a stand with a window above it, banners and a light
+  ...[6, 15, 24, 33, 42].flatMap((x): Placement[] => [
+    ['bleachers', x, 0, 1],
+    ['window', x, 0, 1],
+    ['pennants', x + 3.5, 0, 1],
+    ['floodlight', x + 5, 0, 1],
+  ]),
+
+  // Both ends
+  ['floodlight', 2, 0, 1],
+  ['window', 2, 0, 1],
+  ['lemonTree', 0, 0, 0],
+  ['waterCooler', 4, 0, 1],
+  ['pennants', 0, 2, 0],
+  ['gymBench', 0, 2, 0],
+  ['waterCooler', 51, 0, 1],
+  ['gymBench', 52, 0, 1],
+  ['window', 51, 0, 1],
+  ['lemonTree', 55, 0, 0],
+  ['floodlight', 55, 2, 0],
+
+  ...[4, 51].flatMap((x): Placement[] => [
+    ['trafficCone', x, 2, 0],
+    ['trafficCone', x, 6, 0],
+  ]),
+  ...[13, 27, 41, 55].map((x): Placement => ['flowerPots', x, 8, 0]),
+];
+
 /** The rooms that everyone can visit and play in, but that players can't change. */
 export const PUBLIC_ROOMS: PublicRoom[] = [
   { id: 'lobby', name: 'The Lobby', room: lobby, smallTalk: 'general', furniture: LOBBY_FURNITURE },
@@ -184,6 +238,7 @@ export const PUBLIC_ROOMS: PublicRoom[] = [
   },
   { id: 'gym', name: 'The Gym', room: gym, smallTalk: 'gym', furniture: GYM_FURNITURE },
   { id: 'shelter', name: 'The Animal Shelter', room: shelter, smallTalk: 'shelter', furniture: SHELTER_FURNITURE },
+  { id: 'stadium', name: 'The Stadium', room: stadium, smallTalk: 'stadium', furniture: STADIUM_FURNITURE },
 ];
 
 export function findPublicRoom(room: Room): PublicRoom | undefined {

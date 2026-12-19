@@ -1,0 +1,489 @@
+import { pickRandom } from '../random';
+import { playBlip, playErrorBlip } from '../sound';
+import type { Character, Point } from '../types';
+import { isLeaping } from '../world/animation';
+import { getPosition, isStandingStill, leapTo, placeAt, player, walkTo, wave } from '../world/characters';
+import { room, stadium } from '../world/state';
+import type { Activity, LitTile, Marker } from './activity';
+import { completeTask } from './completeTask';
+import { showEffect } from './effects';
+import { play } from './playState';
+
+// The player races two bots to the other end of the track, and back again the next time. Every jump decides how fast
+// someone is until the next one. Only the winner earns a coin. The places are shown until the next run, and then forgotten.
+
+type JumpTiming = 'early' | 'perfect' | 'late';
+
+/** In seconds per tile, from the jump until the next one. */
+const STEP_AFTER_JUMP: Record<JumpTiming, number> = { early: 0.27, perfect: 0.165, late: 0.27 };
+const FIRST_STEP = 0.21;
+
+/**
+ * The tiles before a hurdle that are good to jump from. The ones on both sides of them are too early or too late. Every
+ * hurdle that the player stops for and every lost run adds one, so that nobody can fail forever. A few perfect jumps in
+ * a row take it away again, because otherwise it would pay off to fail once on purpose.
+ */
+const PERFECT_TILES = 1;
+const MAXIMUM_EXTRA_TILES = 2;
+const JUMPS_TO_RECOVER = 2;
+
+/** How far from the hurdle bots jump, in tiles. */
+const BOT_JUMP_DISTANCES: Record<JumpTiming, number> = { early: 3.2, perfect: 2.2, late: 1.3 };
+
+/** The chances of a bot in the worst and in the best form. It has another form in every run. */
+const PERFECT_CHANCE = { worst: 0.1, best: 0.75 };
+const MISS_CHANCE = { worst: 0.3, best: 0 };
+
+/** How long a bot stands in front of a hurdle that it was too late for. */
+const MINIMUM_MISS_SECONDS = 0.5;
+const EXTRA_MISS_SECONDS = 0.6;
+
+/** How far behind a hurdle someone lands. */
+const LANDING_DISTANCE = 2;
+
+/** The colours and notes of the countdown. Everyone runs when the last one is over. */
+const COUNTDOWN = [
+  { colour: '#ff7a6b', note: 392 },
+  { colour: '#ffc94d', note: 392 },
+];
+const COUNT_SECONDS = 0.6;
+const GO_NOTE = 784;
+
+const START_COLOUR = '#ffc94d';
+const JUMP_COLOURS: Record<JumpTiming, string> = { early: '#ffc94d', perfect: '#3fcf6b', late: '#ffc94d' };
+
+const PLACE_ICONS = ['first', 'second', 'third'] as const;
+
+interface Track {
+  left: number;
+  right: number;
+  /** The y of each lane. The player has the middle one. */
+  lanes: number[];
+}
+
+const run = {
+  phase: 'gathering' as 'gathering' | 'countdown' | 'running',
+  /** Since the countdown started. */
+  seconds: 0,
+  /** The end of the track where everyone is going, or where they wait for the next run. */
+  endX: 0,
+  /** How many perfect tiles there are more than usual. */
+  extraTiles: 0,
+  /** Perfect jumps in a row since the last change of that. */
+  perfectJumps: 0,
+  /** The hurdle that the player stands in front of, if they were too late for it. */
+  missedHurdle: null as number | null,
+  /** Everyone who still has to finish, and everyone who did in the order of their places. */
+  racers: [] as Character[],
+  finishers: [] as Character[],
+};
+
+/** What a bot is going to do at the next hurdle. */
+interface BotPlan {
+  hurdleX: number;
+  timing: JumpTiming;
+  /** How long it stands still first, if it misses the jump. */
+  waitSeconds: number;
+}
+
+const botPlans = new Map<Character, BotPlan>();
+
+/** How well each bot does in this run, from 0 to 1. */
+const botForms = new Map<Character, number>();
+
+function getTrack(): Track | null {
+  const ends = stadium.furniture.filter(({ type }) => type === 'finishLine');
+
+  if (!ends.length) {
+    return null;
+  }
+
+  const columns = ends.map(({ x }) => x);
+  const lanes = [...new Set(ends.map(({ y }) => y))].sort((first, second) => first - second);
+
+  return { left: Math.min(...columns), right: Math.max(...columns), lanes };
+}
+
+function getPlayerLane({ lanes }: Track): number {
+  return lanes[Math.floor(lanes.length / 2)];
+}
+
+function listBots(): Character[] {
+  return stadium.characters.filter(({ role }) => role === 'runner');
+}
+
+function getDirection(runner: Character): number {
+  return Math.sign(run.endX - getPosition(runner)[0]);
+}
+
+/** The next hurdle in someone's lane, and how far away it is. Nobody can turn around in the air, so that counts as landed. */
+function findHurdle(runner: Character): { x: number; distance: number } | undefined {
+  const direction = getDirection(runner);
+  const [currentX] = getPosition(runner);
+  const fromX = isLeaping(runner) ? runner.nextTile!.x : currentX;
+
+  return stadium.furniture
+    .filter(({ type, y }) => type === 'hurdle' && y === Math.round(runner.y))
+    .map(({ x }) => ({ x, distance: (x - fromX) * direction }))
+    .filter(({ distance }) => distance > 0)
+    .sort((first, second) => first.distance - second.distance)
+    .at(0);
+}
+
+/** Sends someone who has landed or just started to the next hurdle, or else to the end. */
+function keepRunning(runner: Character): void {
+  if (runner.nextTile || runner.path.length) {
+    return;
+  }
+
+  const direction = getDirection(runner);
+  const hurdle = findHurdle(runner);
+  const stopX = hurdle ? hurdle.x - direction : run.endX;
+
+  for (let { x } = runner; x !== stopX; x += direction) {
+    runner.path.push({ x: x + direction, y: runner.y });
+  }
+}
+
+/** Lets someone jump over a hurdle. How well that goes decides how fast they are after it. */
+function jump(runner: Character, hurdleX: number, timing: JumpTiming): void {
+  const landing = { x: hurdleX + getDirection(runner) * LANDING_DISTANCE, y: runner.y };
+  runner.runStepDuration = STEP_AFTER_JUMP[timing];
+  leapTo(runner, landing);
+  showEffect(runner, timing === 'perfect' ? 'star' : 'dust');
+}
+
+function getPerfectTiles(): number {
+  return PERFECT_TILES + run.extraTiles;
+}
+
+function makeEasier(): void {
+  run.extraTiles = Math.min(MAXIMUM_EXTRA_TILES, run.extraTiles + 1);
+  run.perfectJumps = 0;
+}
+
+/** Makes it harder again for a player who has recovered. */
+function countJump(timing: JumpTiming): void {
+  run.perfectJumps = timing === 'perfect' ? run.perfectJumps + 1 : 0;
+
+  if (run.perfectJumps >= JUMPS_TO_RECOVER) {
+    run.extraTiles = Math.max(0, run.extraTiles - 1);
+    run.perfectJumps = 0;
+  }
+}
+
+/** What a jump is like from a tile, counted from the hurdle. Null if it is too far away to jump at all. */
+function getTiming(tileCount: number): JumpTiming | null {
+  if (tileCount <= 1) {
+    return 'late';
+  }
+
+  if (tileCount <= 1 + getPerfectTiles()) {
+    return 'perfect';
+  }
+
+  return tileCount === 2 + getPerfectTiles() ? 'early' : null;
+}
+
+function getChance({ worst, best }: { worst: number; best: number }, form: number): number {
+  return worst + (best - worst) * form;
+}
+
+function createPlan(bot: Character, hurdleX: number): BotPlan {
+  const form = botForms.get(bot) ?? 0.5;
+  const luck = Math.random();
+  const isPerfect = luck < getChance(PERFECT_CHANCE, form);
+  const isMiss = luck > 1 - getChance(MISS_CHANCE, form);
+
+  if (isMiss) {
+    return { hurdleX, timing: 'late', waitSeconds: MINIMUM_MISS_SECONDS + Math.random() * EXTRA_MISS_SECONDS };
+  }
+
+  return { hurdleX, timing: isPerfect ? 'perfect' : pickRandom(['early', 'late'] as const), waitSeconds: 0 };
+}
+
+function getPlan(bot: Character, hurdleX: number): BotPlan {
+  const currentPlan = botPlans.get(bot);
+
+  if (currentPlan?.hurdleX === hurdleX) {
+    return currentPlan;
+  }
+
+  const plan = createPlan(bot, hurdleX);
+  botPlans.set(bot, plan);
+
+  return plan;
+}
+
+function updateBotJump(bot: Character, seconds: number): void {
+  const hurdle = findHurdle(bot);
+
+  if (!hurdle || isLeaping(bot)) {
+    return;
+  }
+
+  const plan = getPlan(bot, hurdle.x);
+
+  if (plan.waitSeconds > 0) {
+    plan.waitSeconds -= isStandingStill(bot) ? seconds : 0;
+  } else if (hurdle.distance <= BOT_JUMP_DISTANCES[plan.timing]) {
+    jump(bot, hurdle.x, plan.timing);
+  }
+}
+
+/** Runs to where everyone is going, also after the player has finished or stopped. */
+function updateBot(bot: Character, seconds: number): void {
+  if (!bot.nextTile && bot.x === run.endX) {
+    bot.runStepDuration = null;
+    bot.facing = run.endX === getTrack()?.left ? 0 : 4;
+    botPlans.delete(bot);
+  } else {
+    bot.runStepDuration ??= FIRST_STEP;
+    keepRunning(bot);
+    updateBotJump(bot, seconds);
+  }
+}
+
+/** Everyone starts at the same moment, towards the other end. */
+function go(track: Track): void {
+  run.phase = 'running';
+  run.endX = run.endX === track.left ? track.right : track.left;
+  run.racers = [player, ...listBots()];
+  run.racers.forEach((racer) => {
+    racer.runStepDuration = FIRST_STEP;
+  });
+  listBots().forEach((bot) => botForms.set(bot, Math.random()));
+  playBlip(GO_NOTE, 0.25);
+}
+
+function updateCountdown(seconds: number): void {
+  const track = getTrack();
+  const isEveryoneReady = [player, ...listBots()].every((runner) => isStandingStill(runner) && runner.x === run.endX);
+
+  // Bots who are still at the other end come running first.
+  if (!track || !isEveryoneReady) {
+    return;
+  }
+
+  const previousCount = Math.ceil(run.seconds / COUNT_SECONDS);
+  run.seconds += seconds;
+  const count = Math.ceil(run.seconds / COUNT_SECONDS);
+  player.facing = run.endX === track.left ? 0 : 4;
+
+  if (count > COUNTDOWN.length) {
+    go(track);
+  } else if (count > previousCount) {
+    playBlip(COUNTDOWN[count - 1].note, 0.12);
+  }
+}
+
+/** Gives a place to everyone who has just arrived. */
+function updatePlaces(): void {
+  const arrivals = run.racers.filter((racer) => !racer.nextTile && racer.x === run.endX);
+
+  for (const racer of arrivals) {
+    run.finishers.push(racer);
+    wave(racer);
+  }
+
+  run.racers = run.racers.filter((racer) => !arrivals.includes(racer));
+}
+
+function forgetPlaces(): void {
+  run.racers = [];
+  run.finishers = [];
+}
+
+/** Only a win is a finished task. A lost run makes the next one easier. */
+function finish(): void {
+  const hasWon = run.finishers[0] === player;
+  run.phase = 'gathering';
+  player.runStepDuration = null;
+  run.finishers.forEach(wave);
+
+  if (hasWon) {
+    completeTask();
+  } else {
+    makeEasier();
+  }
+}
+
+function updatePlayer(): void {
+  keepRunning(player);
+
+  if (!isStandingStill(player)) {
+    return;
+  }
+
+  if (player.x === run.endX) {
+    finish();
+
+    return;
+  }
+
+  const hurdleX = findHurdle(player)?.x ?? null;
+
+  if (run.missedHurdle !== hurdleX) {
+    run.missedHurdle = hurdleX;
+    makeEasier();
+    playErrorBlip();
+  }
+}
+
+function isStartTile({ x, y }: Point): boolean {
+  const track = getTrack();
+
+  return run.phase === 'gathering' && track !== null && x === run.endX && y === getPlayerLane(track);
+}
+
+function lineUp(): void {
+  if (play.activity === HURDLES && isStartTile(player)) {
+    Object.assign(run, { phase: 'countdown', seconds: 0, missedHurdle: null });
+    forgetPlaces();
+  }
+}
+
+function getCountdownColour(): string {
+  const count = Math.max(1, Math.ceil(run.seconds / COUNT_SECONDS));
+
+  return COUNTDOWN[Math.min(count, COUNTDOWN.length) - 1].colour;
+}
+
+function listLitTiles(): LitTile[] {
+  const track = getTrack();
+
+  if (!track) {
+    return [];
+  }
+
+  const playerLane = getPlayerLane(track);
+
+  if (run.phase === 'gathering') {
+    return [{ tile: { x: run.endX, y: playerLane }, colour: START_COLOUR }];
+  }
+
+  if (run.phase === 'countdown') {
+    return track.lanes.map((y) => ({ tile: { x: run.endX, y }, colour: getCountdownColour() }));
+  }
+
+  const hurdle = findHurdle(player);
+
+  if (!hurdle) {
+    return [];
+  }
+
+  // The last tile on each side of the perfect ones is too early or too late.
+  return Array.from({ length: getPerfectTiles() + 2 }, (_value, i) => ({
+    tile: { x: hurdle.x - getDirection(player) * (i + 1), y: playerLane },
+    colour: JUMP_COLOURS[getTiming(i + 1) ?? 'early'],
+  }));
+}
+
+/** Shows the places of the last run above everyone who finished. */
+function listMarkers(): Marker[] {
+  return run.finishers.map((finisher, i) => ({ target: finisher, icon: PLACE_ICONS[i], kind: 'result' }));
+}
+
+/** The middle of a tile is half a tile from its edges, so a distance is rounded to find the tile that someone is on. */
+function jumpWithPlayer(): void {
+  const hurdle = findHurdle(player);
+  const timing = hurdle && getTiming(Math.round(hurdle.distance));
+
+  if (hurdle && timing && !isLeaping(player)) {
+    jump(player, hurdle.x, timing);
+    countJump(timing);
+    playBlip(timing === 'perfect' ? 988 : 330, 0.1);
+    run.missedHurdle = null;
+  }
+}
+
+export const HURDLES: Activity = {
+  id: 'hurdles',
+  name: 'Hurdles',
+  icon: 'shoe',
+  group: 'sport',
+  hint: 'Stand in the light to start, then click on green to jump.',
+  countIcon: 'shoe',
+  countLabel: 'Races won',
+  home: stadium,
+
+  /** The run starts at the nearest end. Bots who are not there yet come running. */
+  start() {
+    const track = getTrack();
+
+    if (!track) {
+      return;
+    }
+
+    const isLeftNearest = player.x - track.left < track.right - player.x;
+    Object.assign(run, {
+      phase: 'gathering',
+      endX: isLeftNearest ? track.left : track.right,
+      extraTiles: 0,
+      perfectJumps: 0,
+    });
+    botPlans.clear();
+
+    for (const bot of listBots()) {
+      bot.path = [];
+    }
+  },
+
+  /** The bots still run to the end, because their place is at one of the ends. */
+  stop() {
+    run.phase = 'gathering';
+    player.runStepDuration = null;
+    player.path = [];
+    forgetPlaces();
+  },
+
+  /** Puts the bots back at the side of the door, so that they are there for the next player who comes in. */
+  clear() {
+    const track = getTrack();
+
+    if (track) {
+      const botLanes = track.lanes.filter((lane) => lane !== getPlayerLane(track));
+      run.endX = track.left;
+      listBots().forEach((bot, i) => placeAt(bot, { x: track.left, y: botLanes[i] }));
+    }
+  },
+
+  update(seconds) {
+    if (room !== stadium) {
+      return;
+    }
+
+    listBots().forEach((bot) => updateBot(bot, seconds));
+
+    if (play.activity !== HURDLES) {
+      return;
+    }
+
+    if (run.phase === 'countdown') {
+      updateCountdown(seconds);
+
+      return;
+    }
+
+    updatePlaces();
+
+    if (run.phase === 'running') {
+      updatePlayer();
+    }
+  },
+
+  clickAnywhere() {
+    if (run.phase === 'running') {
+      jumpWithPlayer();
+    }
+
+    return run.phase !== 'gathering';
+  },
+
+  clickTile(tile) {
+    return isStartTile(tile) && walkTo(player, tile.x, tile.y, { onArrive: lineUp });
+  },
+
+  listLitTiles,
+  listMarkers,
+};

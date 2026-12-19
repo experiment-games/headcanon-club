@@ -1,5 +1,5 @@
 import type { Furniture, Room, RoomShape } from '../types';
-import { ROOM_SHAPES } from './roomShapes';
+import { ROOM_SHAPES, STADIUM_SHAPE } from './roomShapes';
 
 // Everything that changes while playing. Modules share these objects and change them in place.
 
@@ -12,6 +12,7 @@ export const lobby = createRoom(ROOM_SHAPES.big);
 export const greenhouse = createRoom(ROOM_SHAPES.corner, 7, 6);
 export const gym = createRoom(ROOM_SHAPES.big, 0, 5);
 export const shelter = createRoom(ROOM_SHAPES.nook, 2, 4);
+export const stadium = createRoom(STADIUM_SHAPE, 6, 7);
 
 /** The rooms that the player has made, oldest first. Only these can be changed and are saved. */
 export const ownRooms: Room[] = [];
