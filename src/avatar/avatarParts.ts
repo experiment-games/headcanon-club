@@ -1,9 +1,11 @@
-import type { Sculptor } from '../drawing/solids';
-import type { Look, Point3D, Vector } from '../types';
+import { TILE_LENGTH } from '../config';
+import type { BoxShape, Sculptor } from '../drawing/solids';
+import { type Turn, turnAround } from '../drawing/turns';
+import type { Look, Point3D } from '../types';
 import { addFace } from './face';
 import { addHair } from './hair';
 import { HEAD_FORM, HEAD_RADII } from './head';
-import { getHoldingArm, getPosture, type Posture, type Stance } from './posture';
+import { type Arm, type Foot, getHoldingArm, getPosture, type Posture, type Stance, type Swing } from './posture';
 import { PROPS } from './props';
 
 /**
@@ -15,35 +17,42 @@ export const BODY_LAYER = 1;
 
 const SHOES = '#3a3658';
 
-const LEG_LENGTH = 12;
+/** How high the hips are above the feet, and above a seat. */
+export const LEG_LENGTH = 12;
+export const SEATED_HEIGHT = 4;
 const TORSO_HEIGHT = 12;
-const SEATED_HEIGHT = 4;
+
+const SHOE_HEIGHT = 2;
+
+/** The length of a thigh, which is also that of a shin. */
+const THIGH_LENGTH = (LEG_LENGTH - SHOE_HEIGHT) / 2;
 
 /** How far shoes stick out in front of the leg, in tiles. */
 const TOE_LENGTH = 0.06;
+
+/** The thickness of limbs from their middle, in tiles. */
+const LEG_RADIUS = { x: 0.105, y: 0.1 };
+const ARM_RADIUS = 0.07;
 
 const LEG_SHAPE = { chamfer: 0.035 };
 const ARM_SHAPE = { chamfer: 0.032 };
 const TORSO_SHAPE = { chamfer: 0.05 };
 
-const LEG_BOUNDS: Vector[] = [
-  [0.29, 0.49],
-  [0.51, 0.71],
-];
+/** Where the joints are, in tiles. The limbs on the low y side come first. */
+const LEG_X = 0.505;
+const LEG_SIDES = [0.39, 0.61];
+const ARM_SIDES = [0.21, 0.79];
 
-const ARM_BOUNDS: Vector[] = [
-  [0.14, 0.28],
-  [0.72, 0.86],
-];
-
-/** Where the hand is when an arm is held out, above the bottom of the body. */
-const HAND_X = 0.8;
-const HALF_OUT_HAND_X = 0.66;
-const HAND_HEIGHT = 8;
-const HALF_OUT_HAND_HEIGHT = 5;
+/** How far the joints of an arm are below the shoulder. */
+const SHOULDER_JOINT = 2;
+const ELBOW = 6;
+const WRIST = 9;
+const HAND = 9.8;
 
 function addHangingLegs({ startShape, addBox }: Sculptor, look: Look): void {
-  for (const [minY, maxY] of LEG_BOUNDS) {
+  for (const y of LEG_SIDES) {
+    const minY = y - LEG_RADIUS.y;
+    const maxY = y + LEG_RADIUS.y;
     startShape(HANGING_LEGS_LAYER);
     addBox(0.79, minY, -8, 0.95, maxY, 0, look.pants, LEG_SHAPE);
     startShape(HANGING_LEGS_LAYER);
@@ -52,122 +61,170 @@ function addHangingLegs({ startShape, addBox }: Sculptor, look: Look): void {
 }
 
 function addThighs({ startShape, addBox }: Sculptor, look: Look): void {
-  for (const [minY, maxY] of LEG_BOUNDS) {
+  for (const y of LEG_SIDES) {
     startShape(BODY_LAYER);
-    addBox(0.42, minY, 0, 0.95, maxY, SEATED_HEIGHT, look.pants, LEG_SHAPE);
+    addBox(0.42, y - LEG_RADIUS.y, 0, 0.95, y + LEG_RADIUS.y, SEATED_HEIGHT, look.pants, LEG_SHAPE);
   }
 }
 
-function addStandingLegs({ startShape, addBox }: Sculptor, look: Look, posture: Posture, bodyBottom: number): void {
-  LEG_BOUNDS.forEach(([minY, maxY], i) => {
-    const swing = posture.legSwing[i];
-    const lift = swing > 0 ? 1 : 0;
-    const back = 0.4 + swing;
-    const front = 0.61 + swing;
-    startShape(BODY_LAYER);
-    addBox(back, minY, lift + 2, front, maxY, bodyBottom + 1, look.pants, LEG_SHAPE);
-    startShape(BODY_LAYER);
-    addBox(back, minY, lift, front + TOE_LENGTH, maxY, lift + 2, SHOES, LEG_SHAPE);
+/** How far a thigh and a shin have to swing for the foot to get to its place. The knee bends forward. */
+function bendLeg(hip: Point3D, ankle: Point3D): { thigh: Turn; shin: Turn } {
+  const toDegrees = 180 / Math.PI;
+  const forward = (ankle.x - hip.x) * TILE_LENGTH;
+  const down = hip.z - ankle.z;
+  const distance = Math.hypot(forward, down);
+
+  // A foot that is out of reach gets a straight leg.
+  const bend = Math.acos(Math.min(1, distance / (THIGH_LENGTH * 2))) * toDegrees;
+  const direction = Math.atan2(forward, down) * toDegrees;
+  const sideways = Math.atan2((ankle.y - hip.y) * TILE_LENGTH, down) * toDegrees;
+
+  return { thigh: { forward: direction + bend, sideways }, shin: { forward: direction - bend, sideways } };
+}
+
+/** How far the ankle has to go up for a tilted foot to stay on top of the floor. */
+function getTiltedFootLift(pitch: number): number {
+  const length = pitch < 0 ? LEG_RADIUS.x + TOE_LENGTH : LEG_RADIUS.x;
+
+  return Math.sin((Math.abs(pitch) * Math.PI) / 180) * length * TILE_LENGTH;
+}
+
+function addLeg(sculptor: Sculptor, look: Look, side: number, hips: Point3D, foot: Foot): void {
+  const { startShape, addBox, addBall, turnParts } = sculptor;
+  const hip: Point3D = { x: LEG_X, y: side + hips.y - 0.5, z: hips.z };
+  const { thigh, shin } = bendLeg(hip, {
+    x: LEG_X + foot.forward,
+    y: side,
+    z: SHOE_HEIGHT + foot.lift + getTiltedFootLift(foot.pitch),
+  });
+  const knee = turnAround({ ...hip, z: hip.z - THIGH_LENGTH }, hip, thigh);
+  const ankle = turnAround({ ...knee, z: knee.z - THIGH_LENGTH }, knee, shin);
+
+  /** Adds a piece of leg around a joint, between two heights above it. */
+  const addPiece = ({ x, y, z }: Point3D, bottom: number, top: number) =>
+    addBox(x - LEG_RADIUS.x, y - LEG_RADIUS.y, z + bottom, x + LEG_RADIUS.x, y + LEG_RADIUS.y, z + top, look.pants, {
+      ...LEG_SHAPE,
+      isOpen: true,
+    });
+
+  startShape(BODY_LAYER);
+  turnParts(hip, thigh, () => addPiece(hip, -THIGH_LENGTH, 1));
+  addBall(knee, { x: 0.095, y: 0.09, z: 1.9 }, look.pants);
+  turnParts(knee, shin, () => addPiece(knee, -THIGH_LENGTH, 0));
+
+  startShape(BODY_LAYER);
+  turnParts(ankle, { forward: foot.pitch }, () =>
+    addBox(
+      ankle.x - LEG_RADIUS.x,
+      ankle.y - LEG_RADIUS.y,
+      ankle.z - SHOE_HEIGHT,
+      ankle.x + LEG_RADIUS.x + TOE_LENGTH,
+      ankle.y + LEG_RADIUS.y,
+      ankle.z,
+      SHOES,
+      LEG_SHAPE,
+    ),
+  );
+}
+
+/** The upper body turns around the hips as a whole. */
+interface UpperBody {
+  hips: Point3D;
+  turn: Turn;
+  /** The height of the shoulders above the floor, before it turns. */
+  shoulderZ: number;
+}
+
+function addTorso(sculptor: Sculptor, look: Look, { hips, turn, shoulderZ }: UpperBody): void {
+  const { startShape, addBox, turnParts } = sculptor;
+  const { y, z } = hips;
+  startShape(BODY_LAYER);
+  addBox(0.37, y - 0.22, z, 0.63, y + 0.22, z + 2, look.pants, TORSO_SHAPE);
+  startShape(BODY_LAYER);
+
+  turnParts(hips, turn, () => {
+    addBox(0.36, y - 0.23, z + 2, 0.64, y + 0.23, shoulderZ - 2, look.shirt, TORSO_SHAPE);
+    addBox(0.36, y - 0.23, shoulderZ - 2, 0.64, y + 0.23, shoulderZ, look.shirt, { ...TORSO_SHAPE, taper: 0.04 });
   });
 }
 
-function addTorso({ startShape, addBox }: Sculptor, look: Look, bodyBottom: number): void {
-  const shoulder = bodyBottom + TORSO_HEIGHT;
+/** Adds an arm, and returns where its hand is. */
+function addArm(sculptor: Sculptor, look: Look, side: number, { upper, fore }: Arm, body: UpperBody): Point3D {
+  const { startShape, addBox, addBall, turnParts } = sculptor;
+  const { hips, shoulderZ } = body;
+  const outward = side < 0.5 ? -1 : 1;
+  const createTurn = (swing: Swing): Turn => ({ forward: swing.forward, sideways: swing.outward * outward });
+
+  // Everything is built hanging down from the joint that it turns around.
+  const joint = turnAround({ x: 0.5, y: side + hips.y - 0.5, z: shoulderZ - SHOULDER_JOINT }, hips, body.turn);
+  const elbow = turnAround({ ...joint, z: joint.z + SHOULDER_JOINT - ELBOW }, joint, createTurn(upper));
+  const turnedHand = turnAround({ ...elbow, z: elbow.z + ELBOW - HAND }, elbow, createTurn(fore));
+
+  // A ball this small only keeps its shape if it goes up and down in whole pixels.
+  const hand: Point3D = { ...turnedHand, z: Math.floor(turnedHand.z) + 0.2 };
+
+  const addPiece = ({ x, y, z }: Point3D, bottom: number, top: number, colour: string, shape: BoxShape = {}) =>
+    addBox(x - ARM_RADIUS, y - ARM_RADIUS, z + bottom, x + ARM_RADIUS, y + ARM_RADIUS, z + top, colour, {
+      ...ARM_SHAPE,
+      ...shape,
+    });
+
   startShape(BODY_LAYER);
-  addBox(0.37, 0.28, bodyBottom, 0.63, 0.72, bodyBottom + 2, look.pants, TORSO_SHAPE);
-  startShape(BODY_LAYER);
-  addBox(0.36, 0.27, bodyBottom + 2, 0.64, 0.73, shoulder - 2, look.shirt, TORSO_SHAPE);
-  addBox(0.36, 0.27, shoulder - 2, 0.64, 0.73, shoulder, look.shirt, { ...TORSO_SHAPE, taper: 0.04 });
-}
 
-function addArms({ startShape, addBox, addBall }: Sculptor, look: Look, posture: Posture, bodyBottom: number): void {
-  const shoulder = bodyBottom + TORSO_HEIGHT;
-  const { skin, shirt } = look;
-
-  ARM_BOUNDS.forEach(([minY, maxY], i) => {
-    const { position, swing } = posture.arms[i];
-    const back = 0.43 + swing;
-    const front = 0.57 + swing;
-    const addHand = (x: number, z: number) =>
-      addBall({ x, y: (minY + maxY) / 2, z }, { x: 0.085, y: 0.08, z: 2.2 }, skin);
-    startShape(BODY_LAYER);
-
-    switch (position) {
-      case 'raised':
-        addBox(back, minY, shoulder - 3, front, maxY, shoulder + 2, shirt, ARM_SHAPE);
-        addBox(back, minY, shoulder + 2, front, maxY, shoulder + 8, skin, ARM_SHAPE);
-        addHand(0.5 + swing, shoulder + 9);
-        break;
-
-      case 'halfOut':
-        addBox(back, minY, bodyBottom + HALF_OUT_HAND_HEIGHT, front, maxY, shoulder - 1, shirt, ARM_SHAPE);
-        addBox(
-          back,
-          minY,
-          bodyBottom + 2,
-          HALF_OUT_HAND_X + 0.06,
-          maxY,
-          bodyBottom + HALF_OUT_HAND_HEIGHT,
-          skin,
-          ARM_SHAPE,
-        );
-        break;
-
-      case 'out':
-        addBox(back, minY, bodyBottom + HAND_HEIGHT, front, maxY, shoulder - 1, shirt, ARM_SHAPE);
-        addBox(back, minY, bodyBottom + 5, HAND_X + 0.06, maxY, bodyBottom + HAND_HEIGHT, skin, ARM_SHAPE);
-        break;
-
-      case 'down':
-        addBox(back, minY, shoulder - 6, front, maxY, shoulder - 1, shirt, ARM_SHAPE);
-        addBox(back, minY, bodyBottom + 3, front, maxY, shoulder - 6, skin, ARM_SHAPE);
-        addHand(0.5 + swing, bodyBottom + 2.2);
-        break;
-    }
-
+  turnParts(joint, createTurn(upper), () => {
+    addPiece(joint, SHOULDER_JOINT - ELBOW, SHOULDER_JOINT - 1, look.shirt);
     // A round shoulder
-    addBox(back, minY, shoulder - 1, front, maxY, shoulder, shirt, { ...ARM_SHAPE, taper: 0.025 });
+    addPiece(joint, SHOULDER_JOINT - 1, SHOULDER_JOINT, look.shirt, { taper: 0.025 });
   });
+
+  addBall(elbow, { x: 0.06, y: 0.06, z: 1.2 }, look.skin);
+
+  turnParts(elbow, createTurn(fore), () => addPiece(elbow, ELBOW - WRIST, 0, look.skin, { isOpen: true }));
+  addBall(hand, { x: 0.085, y: 0.08, z: 2.2 }, look.skin);
+
+  return hand;
 }
 
-function addHeldProp(sculptor: Sculptor, { reach, heldProp }: Stance, facing: number, bodyBottom: number): void {
-  if (!reach || !heldProp) {
-    return;
+function addUpperBody(sculptor: Sculptor, look: Look, facing: number, stance: Stance, posture: Posture, hips: Point3D) {
+  const { startShape, addBall } = sculptor;
+  const body: UpperBody = {
+    hips,
+    turn: { forward: -posture.lean, sideways: -posture.tilt, twist: posture.twist },
+    shoulderZ: hips.z + TORSO_HEIGHT + (stance.isBreathingIn ? 1 : 0),
+  };
+  addTorso(sculptor, look, body);
+
+  const hands = ARM_SIDES.map((side, i) => addArm(sculptor, look, side, posture.arms[i], body));
+
+  if (stance.reach && stance.heldProp) {
+    const hand = hands[getHoldingArm(facing)];
+    startShape(BODY_LAYER);
+    PROPS[stance.heldProp](sculptor, { ...hand, z: Math.round(hand.z + 1) });
   }
 
-  const [minY, maxY] = ARM_BOUNDS[getHoldingArm(facing)];
-  const isHalfOut = reach === 1;
-  sculptor.startShape(BODY_LAYER);
-
-  PROPS[heldProp](sculptor, {
-    x: isHalfOut ? HALF_OUT_HAND_X : HAND_X,
-    y: (minY + maxY) / 2,
-    z: bodyBottom + (isHalfOut ? HALF_OUT_HAND_HEIGHT : HAND_HEIGHT),
-  });
+  // The head stays upright. Its height is whole, because faces are drawn in whole pixels.
+  const neck = turnAround({ x: 0.5, y: hips.y, z: body.shoulderZ }, hips, body.turn);
+  const head: Point3D = { ...neck, z: Math.round(neck.z) + HEAD_RADII.z - 1 };
+  startShape(BODY_LAYER);
+  addBall(head, HEAD_RADII, look.skin, {}, HEAD_FORM);
+  addFace(sculptor, look, head, facing, stance.isBlinking);
+  startShape(BODY_LAYER);
+  addHair(sculptor, look, head);
 }
 
 /** Builds an avatar that looks towards +x. The facing only decides how the face is drawn, and which arm does things. */
 export function buildAvatar(sculptor: Sculptor, look: Look, facing: number, stance: Stance): void {
-  const { startShape, addBall } = sculptor;
   const posture = getPosture(stance, facing);
-  const bodyBottom = stance.isSeated ? SEATED_HEIGHT : LEG_LENGTH + posture.bodyLift;
-  const head: Point3D = { x: 0.5, y: 0.5, z: bodyBottom + TORSO_HEIGHT + HEAD_RADII.z - 1 };
 
   if (stance.isSeated) {
     addHangingLegs(sculptor, look);
     addThighs(sculptor, look);
-  } else {
-    addStandingLegs(sculptor, look, posture, bodyBottom);
+    addUpperBody(sculptor, look, facing, stance, posture, { x: 0.5, y: 0.5, z: SEATED_HEIGHT });
+
+    return;
   }
 
-  addTorso(sculptor, look, bodyBottom);
-  addArms(sculptor, look, posture, bodyBottom);
-  addHeldProp(sculptor, stance, facing, bodyBottom);
-
-  startShape(BODY_LAYER);
-  addBall(head, HEAD_RADII, look.skin, {}, HEAD_FORM);
-  addFace(sculptor, look, head, facing, stance.pose === 'stand' && stance.frame === 1);
-
-  startShape(BODY_LAYER);
-  addHair(sculptor, look, head);
+  const hips: Point3D = { x: 0.5, y: 0.5 + posture.hipShift, z: LEG_LENGTH + posture.hipLift };
+  LEG_SIDES.forEach((side, i) => addLeg(sculptor, look, side, hips, posture.feet[i]));
+  addUpperBody(sculptor, look, facing, stance, posture, hips);
 }

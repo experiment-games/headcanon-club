@@ -108,3 +108,9 @@ Players may not read well yet.
 - A room can have several left walls, along the y axis, and right walls, along the x axis. Items on them have rotation 0 on a left wall and 1 on a right wall. They are drawn before everything in the room.
 - Things are drawn in order of `x + y`. Furniture that covers several tiles has a sprite for each tile, because a single sprite can't be both behind and in front of someone.
 - On the same tile, small offsets put avatars after furniture, and the front of a seat after avatars. The lower legs of someone who faces away from the camera go before the seat.
+
+### Movement
+
+- The poses of avatars are in `src/avatar/posture.ts`, as angles of the limbs. Feet are placed on the floor, and the legs bend to reach them.
+- `src/world/animation.ts` makes changes gradual, such as turning, sitting down and getting into a pose. It only changes how a character looks: game rules use the character itself, such as `facing` and `seat`.
+- Every combination in a `Stance` is a sprite of its own, so keep the number of frames and steps low.

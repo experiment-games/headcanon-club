@@ -13,7 +13,8 @@ import { canPlace, isInsideRoom } from '../world/room';
 import { clock, room } from '../world/state';
 import { drawBackground, getRoomBounds } from './background';
 import { backgroundCanvas, lightCanvas, roomCanvas, roomContext } from './canvases';
-import { drawStandingItems, getSeatHeight } from './drawList';
+import { getLift } from '../world/animation';
+import { drawStandingItems } from './drawList';
 import { drawJobMarkers } from './jobMarkers';
 import { drawLighting } from './lighting';
 import { drawSelection } from './selection';
@@ -138,7 +139,7 @@ function drawShadows(context: Context2D): void {
 /** Draws the arrow above the player. */
 function drawPlayerMarker(context: Context2D): void {
   const [screenX, screenY] = getCharacterPosition(player);
-  const height = player.seat ? getSeatHeight(player) + 38 : 48;
+  const height = player.seat ? getLift(player) + 38 : 48;
   const bounce = Math.floor(clock.now * 3) % 2;
   const x = Math.round(screenX);
   const y = Math.round(screenY - height - bounce);

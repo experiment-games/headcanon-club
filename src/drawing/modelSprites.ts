@@ -1,10 +1,10 @@
-import { TILE_HALF_HEIGHT, TILE_HALF_WIDTH } from '../config';
+import { TILE_HALF_HEIGHT, TILE_HALF_WIDTH, TILE_LENGTH } from '../config';
 import type { Point3D, Sprite, Vector } from '../types';
 import { createSpriteCanvas } from './canvas';
 import { shadeColour } from './colour';
 import { projectPoint } from './pixels';
 import { Raster } from './raster';
-import type { Curve, Glass, Mark, Model, Panel, Part, Solid } from './solids';
+import type { Curve, Glass, Hull, Mark, Model, Part, Solid } from './solids';
 
 /** How a model fits on its sprites. The scene is the model after it has been turned. */
 export interface Frame {
@@ -39,9 +39,6 @@ interface Picture {
   /** From 0 to 1. Only between those where there is nothing behind glass. */
   opacities: Float32Array;
 }
-
-/** How many pixels of height are as long as a tile, for working out which way a slanted surface faces. */
-const TILE_LENGTH = 20;
 
 /** How far a mark may be behind the surface that it is painted on, in tiles. */
 const MARK_DEPTH = 0.15;
@@ -152,14 +149,22 @@ function drawSolid(raster: Raster<Surface>, solid: Solid, { origin, toScene }: F
   const corners = solid.isHollow ? bottom : top;
   const z = solid.isHollow ? solid.minZ : solid.maxZ;
   const points = corners.map(([x, y]) => projectPoint(origin, x, y, z));
-  raster.fill(points, corners.map(getDepth), { part: solid, isTop: true, normal: UP, curve: solid.curve });
+  raster.fill(points, corners.map(getDepth), {
+    part: solid,
+    isTop: true,
+    normal: UP,
+    curve: solid.curve,
+  });
 }
 
-function drawPanel(raster: Raster<Surface>, panel: Panel, frame: Frame): void {
-  const corners = panel.corners.map(({ x, y }) => frame.toScene([x, y]));
-  const points = corners.map(([x, y], i) => projectPoint(frame.origin, x, y, panel.corners[i].z));
-  const normal = turnDirection(frame, panel.normal);
-  raster.fill(points, corners.map(getDepth), { part: panel, isTop: false, normal });
+function drawHull(raster: Raster<Surface>, hull: Hull, frame: Frame): void {
+  for (const panel of hull.panels) {
+    const corners = panel.corners.map(({ x, y }) => frame.toScene([x, y]));
+    const points = corners.map(([x, y], i) => projectPoint(frame.origin, x, y, panel.corners[i].z));
+    const normal = turnDirection(frame, panel.normal);
+    const { isTop = false } = panel;
+    raster.fill(points, corners.map(getDepth), { part: hull, isTop, normal, isRound: hull.isRound });
+  }
 }
 
 /** Paints a mark over the pixels of its shape, unless something is in front of it. */
@@ -339,14 +344,21 @@ function splitIntoSprites({ raster, glassRaster, colours, opacities }: Picture, 
       return;
     }
 
-    const outlined = NEIGHBOURS.map(([stepX, stepY]) => raster.getIndex(x + stepX, y + stepY)).filter(
-      (j) => j >= 0 && spriteIndexes[j] >= 0,
-    );
+    // The outline belongs to the sprite in front, and takes its colour from the pixel that is closest to the camera.
+    let spriteIndex = -1;
+    let closest = -1;
 
-    if (outlined.length) {
-      // The outline belongs to the sprite in front, and takes its colour from the pixel that is closest to the camera.
-      const { image, mask } = sprites[Math.max(...outlined.map((j) => spriteIndexes[j]))];
-      const closest = outlined.reduce((best, j) => (getPixelDepth(j) > getPixelDepth(best) ? j : best));
+    for (const [stepX, stepY] of NEIGHBOURS) {
+      const j = raster.getIndex(x + stepX, y + stepY);
+
+      if (j >= 0 && spriteIndexes[j] >= 0) {
+        spriteIndex = Math.max(spriteIndex, spriteIndexes[j]);
+        closest = closest < 0 || getPixelDepth(j) > getPixelDepth(closest) ? j : closest;
+      }
+    }
+
+    if (spriteIndex >= 0) {
+      const { image, mask } = sprites[spriteIndex];
       image.data.set([...mix(getColour(colours, closest), INK, OUTLINE_INK), 255], i * 4);
       mask[i] = 2;
     }
@@ -360,7 +372,7 @@ function splitIntoSprites({ raster, glassRaster, colours, opacities }: Picture, 
 }
 
 /** Draws a model on one or more sprites. In their masks, 1 is a pixel of the model and 2 is one of its outline. */
-export function createModelSprites({ solids, panels, marks, glasses }: Model, frame: Frame): Sprite[] {
+export function createModelSprites({ solids, hulls, marks, glasses }: Model, frame: Frame): Sprite[] {
   const { width, height } = frame;
   const picture: Picture = {
     raster: new Raster(width, height),
@@ -370,11 +382,14 @@ export function createModelSprites({ solids, panels, marks, glasses }: Model, fr
   };
 
   solids.forEach((solid) => drawSolid(picture.raster, solid, frame));
-  panels.forEach((panel) => drawPanel(picture.raster, panel, frame));
+  hulls.forEach((hull) => drawHull(picture.raster, hull, frame));
   marks.forEach((mark) => drawMark(picture.raster, mark, frame));
   shadePixels(picture, frame);
   inkPixels(picture);
-  drawGlasses(picture, glasses, frame);
+
+  if (glasses.length) {
+    drawGlasses(picture, glasses, frame);
+  }
 
   return splitIntoSprites(picture, frame);
 }

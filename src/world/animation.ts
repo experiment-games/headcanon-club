@@ -1,0 +1,188 @@
+import { LEG_LENGTH, SEATED_HEIGHT } from '../avatar/avatarParts';
+import type { Pose } from '../avatar/posture';
+import { CATALOGUE } from '../furniture/catalogue';
+import type { Animation, Character } from '../types';
+import { clock, room } from './state';
+
+const FACING_COUNT = 8;
+
+/** In steps of 45 degrees per second. */
+const TURN_SPEED = 16;
+
+/** How long it takes to get into a pose, and back out of it. */
+const BLEND_SECONDS: Record<Pose, number> = {
+  stand: 0.15,
+  rest: 0.5,
+  walk: 0.12,
+  dance: 0.3,
+  danceArmsUp: 0.3,
+  wave: 0.25,
+};
+
+/** In pixels per second. */
+const LIFT_SPEED = 45;
+
+/** How much higher a seat makes someone than their legs do. A seat of this height keeps the hips where they were. */
+const HIP_DIFFERENCE = LEG_LENGTH - SEATED_HEIGHT;
+
+/** How far into the step onto a seat someone starts to turn and climb. */
+const SIT_START = 0.35;
+const HOP_HEIGHT = 4;
+
+/** Beats before dancers move on to another dance. The last one is for a twirl. */
+const BEATS_PER_DANCE = 8;
+const DANCES: Pose[] = ['dance', 'danceArmsUp'];
+const BEATS_PER_SECOND_WITHOUT_MUSIC = 2;
+
+// Someone who stands still for a while leans on one leg for a part of the time.
+const REST_CYCLE_SECONDS = 11;
+const REST_START = 5;
+
+export function createAnimation(facing: number): Animation {
+  return { facing, pose: 'stand', blend: 0, walkedDistance: 0, lift: 0, isSeated: false };
+}
+
+function moveTowards(value: number, target: number, distance: number): number {
+  return value < target ? Math.min(target, value + distance) : Math.max(target, value - distance);
+}
+
+/** Turns from one facing (0-7) towards another one by the shortest way. The result may be halfway two facings. */
+export function turnTowards(facing: number, target: number, distance: number): number {
+  const half = FACING_COUNT / 2;
+  const difference = ((target - facing + half + FACING_COUNT) % FACING_COUNT) - half;
+  const turned = facing + moveTowards(0, difference, distance);
+
+  return (turned + FACING_COUNT) % FACING_COUNT;
+}
+
+/** The beat that someone dances to. Dancers on neighbouring tiles do different dances. */
+function getDanceBeat({ x, y, animationTime }: Character): number {
+  const beat = room.musicOn ? clock.beat : animationTime * BEATS_PER_SECOND_WITHOUT_MUSIC;
+
+  return beat + (x + y) * BEATS_PER_DANCE;
+}
+
+function getWantedPose(character: Character): Pose {
+  if (character.nextTile) {
+    return 'walk';
+  }
+
+  if (character.gesture === 'dance') {
+    return DANCES[Math.floor(getDanceBeat(character) / BEATS_PER_DANCE) % DANCES.length];
+  }
+
+  if (character.gesture === 'wave') {
+    return 'wave';
+  }
+
+  const isResting = !character.seat && character.animationTime % REST_CYCLE_SECONDS > REST_START;
+
+  return isResting ? 'rest' : 'stand';
+}
+
+/** Someone who stops first goes back to standing in the pose that they were in. Any other pose starts right away. */
+function updatePose(character: Character, seconds: number): void {
+  const { animation } = character;
+  const pose = getWantedPose(character);
+  const isDanceChange = DANCES.includes(pose) && DANCES.includes(animation.pose);
+
+  if (pose === 'stand') {
+    animation.blend = Math.max(0, animation.blend - seconds / BLEND_SECONDS[animation.pose]);
+
+    return;
+  }
+
+  if (pose !== animation.pose) {
+    // Legs and hips do the same in every dance, so only the arms change.
+    animation.blend = isDanceChange ? animation.blend : 0;
+    animation.pose = pose;
+    animation.walkedDistance = 0;
+  }
+
+  animation.blend = Math.min(1, animation.blend + seconds / BLEND_SECONDS[pose]);
+
+  if (character.nextTile) {
+    const distance = Math.hypot(character.nextTile.x - character.x, character.nextTile.y - character.y);
+    animation.walkedDistance += (seconds / character.stepDuration) * distance;
+  }
+}
+
+/** The seat that a character is stepping onto, if it is far enough into that step. */
+function getSeatAhead({ goal, path, nextTile, stepProgress }: Character) {
+  return goal?.seat && nextTile && !path.length && stepProgress > SIT_START ? goal.seat : null;
+}
+
+/** Keeps the hips at the same height when someone sits down or gets up, and moves them to the right height after that. */
+function updateLift(character: Character, seconds: number): void {
+  const { animation, seat } = character;
+  const isSeated = seat !== null;
+
+  if (isSeated !== animation.isSeated) {
+    animation.isSeated = isSeated;
+    animation.lift = Math.max(0, animation.lift + (isSeated ? HIP_DIFFERENCE : -HIP_DIFFERENCE));
+  }
+
+  const nearbySeat = seat ?? getSeatAhead(character);
+  const seatHeight = nearbySeat ? (CATALOGUE[nearbySeat.furniture.type].seatHeight ?? 0) : 0;
+  const target = isSeated ? seatHeight : Math.max(0, seatHeight - HIP_DIFFERENCE);
+  animation.lift = moveTowards(animation.lift, target, LIFT_SPEED * seconds);
+}
+
+function updateFacing(character: Character, seconds: number): void {
+  const { animation, seat } = character;
+  const seatAhead = getSeatAhead(character);
+
+  // The layers of a seat only fit someone who faces the same way.
+  if (seat) {
+    animation.facing = character.facing;
+
+    return;
+  }
+
+  const target = seatAhead ? seatAhead.furniture.rotation * 2 : character.facing;
+  animation.facing = turnTowards(animation.facing, target, TURN_SPEED * seconds);
+}
+
+/** Moves everything forward in time that only matters for how a character looks. */
+export function updateAnimation(character: Character, seconds: number): void {
+  updatePose(character, seconds);
+  updateLift(character, seconds);
+  updateFacing(character, seconds);
+}
+
+/** Which way a character is drawn, as a whole facing (0-7). This can be behind on where it is going. */
+export function getShownFacing(character: Character): number {
+  const { animation, gesture, nextTile } = character;
+  const danceBeat = getDanceBeat(character) % BEATS_PER_DANCE;
+  const isTwirling = gesture === 'dance' && !nextTile && danceBeat >= BEATS_PER_DANCE - 1;
+  const twirl = isTwirling ? Math.floor((danceBeat % 1) * FACING_COUNT) : 0;
+
+  return (Math.round(animation.facing) + twirl) % FACING_COUNT;
+}
+
+/** The part of a pose that a character is in, which goes up by 1 every time that the pose repeats. */
+export function getPoseProgress(character: Character): number {
+  const { animation, animationTime } = character;
+
+  switch (animation.pose) {
+    case 'walk':
+      return animation.walkedDistance * 0.72;
+    case 'dance':
+    case 'danceArmsUp':
+      return getDanceBeat(character) / 2;
+    case 'wave':
+      return animationTime * 2;
+    case 'rest':
+      return Math.floor(animationTime / REST_CYCLE_SECONDS) / 2;
+    default:
+      return 0;
+  }
+}
+
+/** How far a character is above the floor, in pixels. Someone seated is as high as the seat. */
+export function getLift(character: Character): number {
+  const isSittingDown = getSeatAhead(character) !== null;
+  const hopProgress = (character.stepProgress - SIT_START) / (1 - SIT_START);
+
+  return character.animation.lift + (isSittingDown ? Math.sin(hopProgress * Math.PI) * HOP_HEIGHT : 0);
+}

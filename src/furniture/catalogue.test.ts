@@ -20,6 +20,7 @@ function createPartCounter(): { shapes: ShapeBuilder; getCount: () => number } {
   return {
     shapes: {
       startShape() {},
+      turnParts: (_pivot, _turn, addParts) => addParts(),
       addBox,
       addHollowBox: addBox,
       addGlass: addBox,

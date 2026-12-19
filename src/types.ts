@@ -1,3 +1,4 @@
+import type { Pose } from './avatar/posture';
 import type { PropName } from './avatar/props';
 
 export interface Point {
@@ -83,6 +84,20 @@ export interface Goal {
   onArrive?: () => void;
 }
 
+/** How a character moves, for what is drawn. It follows what the character does, with some delay. */
+export interface Animation {
+  /** Like the facing of a character, but it can be halfway two of them while turning. */
+  facing: number;
+  pose: Pose;
+  /** How far the character is into the pose, from 0 (standing) to 1. */
+  blend: number;
+  /** In tiles, since the character started walking. */
+  walkedDistance: number;
+  /** How far the character is above the floor, in pixels. */
+  lift: number;
+  isSeated: boolean;
+}
+
 export interface Character {
   kind: 'avatar' | 'vacuum';
   name: string;
@@ -107,6 +122,7 @@ export interface Character {
   /** How far the arm that carries things is held out, from 0 to 1. */
   armReach: number;
   animationTime: number;
+  animation: Animation;
   /** Seconds until a bot decides what to do next. */
   thinkDelay: number;
   isPlayer?: boolean;

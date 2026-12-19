@@ -1,4 +1,5 @@
 import type { Point3D, Vector } from '../types';
+import { getNormal, type Turn, turnAround } from './turns';
 
 /** What every part of a model has in common. */
 export interface Part {
@@ -39,6 +40,8 @@ export interface Solid extends Part {
   maxZ: number;
   /** Shades the sides in a few tones, because they go around. */
   isRound?: boolean;
+  /** Has no bottom and top when it is turned. */
+  isOpen?: boolean;
   /** Only the inside is drawn, so that other parts can be in it. */
   isHollow?: boolean;
   /** The ball that the solid is a slice of. Its pixels are shaded as if the surface were smooth. */
@@ -50,11 +53,19 @@ export interface Glass extends Solid {
   opacity: number;
 }
 
-/** A flat part without thickness. */
-export interface Panel extends Part {
+/** A flat surface at any angle. */
+export interface Panel {
   corners: Point3D[];
   /** Which way it faces, for its shade. */
   normal: Point3D;
+  /** Whether light catches its edges. */
+  isTop?: boolean;
+}
+
+/** A part made of flat surfaces, for what is too slanted to be a solid. */
+export interface Hull extends Part {
+  panels: Panel[];
+  isRound?: boolean;
 }
 
 /**
@@ -74,7 +85,7 @@ export interface Mark {
 
 export interface Model {
   solids: Solid[];
-  panels: Panel[];
+  hulls: Hull[];
   marks: Mark[];
   glasses: Glass[];
 }
@@ -87,6 +98,8 @@ export interface BoxShape {
   /** Rounds the upper edges: makes only the highest pixel smaller, by this many tiles on every side. */
   bevel?: number;
   isGlowing?: boolean;
+  /** Leaves out the bottom and top when it is turned, for a part that ends in a joint. Put a ball in the joint. */
+  isOpen?: boolean;
 }
 
 export interface CylinderShape {
@@ -157,6 +170,11 @@ export interface Sculptor {
   addBall: (centre: Point3D, radii: Point3D, colour: string, cut?: BallCut, form?: BallForm) => void;
   /** Adds a pointed leaf that is folded along the middle. */
   addLeaf: (stem: Point3D, tip: Point3D, width: number, colour: string) => void;
+  /**
+   * Turns everything that is added by the function around a point. Balls move along, but don't turn themselves. It
+   * doesn't work for glass, hollow boxes and leaves.
+   */
+  turnParts: (pivot: Point3D, turn: Turn, addParts: () => void) => void;
   /** Paints whole pixels on the shape that was started last. Without an offset, the point is in the middle. */
   addMark: (point: Point3D, width: number, height: number, colour: string, offset?: Vector) => void;
 }
@@ -258,13 +276,44 @@ function limitOutline(outline: Vector[], { minX, maxX, minY, maxY }: FloorLimits
   return limited;
 }
 
-type SolidDetails = Pick<Solid, 'colour' | 'isGlowing' | 'isRound' | 'isHollow' | 'curve'>;
+/** Turns a solid, which makes a hull of it because its bottom and top aren't level any more. */
+function turnSolid(solid: Solid, turnPoint: (point: Point3D) => Point3D): Hull {
+  const { colour, group, layer, isGlowing, isRound } = solid;
+  const bottom = solid.bottom.map(([x, y]) => turnPoint({ x, y, z: solid.minZ }));
+  const top = solid.top.map(([x, y]) => turnPoint({ x, y, z: solid.maxZ }));
+
+  const sides = bottom.map((start, i): Panel => {
+    const next = (i + 1) % bottom.length;
+
+    return { corners: [top[i], top[next], bottom[next], start], normal: getNormal(start, bottom[next], top[i]) };
+  });
+
+  const ends: Panel[] = [
+    { corners: bottom, normal: getNormal(bottom[0], bottom[2], bottom[1]) },
+    { corners: top, normal: getNormal(top[0], top[1], top[2]), isTop: true },
+  ];
+
+  return { colour, group, layer, isGlowing, isRound, panels: solid.isOpen ? sides : [...sides, ...ends] };
+}
+
+type SolidDetails = Pick<Solid, 'colour' | 'isGlowing' | 'isRound' | 'isOpen' | 'isHollow' | 'curve'>;
 
 /** Creates an empty model, and the sculptor that adds parts to it. */
 export function createSculptor(): { model: Model; sculptor: Sculptor } {
-  const model: Model = { solids: [], panels: [], marks: [], glasses: [] };
+  const model: Model = { solids: [], hulls: [], marks: [], glasses: [] };
   let group = 0;
   let layer = 0;
+
+  /** What turnParts() does to points right now, if anything. */
+  let turnPoint: ((point: Point3D) => Point3D) | null = null;
+
+  function addSolid(solid: Solid): void {
+    if (turnPoint) {
+      model.hulls.push(turnSolid(solid, turnPoint));
+    } else {
+      model.solids.push(solid);
+    }
+  }
 
   function createSolid(bottom: Vector[], top: Vector[], minZ: number, maxZ: number, details: SolidDetails): Solid {
     // The outside is found by walking around the outline, which only works in one direction.
@@ -284,14 +333,14 @@ export function createSculptor(): { model: Model; sculptor: Sculptor } {
   function createBox(
     [minX, minY, minZ, maxX, maxY, maxZ]: number[],
     colour: string,
-    { chamfer = 0, taper = 0, isGlowing }: BoxShape,
+    { chamfer = 0, taper = 0, isGlowing, isOpen }: BoxShape,
     isHollow = false,
   ): Solid {
     const [taperX, taperY] = typeof taper === 'number' ? [taper, taper] : taper;
     const bottom = createRectangle(minX, minY, maxX, maxY, chamfer);
     const top = createRectangle(minX + taperX, minY + taperY, maxX - taperX, maxY - taperY, chamfer);
 
-    return createSolid(bottom, top, minZ, maxZ, { colour, isGlowing, isHollow });
+    return createSolid(bottom, top, minZ, maxZ, { colour, isGlowing, isOpen, isHollow });
   }
 
   const sculptor: Sculptor = {
@@ -302,10 +351,10 @@ export function createSculptor(): { model: Model; sculptor: Sculptor } {
 
     addBox(minX, minY, minZ, maxX, maxY, maxZ, colour, { bevel, ...shape } = {}) {
       const edge = bevel ? maxZ - 1 : maxZ;
-      model.solids.push(createBox([minX, minY, minZ, maxX, maxY, edge], colour, shape));
+      addSolid(createBox([minX, minY, minZ, maxX, maxY, edge], colour, shape));
 
       if (bevel) {
-        model.solids.push(createBox([minX, minY, edge, maxX, maxY, maxZ], colour, { ...shape, taper: bevel }));
+        addSolid(createBox([minX, minY, edge, maxX, maxY, maxZ], colour, { ...shape, taper: bevel }));
       }
     },
 
@@ -322,14 +371,15 @@ export function createSculptor(): { model: Model; sculptor: Sculptor } {
       const createCircle = (size: number) => createEllipse([x, y], [size, size], CYLINDER_SIDES);
       const edge = bevel ? maxZ - 1 : maxZ;
       const topRadius = radius - taper;
-      model.solids.push(createSolid(createCircle(radius), createCircle(topRadius), minZ, edge, details));
+      addSolid(createSolid(createCircle(radius), createCircle(topRadius), minZ, edge, details));
 
       if (bevel) {
-        model.solids.push(createSolid(createCircle(topRadius), createCircle(topRadius - bevel), edge, maxZ, details));
+        addSolid(createSolid(createCircle(topRadius), createCircle(topRadius - bevel), edge, maxZ, details));
       }
     },
 
-    addBall(centre, radii, colour, { minZ = -Infinity, maxZ = Infinity, getLimits } = {}, form = ROUND) {
+    addBall(middlePoint, radii, colour, { minZ = -Infinity, maxZ = Infinity, getLimits } = {}, form = ROUND) {
+      const centre = turnPoint ? turnPoint(middlePoint) : middlePoint;
       const bottom = Math.max(Math.floor(centre.z - radii.z), minZ);
       const top = Math.min(Math.ceil(centre.z + radii.z), maxZ);
 
@@ -364,7 +414,7 @@ export function createSculptor(): { model: Model; sculptor: Sculptor } {
         z: Math.max(stem.z, tip.z) + 1,
       };
 
-      for (const side of [1, -1]) {
+      const panels = [1, -1].flatMap((side): Panel[] => {
         const sideX = (-deltaY / length) * side;
         const sideY = (deltaX / length) * side;
         const edge: Point3D = {
@@ -375,13 +425,33 @@ export function createSculptor(): { model: Model; sculptor: Sculptor } {
 
         // Steeper than the leaf is, because the fold would be hard to see otherwise.
         const normal: Point3D = { x: sideX, y: sideY, z: 0.4 };
-        model.panels.push({ corners: [stem, edge, middle], normal, colour, group, layer });
-        model.panels.push({ corners: [middle, edge, tip], normal, colour, group, layer });
+
+        return [
+          { corners: [stem, edge, middle], normal },
+          { corners: [middle, edge, tip], normal },
+        ];
+      });
+      model.hulls.push({ panels, colour, group, layer });
+    },
+
+    turnParts(pivot, turn, addParts) {
+      const isTurned = Object.values(turn).some((angle) => angle !== 0);
+      const outerTurn = turnPoint;
+
+      if (isTurned) {
+        turnPoint = (point) => {
+          const turned = turnAround(point, pivot, turn);
+
+          return outerTurn ? outerTurn(turned) : turned;
+        };
       }
+
+      addParts();
+      turnPoint = outerTurn;
     },
 
     addMark(point, width, height, colour, offset = [-Math.floor(width / 2), -Math.floor(height / 2)]) {
-      model.marks.push({ point, width, height, colour, offset, group });
+      model.marks.push({ point: turnPoint ? turnPoint(point) : point, width, height, colour, offset, group });
     },
   };
 

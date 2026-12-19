@@ -1,4 +1,5 @@
 import type { Character, Furniture, Goal, Look, Room, Seat, Vector } from '../types';
+import { createAnimation, updateAnimation } from './animation';
 import { findPath, getFacing } from './pathfinding';
 import { getSeatTiles, switchRoom } from './room';
 import { clock, room, tileMaps } from './state';
@@ -26,7 +27,8 @@ export function addCharacter(properties: Partial<Character> & { name: string }):
     waveUntil: 0,
     heldProp: null,
     armReach: 0,
-    animationTime: Math.random() * 5,
+    animationTime: Math.random() * 10,
+    animation: createAnimation(properties.facing ?? 0),
     thinkDelay: 2 + Math.random() * 4,
     ...properties,
   };
@@ -249,6 +251,8 @@ export function updateCharacter(character: Character, seconds: number): void {
   if (character.gesture === 'wave' && clock.now > character.waveUntil) {
     character.gesture = null;
   }
+
+  updateAnimation(character, seconds);
 }
 
 export function wave(character: Character): void {
@@ -287,7 +291,7 @@ export function movePlayerTo(newRoom: Room): void {
   stopMoving(player);
   removeCharacter(player);
   switchRoom(newRoom);
-  Object.assign(player, { ...newRoom.shape.door, facing: 0 });
+  Object.assign(player, { ...newRoom.shape.door, facing: 0, animation: createAnimation(0) });
   newRoom.characters.push(player);
 }
 

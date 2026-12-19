@@ -59,3 +59,27 @@ describe('the sculptor', () => {
     }
   });
 });
+
+describe('turning parts', () => {
+  it('only turns what is added inside it', () => {
+    const { model, sculptor } = createSculptor();
+
+    sculptor.turnParts(CENTRE, { forward: 90 }, () => {
+      sculptor.addBox(0.4, 0.4, 0, 0.6, 0.6, 10, '#ffffff');
+    });
+    sculptor.addBox(0.4, 0.4, 0, 0.6, 0.6, 10, '#ffffff');
+
+    expect([model.hulls.length, model.solids.length]).toEqual([1, 1]);
+
+    // What hung below the point now sticks out in front of it.
+    const corners = model.hulls[0].panels.flatMap((panel) => panel.corners);
+    expect(Math.min(...corners.map(({ x }) => x))).toBeCloseTo(CENTRE.x);
+  });
+
+  it('keeps the precise shape of parts that are not turned', () => {
+    const { model, sculptor } = createSculptor();
+    sculptor.turnParts(CENTRE, { forward: 0 }, () => sculptor.addBox(0, 0, 0, 1, 1, 1, '#ffffff'));
+
+    expect(model.solids).toHaveLength(1);
+  });
+});

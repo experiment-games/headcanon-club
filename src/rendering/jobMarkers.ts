@@ -1,3 +1,4 @@
+import { getLift } from '../world/animation';
 import { drawIcon } from '../drawing/icons';
 import { listWaitingCustomers } from '../jobs/customers';
 import { EFFECT_SECONDS, effects } from '../jobs/effects';
@@ -5,7 +6,6 @@ import { getHintedProduct, getTutorialStep, playerWork } from '../jobs/playerWor
 import { getStationProduct } from '../jobs/stations';
 import type { Character, Context2D, Furniture, Vector } from '../types';
 import { clock, room } from '../world/state';
-import { getSeatHeight } from './drawList';
 import { getCharacterPosition, toScreen } from './view';
 
 // Everything that floats above the room while the player is working.
@@ -28,7 +28,7 @@ function getOrderBox(character: Character): Box {
 
   return {
     left: Math.round(x) - 7,
-    top: Math.round(y - getSeatHeight(character)) - 38 - BALLOON_SIZE,
+    top: Math.round(y - getLift(character)) - 38 - BALLOON_SIZE,
     width: BALLOON_SIZE,
     height: BALLOON_SIZE,
   };

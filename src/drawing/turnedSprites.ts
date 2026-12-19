@@ -11,12 +11,12 @@ export interface SpriteSize {
   feetY: number;
 }
 
-/** Turns a point around the middle of the tile. */
-function turnPoint([x, y]: Vector, angle: number): Vector {
+/** Creates a function that turns points around the middle of the tile. */
+function createPointTurner(angle: number): (point: Vector) => Vector {
   const cosine = Math.cos(angle);
   const sine = Math.sin(angle);
 
-  return [0.5 + (x - 0.5) * cosine - (y - 0.5) * sine, 0.5 + (x - 0.5) * sine + (y - 0.5) * cosine];
+  return ([x, y]) => [0.5 + (x - 0.5) * cosine - (y - 0.5) * sine, 0.5 + (x - 0.5) * sine + (y - 0.5) * cosine];
 }
 
 /** Draws a model that looks towards +x, turned to a facing (0-7). Every layer of the model becomes its own sprite. */
@@ -27,8 +27,8 @@ export function createTurnedSprites(model: Model, layerCount: number, facing: nu
     width: size.width,
     height: size.height,
     origin: [size.feetX, size.feetY - TILE_HALF_HEIGHT],
-    toScene: (point) => turnPoint(point, angle),
-    toModel: (point) => turnPoint(point, -angle),
+    toScene: createPointTurner(angle),
+    toModel: createPointTurner(-angle),
     spriteCount: layerCount,
     getSpriteIndex: (layer) => layer,
   });

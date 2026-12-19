@@ -28,7 +28,10 @@ const CURLS: Point3D[] = [
   { x: -0.93, y: 0.5, z: -0.4 },
 ];
 
-/** Adds hair that lies on the head like a cap. The limits say how far it comes down at the front, sides and back. */
+/**
+ * Adds hair that lies on the head like a cap. The limits are from the middle of the head, and say how
+ * far it comes down at the front, sides and back.
+ */
 function addHairCap(
   { addBall }: Sculptor,
   head: Point3D,
@@ -41,7 +44,19 @@ function addHairCap(
     y: HEAD_RADII.y + thickness,
     z: HEAD_RADII.z + thickness * 18,
   };
-  const getLimitsAt = (z: number) => getLimits((z - head.z) / HEAD_RADII.z);
+
+  const getLimitsAt = (z: number): FloorLimits | null => {
+    const limits = getLimits((z - head.z) / HEAD_RADII.z);
+
+    return (
+      limits && {
+        maxX: limits.maxX === undefined ? undefined : head.x + limits.maxX,
+        minY: limits.minY === undefined ? undefined : head.y + limits.minY,
+        maxY: limits.maxY === undefined ? undefined : head.y + limits.maxY,
+      }
+    );
+  };
+
   addBall({ ...head, x: head.x - 0.015 }, radii, colour, { getLimits: getLimitsAt }, HEAD_FORM);
 }
 
@@ -52,22 +67,22 @@ function addShortHair(sculptor: Sculptor, head: Point3D, colour: string, napeHei
     }
 
     if (height >= -0.13) {
-      return { maxX: 0.55 };
+      return { maxX: 0.05 };
     }
 
-    return height >= napeHeight ? { maxX: 0.4 } : null;
+    return height >= napeHeight ? { maxX: -0.1 } : null;
   });
 
   // A fringe that is swept to one side
-  addHairCap(sculptor, head, colour, 0.05, (height) => (height >= 0.2 && height < 0.47 ? { minY: 0.44 } : null));
-  addHairCap(sculptor, head, colour, 0.05, (height) => (height >= 0.33 && height < 0.47 ? { maxY: 0.44 } : null));
+  addHairCap(sculptor, head, colour, 0.05, (height) => (height >= 0.2 && height < 0.47 ? { minY: -0.06 } : null));
+  addHairCap(sculptor, head, colour, 0.05, (height) => (height >= 0.33 && height < 0.47 ? { maxY: -0.06 } : null));
 }
 
 function addLongHair(sculptor: Sculptor, head: Point3D, colour: string): void {
-  const middle: Point3D = { x: 0.42, y: 0.5, z: head.z - 5 };
+  const middle: Point3D = { x: head.x - 0.08, y: head.y, z: head.z - 5 };
   const radii: Point3D = { x: 0.2, y: 0.3, z: 10 };
   addShortHair(sculptor, head, colour, -1.07);
-  sculptor.addBall(middle, radii, colour, { maxZ: head.z + 2, getLimits: () => ({ maxX: 0.47 }) });
+  sculptor.addBall(middle, radii, colour, { maxZ: head.z + 2, getLimits: () => ({ maxX: head.x - 0.03 }) });
 }
 
 function addMohawk(sculptor: Sculptor, head: Point3D, look: Look): void {
@@ -78,16 +93,16 @@ function addMohawk(sculptor: Sculptor, head: Point3D, look: Look): void {
       return {};
     }
 
-    return height >= -0.4 ? { maxX: 0.42 } : null;
+    return height >= -0.4 ? { maxX: -0.08 } : null;
   });
 
   const crest: Point3D = { x: 0.275, y: 0.06, z: HEAD_RADII.z + 3 };
-  sculptor.addBall({ x: 0.49, y: 0.5, z: head.z + 2 }, crest, look.hair, { minZ: head.z });
+  sculptor.addBall({ x: head.x - 0.01, y: head.y, z: head.z + 2 }, crest, look.hair, { minZ: head.z });
 }
 
 function addBeanie(sculptor: Sculptor, head: Point3D, colour: string): void {
   const brim = shadeColour(colour, -0.22);
-  const bobble: Point3D = { x: 0.48, y: 0.5, z: head.z + HEAD_RADII.z + 2 };
+  const bobble: Point3D = { x: head.x - 0.02, y: head.y, z: head.z + HEAD_RADII.z + 2 };
   addHairCap(sculptor, head, colour, 0.055, (height) => (height >= 0.2 ? {} : null));
   addHairCap(sculptor, head, brim, 0.07, (height) => (height >= 0.2 && height < 0.5 ? {} : null));
   sculptor.addBall(bobble, { x: 0.1, y: 0.1, z: 2.4 }, WOOL);
@@ -99,7 +114,7 @@ function addCurls(sculptor: Sculptor, head: Point3D, colour: string): void {
       return {};
     }
 
-    return height >= -0.53 ? { maxX: 0.5 } : null;
+    return height >= -0.53 ? { maxX: 0 } : null;
   });
 
   for (const { x, y, z } of CURLS) {
@@ -128,7 +143,11 @@ export function addHair(sculptor: Sculptor, look: Look, head: Point3D): void {
 
     case 'Bun':
       addShortHair(sculptor, head, look.hair);
-      sculptor.addBall({ x: 0.385, y: 0.5, z: head.z + HEAD_RADII.z + 1.5 }, { x: 0.15, y: 0.15, z: 3.6 }, look.hair);
+      sculptor.addBall(
+        { x: head.x - 0.115, y: head.y, z: head.z + HEAD_RADII.z + 1.5 },
+        { x: 0.15, y: 0.15, z: 3.6 },
+        look.hair,
+      );
       break;
 
     case 'Curls':

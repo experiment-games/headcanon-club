@@ -12,6 +12,8 @@ export interface AvatarSprites {
   hangingLegs?: Sprite;
 }
 
+const MAXIMUM_SPRITE_COUNT = 3000;
+
 const spriteCache = new Map<string, AvatarSprites>();
 
 function createAvatarSprites(look: Look, facing: number, stance: Stance): AvatarSprites {
@@ -23,14 +25,28 @@ function createAvatarSprites(look: Look, facing: number, stance: Stance): Avatar
   return stance.isSeated ? { body, hangingLegs: sprites[HANGING_LEGS_LAYER] } : { body };
 }
 
+/** Makes room for new sprites. There is no end to the looks that visitors can have. */
+function removeOldestSprites(): void {
+  for (const key of spriteCache.keys()) {
+    if (spriteCache.size < MAXIMUM_SPRITE_COUNT) {
+      return;
+    }
+
+    spriteCache.delete(key);
+  }
+}
+
 export function getAvatarSprites(look: Look, facing: number, stance: Stance): AvatarSprites {
-  const { pose, frame, isSeated, reach, heldProp } = stance;
-  const lookKey = [look.skin, look.hair, look.style, look.shirt, look.pants];
-  const key = [...lookKey, facing, pose, frame, isSeated, reach, heldProp].join('|');
+  const { skin, hair, style, shirt, pants } = look;
+  const { pose, frame, blend, reach, heldProp, isSeated, isBlinking, isBreathingIn } = stance;
+  const lookKey = [skin, hair, style, shirt, pants, facing].join('|');
+  const stanceKey = [pose, frame, blend, reach, heldProp, isSeated, isBlinking, isBreathingIn].join('|');
+  const key = `${lookKey}|${stanceKey}`;
   let sprites = spriteCache.get(key);
 
   if (!sprites) {
     sprites = createAvatarSprites(look, facing, stance);
+    removeOldestSprites();
     spriteCache.set(key, sprites);
   }
 

@@ -1,33 +1,243 @@
-import type { Vector } from '../types';
 import type { PropName } from './props';
 
-export type Pose = 'stand' | 'walk' | 'dance' | 'wave';
+export type Pose = 'stand' | 'rest' | 'walk' | 'dance' | 'danceArmsUp' | 'wave';
 
-/** How far an arm is held out: not at all, halfway or completely. */
-export type Reach = 0 | 1 | 2;
+/** How many frames each pose takes before it repeats. */
+export const POSE_FRAME_COUNTS: Record<Pose, number> = {
+  stand: 1,
+  // Leaning on one leg, or on the other
+  rest: 2,
+  // Two steps
+  walk: 8,
+  // Two beats
+  dance: 16,
+  danceArmsUp: 16,
+  // From side to side and back
+  wave: 8,
+};
 
-/** Everything about how an avatar holds itself. */
+/** How many steps it takes to get from standing into a pose, and to hold out an arm. */
+export const BLEND_STEPS = 4;
+
+/** Everything about how an avatar holds itself. Every combination is a sprite of its own, so all numbers are whole. */
 export interface Stance {
   pose: Pose;
   frame: number;
-  isSeated: boolean;
-  reach: Reach;
+  /** How far it is into the pose, from 0 (standing) to BLEND_STEPS. */
+  blend: number;
+  /** How far an arm is held out to carry something, from 0 to BLEND_STEPS. */
+  reach: number;
   heldProp: PropName | null;
+  isSeated: boolean;
+  isBlinking: boolean;
+  isBreathingIn: boolean;
 }
 
-export const STANDING_STILL: Stance = { pose: 'stand', frame: 0, isSeated: false, reach: 0, heldProp: null };
+export const STANDING_STILL: Stance = {
+  pose: 'stand',
+  frame: 0,
+  blend: 0,
+  reach: 0,
+  heldProp: null,
+  isSeated: false,
+  isBlinking: false,
+  isBreathingIn: false,
+};
 
-interface Arm {
-  position: 'down' | 'raised' | 'halfOut' | 'out';
-  /** How far it is swung forward. */
-  swing: number;
+/** Which way a part of an arm points, in degrees from hanging straight down. */
+export interface Swing {
+  forward: number;
+  /** Away from the body. 90 is level, and 180 is straight up. */
+  outward: number;
 }
 
-/** How the limbs are held. Pairs are the limb on the low y side first, then the one on the high y side. */
+export interface Arm {
+  upper: Swing;
+  fore: Swing;
+}
+
+/** Where a foot is, compared to standing. The leg bends to reach it. */
+export interface Foot {
+  /** In tiles. */
+  forward: number;
+  /** In pixels. */
+  lift: number;
+  /** In degrees, with the toes up. */
+  pitch: number;
+}
+
+/**
+ * How the body is held. Without any of it, an avatar stands up straight. Pairs are the limb on the low y side first,
+ * then the one on the high y side.
+ */
 export interface Posture {
-  bodyLift: number;
-  legSwing: Vector;
+  /** To the side, towards high y, in tiles. */
+  hipShift: number;
+  /** In pixels. */
+  hipLift: number;
+  /** How far the upper body leans forward and to the side, and is twisted, in degrees. */
+  lean: number;
+  tilt: number;
+  twist: number;
+  feet: [Foot, Foot];
   arms: [Arm, Arm];
+}
+
+const HANGING_ARM: Arm = { upper: { forward: 0, outward: 0 }, fore: { forward: 0, outward: 0 } };
+const FLAT_FOOT: Foot = { forward: 0, lift: 0, pitch: 0 };
+
+const STRAIGHT: Posture = {
+  hipShift: 0,
+  hipLift: 0,
+  lean: 0,
+  tilt: 0,
+  twist: 0,
+  feet: [FLAT_FOOT, FLAT_FOOT],
+  arms: [HANGING_ARM, HANGING_ARM],
+};
+
+/** Holds something in front of the chest. */
+const HOLDING_ARM: Arm = { upper: { forward: 22, outward: 0 }, fore: { forward: 82, outward: 0 } };
+
+const STRIDE_LENGTH = 0.25;
+
+/** The limbs on the low y side go to the other side than those on the high y side. */
+const SIDES = [-1, 1] as const;
+
+/** Creates a pair of limbs. */
+function forBothSides<Limb>(create: (side: -1 | 1) => Limb): [Limb, Limb] {
+  return [create(SIDES[0]), create(SIDES[1])];
+}
+
+function createRestingPosture(frame: number): Posture {
+  const standingSide = frame === 0 ? 1 : -1;
+
+  return {
+    ...STRAIGHT,
+    hipShift: standingSide * 0.045,
+    tilt: standingSide * 4,
+    feet: forBothSides((side) => (side === standingSide ? FLAT_FOOT : { forward: 0.07, lift: 0, pitch: 0 })),
+    arms: forBothSides((side) => ({
+      upper: { forward: side === standingSide ? -6 : 4, outward: 3 },
+      fore: { forward: 12, outward: 2 },
+    })),
+  };
+}
+
+function createWalkingPosture(phase: number): Posture {
+  /** A foot goes forward through the air for half of the time, and back over the floor for the other half. */
+  const createFoot = (footPhase: number): Foot => ({
+    forward: STRIDE_LENGTH * Math.sin(footPhase),
+    lift: 2.5 * Math.max(0, Math.cos(footPhase)),
+    pitch: 14 * Math.max(0, Math.sin(footPhase)) ** 3 - 32 * Math.max(0, Math.cos(footPhase + 1)),
+  });
+
+  // An arm swings along with the leg on the other side.
+  const createArm = (footPhase: number): Arm => {
+    const swing = -24 * Math.sin(footPhase);
+
+    return {
+      upper: { forward: swing, outward: 4 },
+      fore: { forward: swing + 12 + Math.max(0, swing) * 0.35, outward: 2 },
+    };
+  };
+
+  return {
+    ...STRAIGHT,
+    // Lowest when the legs are furthest apart
+    hipLift: Math.abs(Math.sin(phase)) > 0.5 ? -1 : 0,
+    lean: 4,
+    twist: -8 * Math.sin(phase),
+    feet: [createFoot(phase), createFoot(phase + Math.PI)],
+    arms: [createArm(phase), createArm(phase + Math.PI)],
+  };
+}
+
+/** Steps from side to side, with the hips furthest out and lowest on the beat. */
+function createDancingPosture(phase: number): Posture {
+  const sway = Math.cos(phase);
+
+  return {
+    hipShift: 0.07 * sway,
+    hipLift: -Math.round(1 + Math.cos(phase * 2)),
+    lean: 2,
+    tilt: 6 * sway,
+    twist: 12 * sway,
+    // The foot that the weight moves away from comes off the floor.
+    feet: forBothSides((side) => {
+      const lift = 2.5 * Math.max(0, Math.sin(phase) * side);
+
+      return { forward: 0.03 * side * sway, lift, pitch: -8 * lift };
+    }),
+    arms: forBothSides((side) => ({
+      upper: { forward: 22 * sway * side, outward: 22 },
+      fore: { forward: 88 + 26 * sway * side, outward: 10 },
+    })),
+  };
+}
+
+function createArmsUpPosture(phase: number): Posture {
+  const sway = Math.cos(phase);
+
+  return {
+    ...createDancingPosture(phase),
+    arms: forBothSides((side) => ({
+      upper: { forward: 8, outward: 128 + 14 * sway * side },
+      fore: { forward: 0, outward: 168 + 26 * sway * side },
+    })),
+  };
+}
+
+function createPosture(pose: Pose, frame: number): Posture {
+  const phase = (frame / POSE_FRAME_COUNTS[pose]) * Math.PI * 2;
+
+  switch (pose) {
+    case 'rest':
+      return createRestingPosture(frame);
+    case 'walk':
+      return createWalkingPosture(phase);
+    case 'dance':
+      return createDancingPosture(phase);
+    case 'danceArmsUp':
+      return createArmsUpPosture(phase);
+    default:
+      return STRAIGHT;
+  }
+}
+
+function mixNumbers(from: number, to: number, amount: number): number {
+  return from + (to - from) * amount;
+}
+
+function mixSwings(from: Swing, to: Swing, amount: number): Swing {
+  return {
+    forward: mixNumbers(from.forward, to.forward, amount),
+    outward: mixNumbers(from.outward, to.outward, amount),
+  };
+}
+
+function mixArms(from: Arm, to: Arm, amount: number): Arm {
+  return { upper: mixSwings(from.upper, to.upper, amount), fore: mixSwings(from.fore, to.fore, amount) };
+}
+
+function mixFeet(from: Foot, to: Foot, amount: number): Foot {
+  return {
+    forward: mixNumbers(from.forward, to.forward, amount),
+    lift: mixNumbers(from.lift, to.lift, amount),
+    pitch: mixNumbers(from.pitch, to.pitch, amount),
+  };
+}
+
+function mixPostures(from: Posture, to: Posture, amount: number): Posture {
+  return {
+    hipShift: mixNumbers(from.hipShift, to.hipShift, amount),
+    hipLift: Math.round(mixNumbers(from.hipLift, to.hipLift, amount)),
+    lean: mixNumbers(from.lean, to.lean, amount),
+    tilt: mixNumbers(from.tilt, to.tilt, amount),
+    twist: mixNumbers(from.twist, to.twist, amount),
+    feet: [mixFeet(from.feet[0], to.feet[0], amount), mixFeet(from.feet[1], to.feet[1], amount)],
+    arms: [mixArms(from.arms[0], to.arms[0], amount), mixArms(from.arms[1], to.arms[1], amount)],
+  };
 }
 
 /** The arm on the side of the camera. The head hides the other one when it is raised. */
@@ -47,47 +257,43 @@ export function getHoldingArm(facing: number): 0 | 1 {
   return nearArm === 0 ? 1 : 0;
 }
 
-export function getPosture({ pose, frame, reach }: Stance, facing: number): Posture {
-  const [firstArm, secondArm]: [Arm, Arm] = [
-    { position: 'down', swing: 0 },
-    { position: 'down', swing: 0 },
-  ];
-  const posture: Posture = { bodyLift: 0, legSwing: [0, 0], arms: [firstArm, secondArm] };
-  const nearArm = posture.arms[getNearArm(facing)];
-  const holdingArm = posture.arms[getHoldingArm(facing)];
+function getWavingArm(facing: number, isHolding: boolean): 0 | 1 {
+  const nearArm = getNearArm(facing);
 
-  if (pose === 'walk') {
-    posture.bodyLift = frame % 2;
-
-    if (frame === 0) {
-      posture.legSwing = [0.12, -0.12];
-      firstArm.swing = -0.1;
-      secondArm.swing = 0.1;
-    }
-
-    if (frame === 2) {
-      posture.legSwing = [-0.12, 0.12];
-      firstArm.swing = 0.1;
-      secondArm.swing = -0.1;
-    }
+  if (isHolding && getHoldingArm(facing) === nearArm) {
+    return nearArm === 0 ? 1 : 0;
   }
 
-  if (pose === 'dance') {
-    posture.bodyLift = frame % 2;
-    firstArm.position = frame < 2 ? 'raised' : 'down';
-    secondArm.position = frame === 1 || frame === 2 ? 'raised' : 'down';
-  }
+  return nearArm;
+}
+
+function createWavingArm(frame: number): Arm {
+  const phase = (frame / POSE_FRAME_COUNTS.wave) * Math.PI * 2;
+
+  return {
+    upper: { forward: 10, outward: 122 + 5 * Math.sin(phase) },
+    fore: { forward: 5, outward: 168 + 30 * Math.sin(phase) },
+  };
+}
+
+/** Starts slowly and ends slowly. */
+function ease(step: number): number {
+  const amount = step / BLEND_STEPS;
+
+  return amount * amount * (3 - 2 * amount);
+}
+
+export function getPosture({ pose, frame, blend, reach }: Stance, facing: number): Posture {
+  const posture = mixPostures(STRAIGHT, createPosture(pose, frame), ease(blend));
 
   if (pose === 'wave') {
-    const otherArm = nearArm === firstArm ? secondArm : firstArm;
-    const wavingArm = reach && holdingArm === nearArm ? otherArm : nearArm;
-    wavingArm.position = 'raised';
-    wavingArm.swing = frame ? 0.08 : -0.02;
+    const wavingArm = getWavingArm(facing, reach > 0);
+    posture.arms[wavingArm] = mixArms(posture.arms[wavingArm], createWavingArm(frame), ease(blend));
   }
 
   if (reach) {
-    holdingArm.position = reach === 1 ? 'halfOut' : 'out';
-    holdingArm.swing = 0;
+    const holdingArm = getHoldingArm(facing);
+    posture.arms[holdingArm] = mixArms(posture.arms[holdingArm], HOLDING_ARM, ease(reach));
   }
 
   return posture;

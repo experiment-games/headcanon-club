@@ -34,6 +34,7 @@ function buildTank(frame: number): { glass: BoxBounds; contents: BoxBounds[] } {
       glasses.push({ minX, minY, minZ, maxX, maxY, maxZ });
     },
     startShape() {},
+    turnParts: (_pivot, _turn, addParts) => addParts(),
     addCylinder() {},
     addBall() {},
     addLeaf() {},
