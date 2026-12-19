@@ -372,10 +372,9 @@ figcaption p {
 }
 .prices {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
-  max-width: 840px;
-  margin: 32px 0;
+  margin: 32px 0 40px;
 }
 .prices article,
 .price-card {
@@ -409,7 +408,7 @@ figcaption p {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
-  margin: 0;
+  margin: 16px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -887,6 +886,12 @@ td {
   .facts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .prices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .backdrop {
+    --width: 3000px;
+  }
 }
 @media (max-width: 860px) {
   html {
@@ -953,7 +958,6 @@ td {
     font-size: calc(var(--display-size) * 2);
   }
   .facts,
-  .prices,
   .promises,
   .steps,
   .table {
@@ -993,7 +997,7 @@ td {
     font-size: 15px;
   }
   .backdrop {
-    --width: 3000px;
+    --width: 4000px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
