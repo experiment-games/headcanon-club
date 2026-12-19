@@ -5,6 +5,7 @@ import { play } from '../play/playState';
 import { findActivityAt, stopActivity } from '../play/runActivity';
 import { showBotLine } from '../chat/bubbles';
 import { CATALOGUE } from '../furniture/catalogue';
+import { panBy, startPanning } from '../rendering/camera';
 import { roomCanvas } from '../rendering/canvases';
 import { findItemAt } from '../rendering/drawList';
 import { findMarkerTargetAt, isCharacter } from '../rendering/activityMarkers';
@@ -30,6 +31,12 @@ const RIGHT_BUTTON = 2;
 
 /** How close a bot has to be to wave back. */
 const WAVE_DISTANCE = 5;
+
+/** How far a press can move before it drags the room, in CSS pixels. */
+const DRAG_DISTANCE = 8;
+
+/** A press of the left mouse button or a finger in build mode. It is a click, unless it drags the room. */
+let press: { pointerId: number; x: number; y: number; isDrag: boolean } | null = null;
 
 /** The last event of the pointer, while it is over the room. */
 let pointer: PointerEvent | null = null;
@@ -144,19 +151,39 @@ function goToTile({ x, y }: Point): void {
   }
 }
 
-/** Places or selects with the left mouse button, and lets go of the current piece with the right one. */
-function handleBuildClick(
-  button: number,
-  furniture: Furniture | undefined,
-  tile: Point,
-  wallPoint: WallPoint | null,
-): void {
+/** Puts down the current piece, or else selects the clicked one. */
+function handleBuildClick(position: Vector): void {
+  if (uiState.placement) {
+    placeAtMouse();
+  } else {
+    selectAt(findItemAt(...position)?.furniture, getTileAt(...position), getWallPointAt(...position));
+  }
+}
+
+/** Starts a click or a drag with the left mouse button, and lets go of the current piece with the right one. */
+function handleBuildPress({ button, pointerId, clientX: x, clientY: y }: PointerEvent): void {
   if (button === RIGHT_BUTTON) {
     deselect();
-  } else if (button === LEFT_BUTTON && uiState.placement) {
-    placeAtMouse();
-  } else if (button === LEFT_BUTTON) {
-    selectAt(furniture, tile, wallPoint);
+  } else if (button === LEFT_BUTTON && !press) {
+    press = { pointerId, x, y, isDrag: false };
+    roomCanvas.setPointerCapture(pointerId);
+  }
+}
+
+function handleDrag({ pointerId, clientX, clientY }: PointerEvent): void {
+  if (press?.pointerId !== pointerId || uiState.mode !== 'build') {
+    return;
+  }
+
+  const distance: Vector = [clientX - press.x, clientY - press.y];
+
+  if (!press.isDrag && Math.hypot(...distance) > DRAG_DISTANCE) {
+    press.isDrag = true;
+    startPanning();
+  }
+
+  if (press.isDrag) {
+    panBy(distance);
   }
 }
 
@@ -189,19 +216,36 @@ function handlePlayClick(position: Vector, tile: Point, wallPoint: WallPoint | n
   }
 }
 
+function hoverAt(position: Vector): void {
+  uiState.hoveredTile = getTileAt(...position);
+  uiState.hoveredWallPoint = getWallPointAt(...position);
+}
+
 function handlePointerDown(event: PointerEvent): void {
   const position = getPointerPosition(event);
-  const tile = getTileAt(...position);
-  const wallPoint = getWallPointAt(...position);
   unlockAudio();
-  uiState.hoveredTile = tile;
-  uiState.hoveredWallPoint = wallPoint;
+  hoverAt(position);
   getElement('hint').style.opacity = '0';
 
   if (uiState.mode === 'build') {
-    handleBuildClick(event.button, findItemAt(...position)?.furniture, tile, wallPoint);
+    handleBuildPress(event);
   } else {
-    handlePlayClick(position, tile, wallPoint);
+    handlePlayClick(position, getTileAt(...position), getWallPointAt(...position));
+  }
+}
+
+function handlePointerUp(event: PointerEvent): void {
+  if (press?.pointerId !== event.pointerId) {
+    return;
+  }
+
+  const { isDrag } = press;
+  press = null;
+
+  if (!isDrag && uiState.mode === 'build') {
+    const position = getPointerPosition(event);
+    hoverAt(position);
+    handleBuildClick(position);
   }
 }
 
@@ -268,14 +312,18 @@ function waveAtNearestBot(): void {
 export function updateHover(): void {
   if (pointer) {
     const position = getPointerPosition(pointer);
-    uiState.hoveredTile = getTileAt(...position);
-    uiState.hoveredWallPoint = getWallPointAt(...position);
+    hoverAt(position);
     uiState.hoveredItem = findItemAt(...position);
   }
 }
 
 export function setUpRoomInput(): void {
   roomCanvas.addEventListener('pointerdown', handlePointerDown);
+  roomCanvas.addEventListener('pointerup', handlePointerUp);
+
+  roomCanvas.addEventListener('pointercancel', () => {
+    press = null;
+  });
 
   roomCanvas.addEventListener('contextmenu', (event) => {
     if (uiState.mode === 'build') {
@@ -285,6 +333,7 @@ export function setUpRoomInput(): void {
 
   roomCanvas.addEventListener('pointermove', (event) => {
     pointer = event;
+    handleDrag(event);
   });
 
   roomCanvas.addEventListener('pointerleave', () => {

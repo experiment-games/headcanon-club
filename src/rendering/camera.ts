@@ -1,0 +1,73 @@
+import { projectPoint } from '../drawing/pixels';
+import { play } from '../play/playState';
+import type { Vector } from '../types';
+import { getPosition, player } from '../world/characters';
+import { clock } from '../world/state';
+import type { Bounds } from './background';
+import { createGlide } from './glide';
+import { fitRoom, getFocusOn, type Stage } from './roomFit';
+import { view } from './view';
+
+// Decides which part of a room is in the view, if it doesn't fit. Positions are in low-resolution pixels from tile 0,0.
+
+/** How high above the feet of the player the view looks. */
+const EYE_HEIGHT = 20;
+
+const glide = createGlide();
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+/** What the view has to fit, since the last time that the window or the room changed. */
+let layout: { stage: Stage; bounds: Bounds } | null = null;
+
+/** Where the view looks in build mode after dragging the room, and where it looked when the drag started. */
+let pannedFocus: Vector | null = null;
+let panStart: Vector = [0, 0];
+
+/** The player, and what they have to see for an activity. */
+function getWatchedFocus(stage: Stage): Vector {
+  const [x, y] = getPosition(player);
+  const focus = projectPoint([0, 0], x + 0.5, y + 0.5, EYE_HEIGHT);
+  const sights = (play.activity?.listSights?.() ?? []).map((sight) => projectPoint([0, 0], sight.x, sight.y, sight.z));
+
+  return sights.length ? getFocusOn(sights, focus, stage, view.scale) : focus;
+}
+
+/** Moves the view along with the player, if the room is too large to fit in it. Called every frame. */
+export function updateCamera(): void {
+  if (!layout) {
+    return;
+  }
+
+  const { stage, bounds } = layout;
+  const target = pannedFocus ?? getWatchedFocus(stage);
+  const isDirect = pannedFocus !== null || reducedMotion.matches;
+  const focus = isDirect ? glide.snapTo(target, clock.now) : glide.follow(target, clock.now, view.width);
+  Object.assign(view, fitRoom(stage, bounds, focus));
+}
+
+/** Shows a room, or the same one in a window with another size. */
+export function setUpCamera(stage: Stage, bounds: Bounds): void {
+  layout = { stage, bounds };
+  glide.snapTo(pannedFocus ?? getWatchedFocus(stage), clock.now);
+  updateCamera();
+}
+
+/** Starts from what is in the middle now, which is not always the player. */
+export function startPanning(): void {
+  if (layout) {
+    const { free, clear } = layout.stage;
+    const middleY = (clear.top + clear.bottom) / 2;
+    panStart = [free.width / 2 / view.scale - view.originX, middleY / view.scale - view.originY];
+    pannedFocus = panStart;
+  }
+}
+
+/** Moves the room along with the pointer, by the distance in CSS pixels since the start. */
+export function panBy([x, y]: Vector): void {
+  pannedFocus = [panStart[0] - x / view.scale, panStart[1] - y / view.scale];
+}
+
+/** Goes back to the player. */
+export function stopPanning(): void {
+  pannedFocus = null;
+}

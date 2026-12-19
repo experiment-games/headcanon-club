@@ -1,6 +1,7 @@
 import type { IconName } from '../drawing/icons';
 import { play } from '../play/playState';
 import { stopActivity } from '../play/runActivity';
+import { stopPanning } from '../rendering/camera';
 import { roomCanvas } from '../rendering/canvases';
 import { isOwnRoom } from '../world/rooms';
 import { room } from '../world/state';
@@ -31,6 +32,7 @@ function getModeButton(mode: NonNullable<Mode>): HTMLElement {
 export function setMode(mode: Mode): void {
   if (uiState.mode === 'build') {
     deselect();
+    stopPanning();
   }
 
   // Nobody can build in a room that is covered.

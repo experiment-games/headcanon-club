@@ -78,6 +78,13 @@ function getHand(): Point3D {
   return { x: x + 0.5, y: y + 0.5, z: HAND_HEIGHT };
 }
 
+/** The middle of the ring. */
+function getRing({ x, y, rotation }: Furniture): Point3D {
+  const [ringX, ringY] = rotatePoint(HOOP_RING.x, HOOP_RING.y, rotation, { width: 1, depth: 1 });
+
+  return { x: x + ringX, y: y + ringY, z: HOOP_RING.z + 2 };
+}
+
 /** The middle of the ring, or a point on its edge for a miss. */
 function getGoal({ from, isHit }: Throw): Point3D {
   const hoop = findHoop();
@@ -86,8 +93,7 @@ function getGoal({ from, isHit }: Throw): Point3D {
     return from;
   }
 
-  const [ringX, ringY] = rotatePoint(HOOP_RING.x, HOOP_RING.y, hoop.rotation, { width: 1, depth: 1 });
-  const ring = { x: hoop.x + ringX, y: hoop.y + ringY, z: HOOP_RING.z + 2 };
+  const ring = getRing(hoop);
 
   if (isHit) {
     return ring;
@@ -217,6 +223,17 @@ function stop(): void {
   flight = null;
 }
 
+/** The throw from the player to the hoop, and before that the place to throw from. */
+function listSights(): Point3D[] {
+  const hoop = findHoop();
+
+  if (hoop && (aim || flight)) {
+    return [getRing(hoop), getHand()];
+  }
+
+  return spot && carrying.product === BALL ? [{ x: spot.x + 0.5, y: spot.y + 0.5, z: 0 }] : [];
+}
+
 function listMarkers(): Marker[] {
   const needsBall = !carrying.product && !carrying.preparation && !flight;
   const isPointed = play.activity !== null && isNewTo(play.activity) && needsBall;
@@ -275,4 +292,5 @@ export const BASKETBALL: Activity = {
   listLitTiles: () => (spot && !aim && !flight ? [{ tile: spot, colour: SPOT_COLOUR }] : []),
   listFlyingProps: () => (flight ? [{ ...getBallPosition(flight), prop: BALL.prop }] : []),
   getAim,
+  listSights,
 };

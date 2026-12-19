@@ -118,5 +118,10 @@ export interface Activity {
   listLitTiles?: () => LitTile[];
   listFlyingProps?: () => FlyingProp[];
   getAim?: () => Aim | null;
+  /**
+   * What the player has to see right now, in a room that doesn't fit on the screen. The view also shows the player if
+   * there is space for that. Not needed for what has a marker, because those wait at the edge of the screen.
+   */
+  listSights?: () => Point3D[];
   getCloseUp?: () => CloseUp | null;
 }

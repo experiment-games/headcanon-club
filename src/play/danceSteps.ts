@@ -2,7 +2,7 @@ import { DANCE_COLOURS } from '../drawing/palette';
 import { CATALOGUE } from '../furniture/catalogue';
 import { pickRandom } from '../random';
 import { playBlip, playErrorBlip } from '../sound';
-import type { Point } from '../types';
+import type { Point, Point3D } from '../types';
 import { player, walkTo } from '../world/characters';
 import { clubhouse, room } from '../world/state';
 import type { Activity, LitTile } from './activity';
@@ -152,6 +152,16 @@ function listLitTiles(): LitTile[] {
   }));
 }
 
+/** The whole dance floor, because every tile can light up. */
+function listSights(): Point3D[] {
+  return listDanceTiles().flatMap(({ x, y }) => [
+    { x, y, z: 0 },
+    { x: x + 1, y, z: 0 },
+    { x, y: y + 1, z: 0 },
+    { x: x + 1, y: y + 1, z: 0 },
+  ]);
+}
+
 export const DANCE_STEPS: Activity = {
   id: 'danceSteps',
   name: 'Dance steps',
@@ -188,4 +198,5 @@ export const DANCE_STEPS: Activity = {
     return walkTo(player, tile.x, tile.y, { onArrive: () => stepOn(tile) });
   },
   listLitTiles,
+  listSights,
 };

@@ -93,6 +93,7 @@ The Play menu has everything that earns coins: work, sport, games and helping. P
 - Add an activity to `src/play/activityList.ts`, and a job to `src/play/jobs/jobList.ts`. Other code has to work for every activity, so extend `Activity` when one needs something special.
 - What is too small to play in the room gets a close-up that covers it, with `getCloseUp`. It opens once the player is there, starts after their first click, and leaves the chat and the Stop button free.
 - On a phone, a close-up fills the screen. Its `focus` is what someone needs to see to play, and gets as large as possible. Draw the surroundings for the whole `view`, which can be much higher or wider than the picture. Keep the rules the same on every screen, so that a level is never harder on a phone.
+- A small screen shows only a part of the room. Markers of what is elsewhere wait at the edge. Use `listSights` for anything else that someone has to see to play, such as the hoop or the track ahead.
 - Never make someone turn their phone, only offer it, with `isBestSideways`. Some can't turn it, for example because it is in a holder.
 - A finger can be anywhere on the screen, and only tells how far to move. Otherwise a hand would cover the game.
 - Call `completeTask()` for every finished task, and nothing else that gives coins. Sport and games also call `countMistake()` for everything that goes wrong.
@@ -169,7 +170,7 @@ Players may not read well yet.
 - Show amounts and effects with icons. Use words for names and buttons, and at most one short sentence.
 - Give icons and buttons a label, for tooltips and screen readers.
 - Show what happens in the room itself, not in a panel.
-- Opening a panel never moves or resizes the room. The room always stays clear of the place where the panel opens.
+- Opening a panel never moves or resizes the room. A room that fits on the screen stays clear of the place where the panel opens, and in a larger one the player does.
 
 ## Places
 
@@ -218,7 +219,8 @@ Doors, buildings and teleporters all end in `travelTo()`. They only differ in ho
 
 ## Room and drawing
 
-- A room that doesn't fit in the view moves along with the player, see `src/rendering/roomFit.ts`. Keep positions that last longer than a frame in tiles, or from tile 0,0.
+- Everyone and everything is as large on a small screen as on a full HD one, so that it can be seen well. Never make a room smaller to fit it: it is cropped, and the view moves along with the player, see `src/rendering/camera.ts`.
+- Keep positions that last longer than a frame in tiles, or from tile 0,0, because the view moves.
 - A tile is 32 by 16 pixels. The canvas is drawn at low resolution and scaled up by a whole number, `view.scale`.
 - From room to screen: `screenX = originX + (x - y) * 16` and `screenY = originY + (x + y) * 8 - z`. The camera looks from +x +y.
 - Furniture `rotation` is 0-3, in steps of 90 degrees. Character `facing` is 0-7, in steps of 45 degrees. Someone seated gets `facing = rotation * 2`.

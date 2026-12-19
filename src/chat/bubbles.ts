@@ -20,6 +20,8 @@ interface Bubble {
   /** In CSS pixels from tile 0,0, because the view can move. */
   x: number;
   y: number;
+  /** Where the feet of whoever said it were. */
+  feetY: number;
   createdAt: number;
 }
 
@@ -43,6 +45,15 @@ function getShownX({ element, x }: Bubble): number {
   const stageWidth = view.width * view.scale;
 
   return Math.max(closestToSide, Math.min(stageWidth - closestToSide, x + view.originX * view.scale));
+}
+
+/** Whether whoever said it was in the part of the room that is on the screen. */
+function isSpeakerInView({ x, feetY }: Bubble): boolean {
+  const { scale, width, height, originX, originY } = view;
+  const column = x / scale + originX;
+  const row = feetY / scale + originY;
+
+  return column >= 0 && column <= width && row >= 0 && row <= height;
 }
 
 /** Moves older bubbles up to make room for a new one. */
@@ -70,6 +81,7 @@ export function showBubble(character: Character, text: string): void {
     element: createBubbleElement(character, text),
     x: (x - view.originX) * view.scale,
     y: (y - getHeight(character) - view.originY) * view.scale,
+    feetY: (y - view.originY) * view.scale,
     createdAt: clock.now,
   };
 
@@ -95,13 +107,9 @@ export function updateBubbles(seconds: number): void {
     const { element, createdAt } = bubble;
     const age = clock.now - createdAt;
     bubble.y -= seconds * RISE_PIXELS_PER_SECOND;
-    const x = bubble.x + view.originX * view.scale;
-    const stageWidth = view.width * view.scale;
     element.style.left = `${getShownX(bubble)}px`;
     element.style.top = `${Math.max(22, bubble.y + view.originY * view.scale)}px`;
-
-    // In a large room, whoever said it can be out of the view.
-    element.style.visibility = x >= 0 && x <= stageWidth ? '' : 'hidden';
+    element.style.visibility = isSpeakerInView(bubble) ? '' : 'hidden';
 
     if (age > FADE_AFTER_SECONDS) {
       element.style.opacity = '0';

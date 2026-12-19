@@ -71,6 +71,10 @@ button {
 #roomCanvas.walk {
   cursor: pointer;
 }
+/* In build mode, a finger drags the room. */
+#roomCanvas:not(.walk) {
+  touch-action: pinch-zoom;
+}
 /* Covers the room, but nothing that floats on it, so that a player can still chat or stop. */
 #closeUp {
   position: absolute;
@@ -808,6 +812,20 @@ button {
 #playScreen .choice-card > .icon {
   width: 36px;
   height: 36px;
+}
+
+/* On a low screen, next to the title instead of over the room. */
+@media (max-height: 500px) and (min-width: 740px) {
+  #brand span {
+    display: none;
+  }
+  #playBar {
+    left: 228px;
+    right: 132px;
+    top: 16px;
+    min-height: 46px;
+    padding-block: 4px;
+  }
 }
 
 /* A close-up on a phone. It fills the screen, also behind the camera, with its own buttons on top of it. */

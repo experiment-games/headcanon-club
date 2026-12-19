@@ -1,6 +1,5 @@
 import { DOOR_HEIGHT } from '../config';
 import { createFloorSurface } from '../drawing/floors';
-import { projectPoint } from '../drawing/pixels';
 import { createWallSurface } from '../drawing/walls';
 import { CATALOGUE } from '../furniture/catalogue';
 import { getCoveredTiles, getFootprint } from '../furniture/geometry';
@@ -9,18 +8,19 @@ import type { Context2D, Point } from '../types';
 import { getElement } from '../ui/elements';
 import { getPlacementSpot } from '../ui/placementSpot';
 import { isDoorHovered, uiState } from '../ui/uiState';
-import { getPosition, player } from '../world/characters';
+import { player } from '../world/characters';
 import { canPlace, getDoorSpan, isInsideRoom } from '../world/room';
 import { clock, room } from '../world/state';
 import { getNewState } from '../world/teleporters';
 import { drawActivityMarkers, drawLitTiles } from './activityMarkers';
 import { type Bounds, drawBackground, drawForeground, getRoomBounds, paintBackground } from './background';
+import { setUpCamera, updateCamera } from './camera';
 import { lightCanvas, roomCanvas, roomContext } from './canvases';
 import { getLift } from '../world/animation';
 import { drawStandingItems } from './drawList';
 import { drawFlatFurniture } from './flatFurniture';
 import { drawLighting } from './lighting';
-import { fitRoom, type Size } from './roomFit';
+import type { Size } from './roomFit';
 import { drawSelection } from './selection';
 import { getDarkness } from './sky';
 import { getSurroundings } from './surroundings';
@@ -32,9 +32,6 @@ const TOOLBAR_HEIGHT = 70;
 
 /** How much of the land around a place outside the view shows beyond its edge, in low-resolution pixels. */
 const OUTSKIRTS_MARGIN = { across: 72, down: 44 };
-
-/** What the view has to fit, since the last time that the window or the room changed. */
-let layout: { stage: Size; free: Size; bounds: Bounds } | null = null;
 
 function highlightTiles(context: Context2D, tiles: Point[], colour: string): void {
   for (const tile of tiles) {
@@ -141,14 +138,6 @@ function drawPlayerMarker(context: Context2D): void {
   context.fillRect(x - 1, y - 1, 2, 1);
 }
 
-/** Moves the view along with the player, if the room is too large to fit in it. */
-function followPlayer(): void {
-  if (layout) {
-    const [x, y] = getPosition(player);
-    Object.assign(view, fitRoom(layout.stage, layout.free, layout.bounds, projectPoint([0, 0], x + 0.5, y + 0.5)));
-  }
-}
-
 /** What the view has to fit of the current room: all of it, and outside some of the land around it. */
 function getViewBounds(): Bounds {
   const { left, right, top, bottom } = getRoomBounds(room.shape);
@@ -159,7 +148,7 @@ function getViewBounds(): Bounds {
 
 /** Draws one frame. */
 export function renderRoom(): void {
-  followPlayer();
+  updateCamera();
   const context = roomContext;
   const darkness = getDarkness(clock.hour);
 
@@ -197,9 +186,10 @@ export function resizeRoom(): void {
     return;
   }
 
-  const stage = { width: clientWidth, height: clientHeight };
-  layout = { stage, free: getFreeSize(stage), bounds: getViewBounds() };
-  followPlayer();
+  const size = { width: clientWidth, height: clientHeight };
+  const { offsetTop, offsetHeight } = getElement('brand');
+  const clear = { top: offsetTop + offsetHeight, bottom: getElement('toolbar').offsetTop };
+  setUpCamera({ size, free: getFreeSize(size), clear }, getViewBounds());
 
   for (const canvas of [roomCanvas, lightCanvas]) {
     canvas.width = view.width;

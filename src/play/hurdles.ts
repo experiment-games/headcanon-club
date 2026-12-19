@@ -1,6 +1,6 @@
 import { pickRandom } from '../random';
 import { playBlip, playErrorBlip } from '../sound';
-import type { Character, Point } from '../types';
+import type { Character, Point, Point3D } from '../types';
 import { isLeaping } from '../world/animation';
 import { getPosition, isStandingStill, leapTo, placeAt, player, walkTo, wave } from '../world/characters';
 import { room, sportsGrounds } from '../world/state';
@@ -52,6 +52,9 @@ const GO_NOTE = 784;
 
 /** How close to the other end of the track the player has to be to start there instead, in tiles. */
 const OTHER_END_DISTANCE = 4;
+
+/** How far ahead there is something to see while running, in tiles. */
+const SIGHT_DISTANCE = 6;
 
 const START_COLOUR = '#ffc94d';
 const JUMP_COLOURS: Record<JumpTiming, string> = { early: '#ffc94d', perfect: '#3fcf6b', late: '#ffc94d' };
@@ -382,6 +385,30 @@ function listLitTiles(): LitTile[] {
   }));
 }
 
+/** The start, or the player with the track ahead, so that the next hurdle is never a surprise. */
+function listSights(): Point3D[] {
+  const track = getTrack();
+
+  if (!track) {
+    return [];
+  }
+
+  const y = getPlayerLane(track) + 0.5;
+
+  if (run.phase === 'gathering') {
+    return [{ x: run.endX + 0.5, y, z: 0 }];
+  }
+
+  // During the countdown, everyone is still at the end where they arrived.
+  const isGoingRight = run.endX === (run.phase === 'countdown' ? track.left : track.right);
+  const x = getPosition(player)[0] + 0.5;
+
+  return [
+    { x, y, z: 0 },
+    { x: x + (isGoingRight ? SIGHT_DISTANCE : -SIGHT_DISTANCE), y, z: 0 },
+  ];
+}
+
 /** Shows the places of the last run above everyone who finished. */
 function listMarkers(): Marker[] {
   return run.finishers.map((finisher, i) => ({ target: finisher, icon: PLACE_ICONS[i], kind: 'result' }));
@@ -485,4 +512,5 @@ export const HURDLES: Activity = {
 
   listLitTiles,
   listMarkers,
+  listSights,
 };

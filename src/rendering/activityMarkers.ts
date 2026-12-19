@@ -7,6 +7,7 @@ import type { Character, Context2D, Furniture, Vector } from '../types';
 import { getLift } from '../world/animation';
 import { getHeight, player } from '../world/characters';
 import { clock } from '../world/state';
+import { getClearArea } from './clearArea';
 import { fillTile, getCharacterPosition, toScreen } from './view';
 
 // Everything that an activity shows in the room.
@@ -28,9 +29,19 @@ const TAG_SIZE = 13;
 const AIM_BAR_WIDTH = 61;
 const AIM_BAR_HEIGHT = 7;
 
+/** Space between a marker and the edge of the screen, for its outline and the tip of a balloon. */
+const EDGE_MARGIN = 4;
+
+/** How far an arrow sticks out above its marker. */
+const ARROW_HEIGHT = 11;
+
 /** How high markers float above the feet or seat of an avatar, and the bar above the feet of the player, in pixels. */
 const AVATAR_MARKER_HEIGHT = 38;
 const AIM_BAR_LIFT = 66;
+
+function clamp(value: number, minimum: number, maximum: number): number {
+  return Math.max(minimum, Math.min(maximum, value));
+}
 
 function listMarkers(): Marker[] {
   return play.activity?.listMarkers?.() ?? [];
@@ -55,11 +66,25 @@ function getAnchor({ target, height = 0 }: Marker): Vector {
   return [Math.round(x), Math.round(y)];
 }
 
+/**
+ * Where a marker is in the view. What the player needs can be in a part of the room that isn't on the screen. Its marker
+ * then waits at the edge on that side, where it can be clicked as well.
+ */
 function getBox(marker: Marker): Box {
   const [x, y] = getAnchor(marker);
   const size = marker.kind === 'source' ? TAG_SIZE : BALLOON_SIZE;
+  const box = { left: x - Math.floor(size / 2), top: y - size, width: size, height: size };
 
-  return { left: x - Math.floor(size / 2), top: y - size, width: size, height: size };
+  if (marker.kind === 'result') {
+    return box;
+  }
+
+  const { left, top, width, height } = getClearArea();
+  const firstTop = top + EDGE_MARGIN + (marker.hasArrow ? ARROW_HEIGHT : 0);
+  box.left = Math.round(clamp(box.left, left + EDGE_MARGIN, left + width - size - EDGE_MARGIN));
+  box.top = Math.round(clamp(box.top, firstTop, top + height - size - EDGE_MARGIN));
+
+  return box;
 }
 
 /** Draws a balloon with what is needed here, or how it went. */
