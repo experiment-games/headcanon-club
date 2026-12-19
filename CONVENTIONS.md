@@ -31,6 +31,17 @@ Phrases are in `src/chat/phrases.ts`. Ids are permanent, so don't rename or reus
 - No match is better than a misleading match. Put risky search words in `src/chat/searchWords.ts`.
 - Add a test to `src/chat/suggest.test.ts` for every search that should never find anything.
 
+### Adding names
+
+Names are in `src/chat/names.ts`. Every first word can be combined with every second word, so a word has to be fine next to all others.
+
+- No real people, such as footballers or other celebrities. They didn't agree to it, players could mock them, and a child could believe that they are talking to the real one.
+- No characters that belong to someone, such as superheroes. Characters from old folk tales, myths and books are fine, and so are ordinary words such as "Joker".
+- No ordinary first names, because they could be someone's own.
+- The rules for phrases count here too. Also leave out words that insult or flirt, skin colours, nationalities, and roles that others would trust or obey, such as a teacher or a moderator.
+- Names are in saved games, so don't rename or remove them in production.
+- Keep the lists in alphabetical order, so that a name is easy to find.
+
 ## Fair business
 
 The game only has to cover its costs. It must never push players to spend money or to gain wealth.
