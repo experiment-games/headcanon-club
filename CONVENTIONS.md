@@ -317,3 +317,16 @@ Doors, buildings and teleporters all end in `travelTo()`. They only differ in ho
 - `src/world/animation.ts` makes changes gradual, such as turning, sitting down and getting into a pose. It only changes how a character looks: game rules use the character itself, such as `facing` and `seat`.
 - A step to a tile that is further than the next one is a leap, over everything in between.
 - Every combination in a `Stance` is a sprite of its own, so keep the number of frames and steps low.
+
+## Website
+
+The pages in `site/` are for parents and for people who work with children, not for children.
+
+- Load nothing from other companies, such as fonts or scripts, in the website or the game. They would see who opens it, and the privacy page says that they don't.
+- Never ask children to buy something, or to ask their parents for it. The game has no prices and no links to what costs money.
+- Say what can go wrong as clearly as what is safe. Never call the game completely safe, and don't promise results such as better social skills.
+- Don't make up reviews, numbers of players or approval by others.
+- Parents choose what is possible. They don't get to read what their child said, and the child can always see which rules there are.
+- What a parent leaves out is gone for the child, without a lock or a message about what they are missing.
+- Greetings, answers and kind phrases can't be turned off, because everyone has to be able to say no and to ask for help.
+- What parents can leave out is in `site/themes.ts`. Add every new place there, and the topics about it.

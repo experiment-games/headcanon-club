@@ -54,6 +54,8 @@ The time of day in the game is the local time. To see another one while developi
 | `src/unlocks.ts` | The player's coins, and the furniture and clothing that they unlock                                                                 |
 | `src/save.ts`    | Saves the player's own rooms, look and coins in the browser                                                                         |
 
+The website around the game is in `site/`, and is at `/site/` while `npm run dev` runs. Its people, icons and chat come from the code of the game. The pictures of places in `site/pictures/` are taken from the running game, without the menus, so take them again when a place looks different.
+
 Tests are next to the file they test, as `*.test.ts`.
 
 Read [CONVENTIONS.md](CONVENTIONS.md) for the code style and the rules on player safety and fair business.
@@ -61,3 +63,5 @@ Read [CONVENTIONS.md](CONVENTIONS.md) for the code style and the rules on player
 ## Not built yet
 
 Multiplayer, accounts, and running a business.
+
+The website describes multiplayer, paying for it, parental controls and clubs for schools as if they exist. It is a mockup: its prices, promises and email address are examples. Don't publish it before they are true.

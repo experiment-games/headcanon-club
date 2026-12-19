@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Headcanon Club</title>
+    <meta
+      name="description"
+      content="A club in your browser where your child can play, without the usual worries. No typed messages, no adverts and nothing to buy in the game."
+    />
+    <!-- The pages describe things that are not built yet, so nobody should find them by accident. -->
+    <meta name="robots" content="noindex" />
+    <link rel="stylesheet" href="./site.css" />
+  </head>
+  <body>
+    <!-- header -->
+    <main>
+      <section class="hero">
+        <div class="scene">
+          <img
+            src="./pictures/hero.png"
+            width="810"
+            height="375"
+            alt="The square of the club, by the lake. A wizard, a dinosaur, a pirate and others stand around the fountain."
+          />
+          <span class="bubble" style="left: 60%; top: 41%">Let's go to the pirate cove!</span>
+          <span class="bubble" style="left: 43%; top: 33%">I like your wings!</span>
+          <span class="bubble" style="left: 70%; top: 51%">Wait for me!</span>
+        </div>
+        <div class="hero-text card">
+          <h1>A club where your child can play, without the usual worries</h1>
+          <p>
+            Players can't type messages to each other. They choose from phrases that we approved. There are no adverts,
+            and there is nothing to buy in the game.
+          </p>
+          <p class="actions">
+            <a class="button main" href="/">Play free</a>
+            <a class="button" href="/site/parents.html">For parents</a>
+          </p>
+        </div>
+      </section>
+
+      <section class="band sky">
+        <div class="inner">
+          <h2>A whole club to explore</h2>
+          <p class="lead">
+            Serve coffee, look after a little dragon, race a raft or just sit by the fountain. Nothing runs out and
+            nobody has to hurry.
+          </p>
+          <div class="places">
+            <figure>
+              <img src="./pictures/clubhouse.png" width="344" height="254" alt="" loading="lazy" />
+              <figcaption>
+                <h3>The Clubhouse</h3>
+                <p>Work in the café or the bookshop, and dance when the jukebox plays.</p>
+              </figcaption>
+            </figure>
+            <figure>
+              <img src="./pictures/shelter.png" width="360" height="230" alt="" loading="lazy" />
+              <figcaption>
+                <h3>The Animal Shelter</h3>
+                <p>Cats, dogs and rabbits that like to be brushed, fed and played with.</p>
+              </figcaption>
+            </figure>
+            <figure>
+              <img src="./pictures/greenhouse.png" width="360" height="222" alt="" loading="lazy" />
+              <figcaption>
+                <h3>The Greenhouse</h3>
+                <p>Sow, water and wait for the flowers. They never wilt.</p>
+              </figcaption>
+            </figure>
+            <figure>
+              <img src="./pictures/gym.png" width="344" height="254" alt="" loading="lazy" />
+              <figcaption>
+                <h3>The Gym</h3>
+                <p>Throw some hoops, or play table football with someone.</p>
+              </figcaption>
+            </figure>
+            <figure>
+              <img src="./pictures/dragon-nursery.png" width="360" height="230" alt="" loading="lazy" />
+              <figcaption>
+                <h3>The Dragon Nursery</h3>
+                <p>Cocoa, blankets and polish for dragons with the hiccups.</p>
+              </figcaption>
+            </figure>
+            <figure>
+              <img src="./pictures/wand-shop.png" width="360" height="222" alt="" loading="lazy" />
+              <figcaption>
+                <h3>The Wand Shop</h3>
+                <p>Help everyone find a wand that they like the look of.</p>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="band sand">
+        <div class="inner wide-places">
+          <figure>
+            <img class="framed" src="./pictures/pirate-cove.png" width="520" height="330" alt="" loading="lazy" />
+            <figcaption>
+              <h3>The Pirate Cove</h3>
+              <p>Follow a treasure map, dig under the palm trees and race a raft between the rocks.</p>
+            </figcaption>
+          </figure>
+          <figure>
+            <img class="framed" src="./pictures/castle-grounds.png" width="520" height="330" alt="" loading="lazy" />
+            <figcaption>
+              <h3>The Castle</h3>
+              <p>Take a broom from the shed and fly over the towers, or find a robe in the crooked tower.</p>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="band grass">
+        <div class="inner">
+          <h2>Come as you like</h2>
+          <p class="lead">
+            Every body shape, skin and hairstyle is free, and so is most clothing. Nobody can see who has played longer,
+            or who paid.
+          </p>
+          <div class="crowd">
+            <canvas class="person" data-person="dinosaur" aria-hidden="true"></canvas>
+            <canvas class="person" data-person="wizard" data-pose="wave" aria-hidden="true"></canvas>
+            <canvas class="person" data-person="skater" aria-hidden="true"></canvas>
+            <canvas class="person" data-person="cat" aria-hidden="true"></canvas>
+            <canvas class="person" data-person="pirate" data-pose="wave" aria-hidden="true"></canvas>
+            <canvas class="person" data-person="butterfly" aria-hidden="true"></canvas>
+            <canvas class="person" data-person="astronaut" aria-hidden="true"></canvas>
+            <canvas class="person" data-person="dancer" data-pose="wave" aria-hidden="true"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section class="band ink">
+        <div class="inner">
+          <h2>What we promise parents</h2>
+          <ul class="promises">
+            <li>
+              <i data-icon="speech"></i>
+              <div>
+                <h3>No typed messages</h3>
+                <p>
+                  Players pick from about 350 friendly phrases. What they type only searches those, and never reaches
+                  anyone.
+                </p>
+              </div>
+            </li>
+            <li>
+              <i data-icon="coin"></i>
+              <div>
+                <h3>Nothing to buy in the game</h3>
+                <p>Coins come from playing. They can't be bought, lost or given away.</p>
+              </div>
+            </li>
+            <li>
+              <i data-icon="cross"></i>
+              <div>
+                <h3>No adverts</h3>
+                <p>Nobody pays us to show your child something, and we never sell what we know.</p>
+              </div>
+            </li>
+            <li>
+              <i data-icon="padlock"></i>
+              <div>
+                <h3>You decide</h3>
+                <p>Choose who can talk to your child, what about, and which parts of the club are open.</p>
+              </div>
+            </li>
+          </ul>
+          <p class="actions">
+            <a class="button main" href="/site/parents.html">Read how it works</a>
+            <a class="button" href="/site/controls.html">See the parental controls</a>
+          </p>
+        </div>
+      </section>
+
+      <section class="band night" id="price">
+        <div class="inner">
+          <h2>What it costs</h2>
+          <div class="prices">
+            <article class="card">
+              <h3>On your own</h3>
+              <p class="price">Free</p>
+              <p>The whole club, with guests that belong to the game. No account, and it stays free.</p>
+              <a class="button" href="/">Play free</a>
+            </article>
+            <article class="card">
+              <h3>Together</h3>
+              <p class="price">€15 <small>once, for each child</small></p>
+              <p>Play with others online. There is no subscription, and nothing extra to buy later.</p>
+              <a class="button main" href="/site/controls.html">See the parent area</a>
+            </article>
+          </div>
+          <ol class="steps">
+            <li><b>Try it together.</b> Play for free first, and see if your child likes it.</li>
+            <li><b>Make a parent account.</b> Only you need an email address. Your child doesn't.</li>
+            <li><b>Choose the rules.</b> The club opens for your child after you have seen them.</li>
+          </ol>
+          <p>
+            Is €15 too much right now? Ask your library or youth club. We give free places to clubs, and nobody can see
+            who has one.
+          </p>
+        </div>
+      </section>
+    </main>
+    <!-- footer -->
+    <script type="module" src="./decorate.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Parental controls - Headcanon Club</title>
+    <meta
+      name="description"
+      content="Choose who can talk to your child, what they can talk about, which parts of the club are open and when they can play."
+    />
+    <!-- The pages describe things that are not built yet, so nobody should find them by accident. -->
+    <meta name="robots" content="noindex" />
+    <link rel="stylesheet" href="./site.css" />
+  </head>
+  <body>
+    <!-- header -->
+    <main>
+      <section class="band sky title-band">
+        <div class="inner">
+          <h1>You decide what the club is like</h1>
+          <p class="lead">
+            This is the parent area, with an example child. Change something, and see right away what they would see.
+          </p>
+        </div>
+      </section>
+
+      <section class="band ink">
+        <div class="inner controls">
+          <div class="settings">
+            <header class="child card" data-name="Fizzy Otter">
+              <canvas class="person" data-person="skater" aria-hidden="true"></canvas>
+              <div>
+                <h2>Fizzy Otter</h2>
+                <p>Your changes count right away.</p>
+              </div>
+            </header>
+
+            <form class="card setting" id="peopleSetting">
+              <h3><i data-icon="person"></i>Who they can talk to</h3>
+              <div class="choices">
+                <label>
+                  <input type="radio" name="people" value="approved" checked />
+                  <span
+                    ><b>People you approved</b> Others walk around too, but neither of them sees what the other
+                    says.</span
+                  >
+                </label>
+                <label>
+                  <input type="radio" name="people" value="everyone" />
+                  <span><b>Everyone in the club</b> Also children and adults that you don't know.</span>
+                </label>
+                <label>
+                  <input type="radio" name="people" value="nobody" />
+                  <span><b>Nobody</b> They still play among others, without any chat.</span>
+                </label>
+              </div>
+              <ul class="contacts" id="contacts">
+                <li data-name="Cosmic Badger">
+                  <canvas class="person small" data-person="cat" aria-hidden="true"></canvas>
+                  <div><b>Cosmic Badger</b><span>Approved by both parents</span></div>
+                  <button type="button" class="button" data-action="remove">Remove</button>
+                </li>
+                <li data-name="Sunny Quokka">
+                  <canvas class="person small" data-person="astronaut" aria-hidden="true"></canvas>
+                  <div><b>Sunny Quokka</b><span>Approved by both parents</span></div>
+                  <button type="button" class="button" data-action="remove">Remove</button>
+                </li>
+                <li data-name="Jolly Walrus">
+                  <canvas class="person small" data-person="butterfly" aria-hidden="true"></canvas>
+                  <div><b>Jolly Walrus</b><span>They played table football. The other parent said yes.</span></div>
+                  <button type="button" class="button main" data-action="approve">Approve</button>
+                </li>
+              </ul>
+              <label class="line">
+                <span><b>Visitors in their own rooms</b> Only people that they can talk to.</span>
+                <input type="checkbox" class="switch" id="visitors" checked />
+              </label>
+            </form>
+
+            <form class="card setting" id="themeSetting">
+              <h3><i data-icon="map"></i>What is in their club</h3>
+              <p>
+                What you leave out isn't locked. It just isn't there: not on the map, not in the chat and not among the
+                clothes. Others who wear it look to your child as if they wear something else.
+              </p>
+              <div id="themes"></div>
+            </form>
+
+            <form class="card setting" id="topicSetting">
+              <h3><i data-icon="speech"></i>What they can talk about</h3>
+              <p>
+                Choose what your child can say, and what they can hear from others. Greetings, answers and kind words
+                always work, so that they can always say "Please stop that" or ask for help.
+              </p>
+              <div class="topic-head" aria-hidden="true"><span></span><span>Say</span><span>Hear</span></div>
+              <div id="topics"></div>
+            </form>
+
+            <form class="card setting" id="timeSetting">
+              <h3><i data-icon="bell"></i>When they can play</h3>
+              <div class="times">
+                <p>
+                  <b>School days</b>
+                  <span>
+                    <select id="schoolStart" aria-label="School days, from">
+                      <option>14:00</option>
+                      <option selected>15:00</option>
+                      <option>16:00</option>
+                      <option>17:00</option>
+                    </select>
+                    to
+                    <select id="schoolEnd" aria-label="School days, until">
+                      <option>17:00</option>
+                      <option>18:00</option>
+                      <option selected>19:00</option>
+                      <option>20:00</option>
+                      <option>21:00</option>
+                    </select>
+                  </span>
+                </p>
+                <p>
+                  <b>Weekends and holidays</b>
+                  <span>
+                    <select id="weekendStart" aria-label="Weekends and holidays, from">
+                      <option>8:00</option>
+                      <option selected>9:00</option>
+                      <option>10:00</option>
+                      <option>12:00</option>
+                    </select>
+                    to
+                    <select id="weekendEnd" aria-label="Weekends and holidays, until">
+                      <option>18:00</option>
+                      <option>19:00</option>
+                      <option selected>20:00</option>
+                      <option>21:00</option>
+                    </select>
+                  </span>
+                </p>
+              </div>
+              <p>They hear it ten minutes before, can finish what they are doing, and lose nothing by leaving.</p>
+            </form>
+          </div>
+
+          <aside class="preview card" aria-labelledby="previewTitle">
+            <h3 id="previewTitle">What Fizzy Otter sees</h3>
+            <h4>On the map</h4>
+            <ul id="previewPlaces"></ul>
+            <h4>In the chat</h4>
+            <p id="previewPeople" role="status"></p>
+            <ul id="previewTopics"></ul>
+            <h4>About your rules</h4>
+            <p class="note" id="previewNote"></p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="band grass">
+        <div class="inner">
+          <h2>How we made these choices</h2>
+          <div class="facts">
+            <div>
+              <h3>Careful from the start</h3>
+              <p>Until you change something, your child only talks with people that you approved.</p>
+            </div>
+            <div>
+              <h3>No secret rules</h3>
+              <p>Your child can read what you chose, and ask you about it.</p>
+            </div>
+            <div>
+              <h3>Choices, not spying</h3>
+              <p>You set what is possible. We don't write down what your child said or where they were.</p>
+            </div>
+            <div>
+              <h3>No locked doors</h3>
+              <p>What you leave out is simply gone, so your child isn't teased with what they can't have.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <!-- footer -->
+    <script type="module" src="./controls.ts"></script>
+  </body>
+</html>
