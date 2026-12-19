@@ -305,6 +305,7 @@ Doors, buildings and teleporters all end in `travelTo()`. They only differ in ho
 - The editor in `src/editor/` is only for developers, and isn't in the built game. Nothing in the game may depend on it.
 - Places outside are public rooms without walls. Each letter of their `tiles` is a kind of ground, see `GROUND_LETTERS`.
 - The land around a place outside continues what is at its edge, see `src/world/outskirts.ts`: grass becomes a meadow and then woods, water becomes a lake, and a path that reaches the edge goes on as a lane. Nobody can go there, and a row of stones shows where it starts.
+- Walls of glass show the meadow and the woods around the club, so don't hang windows on them.
 - Put tall things at the back of a place outside, or in front of something that nobody needs to see. A building hides about five tiles behind it.
 - Players can only build in rooms of their own. Check `isOwnRoom()` before anything that changes a room.
 - The shapes that players can choose for a room are in `src/world/roomShapes.json`. Only leave out floor at the back or the front of a room, because other walls would hide the floor behind them.

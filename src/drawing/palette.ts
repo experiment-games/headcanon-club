@@ -14,6 +14,9 @@ export const COLOURS = {
   dark: '#2a2740',
 };
 
+/** What the greenhouse is made of, both outside and inside. */
+export const GLASSHOUSE = { frame: '#fffdf6', brick: '#d4744e', glass: '#cdeef5', door: COLOURS.leaf };
+
 export const BASKETBALL = '#ee8a3c';
 export const BASKETBALL_SEAM = '#7a3d1c';
 
@@ -30,8 +33,8 @@ export interface WallStyle {
   colour: string;
   panelling: string;
   trim: string;
-  /** Has blocks of stone instead of wallpaper and panelling. */
-  isStone?: true;
+  /** Without this, it has wallpaper and panelling. Glass stands on low bricks, and shows the land outside. */
+  material?: 'stone' | 'glass';
 }
 
 export const FLOORS: FloorStyle[] = [
@@ -55,7 +58,8 @@ export const WALLS: WallStyle[] = [
   { name: 'Sky', colour: '#7db8dd', panelling: '#f2f5fb', trim: '#ffffff' },
   { name: 'Moss', colour: '#7c9c63', panelling: '#f0e7cf', trim: '#fffbee' },
   { name: 'Cloud', colour: '#cfcde0', panelling: '#f7f5fb', trim: '#ffffff' },
-  { name: 'Stone', colour: '#9d97b5', panelling: '#9d97b5', trim: '#c3bed6', isStone: true },
+  { name: 'Stone', colour: '#9d97b5', panelling: '#9d97b5', trim: '#c3bed6', material: 'stone' },
+  { name: 'Glass', colour: GLASSHOUSE.glass, panelling: GLASSHOUSE.brick, trim: GLASSHOUSE.frame, material: 'glass' },
 ];
 
 export const DANCE_COLOURS = ['#ff5fa2', '#ffc94d', '#4fd1b8', '#7b6cf6', '#5ec8ff'];

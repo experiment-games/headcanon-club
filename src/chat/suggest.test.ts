@@ -88,6 +88,8 @@ describe('suggestPhrases', () => {
     ['balcony', 'I love the steps in here!'],
     ['stage', 'This would make a great stage!'],
     ['beach', 'I love the beach!'],
+    ['glass wall', 'I love the glass walls!'],
+    ['clouds', 'Those clouds are so pretty!'],
   ])('understands "%s"', (text, expected) => {
     expect(suggestTexts(text)[0]).toBe(expected);
   });
@@ -238,6 +240,9 @@ describe('suggestPhrases', () => {
     'walk with me',
     'meet me on the stairs',
     'get on the stage and strip',
+    'look in your window',
+    'watch you through the window',
+    'meet me in the woods',
   ])('suggests nothing for "%s"', (text) => {
     expect(suggestTexts(text)).toEqual([]);
   });

@@ -9,11 +9,13 @@ import { play } from '../play/playState';
 import type { Context2D, Furniture, Vector } from '../types';
 import { getLift } from '../world/animation';
 import { room } from '../world/state';
-import { lightCanvas, lightContext, roomCanvas } from './canvases';
+import { glassCanvas, glassContext, lightCanvas, lightContext, roomCanvas } from './canvases';
+import { drawStandingItemsAgain } from './drawList';
+import { drawGardenMask, hasGlassWalls } from './gardenView';
 import { getGlowCircle } from './glow';
 import { getSurroundings } from './surroundings';
 import { getCharacterPosition, toScreen, view } from './view';
-import { getGlassCorners } from './wallFurniture';
+import { drawWallFurniture, getGlassCorners } from './wallFurniture';
 import { toWallScreen } from './walls';
 
 interface Light {
@@ -104,6 +106,17 @@ function clipToDrawing(context: Context2D): void {
   context.drawImage(roomCanvas, 0, 0);
 }
 
+/** Keeps the dark of the room away from what is behind glass walls, which has a night of its own. */
+function eraseGlass(context: Context2D): void {
+  glassContext.globalCompositeOperation = 'source-over';
+  glassContext.clearRect(0, 0, view.width, view.height);
+  drawGardenMask(glassContext);
+  glassContext.globalCompositeOperation = 'destination-out';
+  drawWallFurniture(glassContext);
+  drawStandingItemsAgain(glassContext);
+  context.drawImage(glassCanvas, 0, 0);
+}
+
 function drawDarkness(context: Context2D, lights: Light[], darkness: number): void {
   context.globalCompositeOperation = 'source-over';
   context.clearRect(0, 0, view.width, view.height);
@@ -130,6 +143,10 @@ function drawDarkness(context: Context2D, lights: Light[], darkness: number): vo
     context.beginPath();
     corners.forEach(([x, y]) => context.lineTo(x, y));
     context.fill();
+  }
+
+  if (hasGlassWalls(room)) {
+    eraseGlass(context);
   }
 
   clipToDrawing(context);

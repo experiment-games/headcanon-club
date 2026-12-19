@@ -1,11 +1,10 @@
 import { TILE_LENGTH } from '../../config';
 import { mixColours, shadeColour } from '../../drawing/colour';
-import { COLOURS } from '../../drawing/palette';
+import { COLOURS, GLASSHOUSE } from '../../drawing/palette';
 import { addSign, createDoorLight, getNightVariant } from '../buildingShape';
 import type { ShapeBuilder, SolidDefinition } from '../definition';
 
-const FRAME = '#fffdf6';
-const BRICK = shadeColour(COLOURS.pot, 0.08);
+const { frame: FRAME, brick: BRICK, door: DOOR } = GLASSHOUSE;
 const WALLS = { minX: 0.35, minY: 0.35, maxX: 3.5, maxY: 4.65 };
 const PLINTH_TOP = 11;
 const WALL_TOP = 50;
@@ -118,11 +117,11 @@ function addEntrance({ startShape, addBox, addCylinder, addBall }: ShapeBuilder)
   startShape();
 
   for (const y of [MIDDLE - 0.62, MIDDLE - 0.04, MIDDLE + 0.54]) {
-    addBox(maxX, y, 3, maxX + 0.08, y + 0.08, 46, COLOURS.leaf);
+    addBox(maxX, y, 3, maxX + 0.08, y + 0.08, 46, DOOR);
   }
 
-  addBox(maxX, MIDDLE - 0.62, 43, maxX + 0.09, MIDDLE + 0.62, 46, COLOURS.leaf);
-  addBox(maxX, MIDDLE - 0.62, 3, maxX + 0.09, MIDDLE + 0.62, 12, COLOURS.leaf);
+  addBox(maxX, MIDDLE - 0.62, 43, maxX + 0.09, MIDDLE + 0.62, 46, DOOR);
+  addBox(maxX, MIDDLE - 0.62, 3, maxX + 0.09, MIDDLE + 0.62, 12, DOOR);
 
   for (const y of [MIDDLE - 1.2, MIDDLE + 1.2]) {
     startShape();
@@ -145,7 +144,7 @@ export default {
   getLight: (_furniture, { isDark }) => (isDark ? createDoorLight([4.2, MIDDLE]) : null),
   build(shapes, variant) {
     const { minX, minY, maxX, maxY } = WALLS;
-    const glass = variant === 1 ? '#ffe9a6' : '#cdeef5';
+    const glass = variant === 1 ? '#ffe9a6' : GLASSHOUSE.glass;
     addPlinth(shapes);
     addPlants(shapes);
     shapes.addGlass(minX, minY, PLINTH_TOP, maxX, maxY, WALL_TOP, glass, 0.4);

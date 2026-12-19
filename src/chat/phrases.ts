@@ -350,6 +350,8 @@ export const TOPICS: Record<string, Topic> = {
       { id: 'growing', text: "Look, it's growing!", search: 'garden plant flower grow' },
       { id: 'in_bloom', text: 'The flowers are in bloom!', search: 'garden blooming' },
       { id: 'pretty_flowers', text: 'What pretty flowers!', search: 'garden' },
+      { id: 'glass_walls', text: 'I love the glass walls!', search: 'greenhouse windows view' },
+      { id: 'pretty_clouds', text: 'Those clouds are so pretty!', search: 'greenhouse glass sky watch' },
       { id: 'love_garden', text: 'I love this garden!', search: 'greenhouse plants' },
     ],
   },

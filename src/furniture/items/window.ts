@@ -3,7 +3,7 @@ import { fillEllipse } from '../../drawing/pixels';
 import { SNOW } from '../../drawing/snow';
 import { shadeWall, type WallSurface } from '../../drawing/walls';
 import { createRandom } from '../../random';
-import type { Sky } from '../../rendering/sky';
+import { MOON_DISTANCE, type Sky, SUN_DISTANCE } from '../../rendering/sky';
 import type { Vector } from '../../types';
 import type { WallDefinition, WallSurroundings } from '../definition';
 
@@ -11,10 +11,6 @@ import type { WallDefinition, WallSurroundings } from '../definition';
 const GLASS = { left: 0.25, right: 2.25, bottom: 38, top: 66 };
 const GLASS_WIDTH = GLASS.right - GLASS.left;
 const GLASS_HEIGHT = GLASS.top - GLASS.bottom;
-
-// Where the moon and sun are outside, in tiles along the right wall. Only a window in front of them shows them.
-const MOON_DISTANCE = 2;
-const SUN_DISTANCE = 9;
 
 /** Windows hang at every half tile, so a whole number of buildings has to fit in that. */
 const BUILDINGS_PER_TILE = 4;

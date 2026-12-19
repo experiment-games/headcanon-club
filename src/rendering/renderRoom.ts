@@ -17,11 +17,12 @@ import { getNewState } from '../world/teleporters';
 import { drawActivityMarkers, drawLitTiles } from './activityMarkers';
 import { type Bounds, drawBackground, drawForeground, getRoomBounds } from './background';
 import { setUpCamera, updateCamera } from './camera';
-import { lightCanvas, roomCanvas, roomContext } from './canvases';
+import { glassCanvas, lightCanvas, roomCanvas, roomContext } from './canvases';
 import { getLift } from '../world/animation';
 import { drawConfetti } from './confetti';
 import { drawStandingItems } from './drawList';
 import { drawFlatFurniture } from './flatFurniture';
+import { drawGardenView } from './gardenView';
 import { drawFlyingEarth, drawHoles } from './holes';
 import { drawLighting } from './lighting';
 import { drawFloatingShadows } from './floatingShadow';
@@ -29,6 +30,7 @@ import { drawMagic } from './magic';
 import type { Size } from './roomFit';
 import { drawSelection } from './selection';
 import { getDarkness } from './sky';
+import { drawSunlight } from './sunlight';
 import { getSurroundings } from './surroundings';
 import { fillTile, getCharacterPosition, isAreaInView, toScreen, view } from './view';
 import { drawWallFurniture, drawWallPreview, highlightWallSpot } from './wallFurniture';
@@ -179,8 +181,10 @@ export function renderRoom(): void {
 
   context.clearRect(0, 0, view.width, view.height);
   drawBackground(context);
+  drawGardenView(context);
   drawWallFurniture(context);
   drawFlatFurnitureInView(context);
+  drawSunlight(context);
   drawLitTiles(context);
   drawHighlights(context);
   drawDestination(context);
@@ -222,7 +226,7 @@ export function resizeRoom(): void {
   const clear = { top: offsetTop + offsetHeight, bottom: getElement('toolbar').offsetTop };
   setUpCamera({ size, free: getFreeSize(size), clear }, getViewBounds());
 
-  for (const canvas of [roomCanvas, lightCanvas]) {
+  for (const canvas of [roomCanvas, lightCanvas, glassCanvas]) {
     canvas.width = view.width;
     canvas.height = view.height;
   }

@@ -2,7 +2,8 @@ import { DOOR_HEIGHT, TILE_HALF_HEIGHT, TILE_HALF_WIDTH, WALL_HEIGHT } from '../
 import { createSpriteCanvas } from '../drawing/canvas';
 import { shadeColour } from '../drawing/colour';
 import { createFloorSurface } from '../drawing/floors';
-import { type FloorStyle, FLOORS, WALLS, type WallStyle } from '../drawing/palette';
+import { drawGlassDoor, drawGlassFrame } from '../drawing/glassWall';
+import { type FloorStyle, FLOORS, GLASSHOUSE, WALLS, type WallStyle } from '../drawing/palette';
 import { drawLine, fillPolygon, projectPoint } from '../drawing/pixels';
 import { getGroundStyles } from '../drawing/snowyGround';
 import { createWallSurface, shadeWall, type WallSurface } from '../drawing/walls';
@@ -12,6 +13,7 @@ import { getOutskirts } from '../world/outskirts';
 import { getGround, getWallHeight, hasTile } from '../world/roomShapes';
 import { room } from '../world/state';
 import { backgroundCanvas, backgroundContext, foregroundCanvas, foregroundContext } from './canvases';
+import { drawPicturedGardenView, hasGlassWalls, listGardenSteps } from './gardenView';
 import { drawFrontSides, drawLedges, drawSteps, type FindLand, isSloping, raiseOrigin } from './ledges';
 import {
   drawEdging,
@@ -36,7 +38,11 @@ const STONE_GAP = 0.06;
 
 const FLOOR_THICKNESS = 6;
 
-const IMAGE_MARGIN = 4;
+/** Space around a room for the thickness of its walls, and for what stands on top of them. */
+const IMAGE_MARGIN = 14;
+
+/** How wide the ball on a wall of glass is at every row, in pixels. */
+const FINIAL_BALL = [2, 4, 6, 6, 6, 4];
 
 /** In how many steps the ground of a place outside is painted, and that of the land around it. */
 const LAND_STEP_COUNT = 12;
@@ -85,8 +91,14 @@ function drawWall(context: Context2D, origin: Vector, shape: RoomShape, wall: Wa
   const height = getWallHeight(shape, wall);
   const length = end - start;
 
-  if (style.isStone) {
+  if (style.material === 'stone') {
     drawStones(surface, style, { base, height });
+
+    return;
+  }
+
+  if (style.material === 'glass') {
+    drawGlassFrame(surface, { base, height });
 
     return;
   }
@@ -145,13 +157,55 @@ function drawWallTop(context: Context2D, origin: Vector, wall: Wall, nextWall: W
   }
 }
 
+/** Draws a post with a ball on it, at a point along the top of a wall. */
+function drawFinial(context: Context2D, [x, y]: Vector): void {
+  const middle = Math.round(x);
+  const bottom = Math.round(y);
+  const { frame, door } = GLASSHOUSE;
+  context.fillStyle = shadeColour(frame, -0.2);
+  context.fillRect(middle - 2, bottom - 4, 4, 4);
+  context.fillStyle = frame;
+  context.fillRect(middle - 2, bottom - 4, 3, 4);
+
+  FINIAL_BALL.forEach((width, row) => {
+    const top = bottom - 4 - FINIAL_BALL.length + row;
+    context.fillStyle = shadeColour(door, -0.35);
+    context.fillRect(middle - width / 2, top, width, 1);
+    context.fillStyle = door;
+    context.fillRect(middle - width / 2, top, width - 2, 1);
+  });
+
+  context.fillStyle = shadeColour(door, 0.6);
+  context.fillRect(middle - 2, bottom - 9, 2, 1);
+}
+
+/** Puts a finial on both ends of walls of glass, and on every corner at the back. */
+function drawFinials(context: Context2D, origin: Vector, { walls, highestFloor }: RoomShape): void {
+  const topOrigin = raiseOrigin(origin, highestFloor + WALL_HEIGHT);
+
+  walls.forEach((wall, i) => {
+    const { toScreen } = createWallSurface(context, topOrigin, wall);
+
+    if (i === 0) {
+      drawFinial(context, offsetPoint(toScreen(0, 0), -2, -1));
+    } else if (wall.side === 'right' && walls[i - 1].side === 'left') {
+      drawFinial(context, offsetPoint(toScreen(0, 0), 0, -1));
+    }
+
+    if (i === walls.length - 1) {
+      drawFinial(context, offsetPoint(toScreen(wall.end - wall.start, 0), 2, -1));
+    }
+  });
+}
+
 /** Draws the thickness of the walls: along the top, and at both ends. */
 function drawWallEdges(context: Context2D, origin: Vector, shape: RoomShape, style: WallStyle): void {
   const { walls, highestFloor } = shape;
   const topOrigin = raiseOrigin(origin, highestFloor + WALL_HEIGHT);
+  const colour = style.material === 'glass' ? style.trim : style.colour;
 
   walls.forEach((wall, i) => {
-    drawWallTop(context, topOrigin, wall, walls[i + 1], shadeColour(style.colour, 0.3));
+    drawWallTop(context, topOrigin, wall, walls[i + 1], shadeColour(colour, 0.3));
   });
 
   const firstWall = walls[0];
@@ -166,13 +220,17 @@ function drawWallEdges(context: Context2D, origin: Vector, shape: RoomShape, sty
   fillPolygon(
     context,
     [leftBottom, leftTop, offsetPoint(leftTop, -4, -2), offsetPoint(leftBottom, -4, -2)],
-    shadeColour(shadeWall('left', style.colour), -0.3),
+    shadeColour(shadeWall('left', colour), -0.3),
   );
   fillPolygon(
     context,
     [rightBottom, rightTop, offsetPoint(rightTop, 4, -2), offsetPoint(rightBottom, 4, -2)],
-    shadeColour(style.colour, -0.35),
+    shadeColour(colour, -0.35),
   );
+
+  if (style.material === 'glass') {
+    drawFinials(context, origin, shape);
+  }
 }
 
 /** Draws a small sign above the door with an arrow, which shows that the door can be used. */
@@ -187,6 +245,14 @@ function drawDoor(context: Context2D, origin: Vector, shape: RoomShape, style: W
   const { door } = shape;
   const span: WallSpan = { side: 'left', position: door.x, start: door.y, end: door.y + 1 };
   const surface = createWallSurface(context, getWallOrigin(origin, shape, span), span);
+
+  if (style.material === 'glass') {
+    drawGlassDoor(surface);
+    drawExitSign(surface);
+
+    return;
+  }
+
   surface.fill(-0.08, 1.08, 0, DOOR_HEIGHT + 4, shadeColour(style.trim, -0.1));
   surface.fill(0.05, 0.95, 0, DOOR_HEIGHT, '#15122b');
   surface.fill(0.05, 0.95, 0, 3, '#3a3566');
@@ -316,6 +382,10 @@ export function createEmptyRoomImage(look: RoomLook): RoomImage {
   const origin: Vector = [IMAGE_MARGIN - left, IMAGE_MARGIN - top];
   drawEmptyRoom(context, origin, look);
 
+  if (hasGlassWalls(look)) {
+    drawPicturedGardenView(context, origin, look.shape);
+  }
+
   return { canvas, context, origin };
 }
 
@@ -379,6 +449,7 @@ export function listBackgroundSteps(): Step[] {
       paintedLandscape = null;
       drawEmptyRoom(backgroundContext, resizeCanvases(getRoomBounds(room.shape)), room);
     },
+    ...listGardenSteps(),
   ];
 }
 

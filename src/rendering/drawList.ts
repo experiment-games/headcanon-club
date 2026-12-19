@@ -330,6 +330,11 @@ export function drawStandingItems(context: Context2D): void {
     ...createPreviewItems(),
   ]);
 
+  drawStandingItemsAgain(context);
+}
+
+/** Draws the same once more, for something that has to know what they cover. */
+export function drawStandingItemsAgain(context: Context2D): void {
   for (const { sprite, x, y, isPreview } of lastDrawList) {
     context.globalAlpha = isPreview ? 0.65 : 1;
     context.drawImage(sprite.canvas, x, y);

@@ -14,6 +14,10 @@ interface DarknessKeyframe {
   darkness: number;
 }
 
+// Where the moon and sun are outside, in tiles along a right wall. Only glass in front of them shows them.
+export const MOON_DISTANCE = 2;
+export const SUN_DISTANCE = 9;
+
 const SKY_KEYFRAMES: SkyKeyframe[] = [
   { hour: 0, top: '#0c1238', bottom: '#1f2356' },
   { hour: 5, top: '#141a4a', bottom: '#3b2a63' },

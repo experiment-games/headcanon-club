@@ -16,3 +16,7 @@ export const foregroundContext = getContext(foregroundCanvas);
 /** Where darkness and light are put together before they go over the room. */
 export const lightCanvas = document.createElement('canvas');
 export const lightContext = getContext(lightCanvas);
+
+/** Where the glass of the walls is in the view, without what is in front of it. */
+export const glassCanvas = document.createElement('canvas');
+export const glassContext = getContext(glassCanvas);

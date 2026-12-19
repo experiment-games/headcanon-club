@@ -38,6 +38,8 @@ export const BOT_LINES = {
     'that lemon tree is taller than last week',
     'plants need friends too',
     'I found a worm! I said hello and put it back',
+    'the trees outside look so close through the glass',
+    'I like to sit on the bench and watch the clouds go by',
   ],
   gym: [
     'I missed ten times and it was still fun',
