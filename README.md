@@ -1,4 +1,4 @@
-# Lofty pixel lobby
+# Headcanon Club
 
 An isometric social game in pixel art, in the style of classic hotel chat games. Players meet in a public lobby, and make and furnish rooms of their own. It is a singleplayer prototype: the other guests are bots.
 

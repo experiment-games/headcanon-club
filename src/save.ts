@@ -10,7 +10,7 @@ import { addFurniture, canPlace, furnishLobby, switchRoom } from './world/room';
 import { ROOM_SHAPES } from './world/roomShapes';
 import { createRoom, lobby, ownRooms, room } from './world/state';
 
-const STORAGE_KEY = 'lofty.room.v1';
+const STORAGE_KEY = 'headcanon-club.room.v1';
 
 type FurnitureSave = Pick<Furniture, 'type' | 'x' | 'y' | 'rotation' | 'state'>;
 

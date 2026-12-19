@@ -1,6 +1,6 @@
 # Instructions for agents
 
-Lofty is a browser game in TypeScript: an isometric pixel-art room where players hang out, akin to Habbo Hotel but safe for anyone. Read [CONVENTIONS.md](CONVENTIONS.md) before changing code or designing features. [README.md](README.md) shows where everything is.
+Headcanon Club is a browser game in TypeScript: an isometric pixel-art room where players hang out, akin to Habbo Hotel but safe for anyone. Read [CONVENTIONS.md](CONVENTIONS.md) before changing code or designing features. [README.md](README.md) shows where everything is.
 
 ## Commands
 

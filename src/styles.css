@@ -8,7 +8,9 @@
   --sun: #ffc94d;
   --teal: #4fd1b8;
   --coral: #ff7a6b;
-  --display: 'Pixelify Sans', ui-monospace, Menlo, monospace;
+  --display: 'Jersey 10', ui-monospace, Menlo, monospace;
+  /* The size at which a pixel of Jersey 10 is exactly one pixel on the screen. */
+  --display-size: calc(56px / 3);
   --body: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
   color-scheme: dark;
 }
@@ -103,8 +105,8 @@ button {
   color: var(--paper);
   border-radius: 6px;
   padding: 1px 7px;
-  font: 700 12px var(--display);
-  letter-spacing: 0.04em;
+  font: 400 var(--display-size) / 1.1 var(--display);
+  letter-spacing: 0.02em;
   white-space: nowrap;
   display: none;
 }
@@ -145,8 +147,8 @@ button {
   top: 16px;
 }
 #brand h1 {
-  font: 700 22px/1 var(--display);
-  letter-spacing: 0.08em;
+  font: 400 28px/1 var(--display);
+  letter-spacing: 0.04em;
   margin: 0;
   color: var(--sun);
 }
@@ -159,7 +161,7 @@ button {
   top: 16px;
 }
 #clockText {
-  font: 700 17px/1 var(--display);
+  font: 400 24px/1 var(--display);
   font-variant-numeric: tabular-nums;
   min-width: 48px;
 }
@@ -187,7 +189,7 @@ button {
   min-width: 32px;
   height: 30px;
   padding: 0 8px;
-  font: 700 13px var(--display);
+  font: 400 var(--display-size) / 1 var(--display);
   box-shadow: inset 0 0 0 1px var(--line);
 }
 .button:hover:enabled {
@@ -224,7 +226,6 @@ button {
 #toolbar .button {
   height: 36px;
   padding: 0 13px;
-  font-size: 15px;
 }
 #chatForm {
   display: flex;
@@ -301,7 +302,6 @@ button {
 #toolbar #chatPopupTopics .button {
   height: 30px;
   padding: 0 10px;
-  font-size: 13px;
 }
 #hint {
   position: absolute;
@@ -336,14 +336,14 @@ button {
   display: flex;
 }
 #sidePanel h2 {
-  font: 700 20px/1.1 var(--display);
-  letter-spacing: 0.06em;
+  font: 400 28px/1 var(--display);
+  letter-spacing: 0.04em;
   margin: 0;
   color: var(--sun);
 }
 #sidePanel h3 {
-  font: 700 13px/1 var(--display);
-  letter-spacing: 0.1em;
+  font: 400 var(--display-size) / 1 var(--display);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
   margin: 6px 0 0;
@@ -389,7 +389,7 @@ button {
   background: transparent;
   border: 0;
   border-radius: 8px;
-  font: 700 13px var(--display);
+  font: 400 var(--display-size) / 1 var(--display);
 }
 .categories button:hover {
   background: var(--ink-2);
@@ -508,7 +508,7 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font: 700 17px var(--display);
+  font: 400 24px/1 var(--display);
 }
 #workCount {
   gap: 14px;
@@ -574,7 +574,7 @@ button {
 }
 #unlockItems span {
   min-height: 22px;
-  font-size: 14px;
+  font-size: var(--display-size);
 }
 #unlockItems .icon {
   width: 13.5px;

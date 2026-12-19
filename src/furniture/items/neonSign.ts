@@ -3,11 +3,10 @@ import type { WallDefinition } from '../definition';
 
 /** Letters of the neon sign, with a 1 for every lit dot. */
 const NEON_LETTERS: Record<string, string[]> = {
+  C: ['0111', '1000', '1000', '1000', '0111'],
   L: ['1000', '1000', '1000', '1000', '1111'],
-  O: ['0110', '1001', '1001', '1001', '0110'],
-  F: ['1111', '1000', '1110', '1000', '1000'],
-  T: ['111', '010', '010', '010', '010'],
-  Y: ['101', '101', '010', '010', '010'],
+  U: ['1001', '1001', '1001', '1001', '0110'],
+  B: ['1110', '1001', '1110', '1001', '1110'],
 };
 
 /** The size of a dot in tiles, which is two pixels. */
@@ -21,7 +20,7 @@ function createNeonRows(text: string): string[] {
   return letters[0].map((_row, i) => letters.map((rows) => rows[i]).join('0'));
 }
 
-const NEON_ROWS = createNeonRows('LOFTY');
+const NEON_ROWS = createNeonRows('CLUB');
 
 function drawNeonSign(wall: WallSurface): void {
   const { context } = wall;
@@ -45,7 +44,7 @@ function drawNeonSign(wall: WallSurface): void {
 export default {
   name: 'Neon sign',
   category: 'lights',
-  searchWords: 'light lofty letters',
+  searchWords: 'light club letters',
   isOnWall: true,
   width: 0,
   depth: NEON_SIGN_DEPTH,
