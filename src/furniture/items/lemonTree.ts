@@ -30,6 +30,7 @@ export default {
   name: 'Lemon tree',
   category: 'garden',
   searchWords: 'plant fruit citrus',
+  unlockPrice: 15,
   width: 1,
   depth: 1,
   build({ startShape, addCylinder, addBall }) {

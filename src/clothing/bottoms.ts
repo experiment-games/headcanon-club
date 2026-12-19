@@ -68,6 +68,8 @@ export const BOTTOMS = {
 
   dungarees: {
     name: 'Dungarees',
+    searchWords: 'overalls trousers',
+    isUnlockable: true,
 
     addBib({ startShape, addBox, addMark }, { x, y, front, back, bottom, top }, colour) {
       startShape(BODY_LAYER);

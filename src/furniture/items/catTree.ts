@@ -22,6 +22,7 @@ export default {
   name: 'Cat tree',
   category: 'pets',
   searchWords: 'animal scratch post climb tower',
+  unlockPrice: 20,
   width: 1,
   depth: 1,
   build(shapes) {

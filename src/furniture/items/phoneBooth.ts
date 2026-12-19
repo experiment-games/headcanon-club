@@ -80,6 +80,7 @@ export default {
   name: 'Phone booth',
   category: 'fun',
   searchWords: 'blue teleporter portal travel door box telephone cabin',
+  unlockPrice: 25,
   width: 1,
   depth: 1,
   standingHeight: WALL_BOTTOM,

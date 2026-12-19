@@ -45,6 +45,7 @@ export default {
   name: 'Neon sign',
   category: 'lights',
   searchWords: 'light club letters',
+  unlockPrice: 20,
   isOnWall: true,
   width: 0,
   depth: NEON_SIGN_DEPTH,

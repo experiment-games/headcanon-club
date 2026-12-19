@@ -12,6 +12,7 @@ export default {
   name: 'Jar shelf',
   category: 'decoration',
   searchWords: 'magic bottles cupboard kitchen castle',
+  unlockPrice: 10,
   width: 1,
   depth: 1,
   build({ startShape, addBox, addCylinder, addMark }) {

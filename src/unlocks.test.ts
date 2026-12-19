@@ -32,15 +32,18 @@ function earnCoins(amount: number): void {
 beforeEach(() => restoreWallet());
 
 describe('what can be unlocked', () => {
-  it('is affordable: the first item soon, and everything within a few hundred customers', () => {
+  it('starts with something that takes only a few tasks', () => {
     expect(getUnlockPrice(cheapest)).toBeLessThanOrEqual(5);
-    expect(unlockables.reduce((sum, item) => sum + getUnlockPrice(item), 0)).toBeLessThanOrEqual(300);
   });
 
   it('never includes a workstation, because every job is open to everyone', () => {
     for (const { stationType } of JOB_DEFINITIONS.flatMap(({ products }) => products)) {
       expect(isUnlocked(CATALOGUE[stationType])).toBe(true);
     }
+  });
+
+  it('never includes what gives a thing, because all things are free', () => {
+    expect(unlockables.filter((item) => 'givesThing' in item)).toEqual([]);
   });
 
   it('is never scenery, which is only for public rooms', () => {

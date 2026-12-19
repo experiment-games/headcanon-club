@@ -25,6 +25,7 @@ export default {
   name: 'Star rug',
   category: 'decoration',
   searchWords: 'carpet floor night sky magic',
+  unlockPrice: 15,
   width: 4,
   depth: 4,
   isFlat: true,

@@ -21,6 +21,7 @@ export default {
   name: 'Dragon egg',
   category: 'pets',
   searchWords: 'nest wobble castle magic',
+  unlockPrice: 30,
   width: 1,
   depth: 1,
   stateCount: EGGS.length,

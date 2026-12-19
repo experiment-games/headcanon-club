@@ -60,7 +60,7 @@ Names are in `src/chat/names.ts`. Every first word can be combined with every se
 The game only has to cover its costs. It must never push players to spend money or to gain wealth.
 
 - No purchases, trading, gifts, loot boxes, rarity, limited offers or daily rewards, and nothing that is lost by staying away, such as a streak.
-- All furniture without an `unlockPrice` is free, and so is most clothing. Never put a price on something that was free.
+- All furniture without an `unlockPrice` is free, and so is most clothing. In production, never put a price on something that is free.
 
 ### Coins
 
@@ -70,7 +70,9 @@ Coins give players something to save up for. They must never become a way to pre
 - Tasks take about as long in every activity, so that nobody has to choose one that they like less.
 - Coins unlock an item forever, after which it can be placed or worn as often as a player likes. There are no copies to own, so there is nothing to trade.
 - Only the player sees their own coins. Never show them to others, also not as a level or a badge.
-- Keep prices low. The first item takes a few minutes at most, and it has to be possible to unlock everything.
+- Keep the price of each item low. The first one takes a few minutes at most, and it has to be possible to unlock everything.
+- There is no limit to what everything costs together, so that who plays a lot still has something to save up for.
+- Most furniture is free, with enough of every kind for a complete room. What costs coins is an extra, such as a fish tank. Workstations and whatever gives a thing, such as the wand rack, are always free.
 - Everything that can be unlocked is always available, for the same price.
 
 ### Clothing

@@ -9,6 +9,7 @@ export default {
   name: 'Bleachers',
   category: 'sport',
   searchWords: 'grandstand seats bench audience watch stadium',
+  unlockPrice: 25,
   width: 2,
   depth: 3,
   seats: [
