@@ -1,14 +1,17 @@
 import { CATALOGUE } from '../../furniture/catalogue';
 import { getCoveredTiles } from '../../furniture/geometry';
+import { FLOORS, WALLS } from '../../drawing/palette';
+import { getDarkness } from '../../rendering/sky';
 import type { Furniture, Point, Room } from '../../types';
 import { player, walkTo } from '../../world/characters';
-import { clubhouse, room } from '../../world/state';
+import { clock, clubhouse, room } from '../../world/state';
 import type { Activity, CloseUp } from '../activity';
 import { facePoint } from '../carrying';
 import { countMistake, getCurrentEase } from '../challenge';
 import { completeTask } from '../completeTask';
 import { play } from '../playState';
-import { drawCabinet, PICTURE, SCREEN_LEFT } from './drawCabinet';
+import { PICTURE, SCREEN_LEFT } from './cabinetLook';
+import { drawCabinet } from './drawCabinet';
 import { aimAt, createVisit, press, updateVisit, type Visit } from './visit';
 
 // The game on the arcade cabinet. The player needs nobody else for it, so it works in every room with a cabinet. Every
@@ -75,7 +78,11 @@ function withVisit(act: (visit: Visit) => void): void {
 
 const CLOSE_UP: CloseUp = {
   ...PICTURE,
-  draw: (context) => withVisit((visit) => drawCabinet(context, visit)),
+  draw(context) {
+    const { hour, now } = clock;
+    const look = { wall: WALLS[room.wall], floor: FLOORS[room.floor], darkness: getDarkness(hour), now };
+    withVisit((visit) => drawCabinet(context, visit, look));
+  },
   pointAt: ({ x }) => withVisit((visit) => aimAt(visit, x - SCREEN_LEFT)),
   steer: ([directionX], seconds) =>
     withVisit((visit) => aimAt(visit, visit.targetX + directionX * KEY_SPEED * seconds)),

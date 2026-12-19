@@ -10,7 +10,7 @@ import { clubhouse, greenhouse, ownRooms, room } from '../../world/state';
 import { getDoneCount, restorePlay } from '../playState';
 import { canPlayHere, findActivityAt, startActivity, stopActivity } from '../runActivity';
 import { runFor, runUntil } from '../simulate';
-import { PICTURE } from './drawCabinet';
+import { PICTURE } from './cabinetLook';
 import { SPACE_VISITORS } from './spaceVisitors';
 
 const getCloseUp = () => SPACE_VISITORS.getCloseUp!();
