@@ -1,6 +1,7 @@
-import type { Furniture, Point, Vector } from '../types';
 import { CATALOGUE } from '../furniture/catalogue';
+import { getFrontTile } from '../furniture/geometry';
 import { getModelHeight } from '../furniture/model';
+import type { Furniture, Point, Vector } from '../types';
 import { isInsideRoom } from './room';
 import { hasTile } from './roomShapes';
 import { room, tileMaps } from './state';
@@ -55,9 +56,27 @@ export function isPassable(x: number, y: number, isFlying: boolean): boolean {
   return hasTile(room.shape, x, y) && (!obstacle || isBelowBroom(obstacle));
 }
 
+/** The tile that someone in a teleporter has to leave it by. Null for any other tile, and if something is in the way. */
+function findWayOut({ x, y }: Point): Point | null {
+  const furniture = tileMaps.solid[y][x];
+
+  if (!furniture || !CATALOGUE[furniture.type].isTeleporter) {
+    return null;
+  }
+
+  const front = getFrontTile(CATALOGUE[furniture.type], x, y, furniture.rotation);
+
+  return isPassable(front.x, front.y, false) ? front : null;
+}
+
 /** The tiles that can be reached from this one in a single step, without cutting corners. */
 function getNeighbours({ x, y }: Point, seatTile: Point | null, isFlying: boolean): Point[] {
   const isFree = (tileX: number, tileY: number) => isPassable(tileX, tileY, isFlying);
+  const wayOut = isFlying ? null : findWayOut({ x, y });
+
+  if (wayOut) {
+    return [wayOut];
+  }
 
   return ALL_DIRECTIONS.filter(([deltaX, deltaY]) => {
     const isSeat = x + deltaX === seatTile?.x && y + deltaY === seatTile.y;

@@ -161,7 +161,7 @@ export interface Sculptor {
   addPrism: (bottom: Vector[], top: Vector[], minZ: number, maxZ: number, colour: string) => void;
   /** Adds the inside of a box, to put other parts in. Cover it with glass. */
   addHollowBox: AddBox;
-  /** Adds a see-through box, which tints everything behind and inside it. */
+  /** Adds a see-through box, which tints everything behind and inside it. If it glows, it is a beam of light. */
   addGlass: AddGlass;
   /** Adds an upright cylinder around a point on the floor. */
   addCylinder: (

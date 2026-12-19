@@ -65,11 +65,11 @@ function getStrength(furniture: Furniture, spell: SpellId): number {
   return amount * amount * (3 - 2 * amount);
 }
 
-/** Spells work on everything that stands on the floor, but not on someone, or on a building or a gate. */
+/** Spells work on everything that stands on the floor, but not on someone, or on a building, a gate or a teleporter. */
 export function canEnchant({ type }: Furniture): boolean {
-  const { isFlat, isOnWall, entrance, isBuilding, isAlive } = CATALOGUE[type];
+  const { isFlat, isOnWall, entrance, isBuilding, isTeleporter, isAlive } = CATALOGUE[type];
 
-  return !isFlat && !isOnWall && !entrance && !isBuilding && !isAlive;
+  return !isFlat && !isOnWall && !entrance && !isBuilding && !isTeleporter && !isAlive;
 }
 
 /** Casts a spell on a piece, or ends it if the piece was already under it. Returns whether the spell is on now. */

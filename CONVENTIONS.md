@@ -131,9 +131,10 @@ Furniture, avatars and what they carry are made of the shapes in `src/drawing/so
 - Call `startShape()` before every part that should have a line around it, such as each cushion. Parts that belong together, such as a cake and its icing, go in one shape.
 - Give soft or finished edges a small `chamfer` and `bevel`, of 0.02 to 0.05 tiles.
 - Use `addMark` for details of a few pixels, such as eyes and buttons. A small box would be 1 pixel wide from one side and 2 from another.
-- Use `isGlowing` for what gives off light, such as a screen or a flame.
+- Use `isGlowing` for what gives off light, such as a screen or a flame. Glass that glows is a beam of light, without an outline.
 - Snow falls by itself on what faces up and has nothing above it. Use `catchesSnow` for something steep that holds snow, such as the branches of a pine. Use `hasSnow` in `getVariant` if an item has to be different in winter, such as a fountain that freezes.
-- Look at an item from all four sides, and at a seat with someone in it.
+- Give `startShape()` the side that a part is on, such as `left`, if people can be in the item. It is then drawn in front of them or behind them.
+- Look at an item from all four sides, and at a seat or a teleporter with someone in it.
 
 ### Logic
 
@@ -152,7 +153,7 @@ Players draw the shape of a spell with the wand, over a piece of furniture. Ever
 - Magic never comes from something that a character drinks, eats or breathes in.
 - A spell only changes how a piece looks, and wears off. Never change the place or the state of the furniture, because nobody can change a public room. Don't save it.
 - Spells are free and the same for everyone. The wand never shows what someone has done or unlocked.
-- A spell works on every piece that stands on the floor, without code in the item. Only buildings and gates stay as they are, because it feels wrong if a player can lift a whole house.
+- A spell works on every piece that stands on the floor, without code in the item. Only buildings, gates and teleporters stay as they are, because it feels wrong if a player can lift a whole house.
 - Change only gives a piece another look, for which `src/magic/change.ts` has the rules. It's never something that costs coins, because that would be an advertisement. Something with a person on it always looks like a seat.
 - Shapes have to be so different that a small child never gets the wrong one. A wave goes sideways, a bolt goes down, and a spiral goes around more often than a circle. Nothing depends on how neat they are. Use plain shapes, no letters, runes or symbols.
 - Who can't draw picks the spell first, and then the piece. Every spell needs both ways.
@@ -258,6 +259,8 @@ Doors, buildings and teleporters all end in `travelTo()`. They only differ in ho
 
 - An item with an `entrance` is a building or gate. On the grounds it leads to the public room that has it as its `building`, and anywhere else it leads back to the grounds.
 - An item with `isTeleporter` leads to the next one in the same state, which is its colour. Players never have to connect them: a new one completes a pair, or starts the next. They are connected within one public room, and through all rooms of one player.
+- Every kind of teleporter has the colours of `src/furniture/teleporterShape.ts`, and shows them from all sides together with their dots, so that any two can be a pair.
+- People step into a teleporter and out of it at its front, the side towards +x. Leave that side open, and keep the tile in front of it free in a public room. One that is blocked is skipped, so that nobody gets stuck in it.
 - A door always lets the player out, also when furniture is in the way.
 
 ## Rooms

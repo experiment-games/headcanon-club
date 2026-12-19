@@ -4,7 +4,7 @@ import { CATALOGUE } from '../furniture/catalogue';
 import { getCharmLift } from '../magic/charms';
 import { getFurnitureLift, listShownPieces } from '../magic/enchantments';
 import type { Animation, Character, Seat } from '../types';
-import { clock, room } from './state';
+import { clock, room, tileMaps } from './state';
 
 const FACING_COUNT = 8;
 
@@ -42,6 +42,9 @@ const HIP_DIFFERENCE = LEG_LENGTH - SEATED_HEIGHT;
 
 /** How far into the step onto a seat someone starts to turn and climb. */
 const SIT_START = 0.35;
+
+/** How far into a step someone is on the other tile. */
+const STEP_MIDDLE = 0.5;
 const HOP_HEIGHT = 4;
 
 /** In tiles. This is a bit more than a diagonal step. */
@@ -145,6 +148,14 @@ function getSeatHeight({ furniture }: Seat): number {
   return (CATALOGUE[type].seatHeight ?? 0) + getFurnitureLift(furniture);
 }
 
+/** How high the thing is that someone stands in, such as a teleporter. */
+function getStandingHeight({ x, y, nextTile, stepProgress }: Character): number {
+  const tile = nextTile && stepProgress > STEP_MIDDLE ? nextTile : { x, y };
+  const furniture = tileMaps.solid[tile.y]?.[tile.x];
+
+  return (furniture && CATALOGUE[furniture.type].standingHeight) ?? 0;
+}
+
 /** Keeps the hips at the same height when someone sits down or gets up, and moves them to the right height after that. */
 function updateLift(character: Character, seconds: number): void {
   const { animation, seat } = character;
@@ -157,7 +168,7 @@ function updateLift(character: Character, seconds: number): void {
 
   const nearbySeat = seat ?? getSeatAhead(character);
   const seatHeight = nearbySeat ? getSeatHeight(nearbySeat) : 0;
-  const floorHeight = character.isFlying ? FLYING_HEIGHT : 0;
+  const floorHeight = character.isFlying ? FLYING_HEIGHT : getStandingHeight(character);
   const target = isSeated ? seatHeight : Math.max(floorHeight, seatHeight - HIP_DIFFERENCE);
   animation.lift = moveTowards(animation.lift, target, LIFT_SPEED * seconds);
 }

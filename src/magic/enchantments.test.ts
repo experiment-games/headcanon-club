@@ -219,6 +219,8 @@ describe('spells', () => {
     ['castleTower', false],
     ['lowCastleWall', false],
     ['broomShed', false],
+    ['teleporter', false],
+    ['phoneBooth', false],
     ['bigDragon', false],
     ['tree', true],
   ])('tell whether they work on: %s', (type, expected) => {

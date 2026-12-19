@@ -1,15 +1,15 @@
 import { createSculptor, type Model } from '../drawing/solids';
-import type { FurnitureDefinition, SeatPart, SolidDefinition } from './definition';
+import type { FurnitureDefinition, SolidDefinition, SurroundingPart } from './definition';
 
 /** The layers of the model are indexes in this list. */
-export const SEAT_PARTS: (SeatPart | undefined)[] = [undefined, 'back', 'leftArm', 'rightArm'];
+export const PARTS: (SurroundingPart | undefined)[] = [undefined, 'back', 'left', 'right', 'front', 'top'];
 
 export function buildModel(definition: SolidDefinition, variant: number, frame: number): Model {
   const { model, sculptor } = createSculptor();
 
   const shapes = {
     ...sculptor,
-    startShape: (seatPart?: SeatPart) => sculptor.startShape(SEAT_PARTS.indexOf(seatPart)),
+    startShape: (part?: SurroundingPart) => sculptor.startShape(PARTS.indexOf(part)),
   };
   definition.build(shapes, variant, frame);
 

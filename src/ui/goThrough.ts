@@ -2,11 +2,12 @@ import { CATALOGUE } from '../furniture/catalogue';
 import { showEffect } from '../play/effects';
 import { playBlip } from '../sound';
 import type { Destination, Furniture, WallPoint } from '../types';
-import { player, walkTo } from '../world/characters';
+import { player, stepInto, walkTo } from '../world/characters';
 import { findRoomBehind, getEntranceTile, getExit, isWayOut } from '../world/doors';
+import { landNow } from '../world/flying';
 import { isDoorAt } from '../world/room';
 import { room } from '../world/state';
-import { findTeleporterExit } from '../world/teleporters';
+import { findTeleporterExit, getTeleporterFront } from '../world/teleporters';
 import { travel } from './enterRoom';
 import { showGuesthouse } from './mapPanel';
 import { setMode } from './sidePanel';
@@ -44,16 +45,30 @@ function useEntrance(entrance: Furniture): void {
   }
 }
 
-function useTeleporter(teleporter: Furniture): void {
-  // The player stops next to a teleporter that can't be reached.
-  const isOnTeleporter = player.x === teleporter.x && player.y === teleporter.y;
-  const exit = isOnTeleporter && findTeleporterExit(teleporter);
+/** Takes the player from inside one teleporter to the next, and lets them step out of it. */
+function teleport(teleporter: Furniture): void {
+  const exit = findTeleporterExit(teleporter);
 
-  if (exit) {
-    playBlip(660, 0.08);
-    goTo(exit);
-    showEffect(player, 'star');
-    setTimeout(() => playBlip(990, 0.12), 90);
+  if (!exit) {
+    return;
+  }
+
+  const { x, y, rotation } = exit.furniture;
+  const front = getTeleporterFront(exit.furniture);
+  playBlip(660, 0.08);
+  goTo({ room: exit.room, tile: { x, y }, facing: rotation * 2 });
+  showEffect(player, 'star');
+  walkTo(player, front.x, front.y);
+  setTimeout(() => playBlip(990, 0.12), 90);
+}
+
+function enterTeleporter(teleporter: Furniture): void {
+  const front = getTeleporterFront(teleporter);
+
+  // The player stops somewhere else if the front can't be reached.
+  if (player.x === front.x && player.y === front.y && room.furniture.includes(teleporter)) {
+    landNow(player);
+    stepInto(player, teleporter, () => teleport(teleporter));
   }
 }
 
@@ -66,7 +81,9 @@ export function goThroughFurniture(furniture: Furniture): boolean {
   }
 
   if (CATALOGUE[furniture.type].isTeleporter) {
-    return walkTo(player, furniture.x, furniture.y, { onArrive: () => useTeleporter(furniture) });
+    const front = getTeleporterFront(furniture);
+
+    return walkTo(player, front.x, front.y, { onArrive: () => enterTeleporter(furniture) });
   }
 
   return false;

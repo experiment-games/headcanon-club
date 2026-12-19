@@ -56,6 +56,9 @@ const PLAYER_FACE_HEIGHT = 32;
 /** How far to a side the player has to be before eyes turn there, in pixels. */
 const LOOK_DISTANCE = 12;
 
+/** For the front of something that people walk into. They pass it halfway the step from the next tile. */
+const DOORWAY_DEPTH_OFFSET = 0.5;
+
 let lastDrawList: DrawItem[] = [];
 
 export function getFrame({ frameCount = 1, framesPerSecond = 0 }: FurnitureDefinition): number {
@@ -78,10 +81,11 @@ function createFurnitureItems(
 
     const [screenX, screenY] = projectPoint(origin, x, y, getFurnitureLift(furniture));
     const variant = getVariant(definition, state, surroundings);
+    const layerDepthOffset = definition.isTeleporter ? DOORWAY_DEPTH_OFFSET : LAYER_DEPTH_OFFSET;
 
     return getFurnitureSprites(definition, rotation, variant, getFrameOf(definition), surroundings.hasSnow).map(
       (sprite) => ({
-        depth: x + y + sprite.tileDepth + sprite.layer * LAYER_DEPTH_OFFSET,
+        depth: x + y + sprite.tileDepth + sprite.layer * layerDepthOffset,
         sprite: lightUp(sprite, getGlow(furniture)),
         x: screenX - sprite.originX,
         y: screenY - sprite.originY,

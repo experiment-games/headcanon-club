@@ -835,6 +835,12 @@ export function leapTo(character: Character, tile: Point): void {
   character.stepDuration = getStepDuration(character) * distance;
 }
 
+/** Takes the last step into something from the tile in front of it, such as a teleporter. Nobody can walk through it. */
+export function stepInto(character: Character, { x, y }: Furniture, onArrive: () => void): void {
+  leapTo(character, { x, y });
+  character.goal = { onArrive };
+}
+
 function arrive(character: Character, { seat, onArrive }: Goal): void {
   character.goal = null;
 

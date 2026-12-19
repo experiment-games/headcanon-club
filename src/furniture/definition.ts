@@ -6,13 +6,16 @@ import type { ThingId } from '../things';
 import type { Character, Furniture, Room, Vector } from '../types';
 import type { Category } from './categories';
 
-/** Parts of a seat that are drawn in front of whoever is sitting, depending on the rotation. */
-export type SeatPart = 'back' | 'leftArm' | 'rightArm';
+/**
+ * Parts around someone who is in the item, such as the arms of a seat. Which of them are drawn in front of that person
+ * depends on the rotation. The top always is.
+ */
+export type SurroundingPart = 'back' | 'left' | 'right' | 'front' | 'top';
 
 /** The shapes that solid furniture is made of. They all turn along when the item is rotated. */
 export interface ShapeBuilder extends Omit<Sculptor, 'startShape'> {
   /** Starts a new shape. Everything that is added after it belongs together, without lines in between. */
-  startShape: (seatPart?: SeatPart) => void;
+  startShape: (part?: SurroundingPart) => void;
 }
 
 /** Room conditions that change how furniture looks. */
@@ -91,6 +94,8 @@ interface BaseDefinition {
   depth: number;
   seats?: Vector[];
   seatHeight?: number;
+  /** How far above the floor people stand in it, in pixels. Only for something that they can step into. */
+  standingHeight?: number;
   /** How many states a placed piece can be in, such as 2 for off and on. They are numbered from 0, and saved. */
   stateCount?: number;
   /** The state of a piece that was just placed. Without this, it is 0. */
@@ -110,7 +115,7 @@ interface BaseDefinition {
   entrance?: Vector;
   /**
    * Whether it takes people to the next one in the same state, such as a colour. They are connected within a public
-   * room, and through all rooms of a player.
+   * room, and through all rooms of a player. It covers a single tile, and people go in and out at its front.
    */
   isTeleporter?: boolean;
   /** Whether players can brew a spell in it, from the `useTile`. */

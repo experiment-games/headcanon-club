@@ -1,13 +1,13 @@
 import { shadeColour } from '../../drawing/colour';
 import { COLOURS } from '../../drawing/palette';
-import type { SeatPart, SolidDefinition } from '../definition';
+import type { SurroundingPart, SolidDefinition } from '../definition';
 
 const IRON = '#3b4a52';
 const PLANK = '#c98a4f';
 
-const SIDES: [part: SeatPart, y: number][] = [
-  ['leftArm', 0.08],
-  ['rightArm', 1.84],
+const SIDES: [part: SurroundingPart, y: number][] = [
+  ['left', 0.08],
+  ['right', 1.84],
 ];
 
 export default {

@@ -1,6 +1,6 @@
 import { shadeColour } from '../drawing/colour';
 import { COLOURS } from '../drawing/palette';
-import type { SeatPart, ShapeBuilder } from './definition';
+import type { ShapeBuilder, SurroundingPart } from './definition';
 import { addLegs } from './legShape';
 
 const ARM_WIDTH = 0.16;
@@ -36,16 +36,16 @@ export function addSofa(shapes: ShapeBuilder, placeCount: number, fabric: string
     addMark({ x: 0.38, y: middle + buttonDistance, z: 18 }, 1, 2, button);
   }
 
-  const arms: [SeatPart, number][] = [
-    ['leftArm', 0.08],
-    ['rightArm', end - ARM_WIDTH],
+  const arms: [SurroundingPart, number][] = [
+    ['left', 0.08],
+    ['right', end - ARM_WIDTH],
   ];
 
-  for (const [seatPart, minY] of arms) {
+  for (const [part, minY] of arms) {
     const maxY = minY + ARM_WIDTH;
-    startShape(seatPart);
+    startShape(part);
     addBox(0.27, minY, 8, 0.93, maxY, 14, fabric, { chamfer: 0.03 });
-    startShape(seatPart);
+    startShape(part);
     addBox(0.25, minY - 0.02, 14, 0.95, maxY + 0.02, 17, cushion, { chamfer: 0.04, bevel: 0.025 });
   }
 }

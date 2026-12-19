@@ -604,9 +604,9 @@ const SPORTS_GROUNDS_FURNITURE: Placement[] = [
 
   ['sportsGate', 0, 5, 0],
 
-  // One at each end, so that nobody has to walk back
-  ['teleporter', 3, 7, 0],
-  ['teleporter', 53, 6, 0],
+  // One at each end, so that nobody has to walk back. They are too tall to stand right in front of the track.
+  ['travelTube', 3, 7, 0],
+  ['travelTube', 53, 8, 0],
 
   // The same along the whole back: a stand, trees and a light
   ...[6, 15, 24, 33, 42].flatMap((x): Placement[] => [

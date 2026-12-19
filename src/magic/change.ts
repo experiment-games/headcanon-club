@@ -16,9 +16,10 @@ function isOneTile({ width, depth }: FurnitureDefinition): boolean {
  * a thing of its own would send players to the wrong place.
  */
 function canBeLook(definition: FurnitureDefinition): boolean {
-  const { isFlat, isOnWall, isAlive, isBuilding, isCauldron, entrance, givesThing, givesGarment } = definition;
+  const { isFlat, isOnWall, isAlive, isBuilding, isCauldron, isTeleporter, entrance, givesThing, givesGarment } =
+    definition;
   const stands = !isFlat && !isOnWall;
-  const isSpecial = isAlive || isBuilding || isCauldron || entrance || givesThing || givesGarment;
+  const isSpecial = isAlive || isBuilding || isCauldron || isTeleporter || entrance || givesThing || givesGarment;
   const isTooTall = isScenery(definition) && !isFlat && !isOnWall && definition.height !== undefined;
 
   return stands && !isSpecial && !isTooTall && definition.unlockPrice === undefined && definition.category !== 'work';
