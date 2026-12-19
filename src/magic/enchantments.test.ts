@@ -131,6 +131,7 @@ describe('spells', () => {
     ['window', false],
     ['clubhouse', false],
     ['sportsGate', false],
+    ['bigDragon', false],
     ['tree', true],
   ])('tell whether they work on: %s', (type, expected) => {
     expect(canEnchant({ ...addFurniture('chair', 3, 3), type })).toBe(expected);

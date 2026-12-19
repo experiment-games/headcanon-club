@@ -101,13 +101,15 @@ export interface Clothes extends Partial<Record<ClothingSlot, WornGarment>> {
 }
 
 export interface AnimalLook {
-  species: 'cat' | 'dog' | 'rabbit';
+  species: 'cat' | 'dog' | 'rabbit' | 'dragon';
   fur: string;
   /** The colour of the paws, chest and muzzle. */
   light: string;
+  /** Also that of the horns and spikes of a dragon. */
   ears: string;
   /** Has to stand out from the fur. */
   eyes: string;
+  /** A dragon has wings in this colour instead. */
   collar: string;
 }
 

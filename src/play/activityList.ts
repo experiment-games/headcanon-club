@@ -2,6 +2,7 @@ import type { Activity } from './activity';
 import { ANIMAL_SHELTER } from './animalShelter';
 import { BASKETBALL } from './basketball';
 import { DANCE_STEPS } from './danceSteps';
+import { DRAGON_NURSERY } from './dragonNursery';
 import { FISHING } from './fishing/fishing';
 import { GARDEN } from './garden';
 import { HURDLES } from './hurdles';
@@ -22,4 +23,5 @@ export const ACTIVITIES: Activity[] = [
   RUNAWAY_BOOKS,
   GARDEN,
   ANIMAL_SHELTER,
+  DRAGON_NURSERY,
 ];

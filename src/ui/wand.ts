@@ -1,6 +1,5 @@
 import { showBotLine } from '../chat/bubbles';
-import { CATALOGUE } from '../furniture/catalogue';
-import { getFootprint } from '../furniture/geometry';
+import { getMiddle } from '../furniture/middle';
 import { canEnchant, castSpell, removeAllEnchantments, removeOldEnchantments } from '../magic/enchantments';
 import { type MagicShape, recogniseShape, SHAPES } from '../magic/shapes';
 import { findSpell, SPELL_IDS, type SpellId, SPELLS } from '../magic/spells';
@@ -10,7 +9,7 @@ import { isPlaying, play } from '../play/playState';
 import { findItemAt } from '../rendering/drawList';
 import { toScreen } from '../rendering/view';
 import { playErrorBlip, playSlide, unlockAudio } from '../sound';
-import type { Character, Furniture, Point, Vector } from '../types';
+import type { Character, Furniture, Vector } from '../types';
 import { player, pointWandAt } from '../world/characters';
 import { clock, room } from '../world/state';
 import { createIcon, getElement, setPressed } from './elements';
@@ -49,13 +48,6 @@ let isForGame = false;
 /** The shapes that have a button now. */
 let shownShapes = '';
 
-/** The middle of a piece, as the position of a tile. It can be halfway two of them. */
-function getCentre({ type, x, y, rotation }: Furniture): Point {
-  const { width, depth } = getFootprint(CATALOGUE[type], rotation);
-
-  return { x: x + (width - 1) / 2, y: y + (depth - 1) / 2 };
-}
-
 /** The piece at a position on the screen, also behind someone who sits on it. */
 export function findEnchantableAt(position: Vector): Furniture | null {
   const item = findItemAt(...position);
@@ -64,19 +56,19 @@ export function findEnchantableAt(position: Vector): Furniture | null {
   return furniture && canEnchant(furniture) ? furniture : null;
 }
 
-function getMiddle(values: number[]): number {
+function getMiddleOf(values: number[]): number {
   return (Math.min(...values) + Math.max(...values)) / 2;
 }
 
 /** The piece that is closest to the middle of a line, unless it is too far away. */
 function findNearestTo(line: Vector[]): Furniture | null {
-  const middleX = getMiddle(line.map(([x]) => x));
-  const middleY = getMiddle(line.map(([, y]) => y));
+  const middleX = getMiddleOf(line.map(([x]) => x));
+  const middleY = getMiddleOf(line.map(([, y]) => y));
   let nearest: Furniture | null = null;
   let nearestDistance = AIM_DISTANCE;
 
   for (const furniture of room.furniture.filter(canEnchant)) {
-    const { x, y } = getCentre(furniture);
+    const { x, y } = getMiddle(furniture);
     const [screenX, screenY] = toScreen(x + 0.5, y + 0.5);
     const distance = Math.hypot(screenX - middleX, screenY - middleY);
 
@@ -110,7 +102,7 @@ function findWitness(furniture: Furniture): Character | null {
     return sitter.isPlayer ? null : sitter;
   }
 
-  const { x, y } = getCentre(furniture);
+  const { x, y } = getMiddle(furniture);
   const getDistance = (character: Character) => Math.hypot(character.x - x, character.y - y);
   const [nearest] = room.characters
     .filter((character) => character.kind === 'avatar' && !character.isPlayer)
@@ -131,7 +123,7 @@ export function enchant(spell: SpellId, furniture: Furniture): void {
   const isOn = castSpell(spell, furniture);
   const witness = isOn && clock.now > quietUntil ? findWitness(furniture) : null;
   wand.hasCast = true;
-  pointWandAt(player, getCentre(furniture));
+  pointWandAt(player, getMiddle(furniture));
   playSpellSound(spell, isOn);
 
   if (witness) {
@@ -297,7 +289,7 @@ export function updateWand(): void {
   player.heldProp = 'wand';
 
   if (wand.line) {
-    pointWandAt(player, wand.target ? getCentre(wand.target) : player);
+    pointWandAt(player, wand.target ? getMiddle(wand.target) : player);
   }
 }
 

@@ -8,6 +8,7 @@ import {
   castleHall,
   clock,
   clubhouse,
+  dragonNursery,
   greenhouse,
   grounds,
   gym,
@@ -533,10 +534,41 @@ const CASTLE_GUESTS: { name: string; x: number; y: number; home: Room; look: Loo
       clothes: wear({ robe: ['#f6efe2', '#3f7fe0'], lightUpShoes: '#3f7fe0' }),
     },
   },
+  {
+    name: 'Maple',
+    x: 2,
+    y: 7,
+    home: dragonNursery,
+    look: {
+      body: 2,
+      skin: '#c98d63',
+      hair: '#c9622f',
+      style: 4,
+      clothes: wear({ robe: ['#ff7a6b', '#f6efe2'], boots: '#6b4a2f' }),
+    },
+  },
+  {
+    name: 'Sage',
+    x: 8,
+    y: 9,
+    home: dragonNursery,
+    look: {
+      body: 0,
+      skin: '#6b4430',
+      hair: '#2b2238',
+      style: 2,
+      clothes: wear({ dinosaurHoodie: '#6cc873', dungarees: '#2f376b', boots: '#1f5c57' }),
+    },
+  },
 ];
 
 for (const { home, ...guest } of CASTLE_GUESTS) {
   addCharacter({ ...guest, facing: 2 }, home);
+}
+
+/** All dragons have light horns and dark eyes. */
+function dragon(scales: string, belly: string, wings: string): AnimalLook {
+  return { species: 'dragon', fur: scales, light: belly, ears: '#fff3d9', eyes: '#2a2740', collar: wings };
 }
 
 const ANIMALS: { name: string; x: number; y: number; animal: AnimalLook }[] = [
@@ -592,8 +624,46 @@ const ANIMALS: { name: string; x: number; y: number; animal: AnimalLook }[] = [
   },
 ];
 
-for (const animal of ANIMALS) {
-  addCharacter({ ...animal, kind: 'animal', facing: 1, baseStepDuration: 0.34 }, shelter);
+const DRAGONS: typeof ANIMALS = [
+  {
+    name: 'Ember',
+    x: 5,
+    y: 6,
+    animal: dragon('#e4604f', '#ffd9a8', '#ffc94d'),
+  },
+  {
+    name: 'Pickle',
+    x: 8,
+    y: 5,
+    animal: dragon('#6dbb5a', '#f4efb8', '#e08a3c'),
+  },
+  {
+    name: 'Fizz',
+    x: 7,
+    y: 7,
+    animal: dragon('#5b9fe0', '#d9f1ff', '#b58ad0'),
+  },
+  {
+    name: 'Toast',
+    x: 9,
+    y: 8,
+    animal: dragon('#d99a52', '#fff0d0', '#4fa59b'),
+  },
+  {
+    name: 'Marble',
+    x: 3,
+    y: 8,
+    animal: dragon('#a78fd6', '#f3e6ff', '#f08bb8'),
+  },
+];
+
+for (const [home, animals] of [
+  [shelter, ANIMALS],
+  [dragonNursery, DRAGONS],
+] as const) {
+  for (const animal of animals) {
+    addCharacter({ ...animal, kind: 'animal', facing: 1, baseStepDuration: 0.34 }, home);
+  }
 }
 
 /** How high someone reaches above the floor, in pixels. */

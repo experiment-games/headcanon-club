@@ -1,5 +1,6 @@
 import { withAlpha } from '../drawing/colour';
 import { drawIcon, type IconName } from '../drawing/icons';
+import { getMiddle } from '../furniture/middle';
 import type { Aim, Marker } from '../play/activity';
 import { EFFECT_SECONDS, effects } from '../play/effects';
 import { play } from '../play/playState';
@@ -69,7 +70,8 @@ function getAnchor({ target, height = 0 }: Marker): Vector {
     return [Math.round(x), Math.round(y - markerHeight)];
   }
 
-  const [x, y] = toScreen(target.x + 0.5, target.y + 0.5, height);
+  const middle = getMiddle(target);
+  const [x, y] = toScreen(middle.x + 0.5, middle.y + 0.5, height);
 
   return [Math.round(x), Math.round(y)];
 }

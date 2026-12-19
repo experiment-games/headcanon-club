@@ -4,7 +4,7 @@ import { createRandom } from '../random';
 import type { Character, Furniture, Point } from '../types';
 import { getCoins, restoreWallet } from '../unlocks';
 import { isLeaping } from '../world/animation';
-import { getPosition, player } from '../world/characters';
+import { getPosition, player, walkTo } from '../world/characters';
 import { furnishPublicRooms } from '../world/publicRooms';
 import { goToRoom, travelTo } from '../world/rooms';
 import { clubhouse, room } from '../world/state';
@@ -15,6 +15,7 @@ import { BASKETBALL } from './basketball';
 import { carrying } from './carrying';
 import { toggleHelp } from './challenge';
 import { DANCE_STEPS } from './danceSteps';
+import { DRAGON_NURSERY } from './dragonNursery';
 import { GARDEN } from './garden';
 import { HURDLES } from './hurdles';
 import { type Level, LEVEL_NAMES } from './level';
@@ -456,6 +457,55 @@ describe('the animal shelter', () => {
   });
 });
 
+describe('the dragon nursery', () => {
+  const getWish = () => DRAGON_NURSERY.listMarkers!().find(({ kind }) => kind === 'wish')!;
+  const getBigDragon = () => findFurniture('bigDragon');
+
+  beforeEach(() => {
+    begin(DRAGON_NURSERY);
+    runUntil(() => getWish() !== undefined);
+  });
+
+  it('has something for every dragon, as often as they like', () => {
+    const icons = new Set<string>();
+
+    for (let i = 0; i < 15; i++) {
+      runUntil(() => getWish() !== undefined);
+      const { icon, target } = getWish();
+      const source = DRAGON_NURSERY.listMarkers!().find((marker) => marker.kind === 'source' && marker.icon === icon)!;
+      icons.add(icon);
+      DRAGON_NURSERY.clickFurniture!(source.target as Furniture);
+      expect(runUntil(() => carrying.product?.icon === icon)).toBe(true);
+      DRAGON_NURSERY.clickCharacter!(target as Character);
+      expect(runUntil(() => getDoneCount(DRAGON_NURSERY) > i)).toBe(true);
+    }
+
+    expect(icons).toEqual(new Set(['cocoa', 'blanket', 'polish']));
+    expect(getCoins()).toBe(15);
+  });
+
+  it('only wakes the big dragon for as long as she warms the cocoa', () => {
+    expect(getBigDragon().state).toBe(0);
+    DRAGON_NURSERY.clickFurniture!(getBigDragon());
+    expect(runUntil(() => carrying.preparation !== null)).toBe(true);
+    expect(getBigDragon().state).toBe(1);
+    expect(runUntil(() => carrying.product?.id === 'cocoa')).toBe(true);
+    expect(getBigDragon().state).toBe(0);
+  });
+
+  it('lets her sleep when the player walks away or stops', () => {
+    for (const leave of [() => walkTo(player, 5, 8), stopActivity]) {
+      DRAGON_NURSERY.clickFurniture!(getBigDragon());
+      runUntil(() => carrying.preparation !== null);
+      leave();
+      runFor(0.5);
+
+      expect(carrying.preparation).toBeNull();
+      expect(getBigDragon().state).toBe(0);
+    }
+  });
+});
+
 describe('basketball', () => {
   function goToLight(): void {
     BASKETBALL.clickFurniture!(findFurniture('ballRack'));
@@ -624,7 +674,7 @@ describe('saving', () => {
     play.doneCounts = { cafe: 7, garden: 2 };
     restorePlay(JSON.parse(JSON.stringify(createPlaySave())));
 
-    expect(ACTIVITIES.map(getDoneCount)).toEqual([7, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0]);
+    expect(ACTIVITIES.map(getDoneCount)).toEqual([7, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0]);
     expect(ACTIVITIES.filter(isNewTo).map(({ id }) => id)).toEqual([
       'bookshop',
       'danceSteps',
@@ -635,6 +685,7 @@ describe('saving', () => {
       'spaceVisitors',
       'runawayBooks',
       'animalShelter',
+      'dragonNursery',
     ]);
   });
 

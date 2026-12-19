@@ -1,5 +1,8 @@
 import type { PropName } from '../avatar/props';
 import type { IconName } from '../drawing/icons';
+import { CATALOGUE } from '../furniture/catalogue';
+import { getCoveredTiles } from '../furniture/geometry';
+import { getMiddle } from '../furniture/middle';
 import { playBlip, playErrorBlip } from '../sound';
 import type { Furniture, Point } from '../types';
 import { isStandingStill, player, walkTo } from '../world/characters';
@@ -19,6 +22,8 @@ export interface Product {
   stationHeight: number;
   /** How long it takes to make one, or to get it. */
   prepareSeconds: number;
+  /** The state of the station while that goes on, for one that does something. It is 0 for the rest of the time. */
+  workingState?: number;
 }
 
 interface Preparation {
@@ -55,9 +60,25 @@ export function hold(product: Product | null): void {
   player.heldProp = product?.prop ?? null;
 }
 
+function startPreparing(station: Furniture, product: Product): void {
+  stopPreparing();
+  carrying.preparation = { station, product, secondsLeft: product.prepareSeconds };
+  station.state = product.workingState ?? station.state;
+}
+
+function stopPreparing(): void {
+  const { preparation } = carrying;
+
+  if (preparation?.product.workingState !== undefined) {
+    preparation.station.state = 0;
+  }
+
+  carrying.preparation = null;
+}
+
 export function putEverythingDown(): void {
   hold(null);
-  carrying.preparation = null;
+  stopPreparing();
   hint = null;
 }
 
@@ -85,6 +106,28 @@ export function walkUpTo(target: Point, onArrive: () => void): void {
   }
 }
 
+/** Has the player walk to where a station can be used. */
+function walkToStation(station: Furniture, onArrive: () => void): void {
+  const definition = CATALOGUE[station.type];
+
+  if (!definition.useTile) {
+    walkUpTo(station, onArrive);
+
+    return;
+  }
+
+  const [tile] = getCoveredTiles(definition, station.x, station.y, station.rotation, [definition.useTile]);
+
+  walkTo(player, tile.x, tile.y, {
+    onArrive: () => {
+      if (player.x === tile.x && player.y === tile.y) {
+        facePoint(getMiddle(station));
+        onArrive();
+      }
+    },
+  });
+}
+
 /** Handles a click on furniture. Returns false if it isn't a station of one of these products. */
 export function pickUpAt(station: Furniture, products: Product[]): boolean {
   const product = products.find(({ stationType }) => stationType === station.type);
@@ -94,9 +137,7 @@ export function pickUpAt(station: Furniture, products: Product[]): boolean {
   }
 
   if (carrying.preparation?.station !== station) {
-    walkUpTo(station, () => {
-      carrying.preparation = { station, product, secondsLeft: product.prepareSeconds };
-    });
+    walkToStation(station, () => startPreparing(station, product));
   }
 
   return true;
@@ -127,7 +168,7 @@ export function updateCarrying(seconds: number): void {
   }
 
   if (!isStandingStill(player)) {
-    carrying.preparation = null;
+    stopPreparing();
 
     return;
   }
@@ -135,7 +176,7 @@ export function updateCarrying(seconds: number): void {
   preparation.secondsLeft -= seconds;
 
   if (preparation.secondsLeft <= 0) {
-    carrying.preparation = null;
+    stopPreparing();
     hold(preparation.product);
     playBlip(660, 0.07);
   }

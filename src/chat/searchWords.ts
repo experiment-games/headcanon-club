@@ -29,7 +29,7 @@ const OFF_TOPIC_PATTERNS = [
 
   // Words that are fine for a race, an animal or a level, but not for a person
   '(what|your|ur) race|race (r|are) (u|you)',
-  '(pet|brush) (me|u|you)',
+  '(pet|brush|feed|polish) (me|u|you)',
   '(you are|u are|you r|u r|youre|ur) ((so|such|very|really|just) )?(a|an|cute|easy)',
   '(nice|your|ur) feet',
   '(my|your|ur|nice|big|long) wand',

@@ -102,6 +102,26 @@ export const PROPS = {
     addMark({ x: x + 0.13, y, z: z + 3.5 }, 4, 1, PAPER);
   },
 
+  cocoa({ addCylinder, addBox, addBall }, { x, y, z }) {
+    addCylinder(x, y, 0.12, z, z + 6, '#7b5fc0', { taper: -0.015 });
+    addBox(x - 0.02, y + 0.1, z + 1, x + 0.02, y + 0.2, z + 5, '#7b5fc0');
+    addCylinder(x, y, 0.1, z + 6, z + 6.5, '#6b3f24');
+    addBall({ x: x + 0.03, y, z: z + 7 }, { x: 0.05, y: 0.05, z: 1.2 }, PAPER);
+    addBall({ x: x - 0.04, y: y + 0.04, z: z + 7 }, { x: 0.045, y: 0.045, z: 1.2 }, '#f7c6d9');
+  },
+
+  blanket({ addBox }, { x, y, z }) {
+    ['#8fd3e8', '#fffdf6', '#8fd3e8'].forEach((colour, i) =>
+      addBox(x - 0.14, y - 0.2, z + i * 2, x + 0.14, y + 0.2, z + i * 2 + 2, colour, { chamfer: 0.04 }),
+    );
+  },
+
+  polishCloth({ addBox, addMark }, { x, y, z }) {
+    addBox(x - 0.1, y - 0.12, z, x + 0.1, y + 0.12, z + 4, '#f7c6d9', { chamfer: 0.05, taper: 0.02 });
+    addBox(x - 0.05, y - 0.15, z + 3, x + 0.05, y + 0.15, z + 6, '#fffdf6', { chamfer: 0.03 });
+    addMark({ x: x + 0.05, y, z: z + 5 }, 2, 2, '#8fd3e8');
+  },
+
   bookWingsUp: createFlyingBook(38),
   bookWingsDown: createFlyingBook(-14),
 

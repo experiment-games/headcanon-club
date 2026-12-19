@@ -1,5 +1,6 @@
 import { showBotLine } from '../chat/bubbles';
 import { CATALOGUE } from '../furniture/catalogue';
+import { showEffect } from '../play/effects';
 import { isPlaying, play } from '../play/playState';
 import { pickRandom, randomBelow } from '../random';
 import type { Character, Furniture, Point } from '../types';
@@ -9,6 +10,9 @@ import { STRAIGHT_DIRECTIONS } from './pathfinding';
 import { findPublicRoom } from './publicRooms';
 import { getSeatTiles, isInsideRoom } from './room';
 import { room, tileMaps } from './state';
+
+/** How often a little dragon has a hiccup before it goes somewhere. */
+const HICCUP_CHANCE = 0.35;
 
 function moveVacuum(vacuum: Character): void {
   const directions = STRAIGHT_DIRECTIONS.filter(([deltaX, deltaY]) => {
@@ -29,8 +33,21 @@ function moveVacuum(vacuum: Character): void {
   vacuum.thinkDelay = 0.75 + Math.random() * 0.6;
 }
 
+/** Little dragons have the hiccups, and every hiccup comes with a flame. */
+function hiccup(dragon: Character): void {
+  showEffect(dragon, 'flame');
+
+  if (!isPlaying()) {
+    showBotLine(dragon, 'dragon');
+  }
+}
+
 /** Goes to a free bed or somewhere close by, and sits there for a while. */
 function moveAnimal(animal: Character): void {
+  if (animal.animal?.species === 'dragon' && Math.random() < HICCUP_CHANCE) {
+    hiccup(animal);
+  }
+
   const isFree = ({ x, y }: Point) => !room.characters.some((other) => other.x === x && other.y === y);
   const freeBeds = room.furniture.filter((furniture) => CATALOGUE[furniture.type].isPetSpot && isFree(furniture));
   const nearbyTile = { x: animal.x - 2 + randomBelow(5), y: animal.y - 2 + randomBelow(5) };

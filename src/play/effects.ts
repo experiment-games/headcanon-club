@@ -1,4 +1,5 @@
 import type { IconName } from '../drawing/icons';
+import { getMiddle } from '../furniture/middle';
 import type { Character, Furniture } from '../types';
 import { getHeight, getPosition } from '../world/characters';
 import { clock } from '../world/state';
@@ -20,10 +21,12 @@ const FURNITURE_EFFECT_HEIGHT = 46;
 export const effects: Effect[] = [];
 
 export function showEffect(target: Character | Furniture, icon: IconName): void {
-  const isCharacter = 'path' in target;
-  const [x, y] = isCharacter ? getPosition(target) : [target.x, target.y];
-  const height = isCharacter ? getHeight(target) : FURNITURE_EFFECT_HEIGHT;
-  effects.push({ icon, x, y, height, createdAt: clock.now });
+  if ('path' in target) {
+    const [x, y] = getPosition(target);
+    effects.push({ icon, x, y, height: getHeight(target), createdAt: clock.now });
+  } else {
+    effects.push({ icon, ...getMiddle(target), height: FURNITURE_EFFECT_HEIGHT, createdAt: clock.now });
+  }
 }
 
 export function removeOldEffects(): void {

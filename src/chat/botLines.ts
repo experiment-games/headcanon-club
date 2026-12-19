@@ -82,6 +82,14 @@ export const BOT_LINES = {
     'take any robe you like. we never run out',
     'the mirrors are very polite in here',
   ],
+  dragonNursery: [
+    'Ember hiccuped and lit my candle. thank you, Ember',
+    'she only looks asleep. she hears everything',
+    'cocoa first, then everything else',
+    'Pickle is as green as a pickle. that is the whole story',
+    'the eggs wobble when you sing',
+    'they can fly a little. mostly down',
+  ],
   music: ['THIS SONG', 'dance floor, now', 'ok this one slaps', 'turn it up!'],
   bar: [
     'One sparkling lemonade, coming up.',
@@ -98,6 +106,7 @@ export const BOT_LINES = {
   vacuum: ['bzzt', '*whirr*', 'beep boop'],
   cat: ['meow', 'prrrr', 'mrrp?'],
   dog: ['woof!', '*wags tail*', 'arf!'],
+  dragon: ['*hic*', 'rawr?', '*tiny roar*', '*happy puff*'],
   rabbit: ['*wiggles nose*', '*happy hop*', '*sniff sniff*'],
 };
 

@@ -6,6 +6,7 @@ import {
   castle,
   castleHall,
   clubhouse,
+  dragonNursery,
   greenhouse,
   grounds,
   gym,
@@ -218,7 +219,7 @@ const CASTLE_FURNITURE: Placement[] = [
     [15, 14],
     [19, 14],
     [2, 14],
-    [2, 18],
+    [8, 18],
   ]),
   ...placeAll('flowerPots', [
     [10, 10],
@@ -230,6 +231,7 @@ const CASTLE_FURNITURE: Placement[] = [
   ]),
 
   ['crookedTower', 3, 4, 0],
+  ['dragonHouse', 1, 19, 0],
 
   // Yard for the brooms
   ['broomShed', 28, 2, 1],
@@ -247,8 +249,7 @@ const CASTLE_FURNITURE: Placement[] = [
 
   ...placeAll('tree', [
     [3, 9],
-    [2, 22],
-    [7, 24],
+    [4, 27],
     [25, 19],
     [30, 22],
     [25, 25],
@@ -271,7 +272,7 @@ const CASTLE_FURNITURE: Placement[] = [
   ...placeAll('bush', [
     [9, 4],
     [2, 12],
-    [5, 22],
+    [5, 26],
     [10, 27],
     [23, 27],
     [33, 20],
@@ -508,6 +509,35 @@ const ROBE_TOWER_FURNITURE: Placement[] = [
   ['castleWindow', 0, 0.5, 0],
 ];
 
+const DRAGON_NURSERY_FURNITURE: Placement[] = [
+  // The big dragon, with everything to look after the little ones along the back walls
+  ['bigDragon', 5, 0, 1],
+  ['dragonEgg', 4, 0, 0],
+  ['dragonEgg', 9, 0, 0],
+  ['brazier', 10, 0, 0],
+  ['brazier', 0, 4, 0],
+  ['blanketChest', 3, 4, 1],
+  ['polishTable', 0, 5, 0],
+
+  // Places to sit, for people and for dragons
+  ['strawNest', 5, 6, 0],
+  ['strawNest', 8, 5, 0],
+  ['strawNest', 7, 7, 0],
+  ['strawNest', 9, 8, 0],
+  ['strawNest', 3, 8, 0],
+  ['strawNest', 6, 10, 0],
+  ['sofa', 0, 9, 0],
+  ['plant', 10, 10, 0],
+  ['brazier', 10, 5, 0],
+  ['lamp', 3, 10, 0],
+
+  // Walls
+  ['castleWindow', 6, 0, 1],
+  ['pennants', 8, 0, 1],
+  ['castleWindow', 1, 4, 1],
+  ['bunting', 0, 8, 0],
+];
+
 const TRACK_LEFT = 4;
 const TRACK_RIGHT = 51;
 const TRACK_LANES = [3, 4, 5];
@@ -649,6 +679,15 @@ export const PUBLIC_ROOMS: PublicRoom[] = [
     room: robeTower,
     smallTalk: 'robeTower',
     furniture: ROBE_TOWER_FURNITURE,
+  },
+  {
+    id: 'dragonNursery',
+    name: 'The Dragon Nursery',
+    icon: 'dragon',
+    building: 'dragonHouse',
+    room: dragonNursery,
+    smallTalk: 'dragonNursery',
+    furniture: DRAGON_NURSERY_FURNITURE,
   },
 ];
 

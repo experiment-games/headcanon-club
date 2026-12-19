@@ -184,6 +184,7 @@ export const TOPICS: Record<string, Topic> = {
       { id: 'go_castle', text: "Let's go to the castle!", search: 'towers walls magic wizard gate' },
       { id: 'go_hall', text: "Let's go to the castle hall!", search: 'library books candles piano' },
       { id: 'go_robes', text: "Let's go to the robe tower!", search: 'castle crooked wizard clothes' },
+      { id: 'go_nursery', text: "Let's go to the dragon nursery!", search: 'castle egg dragons' },
       { id: 'go_sports', text: "Let's go to the sports grounds!", search: 'hurdles race track' },
       { id: 'go_lake', text: "Let's go to the lake!", search: 'fishing water' },
       { id: 'what_there', text: 'What can we do there?', search: 'play' },
@@ -305,6 +306,22 @@ export const TOPICS: Record<string, Topic> = {
       { id: 'like_cats', text: 'I love cats!', search: 'animal' },
       { id: 'like_dogs', text: 'I love dogs!', search: 'animal' },
       { id: 'like_rabbits', text: 'I love rabbits!', search: 'animal bunny' },
+    ],
+  },
+
+  dragons: {
+    title: 'Dragons',
+    phrases: [
+      { id: 'love_dragons', text: 'I love dragons!', search: 'castle nursery cute' },
+      { id: 'help_dragons', text: "Let's help the little dragons!", search: 'nursery feed care castle' },
+      { id: 'dragon_hiccups', text: 'That dragon has the hiccups!', search: 'hiccup fire flame spark nursery' },
+      { id: 'big_dragon', text: 'Shh, the big dragon is asleep.', search: 'sleeping quiet nursery' },
+      { id: 'dragon_wings', text: 'Look at those tiny wings!', search: 'dragon flap fly nursery' },
+      { id: 'dragon_egg', text: 'That egg just wobbled!', search: 'dragon nest eggs nursery hatch' },
+      { id: 'get_cocoa', text: "I'll get the cocoa!", search: 'dragon hot chocolate warm nursery' },
+      { id: 'get_blanket', text: "I'll get a blanket!", search: 'dragon warm nursery' },
+      { id: 'get_polish', text: "I'll get the polish!", search: 'dragon scales shine nursery' },
+      { id: 'shiny_scales', text: 'Those scales are so shiny!', search: 'dragon polish nursery' },
     ],
   },
 

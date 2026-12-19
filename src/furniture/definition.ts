@@ -114,6 +114,10 @@ interface BaseDefinition {
   isTeleporter?: boolean;
   /** Key in the wardrobe, for a stand where everyone can try on that piece of clothing. */
   givesGarment?: string;
+  /** Next to the item, for something large that can only be used from there. Without this, it is any side. */
+  useTile?: Vector;
+  /** Whether it is someone, so that nobody can cast a spell on it. */
+  isAlive?: true;
   /** Whether guests come here to dance. */
   isDanceFloor?: boolean;
   /** Whether animals like to sit here. */
