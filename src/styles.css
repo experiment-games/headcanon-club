@@ -249,16 +249,23 @@ button {
   padding: 7px 12px;
 }
 #brand {
+  position: absolute;
   left: 16px;
   top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
 }
 #brand h1 {
-  font: 400 28px/1 var(--display);
-  letter-spacing: 0.04em;
   margin: 0;
-  color: var(--sun);
 }
-#brand span {
+#brand img {
+  display: block;
+  image-rendering: pixelated;
+}
+#roomInfo {
+  padding: 4px 10px;
   color: var(--muted);
   font-size: 13px;
 }
@@ -884,7 +891,7 @@ button {
   }
 }
 @media (max-width: 760px) {
-  #brand span {
+  #roomInfo {
     display: none;
   }
 }
@@ -929,13 +936,6 @@ button {
   #toolbar .button-group .button {
     min-width: 38px;
     padding: 0 1px;
-  }
-}
-/* Without enough space for the title next to the clock. */
-@media (max-width: 340px) {
-  #brand h1 {
-    font-size: var(--display-size);
-    line-height: 28px;
   }
 }
 
@@ -1591,11 +1591,11 @@ button {
 
 /* On a low screen, next to the title instead of over the room. */
 @media (max-height: 500px) and (min-width: 740px) {
-  #brand span {
+  #roomInfo {
     display: none;
   }
   #playBar {
-    left: 228px;
+    left: 155px;
     right: 132px;
     top: 16px;
     min-height: 46px;

@@ -52,7 +52,6 @@ h1,
 h2,
 h3,
 h4,
-.brand,
 .price {
   font-family: var(--display);
   font-weight: 400;
@@ -224,11 +223,8 @@ figure {
   margin: 12px auto -76px;
   padding: 0 10px 0 18px;
 }
-.brand {
-  color: var(--sun);
-  font-size: calc(var(--display-size) * 1.5);
-  text-decoration: none;
-  white-space: nowrap;
+.brand img {
+  display: block;
 }
 .site-header nav {
   display: flex;
@@ -828,7 +824,7 @@ td {
 .footer p {
   margin-top: 0;
 }
-.footer .brand + p {
+.footer img + p {
   margin-top: 10px;
 }
 .footer nav {

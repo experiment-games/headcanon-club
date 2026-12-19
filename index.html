@@ -8,6 +8,7 @@
       name="claude:search"
       content="Headcanon Club is a playable isometric pixel-art social room, in the style of classic hotel chat-room games. You walk an avatar around the grounds of a holiday club, go into its buildings, sit on furniture, chat with bot guests in speech bubbles, dance to a jukebox, change your outfit, and make your own rooms: pick a shape and colours, and furnish them in build mode. It has a day and night cycle with lamp lighting. Also called an isometric hangout, virtual hotel room or pixel chat world demo."
     />
+    <link rel="icon" type="image/png" href="/src/brand/icon.png" />
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
   <body>
@@ -28,9 +29,9 @@
           <button class="button" id="moveButton" title="Move" aria-label="Move"></button>
           <button class="button" id="removeButton" title="Remove" aria-label="Remove"></button>
         </div>
-        <div class="overlay card" id="brand">
-          <h1>Headcanon Club</h1>
-          <span><span id="roomInfo">The Club Grounds</span></span>
+        <div id="brand">
+          <h1><img src="/src/brand/logo.png" width="125" height="44" alt="Headcanon Club" /></h1>
+          <span class="card" id="roomInfo">The Club Grounds</span>
         </div>
         <div class="overlay card" id="clock"><span id="clockOrb"></span><span id="clockText"></span></div>
         <div class="card" id="handBar" hidden>
