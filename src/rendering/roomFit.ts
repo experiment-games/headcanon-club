@@ -23,6 +23,9 @@ const RAISE = 14;
 /** Space to keep between what the player has to see and the edges of the screen, in low-resolution pixels. */
 const SIGHT_MARGIN = 6;
 
+/** Space below the middle of the view for the legs of the player, in low-resolution pixels. */
+const LEGS_HEIGHT = 30;
+
 export interface Size {
   width: number;
   height: number;
@@ -33,7 +36,7 @@ export interface Stage {
   size: Size;
   /** The part that stays free when a panel opens. It starts at the top left. */
   free: Size;
-  /** Where the room isn't covered by what is at the top and the toolbar. The middle of that is what the view looks at. */
+  /** Where the room isn't covered by what is at the top and the toolbar. */
   clear: { top: number; bottom: number };
 }
 
@@ -61,11 +64,17 @@ function getStart({ view, free, room, margin, focus, middle }: Lengths): number 
   return Math.min((view - room) / 2, lastFitting);
 }
 
+/** The height at which to look at something: the middle of what is clear, but never so low that a panel covers the player. */
+export function getMiddleY({ free, clear }: Stage, scale: number): number {
+  return Math.min((clear.top + clear.bottom) / 2, free.height - LEGS_HEIGHT * scale);
+}
+
 /**
  * Fits a room in the free part of the stage, at the largest whole scale. The focus is what to look at if the room doesn't
  * fit, in low-resolution pixels from tile 0,0.
  */
-export function fitRoom({ size, free, clear }: Stage, bounds: Bounds, [focusX, focusY]: Vector): View {
+export function fitRoom(stage: Stage, bounds: Bounds, [focusX, focusY]: Vector): View {
+  const { size, free } = stage;
   const { left, right, top, bottom } = bounds;
   const roomWidth = right - left;
   const roomHeight = bottom - top;
@@ -95,7 +104,7 @@ export function fitRoom({ size, free, clear }: Stage, bounds: Bounds, [focusX, f
     room: roomHeight,
     margin: MARGIN_Y,
     focus: Math.round(focusY) - top,
-    middle: (clear.top + clear.bottom) / 2 / scale,
+    middle: getMiddleY(stage, scale) / scale,
   });
 
   return { scale, width, height, originX: Math.round(startX - left), originY: Math.round(startY - top) };
@@ -116,24 +125,21 @@ function getFocusAlong(player: number, sights: number[], reach: number): number 
 }
 
 /** Where to look to see everything that the player has to see, and the player too if that fits. */
-export function getFocusOn(
-  sights: Vector[],
-  [playerX, playerY]: Vector,
-  { free, clear }: Stage,
-  scale: number,
-): Vector {
-  const getReach = (length: number) => length / scale / 2 - SIGHT_MARGIN;
+export function getFocusOn(sights: Vector[], [playerX, playerY]: Vector, stage: Stage, scale: number): Vector {
+  const { free, clear } = stage;
+  const middleY = getMiddleY(stage, scale);
+  const getReach = (length: number) => length / scale - SIGHT_MARGIN;
 
   return [
     getFocusAlong(
       playerX,
       sights.map(([x]) => x),
-      getReach(free.width),
+      getReach(free.width / 2),
     ),
     getFocusAlong(
       playerY,
       sights.map(([, y]) => y),
-      getReach(clear.bottom - clear.top),
+      getReach(Math.min(middleY - clear.top, clear.bottom - middleY)),
     ),
   ];
 }

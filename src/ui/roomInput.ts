@@ -4,6 +4,7 @@ import { isChallenge } from '../play/challenge';
 import { play } from '../play/playState';
 import { findActivityAt, stopActivity } from '../play/runActivity';
 import { showBotLine } from '../chat/bubbles';
+import { openChat } from '../chat/chatBox';
 import { CATALOGUE } from '../furniture/catalogue';
 import { panBy, startPanning } from '../rendering/camera';
 import { roomCanvas } from '../rendering/canvases';
@@ -281,7 +282,7 @@ function handleKey(event: KeyboardEvent): void {
       // On these buttons, Enter presses the one that has the focus.
       if (!target.closest('#sidePanel, #furnitureTools')) {
         event.preventDefault();
-        getElement('chatInput').focus();
+        openChat();
       }
 
       break;

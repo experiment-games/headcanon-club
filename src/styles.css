@@ -344,6 +344,10 @@ button {
   height: 30px;
   padding: 0 10px;
 }
+#toolbar #openChatButton,
+#toolbar #closeChatButton {
+  display: none;
+}
 #hint {
   position: absolute;
   left: 50%;
@@ -556,6 +560,49 @@ button {
 @media (max-width: 760px) {
   #brand span {
     display: none;
+  }
+}
+/* On a small screen, the chat bar takes the place of the buttons while it is open. */
+@media (max-width: 760px), (max-height: 500px) {
+  #toolbar {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    gap: 6px;
+  }
+  #toolbar .button-group {
+    gap: 3px;
+    padding: 5px;
+  }
+  #toolbar .button-group .button {
+    min-width: 40px;
+    padding: 0 3px;
+  }
+  #toolbar #openChatButton {
+    display: flex;
+  }
+  #toolbar #closeChatButton {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 36px;
+    padding: 0;
+  }
+  #toolbar:not(.chatting) #chatForm,
+  #toolbar.chatting .button-group {
+    display: none;
+  }
+}
+/* Just enough space for all buttons in one row. */
+@media (max-width: 380px) {
+  #toolbar {
+    left: 4px;
+    right: 4px;
+    gap: 4px;
+  }
+  #toolbar .button-group .button {
+    min-width: 38px;
+    padding: 0 1px;
   }
 }
 /* Without enough space for the title next to the clock. */
@@ -973,14 +1020,8 @@ button {
   right: calc(var(--inset-right) + 8px);
   bottom: calc(var(--inset-bottom) + 8px);
 }
-.filled #toolbar:not(:focus-within) {
-  opacity: 0;
-}
 .filled #toolbar .button-group {
   display: none;
-}
-.filled #toolbar:not(:focus-within) > * {
-  pointer-events: none;
 }
 /* Nobody can see who is talking, so what they say is in a list. It ignores the places in the room. */
 .filled #bubbles {

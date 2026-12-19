@@ -1,4 +1,5 @@
 import { removeAllBubbles } from '../chat/bubbles';
+import { openChat } from '../chat/chatBox';
 import { getContext } from '../drawing/canvas';
 import type { Area } from '../drawing/paint';
 import type { CloseUp } from '../play/activity';
@@ -9,6 +10,7 @@ import { unlockAudio } from '../sound';
 import type { Point, Vector } from '../types';
 import { fillStage, type Fit, fitPicture } from './closeUpFit';
 import { createIcon, getElement, setPressed } from './elements';
+import { smallScreen } from './smallScreen';
 
 // Shows the close-up of an activity over the room, and passes the mouse, fingers and keys on to it. On a phone, it fills
 // the screen and has its own buttons.
@@ -27,7 +29,6 @@ const STEER_KEYS: Record<string, Vector> = {
 /** How much further something moves than the finger, because a thumb can't reach across the whole screen. */
 const FINGER_REACH = 1.3;
 
-const smallScreen = matchMedia('(max-width: 760px), (max-height: 500px)');
 const uprightScreen = matchMedia('(orientation: portrait)');
 
 const stage = getElement('stage');
@@ -274,7 +275,7 @@ function setUpButtons(): void {
   chatButton.onclick = () => {
     // The keyboard of a phone is always upright, unless the phone itself is turned.
     turnTo(false);
-    getElement('chatInput').focus();
+    openChat();
   };
 }
 

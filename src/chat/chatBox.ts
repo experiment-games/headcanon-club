@@ -1,13 +1,16 @@
 import { playErrorBlip, unlockAudio } from '../sound';
 import { simplify } from '../text';
-import { getElement } from '../ui/elements';
+import { createIcon, getElement } from '../ui/elements';
+import { smallScreen } from '../ui/smallScreen';
 import { player, togglePlayerDance, wave } from '../world/characters';
 import { TOPICS } from './phrases';
 import { playerSay } from './playerSay';
 import { findExactPhrase, hasOnlyFillerWords, type Phrase, PHRASES, suggestPhrases } from './suggest';
 
-// What is typed here only searches. Picking a phrase is what says something.
+// What is typed here only searches. Picking a phrase is what says something. On a small screen, the chat takes the place
+// of the other buttons while it is open.
 
+const toolbar = getElement('toolbar');
 const form = getElement<HTMLFormElement>('chatForm');
 const input = getElement<HTMLInputElement>('chatInput');
 const popup = getElement('chatPopup');
@@ -30,11 +33,25 @@ function closePopup(): void {
   input.removeAttribute('aria-activedescendant');
 }
 
+export function openChat(): void {
+  toolbar.classList.add('chatting');
+  input.focus();
+}
+
+/** Clears what was typed after it did something. A small screen then shows the room again. */
+function finish(): void {
+  input.value = '';
+  closePopup();
+
+  if (smallScreen.matches) {
+    input.blur();
+  }
+}
+
 function sendPhrase(phrase: Phrase): void {
   unlockAudio();
   playerSay(phrase.id);
-  input.value = '';
-  closePopup();
+  finish();
 }
 
 function createPhraseOption(phrase: Phrase, index: number): HTMLElement {
@@ -131,8 +148,7 @@ function runCommand(command: string): boolean {
     return false;
   }
 
-  input.value = '';
-  closePopup();
+  finish();
   unlockAudio();
 
   if (command === '/dance') {
@@ -187,7 +203,18 @@ function handleKey(event: KeyboardEvent): void {
   }
 }
 
+function setUpButtons(): void {
+  const openButton = getElement('openChatButton');
+  openButton.prepend(createIcon('speech'));
+  openButton.onclick = openChat;
+
+  const closeButton = getElement('closeChatButton');
+  closeButton.append(createIcon('cross'));
+  closeButton.onclick = () => input.blur();
+}
+
 export function setUpChatBox(): void {
+  setUpButtons();
   input.addEventListener('input', updateSuggestions);
   input.addEventListener('focus', openIfClosed);
   input.addEventListener('click', openIfClosed);
@@ -201,11 +228,12 @@ export function setUpChatBox(): void {
   form.addEventListener('focusout', (event) => {
     if (!form.contains(event.relatedTarget as Node | null)) {
       closePopup();
+      toolbar.classList.remove('chatting');
     }
   });
 
-  // Keep the focus in the input when something in the popup is clicked.
-  popup.addEventListener('pointerdown', (event) => {
+  // Keep the focus in the input when something else in the chat is clicked. Without it, the chat would close first.
+  form.addEventListener('pointerdown', (event) => {
     if ((event.target as HTMLElement).closest('[role=option], button')) {
       event.preventDefault();
     }

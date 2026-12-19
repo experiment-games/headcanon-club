@@ -12,7 +12,8 @@ function createStage(size: Size, free: Size, clear = { top: 0, bottom: free.heig
 
 const FULL_HD = createStage({ width: 1920, height: 950 }, { width: 1584, height: 880 });
 const LAPTOP = createStage({ width: 1366, height: 768 }, { width: 1030, height: 698 });
-const PHONE = createStage({ width: 390, height: 844 }, { width: 390, height: 473 }, { top: 62, bottom: 690 });
+const PHONE = createStage({ width: 390, height: 844 }, { width: 390, height: 473 }, { top: 62, bottom: 774 });
+const SMALL_PHONE = createStage({ width: 360, height: 640 }, { width: 360, height: 358 }, { top: 62, bottom: 570 });
 const SIDEWAYS_PHONE = createStage({ width: 844, height: 390 }, { width: 524, height: 320 }, { top: 62, bottom: 310 });
 
 describe('fitRoom', () => {
@@ -72,16 +73,17 @@ describe('a room that is too large', () => {
   });
 
   it('always has the player in the part that a panel leaves free', () => {
-    const corners: Vector[] = [DOOR, [0, 4], [170, 92], [8, 170]];
+    const corners: Vector[] = [DOOR, [0, 4], [170, 92], [8, 150]];
+    const feetHeight = 20;
 
-    for (const stage of [PHONE, SIDEWAYS_PHONE]) {
+    for (const stage of [PHONE, SMALL_PHONE, SIDEWAYS_PHONE]) {
       for (const [x, y] of corners) {
         const { originX, originY, scale } = fitRoom(stage, ROOM, [x, y]);
 
         expect((originX + x) * scale).toBeGreaterThan(0);
         expect((originX + x) * scale).toBeLessThan(stage.free.width);
         expect((originY + y) * scale).toBeGreaterThan(0);
-        expect((originY + y) * scale).toBeLessThan(stage.free.height);
+        expect((originY + y + feetHeight) * scale).toBeLessThan(stage.free.height);
       }
     }
   });
@@ -100,7 +102,7 @@ describe('getFocusOn', () => {
       [0, 148],
     ];
 
-    for (const stage of [PHONE, SIDEWAYS_PHONE]) {
+    for (const stage of [PHONE, SMALL_PHONE, SIDEWAYS_PHONE]) {
       const [x, y] = getFocusOn(danceFloor, [900, -700], stage, 3);
 
       expect(x + stage.free.width / 3 / 2).toBeGreaterThan(48);

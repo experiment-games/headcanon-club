@@ -5,7 +5,7 @@ import { getPosition, player } from '../world/characters';
 import { clock } from '../world/state';
 import type { Bounds } from './background';
 import { createGlide } from './glide';
-import { fitRoom, getFocusOn, type Stage } from './roomFit';
+import { fitRoom, getFocusOn, getMiddleY, type Stage } from './roomFit';
 import { view } from './view';
 
 // Decides which part of a room is in the view, if it doesn't fit. Positions are in low-resolution pixels from tile 0,0.
@@ -55,9 +55,10 @@ export function setUpCamera(stage: Stage, bounds: Bounds): void {
 /** Starts from what is in the middle now, which is not always the player. */
 export function startPanning(): void {
   if (layout) {
-    const { free, clear } = layout.stage;
-    const middleY = (clear.top + clear.bottom) / 2;
-    panStart = [free.width / 2 / view.scale - view.originX, middleY / view.scale - view.originY];
+    const { stage } = layout;
+    const middleX = stage.free.width / 2;
+    const middleY = getMiddleY(stage, view.scale);
+    panStart = [middleX / view.scale - view.originX, middleY / view.scale - view.originY];
     pannedFocus = panStart;
   }
 }

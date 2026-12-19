@@ -51,7 +51,7 @@
         </div>
         <div id="toolbar">
           <div class="button-group card">
-            <button class="button" id="waveButton">Wave</button
+            <button class="button" id="openChatButton">Chat</button><button class="button" id="waveButton">Wave</button
             ><button class="button" id="danceButton" aria-pressed="false">Dance</button>
           </div>
           <form class="card" id="chatForm" autocomplete="off">
@@ -60,6 +60,13 @@
               <div id="chatPopupPhrases" role="listbox" aria-label="Things you can say"></div>
               <div id="chatPopupTopics"></div>
             </div>
+            <button
+              class="button"
+              id="closeChatButton"
+              type="button"
+              title="Close"
+              aria-label="Close the chat"
+            ></button>
             <input
               id="chatInput"
               maxlength="80"
