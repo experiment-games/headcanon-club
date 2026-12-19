@@ -92,6 +92,17 @@ const ICONS = {
     '.yyyyyyy.',
     '..yyyyy..',
   ],
+  outOfTime: [
+    '..kkkkk..',
+    '.kwwwwwk.',
+    'kwwwkwwwk',
+    'kwwwkwwwk',
+    'kwwwkkkwk',
+    'kwwwwwwwk',
+    'kwwwwwwwk',
+    '.kwwwwwk.',
+    '..kkkkk..',
+  ],
   coin: [
     '..yyyyy..',
     '.yyyyyyy.',

@@ -1,7 +1,8 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type FruitId, getBlenderLook, type MixId, MIXES } from '../../furniture/blenderContents';
 import { CATALOGUE } from '../../furniture/catalogue';
 import { canEnchant, listActiveSpells, removeAllEnchantments, SPELL_SECONDS } from '../../magic/enchantments';
+import { createRandom } from '../../random';
 import { getCoins, restoreWallet } from '../../unlocks';
 import type { Furniture } from '../../types';
 import { player, sitOn } from '../../world/characters';
@@ -11,6 +12,8 @@ import { goToRoom } from '../../world/rooms';
 import { clock, clubhouse, room } from '../../world/state';
 import type { Marker } from '../activity';
 import { carrying, getHintedProduct, type Product } from '../carrying';
+import { getBest, toggleHelp } from '../challenge';
+import { LEVEL_NAMES } from '../level';
 import { getDoneCount, play, restorePlay } from '../playState';
 import { startActivity, stopActivity } from '../runActivity';
 import { runFor, runUntil } from '../simulate';
@@ -118,15 +121,7 @@ describe('the furniture for a job', () => {
 });
 
 describe('customers', () => {
-  beforeEach(() => startActivity(cafe));
-
-  it('wait as long as needed', () => {
-    const customer = waitForCustomer();
-    runFor(300);
-
-    expect(customer.status).toBe('waiting');
-    expect(customers).toHaveLength(1);
-  });
+  beforeEach(() => startActivity(cafe, 'easy'));
 
   it('come more at once when the player has served more', () => {
     play.doneThisTime = 1000;
@@ -160,6 +155,81 @@ describe('customers', () => {
     serveNextCustomer();
 
     expect(play.activity!.clickCharacter!(customer.character)).toBe(false);
+  });
+});
+
+describe('the patience of customers', () => {
+  const listPatience = () =>
+    play.activity!.listMarkers!()
+      .filter(({ kind }) => kind === 'wish')
+      .map(({ patience }) => patience);
+
+  function measurePatience(hasHelp = false): number {
+    if (hasHelp) {
+      toggleHelp();
+    }
+
+    const customer = waitForCustomer();
+    const startedAt = clock.now;
+    runUntil(() => customer.status === 'leaving', 300);
+
+    return clock.now - startedAt;
+  }
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it('never ends at the easiest level', () => {
+    startActivity(cafe, 'easy');
+    const customer = waitForCustomer();
+    runFor(300);
+
+    expect(customer.status).toBe('waiting');
+    expect(customers).toHaveLength(1);
+    expect(listPatience()).toEqual([undefined]);
+  });
+
+  it.each(['medium', 'hard'] as const)('runs out at %s, after which they leave and someone else comes', (level) => {
+    startActivity(cafe, level);
+    serveNextCustomer();
+    const customer = waitForCustomer();
+    const [patience] = listPatience();
+    runFor(10);
+    expect(listPatience()[0]).toBeLessThan(patience!);
+
+    expect(runUntil(() => customer.status === 'leaving')).toBe(true);
+    expect(play.mistakeCount).toBe(1);
+    expect(play.activity!.clickCharacter!(customer.character)).toBe(false);
+    expect(runUntil(() => !customers.includes(customer))).toBe(true);
+    expect(waitForCustomer()).not.toBe(customer);
+    expect([getCoins(), getBest(cafe, level)]).toEqual([1, 1]);
+  });
+
+  it('is shorter at a harder level, and longer with help', () => {
+    startActivity(cafe, 'medium');
+    const medium = measurePatience();
+    startActivity(cafe, 'hard');
+    const hard = measurePatience();
+    stopActivity();
+    startActivity(cafe, 'hard');
+    const hardWithHelp = measurePatience(true);
+
+    expect(hard).toBeLessThan(medium);
+    expect(hardWithHelp).toBeGreaterThan(hard);
+  });
+
+  describe.each(JOBS)('in the $name', (job) => {
+    it.each(LEVEL_NAMES)('is enough for someone who is quick at %s, also when it is busy', (level) => {
+      vi.spyOn(Math, 'random').mockImplementation(createRandom(1));
+      goToRoom(job.home);
+      startActivity(job, level);
+      play.doneThisTime = 1000;
+
+      for (let i = 0; i < 40; i++) {
+        expect(serveNextCustomer()).toBe(true);
+      }
+
+      expect(getBest(job, level)).toBe(40);
+    });
   });
 });
 

@@ -3,12 +3,16 @@ import { HAIR_STYLES, LOOK_COLOURS } from '../../avatar/looks';
 import { createRandomName } from '../../chat/names';
 import { createRandomClothes } from '../../clothing/wardrobe';
 import { pickRandom, randomBelow } from '../../random';
+import { playSlide } from '../../sound';
 import type { Character, Look, Point } from '../../types';
 import { addCharacter, isStandingStill, removeCharacter, sitOn, stopMoving, walkTo } from '../../world/characters';
 import { getSeatTiles, isInsideRoom } from '../../world/room';
 import { room, tileMaps } from '../../world/state';
 import type { Product } from '../carrying';
-import { getWishLimit } from '../playState';
+import { countMistake } from '../challenge';
+import { showEffect } from '../effects';
+import type { Level } from '../level';
+import { getWishLimit, play } from '../playState';
 import type { JobDefinition } from './definition';
 import { getStationTypes } from './stations';
 
@@ -16,11 +20,21 @@ export interface Customer {
   character: Character;
   job: JobDefinition;
   wantedProduct: Product;
-  /** Customers wait as long as needed. Nobody leaves without what they came for. */
   status: 'arriving' | 'waiting' | 'served' | 'leaving';
+  /** How much longer they want to wait, from 1 to 0. */
+  patience: number;
   /** Seconds until a served customer leaves. */
   secondsLeft: number;
 }
+
+/**
+ * How long customers wait at each level. When it's as busy as it gets, someone who is quick and helps them in order keeps
+ * them waiting for up to 30 seconds.
+ */
+const PATIENCE_SECONDS: Record<Level, number> = { easy: Infinity, medium: 50, hard: 32 };
+
+/** How much longer they wait with help. */
+const HELP_FACTOR = 1.5;
 
 const FIRST_ARRIVAL_SECONDS = 1;
 const MINIMUM_ARRIVAL_SECONDS = 2;
@@ -53,7 +67,14 @@ function addCustomer(job: JobDefinition): void {
     role: 'customer',
     look: createRandomLook(),
   });
-  customers.push({ character, job, wantedProduct: pickRandom(job.products), status: 'arriving', secondsLeft: 0 });
+  customers.push({
+    character,
+    job,
+    wantedProduct: pickRandom(job.products),
+    status: 'arriving',
+    patience: 1,
+    secondsLeft: 0,
+  });
 }
 
 /** Outside, people stay near the work, because the player would have to go all over the place for them. */
@@ -135,6 +156,23 @@ export function removeAllCustomers(): void {
   }
 }
 
+function getPatienceSeconds({ kitchen }: JobDefinition): number {
+  return PATIENCE_SECONDS[play.level] * (kitchen?.patienceFactor ?? 1) * (play.hasHelp ? HELP_FACTOR : 1);
+}
+
+/** Whether customers leave if they have to wait for too long. */
+export function canLosePatience(): boolean {
+  return PATIENCE_SECONDS[play.level] < Infinity;
+}
+
+/** Has someone go without what they came for. They aren't angry, only out of time. */
+function giveUp(customer: Customer): void {
+  showEffect(customer.character, 'outOfTime');
+  playSlide(330, 165, 0.3);
+  countMistake();
+  leave(customer);
+}
+
 export function markServed(customer: Customer): void {
   customer.status = 'served';
   customer.secondsLeft = customer.job.staySeconds;
@@ -157,6 +195,14 @@ function updateCustomer(customer: Customer, seconds: number): void {
   } else if (status === 'arriving' && isStandingStill(character)) {
     if (!job.customersSit || !findFreeSeat(customer)) {
       findStandingSpot(customer);
+    }
+  }
+
+  if (status === 'waiting') {
+    customer.patience -= seconds / getPatienceSeconds(job);
+
+    if (customer.patience <= 0) {
+      giveUp(customer);
     }
   }
 

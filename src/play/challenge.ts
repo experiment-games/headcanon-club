@@ -2,15 +2,15 @@ import type { Activity } from './activity';
 import { getEase, type Level } from './level';
 import { play, type Row } from './playState';
 
-// What all sport and games share: a level that the player picks, help that is offered but never forced on anyone, and a
+// What work, sport and games share: a level that the player picks, help that is offered but never forced on anyone, and a
 // personal best that only the player sees.
 
 /** Help is offered after this many mistakes without a finished task in between. */
 const MISTAKES_BEFORE_HELP = 3;
 
-/** Whether the player picks a level for this. Work and helping are the same for everyone. */
+/** Whether the player picks a level for this. Helping is the same for everyone, and never goes wrong. */
 export function isChallenge({ group }: Activity): boolean {
-  return group === 'sport' || group === 'game';
+  return group !== 'help';
 }
 
 function getRowKey({ id }: Activity, level: Level): string {
@@ -37,7 +37,7 @@ export function countSuccess(): void {
   changeRow(({ current, best }) => ({ current: current + 1, best: Math.max(best, current + 1) }));
 }
 
-/** Every sport and game calls this when something goes wrong for the player, such as a miss or a lost race. */
+/** All of them call this when something goes wrong for the player, such as a miss, a lost race or a lost customer. */
 export function countMistake(): void {
   play.mistakeCount++;
   play.isHelpOffered ||= play.mistakeCount >= MISTAKES_BEFORE_HELP;

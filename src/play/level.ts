@@ -1,6 +1,6 @@
 import type { IconName } from '../drawing/icons';
 
-// How hard sport and games are. The player picks a level, and it stays the way it is: nothing gets easier or harder
+// How hard work, sport and games are. The player picks a level, and it stays the way it is: nothing gets easier or harder
 // without the player knowing.
 
 export const LEVELS = {

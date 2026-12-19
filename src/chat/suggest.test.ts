@@ -71,6 +71,8 @@ describe('suggestPhrases', () => {
     ['campfire', 'I love the campfire!'],
     ['raft race', 'Want to do a raft race?'],
     ['juice', 'A fruit juice, please!'],
+    ['customer', 'We have a customer!'],
+    ['customer gone', 'A customer had to go.'],
     ['captains map', "Let's find the captain's map!"],
     ['baby turtles', "Let's help the baby turtles!"],
     ['eye patch', 'Who turned off the light?'],
@@ -215,6 +217,13 @@ describe('suggestPhrases', () => {
     'you are bald',
     'are you shaven',
     'get a haircut',
+    'leave with me',
+    'you left me',
+    'im waiting for you',
+    'you are impatient',
+    'you are too slow',
+    'you lost a customer',
+    'you made them leave',
   ])('suggests nothing for "%s"', (text) => {
     expect(suggestTexts(text)).toEqual([]);
   });

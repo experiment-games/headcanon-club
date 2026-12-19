@@ -200,6 +200,7 @@ function listMarkers(wanted: Product[]): Marker[] {
 
 export const JUICE_KITCHEN: Kitchen = {
   stationTypes: [...FRUITS.map(({ stationType }) => stationType), BLENDER_TYPE],
+  patienceFactor: 1.5,
 
   reset() {
     thrown = null;

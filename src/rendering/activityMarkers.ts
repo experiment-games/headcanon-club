@@ -26,6 +26,7 @@ const PAPER = '#fffdf6';
 const HIGHLIGHT = '#ffc94d';
 const EMPTY = '#3d3870';
 const TARGET = '#4fd1b8';
+const WARNING = '#ee5a5a';
 const BALLOON_SIZE = 15;
 const TAG_SIZE = 13;
 const ICON_ROW_HEIGHT = 14;
@@ -45,6 +46,12 @@ const EDGE_MARGIN = 4;
 /** How far an arrow sticks out above its marker. */
 const ARROW_HEIGHT = 11;
 
+/** How far the bar with someone's patience sticks out above their balloon. */
+const PATIENCE_HEIGHT = 4;
+
+/** Below this, the bar has the colour of a warning. */
+const LOW_PATIENCE = 0.35;
+
 /** How high markers float above the feet or seat of an avatar, and the bar above the feet of the player, in pixels. */
 const AVATAR_MARKER_HEIGHT = 38;
 const AIM_BAR_LIFT = 66;
@@ -59,6 +66,10 @@ function listMarkers(): Marker[] {
 
 export function isCharacter(target: Character | Furniture): target is Character {
   return 'path' in target;
+}
+
+function getPatienceHeight({ patience }: Marker): number {
+  return patience === undefined ? 0 : PATIENCE_HEIGHT;
 }
 
 /** The point that a marker floats above. */
@@ -91,11 +102,21 @@ function getBox(marker: Marker): Box {
   }
 
   const { left, top, width, height } = getClearArea();
-  const firstTop = top + EDGE_MARGIN + (marker.hasArrow ? ARROW_HEIGHT : 0);
+  const firstTop = top + EDGE_MARGIN + getPatienceHeight(marker) + (marker.hasArrow ? ARROW_HEIGHT : 0);
   box.left = Math.round(clamp(box.left, left + EDGE_MARGIN, left + width - size - EDGE_MARGIN));
   box.top = Math.round(clamp(box.top, firstTop, top + height - size - EDGE_MARGIN));
 
   return box;
+}
+
+/** Draws a bar that gets shorter while someone waits. */
+function drawPatience(context: Context2D, patience: number, left: number, top: number): void {
+  context.fillStyle = INK;
+  context.fillRect(left, top, BALLOON_SIZE, PATIENCE_HEIGHT);
+  context.fillStyle = EMPTY;
+  context.fillRect(left + 1, top + 1, BALLOON_SIZE - 2, 2);
+  context.fillStyle = patience < LOW_PATIENCE ? WARNING : TARGET;
+  context.fillRect(left + 1, top + 1, Math.ceil((BALLOON_SIZE - 2) * patience), 2);
 }
 
 /** Draws a balloon with what is needed here, or how it went. */
@@ -109,6 +130,10 @@ function drawBalloon(context: Context2D, marker: Marker): void {
   context.fillRect(left + 1, top + 1, BALLOON_SIZE - 2, BALLOON_SIZE - 2);
   context.fillRect(left + 7, top + BALLOON_SIZE - 1, 1, 2);
   drawIcon(context, marker.icon, left + 3, top + 3);
+
+  if (marker.patience !== undefined) {
+    drawPatience(context, marker.patience, left, top - PATIENCE_HEIGHT);
+  }
 }
 
 /** Draws a tag with what can be picked up here, and how far along that is. */
@@ -142,9 +167,10 @@ function drawEffects(context: Context2D): void {
 }
 
 /** Draws an arrow that bounces above whatever should be clicked next. */
-function drawArrow(context: Context2D, { left, top, width }: Box): void {
+function drawArrow(context: Context2D, marker: Marker): void {
+  const { left, top, width } = getBox(marker);
   const centre = left + Math.floor(width / 2);
-  const arrowTop = top - 9 - (Math.floor(clock.now * 4) % 2) * 2;
+  const arrowTop = top - getPatienceHeight(marker) - 9 - (Math.floor(clock.now * 4) % 2) * 2;
 
   // Each row has half its width in pixels, for the outline and the arrow inside it.
   [2, 2, 2, 4, 4, 3, 2, 1].forEach((halfWidth, i) => {
@@ -259,7 +285,7 @@ export function drawActivityMarkers(context: Context2D): void {
   placeIconRows().forEach(({ icons, box }) => drawIconRow(context, icons, box));
   markers.filter(({ kind }) => kind === 'source').forEach((marker) => drawSource(context, marker));
   markers.filter(({ kind }) => kind !== 'source').forEach((marker) => drawBalloon(context, marker));
-  markers.filter(({ hasArrow }) => hasArrow).forEach((marker) => drawArrow(context, getBox(marker)));
+  markers.filter(({ hasArrow }) => hasArrow).forEach((marker) => drawArrow(context, marker));
 
   if (aim) {
     drawAim(context, aim);

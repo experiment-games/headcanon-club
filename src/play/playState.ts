@@ -10,7 +10,7 @@ export interface Row {
 export interface PlaySave {
   /** How often each activity was completed, by id. */
   done: Record<string, number>;
-  /** The rows of every sport and game, by id and level. A row goes on after a break, so that stopping costs nothing. */
+  /** The rows of everything with levels, by id and level. A row goes on after a break, so that stopping costs nothing. */
   rows: Record<string, Row>;
   /** How many steps are done of every quest that was started, by id. */
   quests: Record<string, number>;
@@ -23,7 +23,7 @@ export const play = {
   doneThisTime: 0,
   /** Tasks ever completed, per activity. */
   doneCounts: {} as Record<string, number>,
-  /** How hard it is. Only sport and games look at this. */
+  /** How hard it is. Helping doesn't look at this. */
   level: 'medium' as Level,
   /** Mistakes since the last finished task. */
   mistakeCount: 0,

@@ -7,6 +7,7 @@ import { showEffect } from '../effects';
 import { play } from '../playState';
 import { listWishMarkers } from '../wishes';
 import {
+  canLosePatience,
   type Customer,
   findCustomer,
   listWaitingCustomers,
@@ -83,9 +84,10 @@ export function createJob(job: JobDefinition): Activity {
     clickCharacter: clickCustomer,
     clickFurniture: (furniture) => kitchen?.clickFurniture(furniture) ?? pickUpAt(furniture, products),
     listMarkers() {
-      const wishes = listWaitingCustomers().map(({ character, wantedProduct }) => ({
+      const wishes = listWaitingCustomers().map(({ character, wantedProduct, patience }) => ({
         target: character,
         product: wantedProduct,
+        patience: canLosePatience() ? patience : undefined,
       }));
 
       return kitchen

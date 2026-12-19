@@ -7,6 +7,8 @@ import type { Product } from '../carrying';
 export interface Kitchen {
   /** The workstations that it needs, besides those where products are picked up. */
   stationTypes: string[];
+  /** How much longer customers wait than in a job without a kitchen, because making something takes longer. */
+  patienceFactor: number;
   /** Starts with everything empty. */
   reset: () => void;
   update: () => void;

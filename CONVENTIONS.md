@@ -91,7 +91,7 @@ Others see what someone wears, so clothing must never show who has more coins or
 
 The Play menu has everything that earns coins: work, sport, games and helping. Players try things out there, without anything to lose.
 
-- Work and helping never have a time limit. Customers, plants and animals wait as long as needed. Sport and games can be against the clock, because the player chooses those. A player can stop anything at any time.
+- Helping never has a time limit. Plants and animals wait as long as needed. Work, sport and games can be against the clock, because the player chooses those and their level. A player can stop anything at any time.
 - No stock or other things to manage. It gets busier only because the player does more.
 - Never comment on someone's body or fitness.
 - Helping never makes anyone feel guilty. Nothing wilts, gets sad or suffers while the player is away. No real charities, and never ask for donations.
@@ -101,8 +101,15 @@ The Play menu has everything that earns coins: work, sport, games and helping. P
 - A small screen shows only a part of the room. Markers of what is elsewhere wait at the edge. Use `listSights` for anything else that someone has to see to play, such as the hoop or the track ahead.
 - Never make someone turn their phone, only offer it, with `isBestSideways`. Some can't turn it, for example because it is in a holder.
 - A finger can be anywhere on the screen, and only tells how far to move. Otherwise a hand would cover the game.
-- Call `completeTask()` for every finished task, and nothing else that gives coins. Only a step of a quest gives one as well. Sport and games also call `countMistake()` for everything that goes wrong.
+- Call `completeTask()` for every finished task, and nothing else that gives coins. Only a step of a quest gives one as well. Work, sport and games also call `countMistake()` for everything that goes wrong.
 - The home of an activity needs all furniture for it, in `src/world/publicRooms.ts`. Jobs can also be done in a player's own room, where missing workstations are added. So can a game for one player, on a machine that is already there.
+
+### Work
+
+- Customers wait as long as needed at the easiest level, so that everyone can work at their own pace. At the others, they leave when their patience runs out.
+- A bar shows how much patience someone has left, and they all have the same. Nobody leaves without a warning.
+- Customers who leave are never angry or sad, and don't say anything about the player. Someone else comes in right away.
+- The rules for levels, help and personal bests under "Sport and games" count for work too.
 
 ### Quests
 

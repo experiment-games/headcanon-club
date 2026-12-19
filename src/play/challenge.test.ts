@@ -31,8 +31,12 @@ beforeEach(() => {
 });
 
 describe('levels', () => {
-  it('are only for sport and games', () => {
+  it('are for everything but helping', () => {
     expect(ACTIVITIES.filter(isChallenge).map(({ id }) => id)).toEqual([
+      'cafe',
+      'bookshop',
+      'wandShop',
+      'juiceBar',
       'danceSteps',
       'basketball',
       'hurdles',
@@ -156,7 +160,7 @@ describe('the personal best', () => {
     expect(getBest(BASKETBALL, 'medium')).toBe(4);
   });
 
-  it('is not there for work and helping', () => {
+  it('is not there for helping', () => {
     begin(GARDEN);
     completeTask();
 

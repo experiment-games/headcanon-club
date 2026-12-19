@@ -7,6 +7,8 @@ import { getWishLimit, isNewTo, play } from './playState';
 export interface Wish {
   target: Character | Furniture;
   product: Product;
+  /** How much longer they want to wait, from 1 to 0. Only for who doesn't wait as long as needed. */
+  patience?: number;
 }
 
 /** Shows all wishes, and where to get the products. While the player is learning, an arrow points out what to click. */
@@ -21,6 +23,7 @@ export function listWishMarkers(wishes: Wish[], products: Product[], height?: nu
     icon: wish.product.icon,
     kind: 'wish',
     height,
+    patience: wish.patience,
     isReady: wish.product === carrying.product,
     hasArrow: wish === pointedWish,
   }));

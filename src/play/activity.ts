@@ -31,6 +31,8 @@ export interface Marker {
   isHinted?: boolean;
   /** Shows how far along something is, from 0 to 1. */
   progress?: number;
+  /** Shows how much longer someone waits, from 1 to 0. Only for a wish. */
+  patience?: number;
   /** Points out what to click next, for a player who is new to this. */
   hasArrow?: boolean;
   /** Whether it disappears from the screen together with its target, instead of waiting at the edge. */
