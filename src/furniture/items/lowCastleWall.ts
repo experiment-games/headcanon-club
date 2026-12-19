@@ -8,6 +8,7 @@ const TOP = 13;
 export default {
   name: 'Low castle wall',
   category: 'scenery',
+  isBuilding: true,
   width: 1,
   depth: 3,
   build(shapes) {

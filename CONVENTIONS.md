@@ -153,7 +153,8 @@ Players draw the shape of a spell with the wand, over a piece of furniture. Ever
 - A spell only changes how a piece looks, and wears off. Never change the place or the state of the furniture, because nobody can change a public room. Don't save it.
 - Spells are free and the same for everyone. The wand never shows what someone has done or unlocked.
 - A spell works on every piece that stands on the floor, without code in the item. Only buildings and gates stay as they are, because it feels wrong if a player can lift a whole house.
-- Shapes have to be so different that a small child never gets the wrong one. A wave goes sideways and a bolt goes down, and nothing depends on how neat they are. Use plain shapes, no letters, runes or symbols.
+- Change only gives a piece another look, for which `src/magic/change.ts` has the rules. It's never something that costs coins, because that would be an advertisement. Something with a person on it always looks like a seat.
+- Shapes have to be so different that a small child never gets the wrong one. A wave goes sideways, a bolt goes down, and a spiral goes around more often than a circle. Nothing depends on how neat they are. Use plain shapes, no letters, runes or symbols.
 - Who can't draw picks the spell first, and then the piece. Every spell needs both ways.
 - A game that is played with the wand uses `drawShape`. It never matters where the player draws, and a wrong shape is not a mistake. Extra help has a button for every shape, for who can't draw them.
 

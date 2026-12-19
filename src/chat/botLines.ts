@@ -113,6 +113,13 @@ export const BOT_LINES = {
   charmed: ['is it me, or do I look different?', 'best mix yet!', 'ooh, it tickles', 'one more! one more!'],
   frog: ['ribbit!', 'I have always wanted to be a frog', 'do frogs have pockets?', 'ribbit. I mean, hello'],
   float: ['whoa, up it goes!', 'that is one way to clean under it', 'it is flying!', 'do it again!'],
+  glow: ['ooh, so cosy', 'now I can read my book', 'it is like a tiny sun', 'leave it on!'],
+  change: [
+    'was that always there?',
+    'I was going to use that. never mind',
+    'now that is an upgrade',
+    'what will it be next?',
+  ],
   wake: ['did it just blink?', 'aww, it is awake!', 'it looked right at me', 'good morning, you!'],
   reaction: ['haha', 'true', '100%', 'say more', 'lol'],
   answer: ['no idea, ask Bram', 'I think so?', 'only on weekends', "depends who's asking"],

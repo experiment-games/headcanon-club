@@ -2,7 +2,7 @@ import { LEG_LENGTH, SEATED_HEIGHT } from '../avatar/avatarParts';
 import type { Pose } from '../avatar/posture';
 import { CATALOGUE } from '../furniture/catalogue';
 import { getCharmLift } from '../magic/charms';
-import { getFurnitureLift } from '../magic/enchantments';
+import { getFurnitureLift, listShownPieces } from '../magic/enchantments';
 import type { Animation, Character, Seat } from '../types';
 import { clock, room } from './state';
 
@@ -138,9 +138,11 @@ function getSeatAhead({ goal, path, nextTile, stepProgress }: Character) {
   return goal?.seat && nextTile && !path.length && stepProgress > SIT_START ? goal.seat : null;
 }
 
-/** How high a seat is right now, because a spell can lift it. */
+/** How high a seat is right now, because spells can lift it or turn it into another seat. */
 function getSeatHeight({ furniture }: Seat): number {
-  return (CATALOGUE[furniture.type].seatHeight ?? 0) + getFurnitureLift(furniture);
+  const [{ type }] = listShownPieces(furniture);
+
+  return (CATALOGUE[type].seatHeight ?? 0) + getFurnitureLift(furniture);
 }
 
 /** Keeps the hips at the same height when someone sits down or gets up, and moves them to the right height after that. */

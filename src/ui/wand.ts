@@ -112,7 +112,7 @@ function findWitness(furniture: Furniture): Character | null {
 
 /** Goes up when a spell starts, and down when it ends. */
 function playSpellSound(spell: SpellId, isOn: boolean): void {
-  const [low, high] = spell === 'float' ? [330, 880] : [220, 520];
+  const [low, high] = SPELLS[spell].pitches;
   playSlide(isOn ? low : high, isOn ? high : low, 0.35);
 }
 

@@ -36,6 +36,17 @@ function drawCircle(radius: number): Vector[] {
   });
 }
 
+/** Goes around from the middle, which isn't quite where it should be if the hand shakes. */
+function drawSpiral(rounds: number, radius: number, shake = 0): Vector[] {
+  return Array.from({ length: 90 }, (_value, i) => {
+    const amount = i / 89;
+    const angle = amount * rounds * Math.PI * 2;
+    const distance = radius * amount + Math.sin(i * 5) * shake;
+
+    return [Math.cos(angle) * distance, Math.sin(angle) * distance * 0.9];
+  });
+}
+
 const LEFT: Vector = [0, 0];
 const RIGHT: Vector = [70, 4];
 const BELOW: Vector = [3, 60];
@@ -104,13 +115,27 @@ describe('recogniseShape', () => {
     ['one in the other direction', drawCircle(25).toReversed()],
     ['one that is not closed', drawCircle(25).slice(0, 35)],
     ['one that goes on too far', [...drawCircle(25), ...drawCircle(27).slice(0, 12)]],
+    ['one that ends inside', drawCircle(25).map(([x, y], i): Vector => [x * (1 - i / 160), y * (1 - i / 160)])],
     ['a flat one', drawCircle(25).map(([x, y]) => [x, y * 0.6])],
   ])('finds a circle in %s', (_name, points) => {
     expect(recogniseShape(points)).toBe('circle');
   });
 
   it.each<[string, Vector[]]>([
+    ['a short one', drawSpiral(1.6, 22)],
+    ['a long one', drawSpiral(4, 40)],
+    ['one from the outside in', drawSpiral(2.5, 30).toReversed()],
+    ['one in the other direction', drawSpiral(2, 30).map(([x, y]) => [x, -y])],
+    ['a small one', drawSpiral(2, 12)],
+    ['one from a shaky hand', drawSpiral(2.5, 30, 1.5)],
+    ['a flat one', drawSpiral(2.5, 30).map(([x, y]) => [x, y * 0.65])],
+  ])('finds a spiral in %s', (_name, points) => {
+    expect(recogniseShape(points)).toBe('spiral');
+  });
+
+  it.each<[string, Vector[]]>([
     ['nothing', []],
+    ['the same circle twice', [...drawCircle(25), ...drawCircle(25)]],
     ['a dot', [[5, 5]]],
     ['a tiny scribble', drawWave(8, 4, 3)],
     [

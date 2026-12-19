@@ -4,12 +4,13 @@ import type { FurnitureLight } from '../furniture/definition';
 import { rotatePoint } from '../furniture/geometry';
 import { getWallSpan } from '../furniture/wallSpots';
 import { isGlowing } from '../magic/charms';
-import { getFurnitureLift } from '../magic/enchantments';
+import { getFurnitureLift, getGlow, listShownPieces } from '../magic/enchantments';
 import { play } from '../play/playState';
 import type { Context2D, Furniture, Vector } from '../types';
 import { getLift } from '../world/animation';
 import { room } from '../world/state';
 import { lightCanvas, lightContext, roomCanvas } from './canvases';
+import { getGlowCircle } from './glow';
 import { getSurroundings } from './surroundings';
 import { getCharacterPosition, toScreen, view } from './view';
 import { getGlassCorners } from './wallFurniture';
@@ -30,10 +31,15 @@ const LIT_TILE_RADIUS = 26;
 const GLOW_RADIUS = 46;
 const GLOW_HEIGHT = 16;
 
+const GLOW_COLOUR = '#ffd08a';
+
+/** How much further the light of a piece that glows goes than its shine. */
+const PIECE_LIGHT_REACH = 1.7;
+
 /** The screen position of a light: where the item has it, or else in the middle of its first tile. */
-function getLightPosition(furniture: Furniture, { z: height, position }: FurnitureLight): Vector {
+function getLightPosition(furniture: Furniture, { z: height, position }: FurnitureLight, lift: number): Vector {
   const definition = CATALOGUE[furniture.type];
-  const z = height + getFurnitureLift(furniture);
+  const z = height + lift;
 
   if (position) {
     const [x, y] = rotatePoint(...position, furniture.rotation, definition);
@@ -51,11 +57,22 @@ function collectLights(): Light[] {
   const surroundings = getSurroundings();
 
   for (const furniture of room.furniture) {
-    const light = CATALOGUE[furniture.type].getLight?.(furniture, surroundings);
+    const lift = getFurnitureLift(furniture);
 
-    if (light) {
-      const [x, y] = getLightPosition(furniture, light);
-      lights.push({ ...light, x, y });
+    for (const piece of listShownPieces(furniture)) {
+      const light = CATALOGUE[piece.type].getLight?.(piece, surroundings);
+
+      if (light) {
+        const [x, y] = getLightPosition(piece, light, lift);
+        lights.push({ ...light, x, y });
+      }
+    }
+
+    const glow = getGlow(furniture);
+
+    if (glow) {
+      const { x, y, radius } = getGlowCircle(furniture);
+      lights.push({ x, y, radius: radius * PIECE_LIGHT_REACH, colour: GLOW_COLOUR, intensity: glow });
     }
   }
 

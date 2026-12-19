@@ -5,7 +5,7 @@ import type { FurnitureDefinition } from '../furniture/definition';
 import { getFurnitureSprites } from '../furniture/furnitureSprites';
 import { createFlatImage, createWallImage, type ItemImage } from '../furniture/itemImages';
 import { getVariant } from '../furniture/states';
-import { canEnchant, getFurnitureLift, getShownRotation } from '../magic/enchantments';
+import { canEnchant, getFurnitureLift, listShownPieces } from '../magic/enchantments';
 import { wand } from '../magic/wandState';
 import type { Context2D, Furniture, Vector } from '../types';
 import { uiState } from '../ui/uiState';
@@ -74,8 +74,8 @@ function getOutline(furniture: Furniture): Outline {
   const definition = CATALOGUE[furniture.type];
   const variant = getVariant(definition, furniture.state, getSurroundings());
   const frame = getFrame(definition);
-  const rotation = getShownRotation(furniture);
-  const key = [furniture.type, rotation, variant, frame].join('|');
+  const { type, rotation } = furniture;
+  const key = [type, rotation, variant, frame].join('|');
   let outline = outlineCache.get(key);
 
   if (!outline) {
@@ -98,9 +98,9 @@ function findWandTarget(): Furniture | null {
 export function drawSelection(context: Context2D): void {
   const furniture = uiState.selectedFurniture ?? findWandTarget();
 
-  if (furniture) {
-    const { canvas, originX, originY } = getOutline(furniture);
-    const [x, y] = toScreen(furniture.x, furniture.y, getFurnitureLift(furniture));
+  for (const piece of furniture ? listShownPieces(furniture) : []) {
+    const { canvas, originX, originY } = getOutline(piece);
+    const [x, y] = toScreen(piece.x, piece.y, getFurnitureLift(furniture!));
     context.drawImage(canvas, x - originX, y - originY);
   }
 }

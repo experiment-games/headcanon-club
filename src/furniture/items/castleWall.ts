@@ -7,6 +7,7 @@ const TOP = 54;
 export default {
   name: 'Castle wall',
   category: 'scenery',
+  isBuilding: true,
   width: 1,
   depth: 3,
   height: 66,

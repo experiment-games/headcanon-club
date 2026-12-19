@@ -1,16 +1,22 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { player, sitOn, updateCharacter } from '../world/characters';
 import { createAnimation, getLift } from '../world/animation';
-import { addFurniture, switchRoom } from '../world/room';
+import { CATALOGUE } from '../furniture/catalogue';
+import { getCoveredTiles } from '../furniture/geometry';
+import type { Furniture } from '../types';
+import { addFurniture, removeFurniture, switchRoom } from '../world/room';
 import { ROOM_SHAPES } from '../world/roomShapes';
 import { clock, createRoom, room } from '../world/state';
+import { listLooks } from './change';
 import {
   canEnchant,
   castSpell,
   getFurnitureLift,
+  getGlow,
   getShownRotation,
   getWakefulness,
   listActiveSpells,
+  listShownPieces,
   removeAllEnchantments,
   SPELL_SECONDS,
 } from './enchantments';
@@ -116,6 +122,85 @@ describe('Wake', () => {
   });
 });
 
+describe('Glow', () => {
+  it('comes up and goes out smoothly', () => {
+    const teddy = addFurniture('plant', 3, 3);
+    castSpell('glow', teddy);
+    const glows = measureFor(SPELL_SECONDS + 1, () => getGlow(teddy));
+
+    expect(Math.max(...glows)).toBe(1);
+    expect(getLargestStep([0, ...glows])).toBeLessThan(0.05);
+    expect(glows.at(-1)).toBe(0);
+  });
+});
+
+describe('Change', () => {
+  const listTypes = (furniture: Furniture) => listShownPieces(furniture).map(({ type }) => type);
+
+  it('makes a piece look like something else for a while, and leaves the piece itself alone', () => {
+    const plant = addFurniture('plant', 3, 3, 1);
+    const before = { ...plant };
+    castSpell('change', plant);
+    const looks = new Set(measureFor(SPELL_SECONDS + 1, () => listTypes(plant).join()));
+
+    expect(looks.size).toBe(2);
+    expect(plant).toEqual(before);
+    expect(listShownPieces(plant)).toEqual([plant]);
+  });
+
+  it('covers the same spots, whatever it becomes', () => {
+    for (const rotation of [0, 1, 2, 3]) {
+      const sofa = addFurniture('sofa', 3, 3, rotation);
+      const listSpots = (pieces: Furniture[]) =>
+        pieces
+          .flatMap(({ type, x, y }) => getCoveredTiles(CATALOGUE[type], x, y, rotation))
+          .map((tile) => [tile.x, tile.y].join())
+          .sort();
+
+      for (let i = 0; i < 12; i++) {
+        castSpell('change', sofa);
+        measureFor(1, () => null);
+        expect(listTypes(sofa)).not.toContain('sofa');
+        expect(listSpots(listShownPieces(sofa))).toEqual(listSpots([sofa]));
+        removeAllEnchantments();
+      }
+
+      removeFurniture(sofa);
+    }
+  });
+
+  const enchantable = Object.values(CATALOGUE).filter(({ id }) =>
+    canEnchant({ ...addFurniture('chair', 0, 0), type: id }),
+  );
+
+  it.each(enchantable)('has many looks for $id, and none that costs coins or that others use to work', ({ id }) => {
+    const looks = listLooks({ ...addFurniture('chair', 0, 0), type: id, occupants: [] });
+
+    expect(looks.length).toBeGreaterThan(8);
+    expect(looks.filter((look) => look.unlockPrice || look.category === 'work' || look.entrance)).toEqual([]);
+  });
+
+  it.each(enchantable.filter(({ seats }) => seats))('keeps $id a seat for who sits on it', ({ id }) => {
+    const looks = listLooks({ ...addFurniture('chair', 0, 0), type: id, occupants: [player] });
+
+    expect(looks.length).toBeGreaterThan(1);
+    expect(looks.every(({ seats }) => seats)).toBe(true);
+  });
+
+  it('ends for as long as someone sits on something that is no seat any more', () => {
+    const chair = addFurniture('chair', 3, 3);
+
+    do {
+      removeAllEnchantments();
+      castSpell('change', chair);
+      measureFor(1, () => null);
+    } while (CATALOGUE[listTypes(chair)[0]].seats);
+
+    chair.occupants = [player];
+    expect(listTypes(chair)).toEqual(['chair']);
+  });
+});
+
 describe('spells', () => {
   it('can be combined', () => {
     const chair = addFurniture('chair', 3, 3);
@@ -131,6 +216,9 @@ describe('spells', () => {
     ['window', false],
     ['clubhouse', false],
     ['sportsGate', false],
+    ['castleTower', false],
+    ['lowCastleWall', false],
+    ['broomShed', false],
     ['bigDragon', false],
     ['tree', true],
   ])('tell whether they work on: %s', (type, expected) => {

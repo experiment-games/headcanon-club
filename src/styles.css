@@ -1088,6 +1088,23 @@ button {
   padding: 0 8px 0 4px;
   font-size: 13px;
 }
+/* All spells fit in one row on a phone, like the buttons at the bottom. */
+@media (max-width: 480px) {
+  #spells .button {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    height: 48px;
+    padding: 0 8px;
+  }
+  #handBar #putAwayButton {
+    height: 48px;
+  }
+  #wandHint {
+    order: 1;
+    width: 100%;
+  }
+}
 /* Right above the toolbar, where a thumb can reach it. */
 :is(#shapeBar, #cauldronBar) {
   position: absolute;

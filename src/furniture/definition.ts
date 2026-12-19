@@ -123,6 +123,8 @@ interface BaseDefinition {
   givesGarment?: string;
   /** Next to the item, for something large that can only be used from there. Without this, it is any side. */
   useTile?: Vector;
+  /** For a building or a wall without an `entrance`, so that nobody can cast a spell on it. */
+  isBuilding?: true;
   /** Whether it is someone, so that nobody can cast a spell on it. */
   isAlive?: true;
   /** Whether guests come here to dance. */

@@ -1,6 +1,9 @@
 import { CATALOGUE } from '../furniture/catalogue';
+import type { FurnitureDefinition } from '../furniture/definition';
 import type { Furniture } from '../types';
 import { clock } from '../world/state';
+import { pickRandom } from '../random';
+import { createLookPieces, listLooks, suits } from './change';
 import { SPELL_IDS, type SpellId } from './spells';
 
 // What spells do to furniture. They only change how a piece looks, and wear off: nobody can change a public room, and
@@ -29,6 +32,8 @@ const TURNS = [0, 1, 0, 3];
 interface Enchantment {
   startedAt: number;
   endsAt: number;
+  /** What a piece looks like after the spell Change. A server would have to send the id of it along with the spell. */
+  look?: FurnitureDefinition;
 }
 
 const enchantments = new Map<Furniture, Map<SpellId, Enchantment>>();
@@ -60,11 +65,11 @@ function getStrength(furniture: Furniture, spell: SpellId): number {
   return amount * amount * (3 - 2 * amount);
 }
 
-/** Spells work on everything that stands on the floor, but not on someone, or on what leads somewhere like a building. */
+/** Spells work on everything that stands on the floor, but not on someone, or on a building or a gate. */
 export function canEnchant({ type }: Furniture): boolean {
-  const { isFlat, isOnWall, entrance, isAlive } = CATALOGUE[type];
+  const { isFlat, isOnWall, entrance, isBuilding, isAlive } = CATALOGUE[type];
 
-  return !isFlat && !isOnWall && !entrance && !isAlive;
+  return !isFlat && !isOnWall && !entrance && !isBuilding && !isAlive;
 }
 
 /** Casts a spell on a piece, or ends it if the piece was already under it. Returns whether the spell is on now. */
@@ -80,18 +85,19 @@ export function castSpell(spell: SpellId, furniture: Furniture): boolean {
 
   const spells = enchantments.get(furniture) ?? new Map<SpellId, Enchantment>();
   const startedAt = clock.now - (current ? getSecondsLeft(current) : 0);
-  spells.set(spell, { startedAt, endsAt: clock.now + SPELL_SECONDS });
+  const look = spell === 'change' ? (current?.look ?? pickRandom(listLooks(furniture))) : undefined;
+  spells.set(spell, { startedAt, endsAt: clock.now + SPELL_SECONDS, look });
   enchantments.set(furniture, spells);
 
   return true;
 }
 
-/** The spells that a piece is under, and for how long already, in seconds. */
-export function listActiveSpells(furniture: Furniture): { spell: SpellId; age: number }[] {
+/** The spells that a piece is under, for how long already, and for how long still, in seconds. */
+export function listActiveSpells(furniture: Furniture): { spell: SpellId; age: number; secondsLeft: number }[] {
   return SPELL_IDS.flatMap((spell) => {
     const enchantment = findEnchantment(furniture, spell);
 
-    return enchantment ? [{ spell, age: getAge(enchantment) }] : [];
+    return enchantment ? [{ spell, age: getAge(enchantment), secondsLeft: getSecondsLeft(enchantment) }] : [];
   });
 }
 
@@ -154,4 +160,25 @@ export function getShownRotation(furniture: Furniture): number {
   const cycle = Math.floor((getAge(enchantment) - HOP_SECONDS / 2) / HOP_CYCLE_SECONDS) + 1;
 
   return (rotation + TURNS[cycle % TURNS.length]) % 4;
+}
+
+/** How much a piece glows, from 0 to 1. */
+export function getGlow(furniture: Furniture): number {
+  return getStrength(furniture, 'glow');
+}
+
+/**
+ * What to draw for a piece: itself, or what it was changed into. A large piece can look like several small ones. They
+ * are turned the way the piece is now, and the game has to do everything else with the piece itself.
+ */
+export function listShownPieces(furniture: Furniture): Furniture[] {
+  const look = findEnchantment(furniture, 'change')?.look;
+  const isChanged = look !== undefined && getStrength(furniture, 'change') > 0.5 && suits(furniture, look);
+  const rotation = getShownRotation(furniture);
+
+  if (!isChanged && rotation === furniture.rotation) {
+    return [furniture];
+  }
+
+  return (isChanged ? createLookPieces(furniture, look) : [furniture]).map((piece) => ({ ...piece, rotation }));
 }

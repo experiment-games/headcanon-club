@@ -9,7 +9,7 @@ import { getFurnitureSprites } from '../furniture/furnitureSprites';
 import { getFootprint } from '../furniture/geometry';
 import { getVariant } from '../furniture/states';
 import { getCharmColour, isFrog } from '../magic/charms';
-import { getFurnitureLift, getShownRotation, getWakefulness } from '../magic/enchantments';
+import { getFurnitureLift, getGlow, getWakefulness, listShownPieces } from '../magic/enchantments';
 import type { FlyingProp } from '../play/activity';
 import { play } from '../play/playState';
 import type { AnimalLook, Character, Context2D, Furniture, Look, Sprite, Vector } from '../types';
@@ -45,6 +45,11 @@ const AVATAR_DEPTH_OFFSET = 0.01;
 const LAYER_DEPTH_OFFSET = 0.02;
 const EYES_DEPTH_OFFSET = 0.001;
 
+/** The colour of a piece that glows, how much of it there is, and in how many steps it gets there. */
+const GLOW_COLOUR = '#ffe9a6';
+const GLOW_SHARE = 0.3;
+const GLOW_STEPS = 4;
+
 /** How high above the feet of the player a piece that is awake looks, in pixels. */
 const PLAYER_FACE_HEIGHT = 32;
 
@@ -62,27 +67,35 @@ function createFurnitureItems(
   furniture: Furniture,
   origin: Vector,
   surroundings: Surroundings,
-  frame: number,
+  getFrameOf: (definition: FurnitureDefinition) => number,
 ): DrawItem[] {
-  const definition = CATALOGUE[furniture.type];
+  return listShownPieces(furniture).flatMap(({ type, x, y, rotation, state }) => {
+    const definition = CATALOGUE[type];
 
-  if (definition.isFlat || definition.isOnWall) {
-    return [];
-  }
+    if (definition.isFlat || definition.isOnWall) {
+      return [];
+    }
 
-  const { x, y } = furniture;
-  const [screenX, screenY] = projectPoint(origin, x, y, getFurnitureLift(furniture));
-  const variant = getVariant(definition, furniture.state, surroundings);
+    const [screenX, screenY] = projectPoint(origin, x, y, getFurnitureLift(furniture));
+    const variant = getVariant(definition, state, surroundings);
 
-  return getFurnitureSprites(definition, getShownRotation(furniture), variant, frame, surroundings.hasSnow).map(
-    (sprite) => ({
-      depth: x + y + sprite.tileDepth + sprite.layer * LAYER_DEPTH_OFFSET,
-      sprite,
-      x: screenX - sprite.originX,
-      y: screenY - sprite.originY,
-      furniture,
-    }),
-  );
+    return getFurnitureSprites(definition, rotation, variant, getFrameOf(definition), surroundings.hasSnow).map(
+      (sprite) => ({
+        depth: x + y + sprite.tileDepth + sprite.layer * LAYER_DEPTH_OFFSET,
+        sprite: lightUp(sprite, getGlow(furniture)),
+        x: screenX - sprite.originX,
+        y: screenY - sprite.originY,
+        furniture,
+      }),
+    );
+  });
+}
+
+/** Gives a sprite the warm colour of something that glows, in a few steps. */
+function lightUp(sprite: Sprite, glow: number): Sprite {
+  const share = (Math.round(glow * GLOW_STEPS) / GLOW_STEPS) * GLOW_SHARE;
+
+  return share ? { ...sprite, canvas: getColouredCanvas(sprite.canvas, GLOW_COLOUR, share) } : sprite;
 }
 
 /** Which way to look for something at a distance, as -1, 0 or 1. */
@@ -90,20 +103,30 @@ function getLook(distance: number): number {
   return Math.abs(distance) < LOOK_DISTANCE ? 0 : Math.sign(distance);
 }
 
-/** The eyes of a piece that is awake, which follow the player. */
-function createEyesItems(furniture: Furniture, surroundings: Surroundings, frame: number): DrawItem[] {
-  const definition = CATALOGUE[furniture.type];
+/** The eyes of a piece that is awake, which follow the player. If it looks like several things, all of them have eyes. */
+function createEyesItems(furniture: Furniture, surroundings: Surroundings): DrawItem[] {
   const wakefulness = getWakefulness(furniture);
 
-  if (!wakefulness || definition.isFlat || definition.isOnWall) {
+  return wakefulness
+    ? listShownPieces(furniture).flatMap((piece) => createEyesItem(furniture, piece, wakefulness, surroundings))
+    : [];
+}
+
+function createEyesItem(
+  furniture: Furniture,
+  { type, x, y, rotation, state }: Furniture,
+  wakefulness: number,
+  surroundings: Surroundings,
+): DrawItem | never[] {
+  const definition = CATALOGUE[type];
+
+  if (definition.isFlat || definition.isOnWall) {
     return [];
   }
 
-  const { type, x, y, state } = furniture;
   const { hasSnow } = surroundings;
   const variant = getVariant(definition, state, surroundings);
-  const rotation = getShownRotation(furniture);
-  const sprites = getFurnitureSprites(definition, rotation, variant, frame, hasSnow);
+  const sprites = getFurnitureSprites(definition, rotation, variant, getFrame(definition), hasSnow);
   const face = getFace([type, rotation, variant, hasSnow].join('|'), sprites);
   const [{ originX, originY }] = sprites;
   const [screenX, screenY] = toScreen(x, y, getFurnitureLift(furniture));
@@ -112,15 +135,13 @@ function createEyesItems(furniture: Furniture, surroundings: Surroundings, frame
   const [playerX, playerY] = getCharacterPosition(player);
   const look: Vector = [getLook(playerX - left), getLook(playerY - PLAYER_FACE_HEIGHT - top)];
 
-  return [
-    {
-      depth: x + y + face.tileDepth + face.layer * LAYER_DEPTH_OFFSET + EYES_DEPTH_OFFSET,
-      sprite: getEyesSprite(look, wakefulness, surroundings.now + x),
-      x: left,
-      y: top,
-      furniture,
-    },
-  ];
+  return {
+    depth: x + y + face.tileDepth + face.layer * LAYER_DEPTH_OFFSET + EYES_DEPTH_OFFSET,
+    sprite: getEyesSprite(look, wakefulness, surroundings.now + x),
+    x: left,
+    y: top,
+    furniture,
+  };
 }
 
 function createVacuumItem(vacuum: Character): DrawItem {
@@ -164,6 +185,9 @@ function createFrogItem(character: Character, look: Look): DrawItem {
   };
 }
 
+/** How much of the colour of a charm there is. */
+const CHARM_SHARE = 0.5;
+
 /** Gives someone the colour that the cauldron gave them, if it did. */
 function colourItems(items: DrawItem[], character: Character): DrawItem[] {
   const colour = getCharmColour(character);
@@ -171,7 +195,7 @@ function colourItems(items: DrawItem[], character: Character): DrawItem[] {
   return colour
     ? items.map((item) => ({
         ...item,
-        sprite: { ...item.sprite, canvas: getColouredCanvas(item.sprite.canvas, colour) },
+        sprite: { ...item.sprite, canvas: getColouredCanvas(item.sprite.canvas, colour, CHARM_SHARE) },
       }))
     : items;
 }
@@ -265,7 +289,7 @@ export function drawPicturedSolidFurniture(
   furniture: Furniture[],
   surroundings: Surroundings,
 ): void {
-  const items = furniture.flatMap((piece) => createFurnitureItems(piece, origin, surroundings, 0));
+  const items = furniture.flatMap((piece) => createFurnitureItems(piece, origin, surroundings, () => 0));
 
   for (const { sprite, x, y } of sortItems(items)) {
     context.drawImage(sprite.canvas, x, y);
@@ -278,14 +302,10 @@ export function drawStandingItems(context: Context2D): void {
   const origin: Vector = [view.originX, view.originY];
   const surroundings = getSurroundings();
   lastDrawList = sortItems([
-    ...room.furniture.flatMap((piece) => {
-      const frame = getFrame(CATALOGUE[piece.type]);
-
-      return [
-        ...createFurnitureItems(piece, origin, surroundings, frame),
-        ...createEyesItems(piece, surroundings, frame),
-      ];
-    }),
+    ...room.furniture.flatMap((piece) => [
+      ...createFurnitureItems(piece, origin, surroundings, getFrame),
+      ...createEyesItems(piece, surroundings),
+    ]),
     ...room.characters.flatMap(createCharacterItems),
     ...flyingItems,
     ...createPreviewItems(),

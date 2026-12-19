@@ -646,6 +646,17 @@ const ICONS = {
     '.oo...oo.',
     '..ooooo..',
   ],
+  spiral: [
+    '.ppppppp.',
+    '........p',
+    '.ppppp..p',
+    'p.....p.p',
+    'p..pp.p.p',
+    'p.p...p.p',
+    'p..ppp..p',
+    'p.......p',
+    '.ppppppp.',
+  ],
   hill: [
     '.........',
     '....g....',

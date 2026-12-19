@@ -36,7 +36,7 @@ const OFF_TOPIC_PATTERNS = [
 
   // Spells are for things, and never for a person
   '(spell|magic) (on|for) (me|u|you)',
-  '(wake|woke|float|enchant) (me|u|you)',
+  '(wake|woke|float|enchant|change|changed|transform|turn|glow) (me|u|you)',
 
   // Brooms are for everyone, and nobody is asked along
   '(fly|ride) (with )?(me|us|u|you)|(my|your|ur|a) ride|ride (my|your|ur)',

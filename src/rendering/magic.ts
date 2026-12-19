@@ -6,12 +6,13 @@ import { getFurnitureLift, listActiveSpells } from '../magic/enchantments';
 import { BURST_SECONDS as CAULDRON_BURST_SECONDS, brew, DROP_SECONDS } from '../magic/brew';
 import { getCharm } from '../magic/charms';
 import { INGREDIENTS } from '../magic/ingredients';
-import { SPELLS } from '../magic/spells';
+import { type Spell, SPELLS } from '../magic/spells';
 import { wand } from '../magic/wandState';
 import { getTileNumber } from '../random';
 import type { Context2D, Furniture, Vector } from '../types';
 import { clock, room } from '../world/state';
 import { getLift } from '../world/animation';
+import { drawGlowAround } from './glow';
 import { fillTile, getCharacterPosition, toScreen } from './view';
 
 // Draws what magic adds to a room: the line of the wand, the sparks of a spell and the shadow of what is in the air.
@@ -95,12 +96,14 @@ function drawSparkOn(context: Context2D, furniture: Furniture, { seed, height, p
 function drawSparksOn(context: Context2D, furniture: Furniture): void {
   const { width, depth } = CATALOGUE[furniture.type];
 
-  for (const { spell, age } of listActiveSpells(furniture)) {
-    const { colour } = SPELLS[spell];
+  for (const { spell, age, secondsLeft } of listActiveSpells(furniture)) {
+    const { colour, endsWithSparks }: Spell = SPELLS[spell];
+    const isEnding = endsWithSparks && secondsLeft < BURST_SECONDS;
+    const burstAge = isEnding ? BURST_SECONDS - secondsLeft : age;
 
-    if (age < BURST_SECONDS) {
+    if (burstAge < BURST_SECONDS) {
       for (let seed = 0; seed < width * depth * BURST_SPARKS_PER_TILE; seed++) {
-        drawSparkOn(context, furniture, { seed, height: BURST_HEIGHT, progress: age / BURST_SECONDS, colour });
+        drawSparkOn(context, furniture, { seed, height: BURST_HEIGHT, progress: burstAge / BURST_SECONDS, colour });
       }
     } else {
       const twinkles = age / TWINKLE_SECONDS;
@@ -236,6 +239,7 @@ function drawCharms(context: Context2D): void {
 
 /** Draws everything that gives light by itself, so it goes on top of the dark. */
 export function drawMagic(context: Context2D): void {
+  room.furniture.forEach((furniture) => drawGlowAround(context, furniture));
   drawIngredients(context);
   drawBurst(context);
   drawCharms(context);

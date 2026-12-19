@@ -15,6 +15,8 @@ export const SHAPES = {
   wave: { name: 'Wave', icon: 'wave' },
   /** Goes on downwards or upwards while it swings sideways. */
   bolt: { name: 'Lightning', icon: 'bolt' },
+  /** Goes around more than once, further and further away from where it began or ended. */
+  spiral: { name: 'Spiral', icon: 'spiral' },
 } satisfies Record<string, { name: string; icon: IconName }>;
 
 export type MagicShape = keyof typeof SHAPES;
@@ -42,6 +44,13 @@ const MINIMUM_ROUNDNESS = 0.45;
 
 /** How far apart the ends of a circle can be if it isn't closed, as a part of its size. A hill has them further apart. */
 const MAXIMUM_GAP = 0.42;
+
+/** How often a spiral goes around its inner end. A circle that is drawn twice goes back to where it began instead. */
+const MINIMUM_SPIRAL_ROUNDS = 1.15;
+
+/** Points closer to the inner end than this part of the size don't count, because they can be on any side of it. */
+const SPIRAL_CORE = 0.12;
+const SPIRAL_TOLERANCE = 0.3;
 
 function getExtent(values: number[]): number {
   return Math.max(...values) - Math.min(...values);
@@ -113,6 +122,18 @@ function isCircle(points: Vector[], across: number[], down: number[]): boolean {
   );
 }
 
+/** Whether a line winds outwards from its first point. Nobody gets the middle right, so it goes by that point itself. */
+function isWindingOutwards(points: Vector[], size: number): boolean {
+  const [middle] = points;
+  const distances = points.map(([x, y]) => Math.hypot(x - middle[0], y - middle[1]));
+  const outerPoints = points.filter((_point, i) => distances[i] > size * SPIRAL_CORE);
+
+  return (
+    countTurns(distances, getExtent(distances) * SPIRAL_TOLERANCE) === 0 &&
+    countRounds(outerPoints, middle) >= MINIMUM_SPIRAL_ROUNDS
+  );
+}
+
 /** Finds a straight line, or one that goes up and down again or the other way around. */
 function findSimpleShape(across: number[], down: number[]): MagicShape | null {
   const width = getExtent(across);
@@ -144,8 +165,14 @@ export function recogniseShape(points: Vector[]): MagicShape | null {
   const across = points.map(([x]) => x);
   const down = points.map(([, y]) => y);
 
-  if (Math.max(getExtent(across), getExtent(down)) < MINIMUM_SIZE) {
+  const size = Math.max(getExtent(across), getExtent(down));
+
+  if (size < MINIMUM_SIZE) {
     return null;
+  }
+
+  if (isWindingOutwards(points, size) || isWindingOutwards(points.toReversed(), size)) {
+    return 'spiral';
   }
 
   if (isSwinging(across, down)) {
