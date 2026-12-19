@@ -18,4 +18,4 @@ export const LOOK_COLOURS = {
 };
 
 /** Saved looks store the index of the style, so only add new ones at the end. */
-export const HAIR_STYLES = ['Short', 'Long', 'Mohawk', 'Bun', 'Curls'] as const;
+export const HAIR_STYLES = ['Short', 'Long', 'Mohawk', 'Bun', 'Curls', 'Buzzcut', 'Shaven', 'Bald'] as const;

@@ -17,6 +17,7 @@ export const OFF_TOPIC_WORDS = new Set(
     parent parents mom mum mommy mummy dad daddy mother father
     pic pics picture pictures photo photos selfie camera cam webcam video
     kiss sexy sex body naked nude bed
+    bald baldy shave shaved shaven
     boy boys girl girls boyfriend girlfriend gf bf date dating single marry
     money buy pay coin coins price cost rich poor trade gift
     balls

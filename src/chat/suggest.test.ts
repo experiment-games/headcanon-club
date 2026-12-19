@@ -46,6 +46,8 @@ describe('suggestPhrases', () => {
     ['no', 'No.'],
     ['good nite', 'Good night!'],
     ['nice hat', 'I like your hat!'],
+    ['nice hair', 'Great hair!'],
+    ['cool mohawk', 'Cool haircut!'],
     ['want to pl', 'Want to play something?'],
     ['dnace', "Let's start a dance party!"],
     ['foosball', 'Want to play table football?'],
@@ -187,6 +189,9 @@ describe('suggestPhrases', () => {
     'is yours bigger',
     'you look big',
     'blow me',
+    'you are bald',
+    'are you shaven',
+    'get a haircut',
   ])('suggests nothing for "%s"', (text) => {
     expect(suggestTexts(text)).toEqual([]);
   });

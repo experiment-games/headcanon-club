@@ -392,6 +392,7 @@ export const TOPICS: Record<string, Topic> = {
     phrases: [
       { id: 'outfit', text: 'Cool outfit!', search: 'clothes look shirt top your' },
       { id: 'hair', text: 'Great hair!', search: 'hairstyle your' },
+      { id: 'haircut', text: 'Cool haircut!', search: 'hairstyle mohawk buzzcut your' },
       { id: 'hat', text: 'I like your hat!', search: 'beanie' },
       { id: 'my_look', text: 'What do you think of my new look?', search: 'outfit clothes' },
       { id: 'new_look', text: 'Time for a new look!', search: 'outfit clothes wardrobe' },

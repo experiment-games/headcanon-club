@@ -1,5 +1,5 @@
 import { mixColours } from '../drawing/colour';
-import type { Sculptor } from '../drawing/solids';
+import type { BallForm, Sculptor } from '../drawing/solids';
 import type { Look, Point3D } from '../types';
 import { HEAD_RADII } from './head';
 import { addHeadCap } from './headCap';
@@ -24,9 +24,15 @@ const CURLS: Point3D[] = [
   { x: -0.93, y: 0.5, z: -0.4 },
 ];
 
+/** How far hair comes down on the forehead, as a part of the size of the head. */
+const HAIRLINE = 0.47;
+
+/** Keeps the crest of a mohawk equally wide up to its front and back. */
+const CREST_FORM: BallForm = { squareness: 3 };
+
 function addShortHair(sculptor: Sculptor, head: Point3D, colour: string, napeHeight = -0.67): void {
   addHeadCap(sculptor, head, colour, 0.05, (height) => {
-    if (height >= 0.47) {
+    if (height >= HAIRLINE) {
       return {};
     }
 
@@ -38,8 +44,8 @@ function addShortHair(sculptor: Sculptor, head: Point3D, colour: string, napeHei
   });
 
   // A fringe that is swept to one side
-  addHeadCap(sculptor, head, colour, 0.05, (height) => (height >= 0.2 && height < 0.47 ? { minY: -0.06 } : null));
-  addHeadCap(sculptor, head, colour, 0.05, (height) => (height >= 0.33 && height < 0.47 ? { maxY: -0.06 } : null));
+  addHeadCap(sculptor, head, colour, 0.05, (height) => (height >= 0.2 && height < HAIRLINE ? { minY: -0.06 } : null));
+  addHeadCap(sculptor, head, colour, 0.05, (height) => (height >= 0.33 && height < HAIRLINE ? { maxY: -0.06 } : null));
 }
 
 function addLongHair(sculptor: Sculptor, head: Point3D, colour: string): void {
@@ -49,19 +55,31 @@ function addLongHair(sculptor: Sculptor, head: Point3D, colour: string): void {
   sculptor.addBall(middle, radii, colour, { maxZ: head.z + 2, getLimits: () => ({ maxX: head.x - 0.03 }) });
 }
 
-function addMohawk(sculptor: Sculptor, head: Point3D, look: Look): void {
-  const stubble = mixColours(look.skin, look.hair, 0.28);
-
-  addHeadCap(sculptor, head, stubble, 0.02, (height) => {
-    if (height >= 0.47) {
+/** Adds hair that is so short that it has the shape of the head. */
+function addCroppedHair(sculptor: Sculptor, head: Point3D, colour: string): void {
+  addHeadCap(sculptor, head, colour, 0.02, (height) => {
+    if (height >= HAIRLINE) {
       return {};
     }
 
     return height >= -0.4 ? { maxX: -0.08 } : null;
   });
+}
 
-  const crest: Point3D = { x: 0.275, y: 0.06, z: HEAD_RADII.z + 3 };
-  sculptor.addBall({ x: head.x - 0.01, y: head.y, z: head.z + 2 }, crest, look.hair, { minZ: head.z });
+/** Adds hair that is shaved off, of which only a shadow is left on the skin. */
+function addStubble(sculptor: Sculptor, head: Point3D, { skin, hair }: Look): void {
+  addCroppedHair(sculptor, head, mixColours(skin, hair, 0.28));
+}
+
+function addMohawk(sculptor: Sculptor, head: Point3D, look: Look): void {
+  addStubble(sculptor, head, look);
+
+  // The crest is longer than the head, so below the hairline it would hang in front of the face.
+  const hairlineZ = head.z + HAIRLINE * HEAD_RADII.z;
+  const getLimits = (z: number) => (z >= hairlineZ ? {} : { maxX: head.x });
+  const middle: Point3D = { x: head.x - 0.02, y: head.y, z: head.z + 2 };
+  const radii: Point3D = { x: 0.285, y: 0.06, z: HEAD_RADII.z + 3 };
+  sculptor.addBall(middle, radii, look.hair, { minZ: Math.round(head.z), getLimits }, CREST_FORM);
 }
 
 function addCurls(sculptor: Sculptor, head: Point3D, colour: string): void {
@@ -116,6 +134,17 @@ export function addHair(uncutSculptor: Sculptor, look: Look, head: Point3D, limi
 
     case 'Curls':
       addCurls(sculptor, head, look.hair);
+      break;
+
+    case 'Buzzcut':
+      addCroppedHair(sculptor, head, mixColours(look.skin, look.hair, 0.8));
+      break;
+
+    case 'Shaven':
+      addStubble(sculptor, head, look);
+      break;
+
+    case 'Bald':
       break;
 
     default:
