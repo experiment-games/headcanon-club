@@ -1,6 +1,7 @@
 import type { PropName } from './props';
 
-export type Pose = 'stand' | 'walk' | 'dance' | 'danceArmsUp' | 'wave' | 'throw' | 'run' | 'jump' | 'fish' | 'cast';
+export type Pose =
+  'stand' | 'walk' | 'dance' | 'danceArmsUp' | 'wave' | 'throw' | 'run' | 'jump' | 'fish' | 'cast' | 'fly';
 
 /** How many frames each pose takes before it repeats. */
 export const POSE_FRAME_COUNTS: Record<Pose, number> = {
@@ -19,6 +20,8 @@ export const POSE_FRAME_COUNTS: Record<Pose, number> = {
   // From sitting still to leaning back
   fish: 4,
   cast: 1,
+  // Hanging still, and going somewhere
+  fly: 2,
 };
 
 /** How many steps it takes to get from standing into a pose, and to hold out an arm. */
@@ -233,6 +236,26 @@ function createArmsUpPosture(phase: number): Posture {
   };
 }
 
+/** Holds the stick of a broom, right in front of the seat. One hand is further along it than the other. */
+function createBroomArm(reach: number): Arm {
+  return { upper: { forward: reach, outward: -34 }, fore: { forward: reach + 8, outward: -72 } };
+}
+
+/** Sits on a broom, and bends over its stick to hold it. Going somewhere, that is even further. */
+function createFlyingPosture(isMoving: boolean): Posture {
+  const reach = isMoving ? 4 : 10;
+
+  return {
+    ...STRAIGHT,
+    lean: isMoving ? 36 : 30,
+    feet: [
+      { forward: isMoving ? -0.3 : -0.16, lift: 5, pitch: -34 },
+      { forward: isMoving ? -0.22 : -0.04, lift: 4, pitch: -26 },
+    ],
+    arms: [createBroomArm(reach + 14), createBroomArm(reach)],
+  };
+}
+
 function createPosture(pose: Pose, frame: number): Posture {
   const phase = (frame / POSE_FRAME_COUNTS[pose]) * Math.PI * 2;
 
@@ -249,6 +272,8 @@ function createPosture(pose: Pose, frame: number): Posture {
       return JUMPING_POSTURE;
     case 'fish':
       return createFishingPosture(frame / (POSE_FRAME_COUNTS.fish - 1));
+    case 'fly':
+      return createFlyingPosture(frame > 0);
     case 'throw':
       return { ...STRAIGHT, lean: 3, arms: [THROWING_ARM, THROWING_ARM] };
     default:

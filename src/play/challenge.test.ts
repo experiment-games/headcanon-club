@@ -38,6 +38,7 @@ describe('levels', () => {
       'hurdles',
       'tableFootball',
       'fishing',
+      'broomFlight',
       'spaceVisitors',
       'runawayBooks',
     ]);

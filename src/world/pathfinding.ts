@@ -1,5 +1,8 @@
-import type { Point, Vector } from '../types';
+import type { Furniture, Point, Vector } from '../types';
+import { CATALOGUE } from '../furniture/catalogue';
+import { getModelHeight } from '../furniture/model';
 import { isInsideRoom } from './room';
+import { hasTile } from './roomShapes';
 import { room, tileMaps } from './state';
 
 export const STRAIGHT_DIRECTIONS: Vector[] = [
@@ -8,6 +11,9 @@ export const STRAIGHT_DIRECTIONS: Vector[] = [
   [-1, 0],
   [0, -1],
 ];
+
+/** How high something can be for a broom to go over it, in pixels. */
+const HIGHEST_BELOW_BROOM = 30;
 
 const ALL_DIRECTIONS: Vector[] = [...STRAIGHT_DIRECTIONS, [1, 1], [-1, 1], [-1, -1], [1, -1]];
 
@@ -33,18 +39,32 @@ function toPoint(index: number): Point {
   return { x: index % width, y: Math.floor(index / width) };
 }
 
-function isWalkable(x: number, y: number): boolean {
-  return isInsideRoom(x, y) && !tileMaps.solid[y][x];
+/** Whether a piece is so low that someone on a broom goes over it. */
+export function isBelowBroom({ type }: Furniture): boolean {
+  return getModelHeight(CATALOGUE[type]) <= HIGHEST_BELOW_BROOM;
+}
+
+/** Whether someone can be on a tile. Those who fly also go over water, and over what is low. */
+export function isPassable(x: number, y: number, isFlying: boolean): boolean {
+  if (!isFlying) {
+    return isInsideRoom(x, y) && !tileMaps.solid[y][x];
+  }
+
+  const obstacle = hasTile(room.shape, x, y) ? tileMaps.solid[y][x] : null;
+
+  return hasTile(room.shape, x, y) && (!obstacle || isBelowBroom(obstacle));
 }
 
 /** The tiles that can be reached from this one in a single step, without cutting corners. */
-function getNeighbours({ x, y }: Point, seatTile: Point | null): Point[] {
+function getNeighbours({ x, y }: Point, seatTile: Point | null, isFlying: boolean): Point[] {
+  const isFree = (tileX: number, tileY: number) => isPassable(tileX, tileY, isFlying);
+
   return ALL_DIRECTIONS.filter(([deltaX, deltaY]) => {
     const isSeat = x + deltaX === seatTile?.x && y + deltaY === seatTile.y;
     const isDiagonal = deltaX !== 0 && deltaY !== 0;
-    const cutsCorner = isDiagonal && (!isWalkable(x + deltaX, y) || !isWalkable(x, y + deltaY));
+    const cutsCorner = isDiagonal && (!isFree(x + deltaX, y) || !isFree(x, y + deltaY));
 
-    return (isSeat || isWalkable(x + deltaX, y + deltaY)) && !cutsCorner;
+    return (isSeat || isFree(x + deltaX, y + deltaY)) && !cutsCorner;
   }).map(([deltaX, deltaY]) => ({ x: x + deltaX, y: y + deltaY }));
 }
 
@@ -69,7 +89,7 @@ function findNearestTile(indexes: Iterable<number>, target: Point): number {
  * Finds the shortest path in 8 directions (breadth-first search).
  * If the target can't be reached, returns the path to the nearest tile that can, or null when heading for a seat.
  */
-export function findPath(start: Point, target: Point, isSeat = false): Point[] | null {
+export function findPath(start: Point, target: Point, isSeat = false, isFlying = false): Point[] | null {
   const startIndex = toIndex(start);
 
   /** For every tile that can be reached, the tile it was reached from. Also the queue, as a Map keeps its order. */
@@ -79,11 +99,11 @@ export function findPath(start: Point, target: Point, isSeat = false): Point[] |
     const tile = toPoint(index);
 
     // A seat can be walked onto, but not through.
-    if (index !== startIndex && !isWalkable(tile.x, tile.y)) {
+    if (index !== startIndex && !isPassable(tile.x, tile.y, isFlying)) {
       continue;
     }
 
-    for (const neighbour of getNeighbours(tile, isSeat ? target : null)) {
+    for (const neighbour of getNeighbours(tile, isSeat ? target : null, isFlying)) {
       const neighbourIndex = toIndex(neighbour);
 
       if (!previousTiles.has(neighbourIndex)) {
@@ -94,7 +114,7 @@ export function findPath(start: Point, target: Point, isSeat = false): Point[] |
 
   let goalIndex = toIndex(target);
 
-  if (!isInsideRoom(target.x, target.y) || !previousTiles.has(goalIndex)) {
+  if (!hasTile(room.shape, target.x, target.y) || !previousTiles.has(goalIndex)) {
     if (isSeat) {
       return null;
     }

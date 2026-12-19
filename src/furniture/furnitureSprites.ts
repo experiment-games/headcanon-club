@@ -1,9 +1,9 @@
 import { TILE_HALF_HEIGHT, TILE_HALF_WIDTH } from '../config';
 import { createModelSprites } from '../drawing/modelSprites';
-import { createSculptor, type Model } from '../drawing/solids';
 import type { Sprite, Vector } from '../types';
 import type { SeatPart, SolidDefinition } from './definition';
 import { getFootprint, rotatePoint } from './geometry';
+import { buildModel, SEAT_PARTS } from './model';
 
 /** Seats have a second layer that is drawn in front of whoever is sitting. */
 type Layer = 0 | 1;
@@ -24,9 +24,6 @@ const DEFAULT_HEIGHT = 62;
 /** Keeps the surface of a part that ends where two tiles meet on its own tile. */
 const TILE_MARGIN = 1e-3;
 
-/** The layers of the model are indexes in this list. */
-const SEAT_PARTS: (SeatPart | undefined)[] = [undefined, 'back', 'leftArm', 'rightArm'];
-
 const spriteCache = new Map<string, FurnitureSprite[]>();
 
 function getLayer(seatPart: SeatPart | undefined, rotation: number): Layer {
@@ -40,18 +37,6 @@ function getLayer(seatPart: SeatPart | undefined, rotation: number): Layer {
     default:
       return 0;
   }
-}
-
-function buildModel(definition: SolidDefinition, variant: number, frame: number): Model {
-  const { model, sculptor } = createSculptor();
-
-  const shapes = {
-    ...sculptor,
-    startShape: (seatPart?: SeatPart) => sculptor.startShape(SEAT_PARTS.indexOf(seatPart)),
-  };
-  definition.build(shapes, variant, frame);
-
-  return model;
 }
 
 /** Finds the tile under a point. What sticks out of the item belongs to the tile next to it. */

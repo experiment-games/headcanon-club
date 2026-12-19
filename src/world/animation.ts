@@ -22,10 +22,19 @@ const BLEND_SECONDS: Record<Pose, number> = {
   jump: 0.08,
   fish: 0.2,
   cast: 0.12,
+  fly: 0.25,
 };
 
 /** In pixels per second. */
 const LIFT_SPEED = 45;
+
+/** How high a broom flies, and how far it bobs up and down, in pixels. */
+const FLYING_HEIGHT = 32;
+const FLYING_BOB = 1.6;
+const FLYING_BOB_SPEED = 2.4;
+
+/** Someone who comes down stays on the broom until they are this close to the ground. */
+const LANDING_HEIGHT = 5;
 
 /** How much higher a seat makes someone than their legs do. A seat of this height keeps the hips where they were. */
 const HIP_DIFFERENCE = LEG_LENGTH - SEATED_HEIGHT;
@@ -72,7 +81,15 @@ export function isLeaping({ x, y, nextTile }: Character): boolean {
   return nextTile !== null && Math.hypot(nextTile.x - x, nextTile.y - y) > LONGEST_STEP;
 }
 
+function isOnBroom({ isFlying, animation, seat }: Character): boolean {
+  return isFlying || (animation.pose === 'fly' && animation.lift > LANDING_HEIGHT && !seat);
+}
+
 function getWantedPose(character: Character): Pose {
+  if (isOnBroom(character)) {
+    return 'fly';
+  }
+
   if (isLeaping(character)) {
     return 'jump';
   }
@@ -137,7 +154,8 @@ function updateLift(character: Character, seconds: number): void {
 
   const nearbySeat = seat ?? getSeatAhead(character);
   const seatHeight = nearbySeat ? getSeatHeight(nearbySeat) : 0;
-  const target = isSeated ? seatHeight : Math.max(0, seatHeight - HIP_DIFFERENCE);
+  const floorHeight = character.isFlying ? FLYING_HEIGHT : 0;
+  const target = isSeated ? seatHeight : Math.max(floorHeight, seatHeight - HIP_DIFFERENCE);
   animation.lift = moveTowards(animation.lift, target, LIFT_SPEED * seconds);
 }
 
@@ -187,6 +205,8 @@ export function getPoseProgress(character: Character): number {
       return getDanceBeat(character) / 2;
     case 'wave':
       return animationTime * 2;
+    case 'fly':
+      return character.nextTile ? 0.5 : 0;
     default:
       return 0;
   }
@@ -198,8 +218,19 @@ export function getLift(character: Character): number {
     return Math.sin(character.stepProgress * Math.PI) * LEAP_HEIGHT;
   }
 
+  if (isOnBroom(character)) {
+    const { lift } = character.animation;
+
+    return lift + Math.sin(character.animationTime * FLYING_BOB_SPEED) * FLYING_BOB * (lift / FLYING_HEIGHT);
+  }
+
   const isSittingDown = getSeatAhead(character) !== null;
   const hopProgress = (character.stepProgress - SIT_START) / (1 - SIT_START);
 
   return character.animation.lift + (isSittingDown ? Math.sin(hopProgress * Math.PI) * HOP_HEIGHT : 0);
+}
+
+/** How far someone on a broom is above the ground, in pixels. It is 0 for everyone else. */
+export function getFlyingHeight(character: Character): number {
+  return isOnBroom(character) ? getLift(character) : 0;
 }

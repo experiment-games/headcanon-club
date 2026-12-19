@@ -60,7 +60,8 @@ export const BOT_LINES = {
   ],
   castle: [
     'I counted the towers. then I lost count',
-    'the brooms are taking a nap',
+    'take a broom from the shed, they love to go out',
+    'Piper never comes down, not even for cake',
     'the tower with the hat has robes for everyone',
     'I always wave at the fire bowls. they wave back',
     'you can see the club from the road up there',

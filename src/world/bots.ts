@@ -112,6 +112,14 @@ function makeConversation(guest: Character): void {
 
 function chooseGuestAction(guest: Character): void {
   const choice = Math.random();
+
+  // There is nothing to do up there but to enjoy the view.
+  if (guest.isFlying) {
+    (choice < 0.8 ? goSomewhere : makeConversation)(guest);
+
+    return;
+  }
+
   const canDance = room.musicOn && !play.activity?.needsDanceFloor && room.furniture.some(isDanceFloor);
 
   if (canDance && choice < 0.5) {

@@ -157,6 +157,11 @@ Players draw the shape of a spell with the wand, over a piece of furniture. Ever
 - Who can't draw picks the spell first, and then the piece. Every spell needs both ways.
 - A game that is played with the wand uses `drawShape`. It never matters where the player draws, and a wrong shape is not a mistake. Extra help has a button for every shape, for who can't draw them.
 
+### Brooms
+
+- Brooms are free, and work in every place outside. Flying is for fun and for the view, so nothing can only be reached or done from a broom.
+- Whoever comes down always gets somewhere that they can walk away from. `land` and `landNow` take care of that.
+
 ## Body shapes
 
 Everyone should be able to pick a body that they feel good about. The shapes are in `src/avatar/bodyShapes.ts`.

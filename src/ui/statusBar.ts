@@ -7,6 +7,7 @@ import { getFootprint } from '../furniture/geometry';
 import { getDarkness, getSky } from '../rendering/sky';
 import { getCharacterPosition, toScreen, view } from '../rendering/view';
 import type { Character, Furniture, Point, Vector } from '../types';
+import { getFlyingHeight } from '../world/animation';
 import { getHeight, player } from '../world/characters';
 import { EXIT_NAME, getEntranceName, getEntranceTile } from '../world/doors';
 import { findOnFloor } from '../world/room';
@@ -69,13 +70,17 @@ function findTag(): Tag | null {
     const [x, y] = getCharacterPosition(character);
     const height = character.kind === 'avatar' ? 48 : getHeight(character);
 
-    return { text: describeCharacter(character), position: [x, y - height] };
+    return { text: describeCharacter(character), position: [x, y - height - getFlyingHeight(character)] };
   }
 
   const entranceTile = furniture && getEntranceTile(furniture);
 
   if (entranceTile) {
     return createEntranceTag(getEntranceName(furniture), entranceTile);
+  }
+
+  if (furniture && CATALOGUE[furniture.type].hasBrooms) {
+    return createPlayTag('Broom', furniture);
   }
 
   const garmentId = furniture && CATALOGUE[furniture.type].givesGarment;

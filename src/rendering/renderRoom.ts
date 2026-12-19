@@ -10,6 +10,7 @@ import { getPlacementSpot } from '../ui/placementSpot';
 import { isDoorHovered, uiState } from '../ui/uiState';
 import { player } from '../world/characters';
 import { canPlace, getDoorSpan, isInsideRoom } from '../world/room';
+import { hasTile } from '../world/roomShapes';
 import { clock, getHourHere, room } from '../world/state';
 import { getNewState } from '../world/teleporters';
 import { drawActivityMarkers, drawLitTiles } from './activityMarkers';
@@ -36,7 +37,7 @@ const OUTSKIRTS_MARGIN = { across: 72, down: 44 };
 
 function highlightTiles(context: Context2D, tiles: Point[], colour: string): void {
   for (const tile of tiles) {
-    if (isInsideRoom(tile.x, tile.y)) {
+    if (player.isFlying ? hasTile(room.shape, tile.x, tile.y) : isInsideRoom(tile.x, tile.y)) {
       fillTile(context, tile, 14, 7, colour);
     }
   }

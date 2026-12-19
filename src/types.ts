@@ -152,6 +152,8 @@ export interface Character {
   /** 0-7, in steps of 45 degrees: 0 = +x, 2 = +y, 4 = -x, 6 = -y. */
   facing: number;
   seat: Seat | null;
+  /** Whether the character is on a broom, which is only possible outside. */
+  isFlying: boolean;
   gesture: 'wave' | 'throw' | 'cast' | 'dance' | null;
   /** When any gesture but a dance ends. */
   gestureUntil: number;

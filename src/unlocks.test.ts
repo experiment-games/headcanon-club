@@ -8,10 +8,12 @@ import {
   earnCoin,
   getCoins,
   getUnlockPrice,
+  hasBroom,
   isUnlocked,
   isUsableWallet,
   listUnlockables,
   pickUp,
+  pickUpBroom,
   restoreWallet,
   unlock,
 } from './unlocks';
@@ -99,6 +101,16 @@ describe('what hangs in the club', () => {
 
     restoreWallet(createWalletSave());
     expect(isUnlocked(robe)).toBe(true);
+  });
+
+  it('includes a broom, which is also free and lasts', () => {
+    expect(hasBroom()).toBe(false);
+    pickUpBroom();
+    restoreWallet(createWalletSave());
+
+    expect(hasBroom()).toBe(true);
+    expect(getCoins()).toBe(0);
+    expect('broom' in CATALOGUE || 'broom' in WARDROBE).toBe(false);
   });
 
   it('is no way around the price of something else', () => {

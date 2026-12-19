@@ -38,6 +38,9 @@ const OFF_TOPIC_PATTERNS = [
   '(spell|magic) (on|for) (me|u|you)',
   '(wake|woke|float|enchant) (me|u|you)',
 
+  // Brooms are for everyone, and nobody is asked along
+  '(fly|ride) (with )?(me|us|u|you)|(my|your|ur|a) ride|ride (my|your|ur)',
+
   // A runaway is always a book
   '(run|ran|running|fly|lets) away|runaway (with|from|to|and)|(a|am|im|you|u) runaway|draw (me|u|you)',
   '(under|open|off|inside) (my|your|ur|the) robe',

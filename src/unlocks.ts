@@ -4,12 +4,15 @@ import type { FurnitureDefinition } from './furniture/definition';
 
 export interface WalletSave {
   coins: number;
-  /** Keys in the furniture catalogue and the wardrobe. */
+  /** Keys in the furniture catalogue and the wardrobe, and the broom. */
   unlocked: string[];
 }
 
 /** What players can have: furniture to place, or clothing to wear. */
 export type Item = FurnitureDefinition | Garment;
+
+/** Saved along with what is unlocked. It is free, and everyone can take one at the shed at any time. */
+const BROOM = 'broom';
 
 // Read the rules on coins in CONVENTIONS.md before adding a way to earn or spend them.
 const wallet = { coins: 0, unlocked: new Set<string>() };
@@ -70,6 +73,15 @@ export function pickUp(garment: Garment): void {
   }
 }
 
+export function hasBroom(): boolean {
+  return wallet.unlocked.has(BROOM);
+}
+
+/** Lets the player fly from now on. */
+export function pickUpBroom(): void {
+  wallet.unlocked.add(BROOM);
+}
+
 export function createWalletSave(): WalletSave {
   return { coins: wallet.coins, unlocked: [...wallet.unlocked] };
 }
@@ -82,5 +94,5 @@ export function isUsableWallet(saved: WalletSave | undefined): saved is WalletSa
 export function restoreWallet(saved?: WalletSave): void {
   const knownIds = [...listUnlockables(), ...Object.values(WARDROBE).filter(hasToBeFound)].map(({ id }) => id);
   wallet.coins = saved?.coins ?? 0;
-  wallet.unlocked = new Set(saved?.unlocked.filter((id) => knownIds.includes(id)));
+  wallet.unlocked = new Set(saved?.unlocked.filter((id) => id === BROOM || knownIds.includes(id)));
 }

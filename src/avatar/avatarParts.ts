@@ -64,6 +64,14 @@ const ELBOW = 6;
 const WRIST = 9;
 const HAND = 9.8;
 
+export const BROOM_STICK = '#b9733f';
+
+/** How far the front of a broom points up, in degrees. */
+const BROOM_SLOPE = 20;
+
+/** How far the brush of a broom is turned from pointing up to pointing backwards, in degrees. */
+const BRUSH_ANGLE = 90;
+
 /** How far a cape hangs below the hips of someone standing, in pixels. */
 const CAPE_LENGTH = 6;
 
@@ -426,6 +434,25 @@ function addSkirt(sculptor: Sculptor, look: Look, hips: Point3D, bentLegs: BentL
   }
 }
 
+/** Adds the broom that someone sits on. Its front points up a bit, to where the hands are. */
+function addBroom({ startShape, addBox, addCylinder, turnParts }: Sculptor, hips: Point3D): void {
+  const { x, y } = hips;
+  const z = hips.z - 1;
+  const brush = { x: x - 0.4, y, z };
+
+  turnParts({ x, y, z }, { forward: BROOM_SLOPE }, () => {
+    startShape(BODY_LAYER);
+    addBox(x - 0.4, y - 0.035, z - 1, x + 0.74, y + 0.035, z + 1, BROOM_STICK);
+    startShape(BODY_LAYER);
+
+    // It is built standing up, and then turned backwards.
+    turnParts(brush, { forward: BRUSH_ANGLE }, () => {
+      addCylinder(brush.x, y, 0.075, z, z + 2, '#ffc94d');
+      addCylinder(brush.x, y, 0.08, z + 2, z + 8, '#e0b050', { taper: -0.07 });
+    });
+  });
+}
+
 /** Builds an avatar that looks towards +x. The facing only decides how the face is drawn, and which arm does things. */
 export function buildAvatar(sculptor: Sculptor, look: Look, facing: number, stance: Stance): void {
   const posture = getPosture(stance, facing);
@@ -444,5 +471,10 @@ export function buildAvatar(sculptor: Sculptor, look: Look, facing: number, stan
   const legs = posture.feet.map((foot, i) => getBentLeg(look, i, hips, foot));
   posture.feet.forEach((foot, i) => addLeg(sculptor, look, i, legs[i], foot));
   addSkirt(sculptor, look, hips, legs);
+
+  if (stance.pose === 'fly' && stance.blend > 0) {
+    addBroom(sculptor, hips);
+  }
+
   addUpperBody(sculptor, look, facing, stance, posture, hips);
 }

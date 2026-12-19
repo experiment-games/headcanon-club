@@ -1,7 +1,7 @@
 import type { AnimalLook, Character, Furniture, Goal, Look, Point, Room, Seat, Vector } from '../types';
 import { wear } from '../clothing/wardrobe';
 import { createAnimation, updateAnimation } from './animation';
-import { findPath, getFacing } from './pathfinding';
+import { findPath, getFacing, isBelowBroom } from './pathfinding';
 import { getSeatTiles, switchRoom } from './room';
 import {
   castle,
@@ -25,6 +25,7 @@ const CAST_SECONDS = 0.6;
 /** How long it takes to hold out an arm, or to lower it. */
 const REACH_SECONDS = 0.3;
 const DIAGONAL_STEP_FACTOR = 1.3;
+const FLYING_STEP_SECONDS = 0.18;
 const FACING_COUNT = 8;
 
 /** Adds someone to a room. Without one, that is the current room. */
@@ -42,6 +43,7 @@ export function addCharacter(properties: Partial<Character> & { name: string }, 
     goal: null,
     facing: 0,
     seat: null,
+    isFlying: false,
     gesture: null,
     gestureUntil: 0,
     heldProp: null,
@@ -468,7 +470,7 @@ addCharacter(
 );
 
 /** Who is at the castle, besides the guests in its hall. */
-const CASTLE_GUESTS: { name: string; x: number; y: number; home: Room; look: Look }[] = [
+const CASTLE_GUESTS: { name: string; x: number; y: number; home: Room; look: Look; isFlying?: true }[] = [
   {
     name: 'Bramble',
     x: 13,
@@ -487,6 +489,7 @@ const CASTLE_GUESTS: { name: string; x: number; y: number; home: Room; look: Loo
     x: 27,
     y: 14,
     home: castle,
+    isFlying: true,
     look: {
       body: 2,
       skin: '#e8b48c',
@@ -715,7 +718,7 @@ export function stopMoving(character: Character): void {
 }
 
 export function walkTo(character: Character, x: number, y: number, goal: Goal | null = null): boolean {
-  const path = findPath(character.nextTile ?? character, { x, y }, goal?.seat !== undefined);
+  const path = findPath(character.nextTile ?? character, { x, y }, goal?.seat !== undefined, character.isFlying);
 
   if (!path) {
     return false;
@@ -765,8 +768,8 @@ export function sitOn(character: Character, furniture: Furniture): boolean {
   return true;
 }
 
-function getStepDuration({ baseStepDuration, runStepDuration }: Character): number {
-  return runStepDuration ?? baseStepDuration;
+function getStepDuration({ baseStepDuration, runStepDuration, isFlying }: Character): number {
+  return isFlying ? FLYING_STEP_SECONDS : (runStepDuration ?? baseStepDuration);
 }
 
 function startNextStep(character: Character): void {
@@ -775,8 +778,10 @@ function startNextStep(character: Character): void {
   const obstacle = tileMaps.solid[tile.y][tile.x];
   const isGoalSeat = character.path.length === 1 && obstacle === seat?.furniture;
 
+  const isOverObstacle = character.isFlying && obstacle !== null && isBelowBroom(obstacle);
+
   // Something was put in the way, so give up.
-  if (obstacle && !isGoalSeat) {
+  if (obstacle && !isGoalSeat && !isOverObstacle) {
     character.path = [];
     character.goal = null;
 
@@ -917,6 +922,7 @@ export function movePlayerTo(newRoom: Room, tile = newRoom.shape.door, facing = 
   stopMoving(player);
   removeCharacter(player);
   switchRoom(newRoom);
+  player.isFlying &&= newRoom.shape.isOutdoors;
   placeAt(player, tile, facing);
   newRoom.characters.push(player);
 }

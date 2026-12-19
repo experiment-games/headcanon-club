@@ -4,6 +4,7 @@ import { getCharacterPosition, view } from '../rendering/view';
 import { playBlip } from '../sound';
 import type { Character } from '../types';
 import { getElement } from '../ui/elements';
+import { getFlyingHeight } from '../world/animation';
 import { getHeight, player } from '../world/characters';
 import { clock, room } from '../world/state';
 import { BOT_LINES, type BotLineKind } from './botLines';
@@ -81,7 +82,7 @@ export function showBubble(character: Character, text: string): void {
   const bubble: Bubble = {
     element: createBubbleElement(character, text),
     x: (x - view.originX) * view.scale,
-    y: (y - getHeight(character) - view.originY) * view.scale,
+    y: (y - getHeight(character) - getFlyingHeight(character) - view.originY) * view.scale,
     feetY: (y - view.originY) * view.scale,
     createdAt: clock.now,
   };

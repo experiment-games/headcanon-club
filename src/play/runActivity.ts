@@ -1,4 +1,6 @@
 import type { Furniture } from '../types';
+import { player } from '../world/characters';
+import { landNow } from '../world/flying';
 import { ownRooms, room } from '../world/state';
 import type { Activity } from './activity';
 import { ACTIVITIES } from './activityList';
@@ -28,6 +30,7 @@ export function startActivity(activity: Activity, level: Level = 'medium'): void
   }
 
   stopActivity();
+  landNow(player);
   Object.assign(play, { activity, level, doneThisTime: 0, mistakeCount: 0, isHelpOffered: false, hasHelp: false });
   activity.prepareRoom?.();
   activity.start();

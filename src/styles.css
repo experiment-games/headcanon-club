@@ -984,7 +984,8 @@ button {
 }
 #wandBar[hidden],
 #wandBar:not(.open) :is(#spells, #wandHint),
-#wandHint[hidden] {
+#wandHint[hidden],
+#wandBar .button[hidden] {
   display: none;
 }
 #spells {

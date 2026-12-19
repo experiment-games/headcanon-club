@@ -36,6 +36,8 @@ export default {
   width: 3,
   depth: 5,
   height: 90,
+  hasBrooms: true,
+  useTile: [3, 2],
   getLight: (_furniture, { isDark }) => (isDark ? createDoorLight([2.6, 2.5]) : null),
   build(shapes) {
     const { startShape, addBox } = shapes;

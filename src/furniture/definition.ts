@@ -112,6 +112,8 @@ interface BaseDefinition {
    * room, and through all rooms of a player.
    */
   isTeleporter?: boolean;
+  /** Whether players can take a broom here, from the `useTile`. */
+  hasBrooms?: true;
   /** Key in the wardrobe, for a stand where everyone can try on that piece of clothing. */
   givesGarment?: string;
   /** Next to the item, for something large that can only be used from there. Without this, it is any side. */

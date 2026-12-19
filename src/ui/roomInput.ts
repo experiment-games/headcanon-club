@@ -22,8 +22,10 @@ import { findNearestBot, player, sitOn, togglePlayerDance, walkTo, wave } from '
 import { useFurniture } from '../world/furnitureActions';
 import { getFacing } from '../world/pathfinding';
 import { findOnFloor, findOnWall, isInsideRoom } from '../world/room';
+import { hasTile } from '../world/roomShapes';
 import { room, tileMaps } from '../world/state';
 import { cancelPlacement, deselect, putDown, rotate, selectAt, updateBuildPanel } from './buildPanel';
+import { takeBroomAt } from './broom';
 import { createIcon, getElement } from './elements';
 import { getPlacementHandle, isPlacementAt, movePlacementTo } from './placementInput';
 import { goPlay, showLevels } from './playPanel';
@@ -150,11 +152,12 @@ function clickFurniture(furniture: Furniture): boolean {
     return true;
   }
 
-  if (tryOnAt(furniture) || goThroughFurniture(furniture)) {
+  if (tryOnAt(furniture) || takeBroomAt(furniture) || goThroughFurniture(furniture)) {
     return true;
   }
 
-  if (CATALOGUE[furniture.type].seats) {
+  // From a broom, a seat is only something to fly over.
+  if (CATALOGUE[furniture.type].seats && !player.isFlying) {
     if (player.seat?.furniture !== furniture) {
       sitOn(player, furniture);
     }
@@ -166,13 +169,15 @@ function clickFurniture(furniture: Furniture): boolean {
 }
 
 function goToTile({ x, y }: Point): void {
-  if (!isInsideRoom(x, y)) {
+  const { isFlying } = player;
+
+  if (!(isFlying ? hasTile(room.shape, x, y) : isInsideRoom(x, y))) {
     return;
   }
 
   const furniture = tileMaps.solid[y][x];
 
-  if (furniture && CATALOGUE[furniture.type].seats) {
+  if (furniture && CATALOGUE[furniture.type].seats && !isFlying) {
     sitOn(player, furniture);
   } else {
     walkTo(player, x, y);

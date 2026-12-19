@@ -1,6 +1,7 @@
 import type { Activity } from './activity';
 import { ANIMAL_SHELTER } from './animalShelter';
 import { BASKETBALL } from './basketball';
+import { BROOM_FLIGHT } from './broomFlight/broomFlight';
 import { DANCE_STEPS } from './danceSteps';
 import { DRAGON_NURSERY } from './dragonNursery';
 import { FISHING } from './fishing/fishing';
@@ -19,6 +20,7 @@ export const ACTIVITIES: Activity[] = [
   HURDLES,
   TABLE_FOOTBALL,
   FISHING,
+  BROOM_FLIGHT,
   SPACE_VISITORS,
   RUNAWAY_BOOKS,
   GARDEN,
