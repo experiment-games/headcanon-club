@@ -4,7 +4,7 @@ import type { Look } from '../types';
 import { earnCoin, getUnlockPrice, restoreWallet, unlock } from '../unlocks';
 import { LOOK_PARTS, type LookPartId, putOn } from './lookParts';
 
-const look: Look = { skin: '#c98d63', hair: '#2b2238', style: 0, clothes: wear({}) };
+const look: Look = { body: 0, skin: '#c98d63', hair: '#2b2238', style: 0, clothes: wear({}) };
 
 function getPart(id: LookPartId) {
   return LOOK_PARTS.find((part) => part.id === id)!;
@@ -56,6 +56,10 @@ describe('the parts of a look', () => {
     for (const { colour } of part.colours) {
       expect(part.getColour(part.setColour(filledLook, colour))).toBe(colour);
     }
+  });
+
+  it('only have a number as the name of a body shape', () => {
+    expect(listNames('body')).toEqual(['Shape 1', 'Shape 2', 'Shape 3', 'Shape 4']);
   });
 
   it('have no colour while they are empty', () => {

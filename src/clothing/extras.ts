@@ -1,17 +1,16 @@
 import { mixColours, shadeColour } from '../drawing/colour';
 import type { ExtraDefinition } from './definition';
-import { BODY_LAYER, getContrast, TORSO_DEPTH, WHITE } from './patterns';
+import { BODY_LAYER, getContrast, WHITE } from './patterns';
 
 export const EXTRAS = {
   scarf: {
     name: 'Scarf',
 
-    build({ startShape, addBox, addCylinder }, { x, y, top }, colour) {
-      const front = x + TORSO_DEPTH;
+    build({ startShape, addBox, addCylinder }, { x, y, front, top }, colour) {
       startShape(BODY_LAYER);
       addCylinder(x, y, 0.24, top - 2, top + 1, colour);
-      addBox(front, y + 0.04, top - 7, front + 0.05, y + 0.14, top - 1, colour);
-      addBox(front, y + 0.04, top - 8, front + 0.05, y + 0.14, top - 7, getContrast(colour));
+      addBox(x, y + 0.04, top - 7, front + 0.05, y + 0.14, top - 1, colour);
+      addBox(x, y + 0.04, top - 8, front + 0.05, y + 0.14, top - 7, getContrast(colour));
     },
   },
 
@@ -19,17 +18,15 @@ export const EXTRAS = {
     name: 'Backpack',
     pictureFacing: 4,
 
-    build({ startShape, addBox }, { x, y, bottom, top }, colour) {
-      const front = x + TORSO_DEPTH;
-      const back = x - TORSO_DEPTH;
+    build({ startShape, addBox }, { x, y, front, back, bottom, top }, colour) {
       const dark = shadeColour(colour, -0.25);
       startShape(BODY_LAYER);
-      addBox(back - 0.19, y - 0.18, bottom, back, y + 0.18, top, colour, { chamfer: 0.05, bevel: 0.04 });
+      addBox(back - 0.19, y - 0.18, bottom, x, y + 0.18, top, colour, { chamfer: 0.05, bevel: 0.04 });
       addBox(back - 0.24, y - 0.12, bottom + 1, back - 0.19, y + 0.12, bottom + 5, dark, { bevel: 0.02 });
       startShape(BODY_LAYER);
 
       for (const side of [-0.13, 0.13]) {
-        addBox(front - 0.02, y + side - 0.03, bottom + 2, front + 0.02, y + side + 0.03, top, dark);
+        addBox(x, y + side - 0.03, bottom + 2, front + 0.02, y + side + 0.03, top, dark);
       }
     },
   },
@@ -40,10 +37,13 @@ export const EXTRAS = {
     isUnlockable: true,
     pictureFacing: 4,
 
-    build({ startShape, addBox, addCylinder }, { x, y, top, hangingBottom }, colour) {
-      const back = x - TORSO_DEPTH;
+    build({ startShape, addBox, addCylinder }, { x, y, back, shoulderWidth, hipWidth, top, hangingBottom }, colour) {
+      const bottomWidth = Math.max(shoulderWidth, hipWidth) + 0.07;
       startShape(BODY_LAYER);
-      addBox(back - 0.14, y - 0.3, hangingBottom, back, y + 0.3, top, colour, { chamfer: 0.03, taper: [0.04, 0.08] });
+      addBox(back - 0.14, y - bottomWidth, hangingBottom, back, y + bottomWidth, top, colour, {
+        chamfer: 0.03,
+        taper: [0.04, bottomWidth - shoulderWidth + 0.01],
+      });
       addCylinder(x, y, 0.23, top - 1, top + 1, getContrast(colour));
     },
   },
@@ -55,8 +55,8 @@ export const EXTRAS = {
     isUnlockable: true,
     pictureFacing: 4,
 
-    build({ startShape, addBall }, { x, y, bottom, top }, colour) {
-      const wingX = x - TORSO_DEPTH - 0.07;
+    build({ startShape, addBall }, { y, back, bottom, top }, colour) {
+      const wingX = back - 0.07;
       const light = mixColours(colour, WHITE, 0.6);
 
       for (const side of [-1, 1]) {

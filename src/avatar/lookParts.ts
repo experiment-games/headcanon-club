@@ -1,9 +1,10 @@
 import { CLOTHING_COLOURS, type Garment, isRequiredSlot, listGarments } from '../clothing/wardrobe';
 import type { ClothingSlot, Look } from '../types';
 import { isUnlocked } from '../unlocks';
+import { BODY_SHAPES } from './bodyShapes';
 import { HAIR_STYLES, LOOK_COLOURS } from './looks';
 
-export type LookPartId = 'skin' | 'hair' | ClothingSlot;
+export type LookPartId = 'body' | 'hair' | ClothingSlot;
 
 /** Something to pick for a part. Looks are never changed, so that a picture can show one before it is picked. */
 export interface LookOption {
@@ -23,7 +24,9 @@ export interface ColourOption {
 export interface LookPart {
   id: LookPartId;
   name: string;
-  /** What the player can pick right now. Empty for a part that only has a colour. */
+  /** Whether the pictures of the options show the whole person, without a name below them. */
+  showsWholePerson?: true;
+  /** What the player can pick right now. */
   listOptions: () => LookOption[];
   colours: ColourOption[];
   /** Undefined if there is nothing to colour. */
@@ -81,9 +84,16 @@ function createClothingPart(slot: ClothingSlot, name: string): LookPart {
 
 export const LOOK_PARTS: LookPart[] = [
   {
-    id: 'skin',
-    name: 'Skin',
-    listOptions: () => [],
+    id: 'body',
+    name: 'Body',
+    showsWholePerson: true,
+    listOptions: () =>
+      BODY_SHAPES.map((_shape, body) => ({
+        name: `Shape ${body + 1}`,
+        apply: (look) => ({ ...look, body }),
+        isChosen: (look) => look.body === body,
+        pictureFacing: FRONT,
+      })),
     colours: LOOK_COLOURS.skin,
     getColour: ({ skin }) => skin,
     setColour: (look, skin) => ({ ...look, skin }),

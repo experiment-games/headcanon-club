@@ -9,6 +9,7 @@ const saveData: SaveData = {
   version: 1,
   name: 'Sleepy Otter',
   look: {
+    body: 3,
     skin: '#c98d63',
     hair: '#f4d35e',
     style: 1,
@@ -103,7 +104,9 @@ describe('restoreGame', () => {
     { version: undefined },
     { rooms: undefined },
     { look: undefined },
-    { look: { skin: '#c98d63', hair: '#f4d35e', style: 1 } },
+    { look: { ...saveData.look, clothes: undefined } },
+    { look: { ...saveData.look, body: undefined } },
+    { look: { ...saveData.look, body: 9 } },
     { play: undefined },
     { wallet: undefined },
     { rooms: [null] },

@@ -1,3 +1,4 @@
+import { BODY_SHAPES } from '../../avatar/bodyShapes';
 import { HAIR_STYLES, LOOK_COLOURS } from '../../avatar/looks';
 import { createRandomName } from '../../chat/names';
 import { createRandomClothes } from '../../clothing/wardrobe';
@@ -30,6 +31,7 @@ let secondsUntilArrival = 0;
 
 function createRandomLook(): Look {
   return {
+    body: randomBelow(BODY_SHAPES.length),
     skin: pickRandom(LOOK_COLOURS.skin).colour,
     hair: pickRandom(LOOK_COLOURS.hair).colour,
     style: randomBelow(HAIR_STYLES.length),

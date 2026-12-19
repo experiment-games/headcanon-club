@@ -693,7 +693,10 @@ button {
   width: 18px;
   height: 18px;
 }
-#lookOptions:empty,
+/* Nobody's shape should be on a row of its own. */
+#lookOptions.in-one-row {
+  grid-template-columns: repeat(4, 1fr);
+}
 #lookColours:empty {
   display: none;
 }

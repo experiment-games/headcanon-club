@@ -70,6 +70,8 @@ export interface Seat {
 }
 
 export interface Look {
+  /** Index in BODY_SHAPES. */
+  body: number;
   skin: string;
   hair: string;
   /** Index in HAIR_STYLES. */

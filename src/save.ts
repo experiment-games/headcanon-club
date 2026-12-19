@@ -1,3 +1,4 @@
+import { BODY_SHAPES } from './avatar/bodyShapes';
 import { createRandomName, isValidName } from './chat/names';
 import { restoreClothes } from './clothing/wardrobe';
 import { FLOORS, WALLS } from './drawing/palette';
@@ -81,7 +82,8 @@ function isComplete(saveData: SaveData | null): saveData is SaveData {
     saveData.rooms.every(
       (saved) => ROOM_SHAPES[saved?.shape] && Array.isArray(saved.furniture) && saved.furniture.every(Boolean),
     ) &&
-    Boolean(saveData.look?.clothes) &&
+    Boolean(BODY_SHAPES[saveData.look?.body]) &&
+    Boolean(saveData.look.clothes) &&
     Boolean(saveData.play) &&
     isUsableWallet(saveData.wallet)
   );

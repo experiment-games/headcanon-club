@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { buildAvatar } from '../avatar/avatarParts';
+import { BODY_SHAPES } from '../avatar/bodyShapes';
 import { AVATAR_SIZE } from '../avatar/avatarSprites';
 import { STANDING_STILL } from '../avatar/posture';
+import { TILE_HALF_WIDTH } from '../config';
 import { createSculptor } from '../drawing/solids';
 import {
   CLOTHING_COLOURS,
@@ -57,9 +59,10 @@ describe('the wardrobe', () => {
 });
 
 describe.each(garments)('$name', ({ id }) => {
-  function build(clothes: ReturnType<typeof wear>, isSeated: boolean) {
+  function build(clothes: ReturnType<typeof wear>, isSeated: boolean, body = 0) {
     const { model, sculptor } = createSculptor();
-    buildAvatar(sculptor, { skin: '#c98d63', hair: '#2b2238', style: 3, clothes }, 1, { ...STANDING_STILL, isSeated });
+    const look = { body, skin: '#c98d63', hair: '#2b2238', style: 3, clothes };
+    buildAvatar(sculptor, look, 1, { ...STANDING_STILL, isSeated });
 
     return model;
   }
@@ -70,13 +73,21 @@ describe.each(garments)('$name', ({ id }) => {
     expect(model).not.toEqual(build(wear({}), isSeated));
   });
 
-  it('fits in the sprite of an avatar', () => {
-    const { solids, hulls } = build(wear({ [id as GarmentId]: RED }), false);
+  it.each([...BODY_SHAPES.keys()])('fits in the sprite of an avatar with body %i', (body) => {
+    const { solids, hulls } = build(wear({ [id as GarmentId]: RED }), false, body);
 
     const heights = [
       ...solids.map(({ maxZ }) => maxZ),
       ...hulls.flatMap(({ panels }) => panels.flatMap(({ corners }) => corners.map(({ z }) => z))),
     ];
+
+    const distances = [
+      ...solids.flatMap(({ bottom, top }) => [...bottom, ...top]),
+      ...hulls.flatMap(({ panels }) => panels.flatMap(({ corners }) => corners.map(({ x, y }) => [x, y]))),
+    ].map(([x, y]) => Math.hypot(x - 0.5, y - 0.5));
+
+    // A tile from corner to corner is twice TILE_HALF_WIDTH.
+    expect(Math.max(...distances) * TILE_HALF_WIDTH * Math.SQRT2).toBeLessThanOrEqual(AVATAR_SIZE.width / 2 - 1);
 
     // One pixel for the outline, and one for breathing in
     expect(Math.max(...heights)).toBeLessThanOrEqual(AVATAR_SIZE.feetY - 2);

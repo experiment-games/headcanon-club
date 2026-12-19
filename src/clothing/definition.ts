@@ -5,6 +5,12 @@ import type { Point3D } from '../types';
 export interface Torso {
   x: number;
   y: number;
+  /** Where the surface is at its furthest. Parts on it start at x, because the rest of the body can be further back. */
+  front: number;
+  back: number;
+  /** From the middle to the side. */
+  shoulderWidth: number;
+  hipWidth: number;
   bottom: number;
   top: number;
   /** How far down something can hang at the back, such as a cape. Higher for someone seated. */
@@ -50,11 +56,17 @@ export interface LegColours {
   shin: string;
 }
 
+/** The middle of the hips, which are as high as the seat for someone seated, and their size from there. */
+export interface HipSpace extends Point3D {
+  width: number;
+  depth: number;
+}
+
 export interface BottomsDefinition extends BaseGarment {
   /** The colours of a leg. Without this, both parts have the colour of the garment. */
   getLegColours?: (colour: string, skin: string, leg: number) => LegColours;
-  /** Adds what goes around both legs. The hips are as high as the seat for someone seated. */
-  addSkirt?: (sculptor: Sculptor, hips: Point3D, colour: string, isSeated: boolean) => void;
+  /** Adds what goes around both legs. */
+  addSkirt?: (sculptor: Sculptor, hips: HipSpace, colour: string, isSeated: boolean) => void;
   /** Adds what goes over the top, and moves along with the upper body. */
   addBib?: (sculptor: Sculptor, torso: Torso, colour: string) => void;
 }

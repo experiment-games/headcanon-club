@@ -11,10 +11,6 @@ export const BODY_LAYER = 1;
 
 export const WHITE = '#fffdf6';
 
-/** Half the depth and width of the upper body, in tiles. */
-export const TORSO_DEPTH = 0.14;
-export const TORSO_WIDTH = 0.23;
-
 /** The width of one character of a picture on the chest, in tiles. */
 const PICTURE_PIXEL = 0.062;
 
@@ -30,7 +26,6 @@ export function getContrast(colour: string): string {
 
 /** Adds a small picture to the chest. Every text is a row from top to bottom, with a # for every pixel. */
 export function addChestPicture({ addBox }: Sculptor, torso: Torso, rows: string[], colour: string): void {
-  const front = torso.x + TORSO_DEPTH;
   const pictureTop = torso.top - 2;
 
   rows.forEach((row, i) => {
@@ -39,13 +34,13 @@ export function addChestPicture({ addBox }: Sculptor, torso: Torso, rows: string
     for (const { index, 0: run } of row.matchAll(/#+/g)) {
       const minY = left + index * PICTURE_PIXEL;
       const top = pictureTop - i;
-      addBox(front, minY, top - 1, front + 0.015, minY + run.length * PICTURE_PIXEL, top, colour);
+      addBox(torso.x, minY, top - 1, torso.front + 0.015, minY + run.length * PICTURE_PIXEL, top, colour);
     }
   });
 }
 
 /** Adds a hood that hangs down behind the neck. */
-export function addHood({ startShape, addBox }: Sculptor, { x, y, top }: Torso, colour: string): void {
+export function addHood({ startShape, addBox }: Sculptor, { x, y, back, top }: Torso, colour: string): void {
   startShape(BODY_LAYER);
-  addBox(x - 0.25, y - 0.17, top - 4, x - 0.1, y + 0.17, top + 1, colour, { chamfer: 0.06 });
+  addBox(back - 0.11, y - 0.17, top - 4, x - 0.1, y + 0.17, top + 1, colour, { chamfer: 0.06 });
 }

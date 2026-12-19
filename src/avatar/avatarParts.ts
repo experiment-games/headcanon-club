@@ -4,7 +4,8 @@ import { getWornDefinition } from '../clothing/wardrobe';
 import { TILE_LENGTH } from '../config';
 import type { BoxShape, Sculptor } from '../drawing/solids';
 import { type Turn, turnAround } from '../drawing/turns';
-import type { Look, Point3D } from '../types';
+import type { Look, Point, Point3D, Vector } from '../types';
+import { BODY_SHAPES, type BodyShape, type BodySize } from './bodyShapes';
 import { addFace } from './face';
 import { addHair } from './hair';
 import { HEAD_FORM, HEAD_RADII } from './head';
@@ -24,7 +25,7 @@ const THIGH_LENGTH = (LEG_LENGTH - SHOE_HEIGHT) / 2;
 /** How far shoes stick out in front of the leg, in tiles. */
 const TOE_LENGTH = 0.06;
 
-/** The thickness of limbs from their middle, in tiles. */
+/** The thickness of limbs from their middle, in tiles. Thighs depend on the body. */
 const LEG_RADIUS = { x: 0.105, y: 0.1 };
 const ARM_RADIUS = 0.07;
 
@@ -32,10 +33,13 @@ const LEG_SHAPE = { chamfer: 0.035 };
 const ARM_SHAPE = { chamfer: 0.032 };
 const TORSO_SHAPE = { chamfer: 0.05 };
 
-/** Where the joints are, in tiles. The limbs on the low y side come first. */
 const LEG_X = 0.505;
-const LEG_SIDES = [0.39, 0.61];
-const ARM_SIDES = [0.21, 0.79];
+
+/** The limbs on the low y side come first. */
+const SIDES = [-1, 1];
+
+/** How far the middle of an arm is from the side of the shoulders, in tiles. */
+const ARM_DISTANCE = 0.06;
 
 /** Someone seated is close to the front of the seat, for the knees to bend over its edge. */
 const SEATED_X = 0.56;
@@ -50,14 +54,21 @@ const HAND = 9.8;
 /** How far a cape hangs below the hips of someone standing, in pixels. */
 const CAPE_LENGTH = 6;
 
+function getBody({ body }: Look): BodyShape {
+  return BODY_SHAPES[body];
+}
+
+/** Where the middle of each leg is, in tiles. */
+function getLegSides(look: Look): number[] {
+  return SIDES.map((side) => 0.5 + side * getBody(look).legDistance);
+}
+
 /** The colours of both legs. */
 function getLegColours({ skin, clothes }: Look): LegColours[] {
   const { colour } = clothes.bottoms;
   const definition = getWornDefinition(clothes, 'bottoms');
 
-  return LEG_SIDES.map(
-    (_side, leg) => definition?.getLegColours?.(colour, skin, leg) ?? { thigh: colour, shin: colour },
-  );
+  return SIDES.map((_side, leg) => definition?.getLegColours?.(colour, skin, leg) ?? { thigh: colour, shin: colour });
 }
 
 function addShoe(sculptor: Sculptor, { clothes }: Look, { x, y, z }: Point3D): void {
@@ -81,7 +92,7 @@ function addHangingLegs(sculptor: Sculptor, look: Look): void {
   const maxX = SEATED_KNEE_X + LEG_RADIUS.x;
   const legColours = getLegColours(look);
 
-  LEG_SIDES.forEach((y, i) => {
+  getLegSides(look).forEach((y, i) => {
     const minY = y - LEG_RADIUS.y;
     const maxY = y + LEG_RADIUS.y;
     startShape(HANGING_LEGS_LAYER);
@@ -93,15 +104,16 @@ function addHangingLegs(sculptor: Sculptor, look: Look): void {
 
 function addThighs({ startShape, addBox }: Sculptor, look: Look): void {
   const legColours = getLegColours(look);
+  const { thighs } = getBody(look);
 
-  LEG_SIDES.forEach((y, i) => {
+  getLegSides(look).forEach((y, i) => {
     startShape(BODY_LAYER);
     addBox(
-      SEATED_X - LEG_RADIUS.x,
-      y - LEG_RADIUS.y,
+      SEATED_X - thighs.depth,
+      y - thighs.width,
       0,
       SEATED_KNEE_X + LEG_RADIUS.x,
-      y + LEG_RADIUS.y,
+      y + thighs.width,
       SEATED_HEIGHT,
       legColours[i].thigh,
       LEG_SHAPE,
@@ -132,7 +144,8 @@ function getTiltedFootLift(pitch: number): number {
 }
 
 function addLeg(sculptor: Sculptor, look: Look, leg: number, hips: Point3D, foot: Foot): void {
-  const side = LEG_SIDES[leg];
+  const side = getLegSides(look)[leg];
+  const { thighs } = getBody(look);
   const colours = getLegColours(look)[leg];
   const { startShape, addBox, addBall, turnParts } = sculptor;
   const hip: Point3D = { x: LEG_X, y: side + hips.y - 0.5, z: hips.z };
@@ -145,16 +158,16 @@ function addLeg(sculptor: Sculptor, look: Look, leg: number, hips: Point3D, foot
   const ankle = turnAround({ ...knee, z: knee.z - THIGH_LENGTH }, knee, shin);
 
   /** Adds a piece of leg around a joint, between two heights above it. */
-  const addPiece = ({ x, y, z }: Point3D, bottom: number, top: number, colour: string) =>
-    addBox(x - LEG_RADIUS.x, y - LEG_RADIUS.y, z + bottom, x + LEG_RADIUS.x, y + LEG_RADIUS.y, z + top, colour, {
+  const addPiece = ({ x, y, z }: Point3D, radius: Point, bottom: number, top: number, colour: string) =>
+    addBox(x - radius.x, y - radius.y, z + bottom, x + radius.x, y + radius.y, z + top, colour, {
       ...LEG_SHAPE,
       isOpen: true,
     });
 
   startShape(BODY_LAYER);
-  turnParts(hip, thigh, () => addPiece(hip, -THIGH_LENGTH, 1, colours.thigh));
+  turnParts(hip, thigh, () => addPiece(hip, { x: thighs.depth, y: thighs.width }, -THIGH_LENGTH, 1, colours.thigh));
   addBall(knee, { x: 0.095, y: 0.09, z: 1.9 }, colours.thigh);
-  turnParts(knee, shin, () => addPiece(knee, -THIGH_LENGTH, 0, colours.shin));
+  turnParts(knee, shin, () => addPiece(knee, LEG_RADIUS, -THIGH_LENGTH, 0, colours.shin));
 
   startShape(BODY_LAYER);
   turnParts(ankle, { forward: foot.pitch }, () => addShoe(sculptor, look, ankle));
@@ -168,29 +181,71 @@ interface UpperBody {
   shoulderZ: number;
 }
 
-function addTorso(sculptor: Sculptor, { clothes }: Look, { hips, turn, shoulderZ }: UpperBody, isSeated: boolean) {
-  const { startShape, addBox, turnParts } = sculptor;
+/** Adds a part of the upper body that goes from one size to another. */
+function addTorsoPart(
+  { addBox }: Sculptor,
+  { x, y, z }: Point3D,
+  height: number,
+  bottom: BodySize,
+  top: BodySize,
+  colour: string,
+): void {
+  const taper: Vector = [bottom.depth - top.depth, bottom.width - top.width];
+  addBox(x - bottom.depth, y - bottom.width, z, x + bottom.depth, y + bottom.width, z + height, colour, {
+    ...TORSO_SHAPE,
+    taper,
+  });
+}
+
+/** Gets the size of the body between the hips (0) and the shoulders (1). The waist is halfway. */
+function getSizeAt({ hips, waist, shoulders }: BodyShape, height: number): BodySize {
+  const [from, to, amount] = height < 0.5 ? [hips, waist, height * 2] : [waist, shoulders, height * 2 - 1];
+
+  return {
+    width: from.width + (to.width - from.width) * amount,
+    depth: from.depth + (to.depth - from.depth) * amount,
+  };
+}
+
+function addTorso(sculptor: Sculptor, look: Look, { hips, turn, shoulderZ }: UpperBody, isSeated: boolean): void {
+  const { startShape, turnParts } = sculptor;
   const { x, y, z } = hips;
+  const { clothes } = look;
   const { top, bottoms, extra } = clothes;
+  const body = getBody(look);
+  const depth = Math.max(body.shoulders.depth, body.waist.depth, body.hips.depth);
   const topDefinition = getWornDefinition(clothes, 'top');
-  const stripes = topDefinition?.getStripes?.(top.colour) ?? [top.colour, top.colour];
+  const stripes = topDefinition?.getStripes?.(top.colour) ?? [top.colour, top.colour, top.colour];
   const shoulderColour = stripes[stripes.length - 1];
   const lowerStripes = stripes.slice(0, -1);
   const stripeHeight = (shoulderZ - z - 4) / lowerStripes.length;
-  const torso: Torso = { x, y, bottom: z + 2, top: shoulderZ, hangingBottom: isSeated ? z + 1 : z - CAPE_LENGTH };
+
+  const torso: Torso = {
+    x,
+    y,
+    front: x + depth,
+    back: x - depth,
+    shoulderWidth: body.shoulders.width,
+    hipWidth: body.hips.width,
+    bottom: z + 2,
+    top: shoulderZ,
+    hangingBottom: isSeated ? z + 1 : z - CAPE_LENGTH,
+  };
+
+  const trouserSize: BodySize = { width: body.hips.width - 0.01, depth: body.hips.depth - 0.01 };
   startShape(BODY_LAYER);
-  addBox(x - 0.13, y - 0.22, z, x + 0.13, y + 0.22, z + 2, bottoms.colour, TORSO_SHAPE);
+  addTorsoPart(sculptor, hips, 2, trouserSize, trouserSize, bottoms.colour);
   startShape(BODY_LAYER);
 
   turnParts(hips, turn, () => {
     lowerStripes.forEach((colour, i) => {
-      const stripeZ = torso.bottom + i * stripeHeight;
-      addBox(x - 0.14, y - 0.23, stripeZ, x + 0.14, y + 0.23, stripeZ + stripeHeight, colour, TORSO_SHAPE);
+      const bottom = getSizeAt(body, i / lowerStripes.length);
+      const stripeTop = getSizeAt(body, (i + 1) / lowerStripes.length);
+      addTorsoPart(sculptor, { x, y, z: torso.bottom + i * stripeHeight }, stripeHeight, bottom, stripeTop, colour);
     });
-    addBox(x - 0.14, y - 0.23, shoulderZ - 2, x + 0.14, y + 0.23, shoulderZ, shoulderColour, {
-      ...TORSO_SHAPE,
-      taper: 0.04,
-    });
+
+    const neck: BodySize = { width: body.shoulders.width - 0.04, depth: body.shoulders.depth - 0.04 };
+    addTorsoPart(sculptor, { x, y, z: shoulderZ - 2 }, 2, body.shoulders, neck, shoulderColour);
     topDefinition?.addDetails?.(sculptor, torso, top.colour);
     getWornDefinition(clothes, 'bottoms')?.addBib?.(sculptor, torso, bottoms.colour);
 
@@ -200,15 +255,16 @@ function addTorso(sculptor: Sculptor, { clothes }: Look, { hips, turn, shoulderZ
   });
 }
 
-/** Adds an arm, and returns where its hand is. */
+/** Adds the arm on a side, which is -1 or 1, and returns where its hand is. */
 function addArm(sculptor: Sculptor, look: Look, side: number, { upper, fore }: Arm, body: UpperBody): Point3D {
   const { startShape, addBox, addBall, turnParts } = sculptor;
   const { hips, shoulderZ } = body;
-  const outward = side < 0.5 ? -1 : 1;
-  const createTurn = (swing: Swing): Turn => ({ forward: swing.forward, sideways: swing.outward * outward });
+  const { shoulders, armAngle } = getBody(look);
+  const y = hips.y + side * (shoulders.width + ARM_DISTANCE);
+  const createTurn = (swing: Swing): Turn => ({ forward: swing.forward, sideways: (swing.outward + armAngle) * side });
 
   // Everything is built hanging down from the joint that it turns around.
-  const joint = turnAround({ x: hips.x, y: side + hips.y - 0.5, z: shoulderZ - SHOULDER_JOINT }, hips, body.turn);
+  const joint = turnAround({ x: hips.x, y, z: shoulderZ - SHOULDER_JOINT }, hips, body.turn);
   const elbow = turnAround({ ...joint, z: joint.z + SHOULDER_JOINT - ELBOW }, joint, createTurn(upper));
   const turnedHand = turnAround({ ...elbow, z: elbow.z + ELBOW - HAND }, elbow, createTurn(fore));
 
@@ -248,7 +304,7 @@ function addUpperBody(sculptor: Sculptor, look: Look, facing: number, stance: St
   };
   addTorso(sculptor, look, body, stance.isSeated);
 
-  const hands = ARM_SIDES.map((side, i) => addArm(sculptor, look, side, posture.arms[i], body));
+  const hands = SIDES.map((side, i) => addArm(sculptor, look, side, posture.arms[i], body));
 
   if (stance.reach && stance.heldProp) {
     const hand = hands[getHoldingArm(facing)];
@@ -277,8 +333,10 @@ function addHairAndHat(sculptor: Sculptor, look: Look, head: Point3D): void {
   }
 }
 
-function addSkirt(sculptor: Sculptor, { clothes }: Look, hips: Point3D, isSeated: boolean): void {
-  getWornDefinition(clothes, 'bottoms')?.addSkirt?.(sculptor, hips, clothes.bottoms.colour, isSeated);
+function addSkirt(sculptor: Sculptor, look: Look, hips: Point3D, isSeated: boolean): void {
+  const { colour } = look.clothes.bottoms;
+  const space = { ...hips, ...getBody(look).hips };
+  getWornDefinition(look.clothes, 'bottoms')?.addSkirt?.(sculptor, space, colour, isSeated);
 }
 
 /** Builds an avatar that looks towards +x. The facing only decides how the face is drawn, and which arm does things. */

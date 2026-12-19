@@ -1,4 +1,5 @@
 import { getAvatarSprites } from '../avatar/avatarSprites';
+import { BODY_SHAPES } from '../avatar/bodyShapes';
 import { HAIR_STYLES, LOOK_COLOURS } from '../avatar/looks';
 import { LOOK_PARTS, type LookOption, type LookPart } from '../avatar/lookParts';
 import { STANDING_STILL } from '../avatar/posture';
@@ -11,7 +12,7 @@ import type { Look } from '../types';
 import { isUnlocked } from '../unlocks';
 import { player } from '../world/characters';
 import { getElement, setPressed } from './elements';
-import { createLookPicture, drawLookPicture } from './lookPicture';
+import { createLookPicture, drawLookPicture, type PictureSize } from './lookPicture';
 
 const lookPreview = getElement<HTMLCanvasElement>('lookPreview');
 const firstNameSelect = getElement<HTMLSelectElement>('firstNameSelect');
@@ -51,11 +52,18 @@ function changeLook(look: Look): void {
   saveGame();
 }
 
-function createPictureButton(name: string, size?: 'small'): { button: HTMLElement; picture: HTMLCanvasElement } {
+function createPictureButton(name: string, size?: PictureSize): { button: HTMLElement; picture: HTMLCanvasElement } {
   const button = document.createElement('button');
   const picture = createLookPicture(size);
   button.type = 'button';
-  button.append(picture, name);
+  button.append(picture);
+
+  if (size === 'tall') {
+    button.title = name;
+    button.setAttribute('aria-label', name);
+  } else {
+    button.append(name);
+  }
 
   return { button, picture };
 }
@@ -86,8 +94,8 @@ function createPartButton(part: LookPart): HTMLElement {
 }
 
 function createOptionButton({ name, apply, isChosen, pictureFacing }: LookOption): HTMLElement {
-  const { button, picture } = createPictureButton(name);
-  const { id } = chosenPart;
+  const { id, showsWholePerson } = chosenPart;
+  const { button, picture } = createPictureButton(name, showsWholePerson && 'tall');
   button.onclick = () => changeLook(apply(player.look));
 
   updateChoiceButtons.push(() => {
@@ -114,9 +122,10 @@ function createColourButton({ name, colour }: { name: string; colour: string }):
 
 /** Fills the panel with everything that the player can pick for the chosen part. */
 function showChoices(): void {
-  const { listOptions, colours, getColour } = chosenPart;
+  const { listOptions, colours, getColour, showsWholePerson = false } = chosenPart;
   const hasColour = getColour(player.look) !== undefined;
   updateChoiceButtons = [];
+  lookOptions.classList.toggle('in-one-row', showsWholePerson);
   lookOptions.replaceChildren(...listOptions().map(createOptionButton));
   lookColours.replaceChildren(...(hasColour ? colours.map(createColourButton) : []));
 }
@@ -138,6 +147,7 @@ function randomiseLook(): void {
   showName();
 
   changeLook({
+    body: randomBelow(BODY_SHAPES.length),
     skin: pickRandom(LOOK_COLOURS.skin).colour,
     hair: pickRandom(LOOK_COLOURS.hair).colour,
     style: randomBelow(HAIR_STYLES.length),

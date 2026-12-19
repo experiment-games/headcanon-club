@@ -50,6 +50,7 @@ export const player = addCharacter({
   ...grounds.shape.door,
   isPlayer: true,
   look: {
+    body: 0,
     skin: '#e8b48c',
     hair: '#3b2a1f',
     style: 0,
@@ -65,6 +66,7 @@ export const poppy = addCharacter(
     y: 29,
     facing: 3,
     look: {
+      body: 3,
       skin: '#c98d63',
       hair: '#7a3f2a',
       style: 3,
@@ -81,6 +83,7 @@ addCharacter(
     y: 16,
     facing: 1,
     look: {
+      body: 1,
       skin: '#6b4430',
       hair: '#d9d4e8',
       style: 0,
@@ -96,7 +99,13 @@ addCharacter(
     x: 22,
     y: 25,
     facing: 0,
-    look: { skin: '#f6d7c0', hair: '#c9622f', style: 2, clothes: wear({ hoodie: '#6cc873', trousers: '#2a2740' }) },
+    look: {
+      body: 0,
+      skin: '#f6d7c0',
+      hair: '#c9622f',
+      style: 2,
+      clothes: wear({ hoodie: '#6cc873', trousers: '#2a2740' }),
+    },
   },
   grounds,
 );
@@ -108,6 +117,7 @@ addCharacter(
     y: 7,
     facing: 0,
     look: {
+      body: 2,
       skin: '#e8b48c',
       hair: '#2b2238',
       style: 1,
@@ -124,6 +134,7 @@ addCharacter(
     y: 7,
     facing: 4,
     look: {
+      body: 1,
       skin: '#8a5a3c',
       hair: '#3b2a1f',
       style: 4,
@@ -140,6 +151,7 @@ export const mika = addCharacter(
     y: 5,
     facing: 2,
     look: {
+      body: 2,
       skin: '#f6d7c0',
       hair: '#2b2238',
       style: 1,
@@ -156,6 +168,7 @@ addCharacter(
     y: 8,
     facing: 4,
     look: {
+      body: 3,
       skin: '#8a5a3c',
       hair: '#f4d35e',
       style: 4,
@@ -173,6 +186,7 @@ export const bram = addCharacter(
     facing: 2,
     role: 'bartender',
     look: {
+      body: 0,
       skin: '#e8b48c',
       hair: '#b5522f',
       style: 0,
@@ -189,6 +203,7 @@ addCharacter(
     y: 9,
     facing: 6,
     look: {
+      body: 0,
       skin: '#c98d63',
       hair: '#3fb8d9',
       style: 2,
@@ -205,6 +220,7 @@ addCharacter(
     y: 4,
     facing: 2,
     look: {
+      body: 2,
       skin: '#f6d7c0',
       hair: '#d94f8a',
       style: 3,
@@ -223,6 +239,7 @@ addCharacter(
     y: 3,
     facing: 2,
     look: {
+      body: 3,
       skin: '#8a5a3c',
       hair: '#2b2238',
       style: 3,
@@ -238,7 +255,13 @@ addCharacter(
     x: 1,
     y: 9,
     facing: 6,
-    look: { skin: '#e8b48c', hair: '#d9d4e8', style: 0, clothes: wear({ tshirt: '#ffc94d', dungarees: '#2f376b' }) },
+    look: {
+      body: 1,
+      skin: '#e8b48c',
+      hair: '#d9d4e8',
+      style: 0,
+      clothes: wear({ tshirt: '#ffc94d', dungarees: '#2f376b' }),
+    },
   },
   greenhouse,
 );
@@ -250,6 +273,7 @@ addCharacter(
     y: 3,
     facing: 4,
     look: {
+      body: 0,
       skin: '#c98d63',
       hair: '#2b2238',
       style: 2,
@@ -266,6 +290,7 @@ addCharacter(
     y: 8,
     facing: 1,
     look: {
+      body: 2,
       skin: '#f6d7c0',
       hair: '#c9622f',
       style: 4,
@@ -282,6 +307,7 @@ addCharacter(
     y: 2,
     facing: 2,
     look: {
+      body: 1,
       skin: '#f6d7c0',
       hair: '#3b2a1f',
       style: 1,
@@ -298,6 +324,7 @@ addCharacter(
     y: 9,
     facing: 0,
     look: {
+      body: 3,
       skin: '#6b4430',
       hair: '#2b2238',
       style: 4,
@@ -314,6 +341,7 @@ addCharacter(
     y: 3,
     role: 'runner',
     look: {
+      body: 2,
       skin: '#8a5a3c',
       hair: '#2b2238',
       style: 2,
@@ -330,6 +358,7 @@ addCharacter(
     y: 5,
     role: 'runner',
     look: {
+      body: 3,
       skin: '#f6d7c0',
       hair: '#7b6cf6',
       style: 1,
@@ -345,6 +374,7 @@ addCharacter(
     x: 12,
     y: 7,
     look: {
+      body: 0,
       skin: '#c98d63',
       hair: '#c9622f',
       style: 0,
@@ -359,7 +389,13 @@ addCharacter(
     name: 'Lumi',
     x: 8,
     y: 2,
-    look: { skin: '#6b4430', hair: '#f08bb8', style: 3, clothes: wear({ spaceSuit: '#fffdf6', trousers: '#2f376b' }) },
+    look: {
+      body: 1,
+      skin: '#6b4430',
+      hair: '#f08bb8',
+      style: 3,
+      clothes: wear({ spaceSuit: '#fffdf6', trousers: '#2f376b' }),
+    },
   },
   sportsGrounds,
 );

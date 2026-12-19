@@ -66,7 +66,7 @@ Others see what someone wears, so clothing must never show who has more coins or
 
 - At least half of the clothing in every slot is free. Someone who never unlocks anything can look as complete and as different from others as anyone else.
 - What costs coins is playful, such as a dinosaur hoodie. It never looks richer, rarer or more important than what is free: no gold, jewels, crowns or medals. All of it has the same low price, `GARMENT_PRICE`.
-- Skin, hair and colours are always free. All clothing comes in the same colours.
+- Body shapes, skin, hair and colours are always free. All clothing comes in the same colours.
 - Never show others what something costs, or that it had to be unlocked. Guests wear free and unlockable clothing alike.
 
 ### Activities
@@ -124,15 +124,25 @@ Furniture, avatars and what they carry are made of the shapes in `src/drawing/so
 - Logic belongs in the file of the item. Other code has to work for every item, so extend `definition.ts` instead of checking for an id.
 - Don't import from `src/world/` in an item, because that depends on the catalogue. Use the context that the logic receives, and extend it when an item needs more.
 
+## Body shapes
+
+Everyone should be able to pick a body that they feel good about. The shapes are in `src/avatar/bodyShapes.ts`.
+
+- Shapes have a number and no other name, not in the menus and not in the code. Nobody has to choose a gender or a weight.
+- Every shape is free, moves the same, and can wear and do everything. Guests have all of them.
+- All are equally tall, with the same head. A small avatar would look like a child, and nothing may show who is one.
+- All are healthy, and none is sexualised or a joke. Shapes differ in their shoulders, waist, hips and legs, and have no bust.
+
 ## Clothing
 
 Every slot has its own file in `src/clothing/`, such as `hats.ts`, with everything that can be worn there. Adding something to it is all it takes: the menus find it there.
 
 - The key is the id. Ids are in saved games, so don't rename them. Furniture and clothing can't have the same id.
-- Everything is for everyone. Don't sort or name clothing by gender or age, and make it fit every hair style and skin.
+- Everything is for everyone. Don't sort or name clothing by gender or age, and make it fit every body shape, hair style and skin.
 - Nothing revealing, such as swimwear or bare bellies.
 - No text, brands, flags or symbols of a religion, party or sports club. No uniforms of people that others would trust or obey, such as the police, and no characters that belong to someone.
-- Look at it from all sides, while walking and running, and on a seat. A hat needs a `hairLimit` if hair would stick through it.
+- Use the measurements that a garment receives, such as `front` and `hipWidth`, so that it fits every body shape.
+- Look at it on every body shape and from all sides, while walking and running, and on a seat. A hat needs a `hairLimit` if hair would stick through it.
 - With the highest hat on, an avatar can be at most 50 pixels high, because its sprite has a fixed size.
 
 ## Menus
