@@ -59,10 +59,11 @@ function isSpeakerInView({ x, feetY }: Bubble): boolean {
 /** Moves older bubbles up to make room for a new one. */
 function pushOlderBubbles(newBubble: Bubble): void {
   const newX = getShownX(newBubble);
-  const isNearby = (bubble: Bubble) => Math.abs(getShownX(bubble) - newX) < 150;
+  const isNearby = (bubble: Bubble) =>
+    Math.abs(getShownX(bubble) - newX) < 150 && Math.abs(bubble.y - newBubble.y) < 60;
 
   for (const bubble of bubbles) {
-    if (isNearby(bubble) && bubble.y > newBubble.y - 60) {
+    if (isNearby(bubble)) {
       const newerBubbles = bubbles.filter((other) => other.createdAt > bubble.createdAt && isNearby(other));
       bubble.y = Math.min(bubble.y, newBubble.y - 28 * (1 + newerBubbles.length));
     }
@@ -86,7 +87,11 @@ export function showBubble(character: Character, text: string): void {
   };
 
   getElement('bubbles').append(bubble.element);
-  pushOlderBubbles(bubble);
+
+  if (isSpeakerInView(bubble)) {
+    pushOlderBubbles(bubble);
+  }
+
   bubbles.push(bubble);
 
   if (character.isPlayer) {
