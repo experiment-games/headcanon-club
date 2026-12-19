@@ -324,6 +324,7 @@ The first picture of a room takes long to make, so `src/ui/travelScreen.ts` cove
 
 - Whatever takes long for a new room goes in a `Step` of a few milliseconds, in `listBackgroundSteps` or `listSpriteSteps`. Otherwise the animation stands still.
 - The player is in the other room right away, but the game waits until they can see it. Use `afterTrip` for what happens after a delay, such as a guest who says something.
+- The game itself starts in the same way, behind the start screen with the logo. That one is only HTML and CSS, so that it is there before the code is. Animate nothing but `transform` and `opacity` in it, because only those go on while the code is busy.
 - Only the first visit has a walk, so that nobody has to wait for an animation that they know already.
 - Keep what moves over the whole screen calm, without bright flashes. Some people get ill from those.
 

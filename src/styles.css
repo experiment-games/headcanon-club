@@ -215,6 +215,145 @@ button {
     transform: translateY(14px);
   }
 }
+/* Covers everything while the game starts, see startScreen.ts. Every size is a whole number of times that of the pixels. */
+#startScreen {
+  --logo-size: 2;
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 36px;
+  overflow: hidden;
+  background: url('./brand/floor.png') 0 0 / 96px 48px;
+  image-rendering: pixelated;
+  user-select: none;
+}
+@media (min-width: 385px) {
+  #startScreen {
+    --logo-size: 3;
+  }
+}
+@media (min-width: 640px) and (min-height: 480px) {
+  #startScreen {
+    --logo-size: 4;
+  }
+}
+@media (min-width: 1000px) and (min-height: 600px) {
+  #startScreen {
+    --logo-size: 6;
+  }
+}
+#startScreen.see-through {
+  background: none;
+}
+#startScreen.leaving {
+  pointer-events: none;
+}
+.starting > :not(#roomCanvas, #travelScreen, #startScreen),
+.arriving #brand img {
+  visibility: hidden;
+}
+.arriving > :is(#toolbar, #clock),
+.arriving #roomInfo {
+  animation: fade-in 0.4s steps(6);
+}
+#startLogo {
+  position: relative;
+  width: calc(123px * var(--logo-size));
+}
+.leaving #startLogo {
+  position: absolute;
+}
+#startLogo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* A light passes over the letters, one of their pixels at a time. Their dark outline stays dark in a luminance mask. */
+#startLogo i {
+  --pixel: calc(var(--logo-size) * 1px);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  mask: url('./brand/logo.png') 0 0 / 100% 100% luminance;
+}
+/* Two beams, which give each word the colour of the other. */
+#startLogo i::before,
+#startLogo i::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(var(--pixel) * 6);
+  background: linear-gradient(var(--sun) calc(var(--pixel) * 21), var(--paper) 0);
+  transform: translateX(calc(var(--pixel) * -10));
+  animation: shine 2s steps(133) infinite;
+}
+#startLogo i::after {
+  left: calc(var(--pixel) * 8);
+  width: calc(var(--pixel) * 2);
+}
+.leaving #startLogo i {
+  display: none;
+}
+@keyframes shine {
+  55%,
+  to {
+    transform: translateX(calc(var(--pixel) * 123));
+  }
+}
+#startPath {
+  position: relative;
+  width: 288px;
+  height: 171px;
+}
+.leaving #startPath {
+  display: none;
+}
+/* Every tile is of another place in the club. They come and go from the front to the back, like on the way to a room. */
+#startPath i {
+  --place: 0;
+  position: absolute;
+  left: calc(var(--place) * 48px);
+  top: calc((4 - var(--place)) * 24px);
+  z-index: calc(4 - var(--place));
+  width: 96px;
+  height: 75px;
+  background: url('./brand/path.png') calc(var(--place) * -96px) 0 / 480px 75px;
+  animation: pass-by 2s steps(4) calc(var(--place) * 0.16s) infinite backwards;
+}
+#startPath i:nth-child(2) {
+  --place: 1;
+}
+#startPath i:nth-child(3) {
+  --place: 2;
+}
+#startPath i:nth-child(4) {
+  --place: 3;
+}
+#startPath i:nth-child(5) {
+  --place: 4;
+}
+@keyframes pass-by {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  14%,
+  56% {
+    opacity: 1;
+    transform: none;
+  }
+  70%,
+  to {
+    opacity: 0;
+    transform: translateY(36px);
+  }
+}
 #furnitureTools {
   position: absolute;
   z-index: 1;

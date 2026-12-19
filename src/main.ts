@@ -7,7 +7,6 @@ import { play } from './play/playState';
 import { updateActivities } from './play/runActivity';
 import { TREASURE_MAPS } from './play/treasureMaps';
 import { updateQuests } from './quests/questProgress';
-import { paintBackground } from './rendering/background';
 import { renderRoom, resizeRoom } from './rendering/renderRoom';
 import { createSaveData, readSavedGame, restoreGame, type SaveData } from './save';
 import { getBeat } from './sound';
@@ -26,7 +25,7 @@ import { setUpRoomInput, updateHover } from './ui/roomInput';
 import { setUpRoomPanel } from './ui/roomPanel';
 import { setMode, setUpSidePanel } from './ui/sidePanel';
 import { updateStatusBar } from './ui/statusBar';
-import { updateTravelScreen } from './ui/travelScreen';
+import { afterTrip, startFirstTrip, updateTravelScreen } from './ui/travelScreen';
 import { digHere, setUpTreasure, updateTreasure } from './ui/treasure';
 import { setUpWand } from './ui/wand';
 import { setUpYouPanel, updateLook } from './ui/youPanel';
@@ -126,18 +125,7 @@ function welcomePlayer(): void {
   });
 }
 
-function startGame(hotData?: SaveData): void {
-  restoreGame(hotData?.rooms ? hotData : readSavedGame());
-
-  setUpBuildPanel();
-  setUpRoomPanel();
-  setUpFurnitureTools();
-  setUpYouPanel(() => setMode(null));
-  setUpSidePanel();
-  setUpPlayPanel();
-  setUpQuestNews(showQuest);
-  setUpUnlockShop();
-  setUpRoomInput();
+function setUpThings(): void {
   setUpWand();
   setUpHand({
     show: updateLook,
@@ -149,20 +137,42 @@ function startGame(hotData?: SaveData): void {
   });
   setUpTreasure();
   setUpCauldron();
-  setUpCloseUp();
-  setUpChatBox();
+}
+
+/** The room has to fit between what is at the top and the toolbar, so this comes after everything on the screen. */
+function fitRoomToStage(): void {
   setMode(null);
+  resizeRoom();
+  new ResizeObserver(resizeRoom).observe(getElement('stage'));
+}
+
+function startGame(hotData?: SaveData): void {
+  restoreGame(hotData?.rooms ? hotData : readSavedGame());
+
+  startFirstTrip([
+    setUpBuildPanel,
+    setUpRoomPanel,
+    setUpFurnitureTools,
+    () => setUpYouPanel(() => setMode(null)),
+    setUpSidePanel,
+    setUpPlayPanel,
+    () => setUpQuestNews(showQuest),
+    setUpUnlockShop,
+    setUpRoomInput,
+    setUpThings,
+    setUpCloseUp,
+    setUpChatBox,
+    fitRoomToStage,
+  ]);
 
   if (import.meta.env.DEV) {
     setUpDebugCommands();
   }
 
-  paintBackground();
-  resizeRoom();
-  new ResizeObserver(resizeRoom).observe(getElement('stage'));
+  afterTrip(welcomePlayer);
 
-  welcomePlayer();
-  requestAnimationFrame(runFrame);
+  // Leaves the browser a moment to show the start screen, before the work begins.
+  requestAnimationFrame(() => requestAnimationFrame(runFrame));
 }
 
 const hot = window.claude?.hot;

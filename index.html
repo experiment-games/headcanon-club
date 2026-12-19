@@ -13,7 +13,7 @@
   </head>
   <body>
     <div id="app">
-      <main id="stage">
+      <main id="stage" class="starting">
         <canvas id="roomCanvas" class="walk" aria-label="The place where you are. Pick a spot to walk there."></canvas>
         <div id="closeUp">
           <canvas id="closeUpCanvas" aria-label="The game, from up close."></canvas>
@@ -188,6 +188,12 @@
           </section>
         </aside>
         <div id="bigCard" role="status" hidden></div>
+        <div id="startScreen">
+          <div id="startLogo">
+            <img src="/src/brand/logo.png" width="123" height="44" alt="Headcanon Club" /><i></i>
+          </div>
+          <div id="startPath"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
       </main>
     </div>
     <script type="module" src="/src/main.ts"></script>

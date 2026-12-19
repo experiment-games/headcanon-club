@@ -50,7 +50,7 @@ The time of day in the game is the local time. To see another one while developi
 | `src/chat/`      | The approved phrases, the search that suggests them, the chat box and speech bubbles                                                |
 | `src/ui/`        | Mouse and keyboard, build mode, the panels and the status bar                                                                       |
 | `src/debug.ts`   | Commands for developers, which aren't in the built game                                                                             |
-| `src/brand/`     | The logo, and the icon for the tab of the browser                                                                                   |
+| `src/brand/`     | The logo, the icon for the tab of the browser, and the tiles of the start screen                                                    |
 | `src/sound.ts`   | Sound effects and the jukebox song                                                                                                  |
 | `src/unlocks.ts` | The player's coins, and the furniture and clothing that they unlock                                                                 |
 | `src/save.ts`    | Saves the player's own rooms, look and coins in the browser                                                                         |
