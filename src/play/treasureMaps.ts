@@ -6,7 +6,7 @@ import { createTreasureMap, listTilesAround, type TreasureMap } from '../treasur
 import type { Point } from '../types';
 import { findNextTreasure, type Item, pickUp } from '../unlocks';
 import { player } from '../world/characters';
-import { clock, grounds } from '../world/state';
+import { clock, grounds, room } from '../world/state';
 import type { Activity } from './activity';
 import { countMistake, getCurrentEase } from './challenge';
 import { completeTask } from './completeTask';
@@ -14,7 +14,7 @@ import { showEffect } from './effects';
 import { type EaseRange, pickByEase } from './level';
 import { play } from './playState';
 
-// The player gets a picture of a spot and looks for it. Close to it, the shovel starts to wiggle. Every map shows what is
+// The player gets a picture of a spot, finds out in which place it is, and looks for it there. Close to it, the shovel starts to wiggle. Every map shows what is
 // buried there, so it is never a gamble: something to place or to wear that they don't have yet, or else only the coin.
 
 /** How far from the spot a hole can be, and from where the shovel wiggles, in tiles. */
@@ -49,33 +49,39 @@ export const hunt = {
 
 let helpMiddle: Point = { x: 0, y: 0 };
 
-/** Where the last treasures were, so that the next ones are somewhere else. */
-const lastSpots: Point[] = [];
-const REMEMBERED_SPOTS = 10;
+/** The last maps, so that the next ones lead somewhere else. */
+const lastMaps: TreasureMap[] = [];
+const REMEMBERED_MAPS = 10;
 
 function getOffset(): number {
   return Math.round((Math.random() * 2 - 1) * HELP_OFFSET);
 }
 
 function takeNextMap(): void {
-  const map = createTreasureMap(play.level, player, lastSpots);
+  const map = createTreasureMap(play.level, player, lastMaps);
   Object.assign(hunt, { map, prize: findNextTreasure(), found: null });
 
   if (map) {
     helpMiddle = { x: map.spot.x + getOffset(), y: map.spot.y + getOffset() };
-    lastSpots.push(map.spot);
-    lastSpots.splice(0, lastSpots.length - REMEMBERED_SPOTS);
+    lastMaps.push(map);
+    lastMaps.splice(0, lastMaps.length - REMEMBERED_MAPS);
   }
 }
 
-function getDistance(spot: Point, { x, y }: Point): number {
-  return Math.hypot(x - spot.x, y - spot.y);
+/** How far a tile of the current place is from the treasure. It is infinite in any other place. */
+function getDistance({ room: place, spot }: TreasureMap, { x, y }: Point): number {
+  return place === room ? Math.hypot(x - spot.x, y - spot.y) : Infinity;
+}
+
+/** Whether the map tells which place it is of, instead of letting the player find out. */
+export function isPlaceShown(): boolean {
+  return play.level === 'easy' || play.hasHelp;
 }
 
 /** Shakes the shovel close to the spot: faster and faster. */
 function isShovelTilted(): boolean {
   const reach = pickByEase(WIGGLE_REACH, getCurrentEase());
-  const distance = hunt.map && !hunt.found && !digging.current ? getDistance(hunt.map.spot, player) : Infinity;
+  const distance = hunt.map && !hunt.found && !digging.current ? getDistance(hunt.map, player) : Infinity;
 
   if (distance > reach) {
     return false;
@@ -101,7 +107,7 @@ function digForTreasure(hole: Point): void {
     return;
   }
 
-  if (getDistance(map.spot, hole) > pickByEase(DIG_REACH, getCurrentEase())) {
+  if (getDistance(map, hole) > pickByEase(DIG_REACH, getCurrentEase())) {
     showEffect(player, 'puff');
     playBlip(160, 0.1);
     countMistake();
@@ -127,6 +133,7 @@ export const TREASURE_MAPS: Activity = {
   countIcon: 'chest',
   countLabel: 'Treasures found',
   home: grounds,
+  isEverywhere: true,
   start: takeNextMap,
 
   stop() {
@@ -137,7 +144,14 @@ export const TREASURE_MAPS: Activity = {
     }
   },
 
-  clear: removeHoles,
+  clear() {
+    removeHoles();
+
+    // The treasure stays behind in its hole, and the player has it already.
+    if (hunt.found) {
+      takeNextMap();
+    }
+  },
 
   /** Digging is always possible with a shovel, also without a map. */
   update() {
@@ -160,7 +174,7 @@ export const TREASURE_MAPS: Activity = {
   },
 
   listLitTiles() {
-    return hunt.map && play.hasHelp && !hunt.found
+    return hunt.map?.room === room && play.hasHelp && !hunt.found
       ? listTilesAround(helpMiddle, HELP_REACH).map((tile) => ({ tile, colour: HELP_COLOUR }))
       : [];
   },

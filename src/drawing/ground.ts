@@ -33,6 +33,7 @@ const SLAB = '#e0d2b8';
 const SAND = '#eed9a4';
 const WATER = '#4fb2dc';
 const WATER_LILY = '#4c9f5b';
+const SEA = '#3fc1cf';
 const PLANK = '#b98552';
 
 /** Every tile has its own details, which are always in the same place. */
@@ -130,6 +131,20 @@ function drawWater(surface: FloorSurface): void {
   }
 }
 
+function drawSea(surface: FloorSurface): void {
+  const { context, fill } = surface;
+  const random = createTileRandom(surface, 37, 59, 27);
+  fill(0, SEA);
+
+  for (let i = 0; i < 3; i++) {
+    const [x, y] = pickPixel(surface, random, 0.2);
+    context.fillStyle = shadeColour(SEA, random() < 0.5 ? 0.4 : -0.14);
+    context.fillRect(x - 3, y, 2, 1);
+    context.fillRect(x - 1, y - 1, 3, 1);
+    context.fillRect(x + 2, y, 2, 1);
+  }
+}
+
 function drawJetty({ context, fill, toScreen }: FloorSurface): void {
   fill(0, PLANK);
 
@@ -144,5 +159,6 @@ export const GROUNDS: Record<GroundKind, GroundStyle> = {
   plaza: { colour: SLAB, edge: shadeColour(STONE, -0.2), draw: drawPlaza },
   sand: { colour: SAND, edge: shadeColour(SAND, -0.25), draw: drawSand },
   water: { colour: WATER, edge: shadeColour(WATER, -0.2), draw: drawWater },
+  sea: { colour: SEA, edge: shadeColour(SEA, -0.2), draw: drawSea },
   jetty: { colour: PLANK, edge: shadeColour(PLANK, -0.35), draw: drawJetty },
 };

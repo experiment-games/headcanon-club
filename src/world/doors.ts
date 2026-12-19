@@ -1,6 +1,7 @@
 import { CATALOGUE } from '../furniture/catalogue';
 import { getCoveredTiles } from '../furniture/geometry';
 import type { Destination, Furniture, Point, Room } from '../types';
+import { getFacing } from './pathfinding';
 import { findPublicRoom, PUBLIC_ROOMS } from './publicRooms';
 import { grounds, room } from './state';
 
@@ -16,6 +17,21 @@ export function getEntranceTile({ type, x, y, rotation }: Furniture): Point | nu
   const definition = CATALOGUE[type];
 
   return definition.entrance ? getCoveredTiles(definition, x, y, rotation, [definition.entrance])[0] : null;
+}
+
+/** The tile in a boat where people stand. Null for anything that has a door. */
+export function getBoardingTile({ type, x, y, rotation }: Furniture): Point | null {
+  const definition = CATALOGUE[type];
+
+  return definition.boardingTile ? getCoveredTiles(definition, x, y, rotation, [definition.boardingTile])[0] : null;
+}
+
+/** Which way someone looks who comes out: away from the door, or from the boat. */
+export function getExitFacing(entrance: Furniture): number {
+  const tile = getEntranceTile(entrance);
+  const boardingTile = getBoardingTile(entrance);
+
+  return tile && boardingTile ? getFacing(tile.x - boardingTile.x, tile.y - boardingTile.y) : entrance.rotation * 2;
 }
 
 /** Whether a gate is the way out of the current room, because the room is what is behind it. */
@@ -57,6 +73,6 @@ export function getExit(leftRoom: Room): Destination {
   const tile = found && getEntranceTile(found.building);
 
   return tile
-    ? { room: found.place, tile, facing: found.building.rotation * 2 }
+    ? { room: found.place, tile, facing: getExitFacing(found.building) }
     : { room: grounds, tile: grounds.shape.door, facing: 6 };
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CASTLE_SHAPE, GROUNDS_SHAPE, SPORTS_GROUNDS_SHAPE } from './outdoorShapes';
+import { CASTLE_SHAPE, GROUNDS_SHAPE, PIRATE_COVE_SHAPE, SPORTS_GROUNDS_SHAPE } from './outdoorShapes';
 import { getOutskirts, type OuterTile, OUTSKIRTS_REACH } from './outskirts';
 import { STRAIGHT_DIRECTIONS } from './pathfinding';
 import { hasTile } from './roomShapes';
@@ -8,31 +8,38 @@ function findTile(tiles: OuterTile[], x: number, y: number): OuterTile | undefin
   return tiles.find((tile) => tile.x === x && tile.y === y);
 }
 
-describe.each([GROUNDS_SHAPE, SPORTS_GROUNDS_SHAPE, CASTLE_SHAPE])('the land around the $name', (shape) => {
-  const tiles = getOutskirts(shape);
+describe.each([GROUNDS_SHAPE, SPORTS_GROUNDS_SHAPE, CASTLE_SHAPE, PIRATE_COVE_SHAPE])(
+  'the land around the $name',
+  (shape) => {
+    const tiles = getOutskirts(shape);
 
-  it('is only where the place is not', () => {
-    expect(tiles.some(({ x, y }) => hasTile(shape, x, y))).toBe(false);
-  });
+    it('is only where the place is not', () => {
+      expect(tiles.some(({ x, y }) => hasTile(shape, x, y))).toBe(false);
+    });
 
-  it('has every tile once, no further away than it reaches', () => {
-    expect(new Set(tiles.map(({ x, y }) => `${x},${y}`)).size).toBe(tiles.length);
-    expect(Math.max(...tiles.map(({ distance }) => distance))).toBeLessThanOrEqual(OUTSKIRTS_REACH);
-  });
+    it('has every tile once, no further away than it reaches', () => {
+      expect(new Set(tiles.map(({ x, y }) => `${x},${y}`)).size).toBe(tiles.length);
+      expect(Math.max(...tiles.map(({ distance }) => distance))).toBeLessThanOrEqual(OUTSKIRTS_REACH);
+    });
 
-  it('surrounds the place', () => {
-    for (let x = 0; x < shape.width; x++) {
-      for (let y = 0; y < shape.depth; y++) {
-        const neighbours = hasTile(shape, x, y) ? STRAIGHT_DIRECTIONS : [];
+    it('surrounds the place', () => {
+      for (let x = 0; x < shape.width; x++) {
+        for (let y = 0; y < shape.depth; y++) {
+          const neighbours = hasTile(shape, x, y) ? STRAIGHT_DIRECTIONS : [];
 
-        for (const [stepX, stepY] of neighbours) {
-          const isCovered = hasTile(shape, x + stepX, y + stepY) || findTile(tiles, x + stepX, y + stepY);
+          for (const [stepX, stepY] of neighbours) {
+            const isCovered = hasTile(shape, x + stepX, y + stepY) || findTile(tiles, x + stepX, y + stepY);
 
-          expect(isCovered, `${x + stepX},${y + stepY}`).toBeTruthy();
+            expect(isCovered, `${x + stepX},${y + stepY}`).toBeTruthy();
+          }
         }
       }
-    }
-  });
+    });
+  },
+);
+
+it('is only sea around an island', () => {
+  expect(new Set(getOutskirts(PIRATE_COVE_SHAPE).map(({ ground }) => ground))).toEqual(new Set(['sea']));
 });
 
 describe('the land around the club grounds', () => {

@@ -1,7 +1,7 @@
 import { TILE_HALF_HEIGHT } from '../config';
 import { getTileNumber } from '../random';
 import type { GroundKind, Point, RoomShape, WildGround } from '../types';
-import { getGround, hasTile } from './roomShapes';
+import { getGround, hasTile, isWater } from './roomShapes';
 
 // The land around a place outside. It continues what is at the edge of the place: grass becomes a meadow and then woods,
 // water becomes a lake, and a path that reaches the edge goes on as a lane.
@@ -88,18 +88,18 @@ function getPatchNumber(x: number, y: number, seed: number): number {
   return back * (1 - shareY) + front * shareY;
 }
 
-function chooseGround(edge: EdgeTile, distance: number, x: number, y: number): WildGround {
+function chooseGround(water: 'water' | 'sea', edge: EdgeTile, distance: number, x: number, y: number): WildGround {
   const wander = getPatchNumber(x, y, 1) * 2;
 
   // A path only goes on straight ahead, and not around a corner of the place.
   const isAhead = edge.x === x || edge.y === y;
 
-  if (edge.ground === 'water' || edge.ground === 'jetty') {
-    return 'water';
+  if (isWater(edge.ground) || edge.ground === 'jetty') {
+    return water;
   }
 
   if (edge.ground === 'sand') {
-    return distance < BEACH_WIDTH + wander ? 'sand' : 'water';
+    return distance < BEACH_WIDTH + wander ? 'sand' : water;
   }
 
   if (edge.ground === 'path' && isAhead) {
@@ -143,6 +143,7 @@ function getClearance(columns: Map<number, Column>, x: number, y: number): numbe
 function createOutskirts(shape: RoomShape): OuterTile[] {
   const edgeTiles = listEdgeTiles(shape);
   const columns = listColumns(shape);
+  const water = edgeTiles.some(({ ground }) => ground === 'sea') ? 'sea' : 'water';
   const tiles: OuterTile[] = [];
 
   for (let y = -OUTSKIRTS_REACH; y < shape.depth + OUTSKIRTS_REACH; y++) {
@@ -154,7 +155,7 @@ function createOutskirts(shape: RoomShape): OuterTile[] {
       const { tile, distance } = findNearest(edgeTiles, x, y);
 
       if (distance <= OUTSKIRTS_REACH) {
-        const ground = chooseGround(tile, distance, x, y);
+        const ground = chooseGround(water, tile, distance, x, y);
         tiles.push({ x, y, ground, distance, clearance: getClearance(columns, x, y) });
       }
     }

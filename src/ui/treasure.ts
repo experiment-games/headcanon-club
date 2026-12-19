@@ -2,7 +2,7 @@ import { putOn } from '../avatar/lookParts';
 import { isGarment } from '../clothing/wardrobe';
 import { showEffect } from '../play/effects';
 import { play } from '../play/playState';
-import { hunt, TREASURE_MAPS } from '../play/treasureMaps';
+import { hunt, isPlaceShown, TREASURE_MAPS } from '../play/treasureMaps';
 import { throwConfetti } from '../rendering/confetti';
 import { createTreasureMapPicture } from '../rendering/treasureMapPicture';
 import { playErrorBlip, playFanfare, playSlide, unlockAudio } from '../sound';
@@ -10,6 +10,8 @@ import { digging, startDigging } from '../treasure/digging';
 import type { TreasureMap } from '../treasure/treasureMap';
 import type { Item } from '../unlocks';
 import { player } from '../world/characters';
+import { findPublicRoom } from '../world/publicRooms';
+import { room } from '../world/state';
 import { showBigCard } from './bigCard';
 import { showItems } from './cataloguePicker';
 import { createIcon, getElement, setPressed } from './elements';
@@ -31,6 +33,7 @@ const prize = getElement('treasurePrize');
 const digButton = getElement<HTMLButtonElement>('digHereButton');
 
 let shownMap: TreasureMap | null = null;
+let hasPlace = false;
 
 /** When the last treasure was found that had its card. */
 let celebratedAt = -1;
@@ -74,8 +77,12 @@ function createPrizePicture(item: Item, maximumSize: typeof PRIZE_SIZE): HTMLEle
   return picture;
 }
 
+/** The map, with the icon of its place in a corner if the player may know that. */
 function showMap(map: TreasureMap): void {
-  mapButton.replaceChildren(createTreasureMapPicture(map));
+  const place = isPlaceShown() ? findPublicRoom(map.room) : undefined;
+  mapButton.replaceChildren(createTreasureMapPicture(map), ...(place ? [createIcon(place.icon)] : []));
+  mapButton.title = place?.name ?? 'Treasure map';
+  mapButton.setAttribute('aria-label', mapButton.title);
   prize.replaceChildren(hunt.prize ? createPrizePicture(hunt.prize, PRIZE_SIZE) : createIcon('coin'));
   prize.title = hunt.prize?.name ?? 'A coin';
 }
@@ -111,13 +118,14 @@ function celebrate({ prize: found }: NonNullable<typeof hunt.found>): void {
 export function updateTreasure(): void {
   const { map, found } = hunt;
   digBar.hidden = !isHunting() || !map;
-  digButton.disabled = digging.current !== null || found !== null;
+  digButton.disabled = digging.current !== null || found !== null || !room.shape.isOutdoors;
 
-  if (map && map !== shownMap) {
+  if (map && (map !== shownMap || isPlaceShown() !== hasPlace)) {
     showMap(map);
   }
 
   shownMap = map;
+  hasPlace = isPlaceShown();
 
   if (found && found.at !== celebratedAt) {
     celebratedAt = found.at;

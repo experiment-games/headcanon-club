@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { CATALOGUE } from '../furniture/catalogue';
-import { findRoomBehind, getEntranceName, getEntranceTile, getExit, isWayOut } from './doors';
-import { findPath } from './pathfinding';
+import { findRoomBehind, getBoardingTile, getEntranceName, getEntranceTile, getExit, isWayOut } from './doors';
+import { findPath, getFacing } from './pathfinding';
 import { furnishPublicRooms, PUBLIC_ROOMS } from './publicRooms';
 import { createOwnRoom, goToRoom, travelTo } from './rooms';
-import { ROOM_SHAPES } from './roomShapes';
+import { getGround, isWater, ROOM_SHAPES } from './roomShapes';
 import {
   castle,
   castleHall,
@@ -12,6 +12,7 @@ import {
   grounds,
   gym,
   ownRooms,
+  pirateCove,
   robeTower,
   room,
   sportsGrounds,
@@ -98,6 +99,26 @@ describe('leaving a room', () => {
     goToRoom(sportsGrounds);
 
     expect(listEntrances().map(getEntranceTile)).toEqual([sportsGrounds.shape.door]);
+  });
+});
+
+describe('the rowing boat', () => {
+  it.each([grounds, pirateCove])('lets people step in from the jetty and out again: $shape.name', (place) => {
+    goToRoom(place);
+    const boat = place.furniture.find(({ type }) => type === 'rowingBoat')!;
+    const [tile, boardingTile] = [getEntranceTile(boat)!, getBoardingTile(boat)!];
+
+    expect(getGround(place.shape, tile.x, tile.y)).toBe('jetty');
+    expect(isWater(getGround(place.shape, boardingTile.x, boardingTile.y))).toBe(true);
+    expect(findPath(boardingTile, tile)).toEqual([tile]);
+  });
+
+  it('takes the player back to the pier, looking away from the boat', () => {
+    const { room: exitRoom, tile, facing } = getExit(pirateCove);
+
+    expect(exitRoom).toBe(grounds);
+    expect(tile.y).toBe(27);
+    expect(facing).toBe(getFacing(0, -1));
   });
 });
 

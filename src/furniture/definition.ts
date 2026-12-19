@@ -117,6 +117,11 @@ interface BaseDefinition {
   /** The tile in front of the door, for a building or a gate that leads somewhere else. It is next to the item. */
   entrance?: Vector;
   /**
+   * The tile in it that people step into from the `entrance`, for something that takes them along, such as a boat. They
+   * step out of the same one at the other end. Without this, they go through a door.
+   */
+  boardingTile?: Vector;
+  /**
    * Whether it takes people to the next one in the same state, such as a colour. They are connected within a public
    * room, and through all rooms of a player. It covers a single tile, and people go in and out at its front.
    */
@@ -151,6 +156,8 @@ export interface SolidDefinition extends BaseDefinition {
   isOnWall?: false;
   /** In pixels. Only for an item that is too tall to stand in a room. */
   height?: number;
+  /** Whether it stands in water instead, where nobody can walk. Only for scenery. */
+  isOnWater?: boolean;
   build: (shapes: ShapeBuilder, variant: number, frame: number) => void;
 }
 

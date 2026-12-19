@@ -12,6 +12,8 @@ export interface Part {
   isGlowing?: boolean;
   /** Snow stays on it, however steep it is. */
   catchesSnow?: boolean;
+  /** Snow never stays on it, because it is someone who shakes it off. */
+  shakesOffSnow?: boolean;
 }
 
 /** How a ball differs from a perfect one. */
@@ -181,6 +183,8 @@ export interface Sculptor {
    * doesn't work for glass, hollow boxes and leaves.
    */
   turnParts: (pivot: Point3D, turn: Turn, addParts: () => void) => void;
+  /** Keeps snow off everything that is added by the function, for an animal that sits outside. */
+  shakeOffSnow: (addParts: () => void) => void;
   /** Paints whole pixels on the shape that was started last. Without an offset, the point is in the middle. */
   addMark: (point: Point3D, width: number, height: number, colour: string, offset?: Vector) => void;
 }
@@ -284,7 +288,7 @@ function limitOutline(outline: Vector[], { minX, maxX, minY, maxY }: FloorLimits
 
 /** Turns a solid, which makes a hull of it because its bottom and top aren't level any more. */
 function turnSolid(solid: Solid, turnPoint: (point: Point3D) => Point3D): Hull {
-  const { colour, group, layer, isGlowing, isRound } = solid;
+  const { colour, group, layer, isGlowing, isRound, shakesOffSnow } = solid;
   const bottom = solid.bottom.map(([x, y]) => turnPoint({ x, y, z: solid.minZ }));
   const top = solid.top.map(([x, y]) => turnPoint({ x, y, z: solid.maxZ }));
 
@@ -299,7 +303,15 @@ function turnSolid(solid: Solid, turnPoint: (point: Point3D) => Point3D): Hull {
     { corners: top, normal: getNormal(top[0], top[1], top[2]), isTop: true },
   ];
 
-  return { colour, group, layer, isGlowing, isRound, panels: solid.isOpen ? sides : [...sides, ...ends] };
+  return {
+    colour,
+    group,
+    layer,
+    isGlowing,
+    isRound,
+    shakesOffSnow,
+    panels: solid.isOpen ? sides : [...sides, ...ends],
+  };
 }
 
 type SolidDetails = Pick<Solid, 'colour' | 'isGlowing' | 'catchesSnow' | 'isRound' | 'isOpen' | 'isHollow' | 'curve'>;
@@ -312,6 +324,9 @@ export function createSculptor(): { model: Model; sculptor: Sculptor } {
 
   /** What turnParts() does to points right now, if anything. */
   let turnPoint: ((point: Point3D) => Point3D) | null = null;
+
+  /** Whether shakeOffSnow() is adding parts right now. */
+  let shakesOffSnow = false;
 
   function addSolid(solid: Solid): void {
     if (turnPoint) {
@@ -333,6 +348,7 @@ export function createSculptor(): { model: Model; sculptor: Sculptor } {
       maxZ,
       group,
       layer,
+      shakesOffSnow,
     };
   }
 
@@ -458,6 +474,12 @@ export function createSculptor(): { model: Model; sculptor: Sculptor } {
 
       addParts();
       turnPoint = outerTurn;
+    },
+
+    shakeOffSnow(addParts) {
+      shakesOffSnow = true;
+      addParts();
+      shakesOffSnow = false;
     },
 
     addMark(point, width, height, colour, offset = [-Math.floor(width / 2), -Math.floor(height / 2)]) {

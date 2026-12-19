@@ -1,5 +1,6 @@
 import { shadeColour } from '../../drawing/colour';
 import { COLOURS } from '../../drawing/palette';
+import { CRAB, CRAB_COLOURS } from '../crabPicture';
 import type { WallDefinition } from '../definition';
 
 const CLOTH = '#2f376b';
@@ -8,21 +9,6 @@ const TOP = 66;
 
 /** The width of a pixel along a wall, in tiles. */
 const PIXEL = 1 / 16;
-
-/** The flag of the friendliest pirates: a crab with a big grin. */
-const CRAB = [
-  'cc.......cc',
-  'c.c.....c.c',
-  'cc..w.w..cc',
-  '.c..k.k..c.',
-  '.cccccccccc',
-  '..ccccccc..',
-  '.cckccckcc.',
-  'c.ckwwwkc.c',
-  '.c.ckkkc.c.',
-  'c.c.....c.c',
-];
-const CRAB_COLOURS: Record<string, string> = { c: '#f2765b', w: '#fffdf6', k: '#1b1730' };
 
 export default {
   name: 'Crab flag',

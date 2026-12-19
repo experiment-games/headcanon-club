@@ -1,9 +1,9 @@
 import { CATALOGUE } from '../furniture/catalogue';
 import { showEffect } from '../play/effects';
-import { playBlip } from '../sound';
+import { playBlip, playSlide } from '../sound';
 import type { Destination, Furniture, WallPoint } from '../types';
 import { player, stepInto, walkTo } from '../world/characters';
-import { findRoomBehind, getEntranceTile, getExit, isWayOut } from '../world/doors';
+import { findRoomBehind, getBoardingTile, getEntranceTile, getExit, getExitFacing, isWayOut } from '../world/doors';
 import { landNow } from '../world/flying';
 import { isDoorAt } from '../world/room';
 import { room } from '../world/state';
@@ -13,7 +13,7 @@ import { showGuesthouse } from './mapPanel';
 import { setMode } from './sidePanel';
 import { uiState } from './uiState';
 
-// Everything that the player can walk through to get somewhere else: doors, buildings, gates and teleporters.
+// Everything that the player can walk through to get somewhere else: doors, buildings, gates, boats and teleporters.
 
 /** Takes the player along, and updates the open panel, because it can be different in the other room. */
 function goTo(destination: Destination): void {
@@ -34,14 +34,44 @@ function useEntrance(entrance: Furniture): void {
     return;
   }
 
-  const roomBehind = findRoomBehind(entrance);
+  const wayIn = getWayIn(entrance);
 
-  if (roomBehind) {
+  if (wayIn) {
     playBlip(440, 0.08);
-    goTo({ room: roomBehind, tile: roomBehind.shape.door });
+    goTo(wayIn);
   } else {
     setMode('map');
     showGuesthouse(() => setMode(null));
+  }
+}
+
+/** Takes the player to the same boat at the other end, and lets them step out of it. */
+function sail(boat: Furniture): void {
+  const destination = isWayOut(boat) ? getExit(room) : getWayIn(boat);
+  const otherBoat = destination?.room.furniture.find(({ type }) => type === boat.type);
+
+  if (destination && otherBoat) {
+    playSlide(330, 440, 0.4);
+    goTo({ room: destination.room, tile: getBoardingTile(otherBoat)!, facing: getExitFacing(otherBoat) });
+    walkTo(player, destination.tile.x, destination.tile.y);
+  }
+}
+
+function getWayIn(entrance: Furniture): Destination | null {
+  const roomBehind = findRoomBehind(entrance);
+
+  return roomBehind && { room: roomBehind, tile: roomBehind.shape.door };
+}
+
+/** Goes through the door of a building or gate, or steps into a boat. */
+function enter(entrance: Furniture): void {
+  const boardingTile = getBoardingTile(entrance);
+
+  if (boardingTile) {
+    landNow(player);
+    stepInto(player, boardingTile, () => sail(entrance));
+  } else {
+    useEntrance(entrance);
   }
 }
 
@@ -72,12 +102,12 @@ function enterTeleporter(teleporter: Furniture): void {
   }
 }
 
-/** Walks to a building, gate or teleporter and goes through it. Returns false if this piece is something else. */
+/** Walks to a building, gate, boat or teleporter and goes through it. Returns false if this piece is something else. */
 export function goThroughFurniture(furniture: Furniture): boolean {
   const entranceTile = getEntranceTile(furniture);
 
   if (entranceTile) {
-    return walkTo(player, entranceTile.x, entranceTile.y, { onArrive: () => useEntrance(furniture) });
+    return walkTo(player, entranceTile.x, entranceTile.y, { onArrive: () => enter(furniture) });
   }
 
   if (CATALOGUE[furniture.type].isTeleporter) {

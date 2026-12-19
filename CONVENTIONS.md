@@ -117,9 +117,10 @@ A quest is a small story in a few steps, in `src/quests/questList.ts`. A guest a
 
 ### Treasure
 
-Treasure maps are made up by the game in `src/treasure/treasureMap.ts`, from what really stands in a place. Nobody has to draw them, and they work in every place outside.
+Treasure maps are made up by the game in `src/treasure/treasureMap.ts`, from what really stands in a place. Nobody has to draw them. Each can be of any public place outside, and finding out which one is a part of the game. So the hunt goes on when the player travels.
 
-- A map always leads to a spot where anyone can go, dig and be seen, and never fits two spots.
+- A map always leads to a spot where anyone can go, dig and be seen, and never fits two spots, also not in different places. Give every place outside a few things that stand nowhere else, because players recognise it by those.
+- Easy maps have the icon of their place, and so do all maps with help.
 - Treasure is never a gamble. The map shows what is buried, and everyone finds the same furniture in the same order. Nothing is random, rare or found twice.
 - Nobody can bury anything for someone else, because that could be a gift or a message.
 - Holes close by themselves, and what someone digs up without a map is only a joke.
@@ -157,7 +158,7 @@ Furniture, avatars and what they carry are made of the shapes in `src/drawing/so
 - Give soft or finished edges a small `chamfer` and `bevel`, of 0.02 to 0.05 tiles.
 - Use `addMark` for details of a few pixels, such as eyes and buttons. A small box would be 1 pixel wide from one side and 2 from another.
 - Use `isGlowing` for what gives off light, such as a screen or a flame. Glass that glows is a beam of light, without an outline.
-- Snow falls by itself on what faces up and has nothing above it. Use `catchesSnow` for something steep that holds snow, such as the branches of a pine. Use `hasSnow` in `getVariant` if an item has to be different in winter, such as a fountain that freezes.
+- Snow falls by itself on what faces up and has nothing above it. Use `catchesSnow` for something steep that holds snow, such as the branches of a pine, and `shakeOffSnow` for an animal. Use `hasSnow` in `getVariant` if an item has to be different in winter, such as a fountain that freezes.
 - Give `startShape()` the side that a part is on, such as `left`, if people can be in the item. It is then drawn in front of them or behind them.
 - Look at an item from all four sides, and at a seat or a teleporter with someone in it.
 
@@ -254,7 +255,7 @@ Everything that players read or hear is part of the world, also hints, labels an
 The grounds of a holiday club connect everything. Everyone is welcome there, so nothing is only for members or more exclusive than something else.
 
 - Every public room has a building or gate outside, on the grounds or in an area behind one of their gates, such as the castle. Its door leads back to there. A room where it is always the same time of day has a `fixedHour`. The player's own rooms are all in the guesthouse.
-- A theme such as magic gets an area of its own, with a gate on the grounds and several buildings to go into. High walls stand at the back of it and low ones at the front, so that they never hide anyone.
+- A theme such as magic gets an area of its own, with a gate on the grounds and several buildings to go into. High walls stand at the back of it and low ones at the front, so that they never hide anyone. The pirate cove is an island, so its gate is the rowing boat at the pier.
 - The Map and the Play menu go everywhere right away. Never make walking the only way to get somewhere.
 - The Map keeps the guesthouse, where players make rooms, apart from the places that everyone shares.
 - What a room is for, such as a café, shows from what can be played with its furniture, never from text of a player. An activity tells this with `hasFurnitureFor`.
@@ -264,7 +265,7 @@ The grounds of a holiday club connect everything. Everyone is welcome there, so 
 
 ### Winter
 
-From December to February, snow covers everything outside. See `src/world/season.ts`.
+From December to February, snow covers everything outside. See `src/world/season.ts`. Only where a shape has `isAlwaysSummer`, such as the pirate cove, it never snows.
 
 - It is winter for everyone at the same time, wherever they are. Asking for a location would be unsafe, and players in one place should see the same.
 - A season only changes how the game looks. Never add anything that can only be earned, unlocked or played in one.
@@ -282,7 +283,8 @@ It is as late in the game as it is for the player, on the clock of their own dev
 
 Doors, buildings and teleporters all end in `travelTo()`. They only differ in how they find the destination.
 
-- An item with an `entrance` is a building or gate. On the grounds it leads to the public room that has it as its `building`, and anywhere else it leads back to the grounds.
+- An item with an `entrance` is a building or gate. It leads to the public room that has it as its `building`, and inside that room it leads back out.
+- An entrance with a `boardingTile` is a boat. People step into it and out of the same one at the other end, so it stands in both places.
 - An item with `isTeleporter` leads to the next one in the same state, which is its colour. Players never have to connect them: a new one completes a pair, or starts the next. They are connected within one public room, and through all rooms of one player.
 - Every kind of teleporter has the colours of `src/furniture/teleporterShape.ts`, and shows them from all sides together with their dots, so that any two can be a pair.
 - People step into a teleporter and out of it at its front, the side towards +x. Leave that side open, and keep the tile in front of it free in a public room. One that is blocked is skipped, so that nobody gets stuck in it.

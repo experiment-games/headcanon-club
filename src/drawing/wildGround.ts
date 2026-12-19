@@ -140,6 +140,7 @@ const WILD_GROUNDS: Record<WildGround, GroundStyle> = {
   lane: { colour: LANE, edge: EARTH, draw: drawLane },
   sand: GROUNDS.sand,
   water: GROUNDS.water,
+  sea: GROUNDS.sea,
 };
 
 const SNOWY_WILD_GROUNDS: Record<WildGround, GroundStyle> = {
@@ -148,6 +149,7 @@ const SNOWY_WILD_GROUNDS: Record<WildGround, GroundStyle> = {
   lane: { colour: SNOWY_LANE, edge: EARTH, draw: drawSnowyLane },
   sand: getGroundStyles(true).sand,
   water: getGroundStyles(true).water,
+  sea: getGroundStyles(true).sea,
 };
 
 export function getWildGroundStyles(hasSnow: boolean): Record<WildGround, GroundStyle> {

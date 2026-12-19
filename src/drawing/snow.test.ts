@@ -68,6 +68,14 @@ describe('snow', () => {
     expect(hasSnow).toBe(false);
   });
 
+  it('does not stay on an animal', () => {
+    const hasSnow = hasSnowOnFirstPart(({ addBox, shakeOffSnow }) =>
+      shakeOffSnow(() => addBox(0, 0, 0, 1, 1, 10, '#ffffff')),
+    );
+
+    expect(hasSnow).toBe(false);
+  });
+
   it('melts on what gives off light', () => {
     const hasSnow = hasSnowOnFirstPart(({ addBox }) => addBox(0, 0, 0, 1, 1, 10, '#ffffff', { isGlowing: true }));
 

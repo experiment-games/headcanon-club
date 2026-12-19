@@ -10,6 +10,7 @@ import {
   greenhouse,
   grounds,
   gym,
+  pirateCove,
   robeTower,
   room as currentRoom,
   shelter,
@@ -80,6 +81,8 @@ const GROUNDS_FURNITURE: Placement[] = [
   // Lake
   ['fishingSpot', 25, 24, 0],
   ['shovelBarrel', 20, 18, 0],
+  ['mooring', 19, 28, 0],
+  ['rowingBoat', 20, 28, 0],
   ['gardenBench', 24, 10, 1],
   ['gardenBench', 34, 10, 1],
   ['gardenBench', 12, 27, 0],
@@ -636,6 +639,73 @@ const SPORTS_GROUNDS_FURNITURE: Placement[] = [
   ...Array.from({ length: 51 }, (_value, i): Placement => ['hedge', i + 5, 9, 1]),
 ];
 
+const PIRATE_COVE_FURNITURE: Placement[] = [
+  // Jetty
+  ['mooring', 19, 18, 0],
+  ['rowingBoat', 20, 18, 0],
+  ['shovelBarrel', 16, 14, 0],
+  ['shipLantern', 16, 18, 0],
+
+  // The ship on the beach, with what the pirates took out of it
+  ['beachedShip', 13, 3, 0],
+  ['anchor', 23, 5, 0],
+  ['treasureChest', 22, 7, 0],
+  ['barrelTable', 19, 9, 0],
+  ['barrelStool', 18, 9, 0],
+  ['barrelStool', 20, 9, 2],
+  ['parrotPerch', 13, 8, 0],
+
+  // Around the fire
+  ['campfire', 11, 19, 0],
+  ['driftwoodSeat', 9, 18, 0],
+  ['driftwoodSeat', 11, 17, 1],
+  ['driftwoodSeat', 13, 19, 2],
+
+  // The quiet end of the beach
+  ['hammock', 26, 8, 0],
+  ['telescope', 34, 12, 0],
+  ['sandcastle', 7, 20, 0],
+
+  ...placeAll('coconutPalm', [
+    [5, 7],
+    [8, 4],
+    [9, 8],
+    [4, 12],
+    [8, 12],
+    [24, 5],
+    [28, 7],
+    [31, 9],
+  ]),
+  ...placeAll('bush', [
+    [8, 10],
+    [12, 11],
+    [6, 14],
+    [7, 10],
+  ]),
+  ...placeAll('boulder', [
+    [10, 4],
+    [4, 10],
+    [32, 8],
+    [4, 18],
+  ]),
+  ...placeAll('seashells', [
+    [5, 19],
+    [10, 22],
+    [14, 22],
+    [24, 11],
+    [30, 12],
+    [17, 13],
+  ]),
+  ...placeAll('seaRocks', [
+    [26, 16],
+    [32, 18],
+    [19, 23],
+    [2, 23],
+    [33, 4],
+    [3, 3],
+  ]),
+];
+
 /** The rooms that everyone can visit and play in, but that players can't change. */
 export const PUBLIC_ROOMS: PublicRoom[] = [
   {
@@ -736,6 +806,15 @@ export const PUBLIC_ROOMS: PublicRoom[] = [
     room: wandShop,
     smallTalk: 'wandShop',
     furniture: WAND_SHOP_FURNITURE,
+  },
+  {
+    id: 'pirateCove',
+    name: 'The Pirate Cove',
+    icon: 'palm',
+    building: 'rowingBoat',
+    room: pirateCove,
+    smallTalk: 'pirateCove',
+    furniture: PIRATE_COVE_FURNITURE,
   },
 ];
 

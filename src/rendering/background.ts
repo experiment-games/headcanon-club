@@ -8,7 +8,7 @@ import { getGroundStyles } from '../drawing/snowyGround';
 import { createWallSurface, shadeWall, type WallSurface } from '../drawing/walls';
 import { getTileNumber } from '../random';
 import type { Context2D, Room, RoomShape, Vector, WallSpan } from '../types';
-import { getGround, hasTile } from '../world/roomShapes';
+import { getGround, hasTile, isWater } from '../world/roomShapes';
 import { room } from '../world/state';
 import { backgroundCanvas, backgroundContext, foregroundCanvas, foregroundContext } from './canvases';
 import {
@@ -259,7 +259,7 @@ function drawGround(context: Context2D, origin: Vector, shape: RoomShape, hasOut
     const ground = getGround(shape, x, y);
 
     if (ground) {
-      return ground === 'water' ? null : styles[ground].edge;
+      return isWater(ground) ? null : styles[ground].edge;
     }
 
     return hasOutskirts ? getOutskirtsEdge(shape, x, y, hasSnow) : null;
@@ -274,7 +274,7 @@ function drawGround(context: Context2D, origin: Vector, shape: RoomShape, hasOut
       drawFloorEdges(context, origin, shape, x, y, styles[ground].edge);
     }
 
-    if (ground === 'water') {
+    if (isWater(ground)) {
       drawBanks(context, origin, x, y, findEdge);
     }
   }

@@ -26,6 +26,7 @@ export const BOT_LINES = {
     'there is a wand for everyone in the castle. I have mine',
     'somebody dug a hole here. it closed again, good as new',
     'there are shovels in the barrel by the pier',
+    'the parrot on the boat always knows the way',
   ],
   greenhouse: [
     'it smells so good in here',
@@ -104,6 +105,18 @@ export const BOT_LINES = {
     'the jar hums at night. stars do that',
     'mind your hat, the chairs are flying again',
     'that wand on the roof? nobody can lift it',
+  ],
+  pirateCove: [
+    'ahoy! welcome to the island',
+    'we sailed here by mistake and never left',
+    'the ship is only resting',
+    'two eye patches. I can still smell the sea',
+    'sit by the fire with us',
+    'the crab on our sail is smiling at you',
+    'a tiny crab lives on that rock. I always wave',
+    'it is always summer here. nobody knows why',
+    'the parrot rows better than I do',
+    'I buried my sandwich here somewhere',
   ],
   music: ['THIS SONG', 'dance floor, now', 'ok this one slaps', 'turn it up!'],
   bar: [

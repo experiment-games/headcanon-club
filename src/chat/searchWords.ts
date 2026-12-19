@@ -20,7 +20,7 @@ export const OFF_TOPIC_WORDS = new Set(
     bald baldy shave shaved shaven
     boy boys girl girls boyfriend girlfriend gf bf date dating single marry
     money buy pay coin coins price cost rich poor trade gift
-    balls
+    balls booty
   `),
 );
 
@@ -45,6 +45,10 @@ const OFF_TOPIC_PATTERNS = [
   // A runaway is always a book
   '(run|ran|running|fly|lets) away|runaway (with|from|to|and)|(a|am|im|you|u) runaway|draw (me|u|you)',
   '(under|open|off|inside) (my|your|ur|the) robe',
+
+  // The boat takes everyone, and nobody is asked along
+  '(sail|row|drift|swim) (with )?(me|us|u|you)|(sail|sailing|row|swim) away|(my|your|ur) (boat|ship|deck|treasure|chest)',
+  'ship (me|us|u|you|them)',
 ];
 
 export const OFF_TOPIC_COMBINATIONS = new RegExp(`\\b(${OFF_TOPIC_PATTERNS.join('|')})\\b`);

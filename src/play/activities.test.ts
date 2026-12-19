@@ -61,7 +61,9 @@ describe('the activities', () => {
     expect(room.furniture).toEqual(furniture);
   });
 
-  it.each(ACTIVITIES)('leave nothing behind when the player goes away from $name', (activity) => {
+  const activitiesOfOnePlace = ACTIVITIES.filter(({ isEverywhere }) => !isEverywhere);
+
+  it.each(activitiesOfOnePlace)('leave nothing behind when the player goes away from $name', (activity) => {
     begin(activity);
     runFor(10);
     goToRoom(activity.home === clubhouse ? GARDEN.home : clubhouse);

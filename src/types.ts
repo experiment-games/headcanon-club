@@ -174,11 +174,11 @@ export interface Character {
   lastDirection?: Vector;
 }
 
-/** What a place outside is made of. Nobody can walk on water. */
-export type GroundKind = 'grass' | 'path' | 'plaza' | 'sand' | 'water' | 'jetty';
+/** What a place outside is made of. Nobody can walk on water or on the sea. */
+export type GroundKind = 'grass' | 'path' | 'plaza' | 'sand' | 'water' | 'sea' | 'jetty';
 
 /** What the land around a place outside is made of. Nobody can go there. */
-export type WildGround = 'meadow' | 'woods' | 'lane' | 'sand' | 'water';
+export type WildGround = 'meadow' | 'woods' | 'lane' | 'sand' | 'water' | 'sea';
 
 export interface RoomShape {
   id: string;
@@ -192,6 +192,8 @@ export interface RoomShape {
   /** From left to right on the screen. There are none outside. */
   walls: WallSpan[];
   isOutdoors: boolean;
+  /** Whether it never snows there. */
+  isAlwaysSummer: boolean;
 }
 
 /** Somewhere to go to. */

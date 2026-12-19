@@ -1275,6 +1275,7 @@ button {
   display: none;
 }
 #treasureMap {
+  position: relative;
   padding: 0;
   background: none;
   border: 0;
@@ -1289,6 +1290,16 @@ button {
 #treasureMap[aria-pressed='true'] canvas {
   width: 156px;
   height: 102px;
+}
+#treasureMap .icon {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  width: 36px;
+  height: 36px;
+  padding: 4px;
+  background: var(--ink-2);
+  border-radius: 8px;
 }
 #digSide {
   display: grid;

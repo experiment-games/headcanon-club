@@ -5,7 +5,7 @@ import { getCoveredTiles } from '../furniture/geometry';
 import { getInitialState } from '../furniture/states';
 import { getWallSpan, isSnapped } from '../furniture/wallSpots';
 import type { Furniture, Point, Room, Spot, WallPlane, WallPoint, WallSpan } from '../types';
-import { getGround, isInsideShape } from './roomShapes';
+import { getGround, isInsideShape, isWater } from './roomShapes';
 import { room, setCurrentRoom, tileMaps } from './state';
 
 let nextFurnitureId = 1;
@@ -156,7 +156,9 @@ export function findOnFloor({ x, y }: Point): Furniture | null {
 }
 
 function isRightGround(definition: FurnitureDefinition, { x, y }: Point): boolean {
-  return definition.isFlat && definition.isOnWater ? getGround(room.shape, x, y) === 'water' : isInsideRoom(x, y);
+  const isOnWater = !definition.isOnWall && definition.isOnWater;
+
+  return isOnWater ? isWater(getGround(room.shape, x, y)) : isInsideRoom(x, y);
 }
 
 /** Whether an item fits here. When moving a piece, pass it as the ignored furniture so it can't block itself. */

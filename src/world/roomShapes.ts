@@ -1,10 +1,11 @@
-import type { GroundKind, Point, RoomShape, WallPlane, WallSpan } from '../types';
+import type { GroundKind, Point, RoomShape, WallPlane, WallSpan, WildGround } from '../types';
 
 interface ShapeDefinition {
   name: string;
   door: Point;
   tiles: string[];
   isOutdoors?: boolean;
+  isAlwaysSummer?: boolean;
 }
 
 /** What the ground of a place outside is made of, by its letter. */
@@ -14,6 +15,7 @@ const GROUND_LETTERS: Record<string, GroundKind> = {
   o: 'plaza',
   _: 'sand',
   '~': 'water',
+  w: 'sea',
   '-': 'jetty',
 };
 
@@ -98,9 +100,14 @@ export function getGround({ tiles }: RoomShape, x: number, y: number): GroundKin
   return GROUND_LETTERS[tiles[y]?.[x]] ?? null;
 }
 
+/** Whether a kind of ground is water, where boats float and nobody can walk. */
+export function isWater(ground: GroundKind | WildGround | null | undefined): boolean {
+  return ground === 'water' || ground === 'sea';
+}
+
 /** Whether a tile is a place where someone can be. */
 export function isInsideShape(shape: RoomShape, x: number, y: number): boolean {
-  return hasTile(shape, x, y) && getGround(shape, x, y) !== 'water';
+  return hasTile(shape, x, y) && !isWater(getGround(shape, x, y));
 }
 
 /** Where a wall is on the screen from left to right: x - y, in tiles. */
@@ -144,13 +151,16 @@ function listWalls(tiles: string[], width: number, depth: number): WallSpan[] {
   return walls.sort((first, second) => getWallColumns(first).left - getWallColumns(second).left);
 }
 
-export function createShape(id: string, { name, door, tiles, isOutdoors = false }: ShapeDefinition): RoomShape {
+export function createShape(
+  id: string,
+  { name, door, tiles, isOutdoors = false, isAlwaysSummer = false }: ShapeDefinition,
+): RoomShape {
   const width = tiles[0].length;
   const depth = tiles.length;
 
   const walls = isOutdoors ? [] : listWalls(tiles, width, depth);
 
-  return { id, name, door, tiles, width, depth, walls, isOutdoors };
+  return { id, name, door, tiles, width, depth, walls, isOutdoors, isAlwaysSummer };
 }
 
 /** Every shape that players can choose for a room. Ids are in saved games, so don't rename them. */

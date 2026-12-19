@@ -12,6 +12,7 @@ import {
   greenhouse,
   grounds,
   gym,
+  pirateCove,
   robeTower,
   room,
   shelter,
@@ -596,6 +597,61 @@ for (const { home, ...guest } of CASTLE_GUESTS) {
   addCharacter({ ...guest, facing: 2 }, home);
 }
 
+const COVE_GUESTS: { name: string; x: number; y: number; look: Look }[] = [
+  {
+    name: 'Barnacle',
+    x: 16,
+    y: 9,
+    look: {
+      body: 1,
+      skin: '#8a5a3c',
+      hair: '#d9d4e8',
+      style: 1,
+      clothes: wear({
+        pirateHat: '#6b4a2f',
+        captainCoat: ['#2f376b', '#ffc94d'],
+        trousers: '#2a2740',
+        seaBoots: '#2a2740',
+        shoulderParrot: '#6cc873',
+      }),
+    },
+  },
+  {
+    name: 'Coral',
+    x: 10,
+    y: 16,
+    look: {
+      body: 2,
+      skin: '#f6d7c0',
+      hair: '#c9622f',
+      style: 3,
+      clothes: wear({
+        bandana: '#ee5a5a',
+        eyePatch: '#2a2740',
+        stripedShirt: '#2f376b',
+        sashTrousers: '#f6efe2',
+        seaBoots: '#6b4a2f',
+      }),
+    },
+  },
+  {
+    name: 'Squid',
+    x: 24,
+    y: 10,
+    look: {
+      body: 0,
+      skin: '#c98d63',
+      hair: '#2b2238',
+      style: 4,
+      clothes: wear({ twoEyePatches: '#2a2740', tshirt: '#4fd1b8', sashTrousers: '#4a3b6b', trainers: '#ee5a5a' }),
+    },
+  },
+];
+
+for (const guest of COVE_GUESTS) {
+  addCharacter({ ...guest, facing: 2 }, pirateCove);
+}
+
 /** All dragons have light horns and dark eyes. */
 function dragon(scales: string, belly: string, wings: string): AnimalLook {
   return { species: 'dragon', fur: scales, light: belly, ears: '#fff3d9', eyes: '#2a2740', collar: wings };
@@ -835,8 +891,8 @@ export function leapTo(character: Character, tile: Point): void {
   character.stepDuration = getStepDuration(character) * distance;
 }
 
-/** Takes the last step into something from the tile in front of it, such as a teleporter. Nobody can walk through it. */
-export function stepInto(character: Character, { x, y }: Furniture, onArrive: () => void): void {
+/** Takes the last step into something from the tile in front of it, such as a teleporter or a boat. Nobody can walk through it. */
+export function stepInto(character: Character, { x, y }: Point, onArrive: () => void): void {
   leapTo(character, { x, y });
   character.goal = { onArrive };
 }

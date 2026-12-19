@@ -122,7 +122,7 @@ export function findSnow(raster: Raster<Surface>, model: Model, frame: Frame): U
   raster.forEachPixel((i, x, y) => {
     const surface = raster.surfaces[i];
 
-    if (surface && !surface.part.isGlowing) {
+    if (surface && !surface.part.isGlowing && !surface.part.shakesOffSnow) {
       const point = getScenePoint(frame, x, y, raster.depths[i]);
       const normal = getNormalAt(surface, point, frame);
       const staysOn = surface.part.catchesSnow || normal.z / getDirectionSize(normal) > FLATNESS;

@@ -4,7 +4,7 @@ import { type Level, LEVEL_NAMES } from '../play/level';
 import { getDoneCount, play, restorePlay } from '../play/playState';
 import { startActivity, stopActivity } from '../play/runActivity';
 import { runFor, runUntil } from '../play/simulate';
-import { hunt, TREASURE_MAPS } from '../play/treasureMaps';
+import { hunt, isPlaceShown, TREASURE_MAPS } from '../play/treasureMaps';
 import type { Point } from '../types';
 import {
   createWalletSave,
@@ -22,7 +22,16 @@ import { goToRoom } from '../world/rooms';
 import { getGround } from '../world/roomShapes';
 import { castle, clubhouse, grounds, room } from '../world/state';
 import { canDigAt, HOLE_SECONDS, holes, startDigging } from './digging';
-import { createTreasureMap, isHidden, isRepeated, listGround, listLandmarks } from './treasureMap';
+import {
+  createMapHere,
+  createTreasureMap,
+  hasSign,
+  isHidden,
+  isRepeated,
+  listGround,
+  listLandmarks,
+  type TreasureMap,
+} from './treasureMap';
 
 const TREASURES = listTreasures();
 const PATH: Point = { x: 8, y: 20 };
@@ -30,6 +39,12 @@ const GRASS: Point = { x: 11, y: 24 };
 
 function listMaps(level: Level, count: number) {
   return Array.from({ length: count }, () => createTreasureMap(level, player)!);
+}
+
+/** Goes to the place of the map, and digs up what is there. */
+function digUpTreasure(): void {
+  goToRoom(hunt.map!.room);
+  digAt(hunt.map!.spot);
 }
 
 function digAt(spot: Point): void {
@@ -66,7 +81,8 @@ beforeEach(() => {
 
 describe.each(LEVEL_NAMES)('a map at the level %s', (level) => {
   it('always leads to a spot where the player can go, dig and be seen', () => {
-    for (const { spot } of listMaps(level, 60)) {
+    for (const { room: place, spot } of listMaps(level, 60)) {
+      goToRoom(place);
       expect(canDigAt(spot)).toBe(true);
       expect(isHidden(spot)).toBe(false);
       expect(findPath(room.shape.door, spot)!.at(-1)).toEqual(spot);
@@ -75,6 +91,7 @@ describe.each(LEVEL_NAMES)('a map at the level %s', (level) => {
 
   it('shows enough to recognise the spot, and fits nowhere else', () => {
     for (const map of listMaps(level, 60)) {
+      goToRoom(map.room);
       const landmarks = listLandmarks(map);
 
       expect(landmarks.length).toBeGreaterThan(0);
@@ -83,7 +100,7 @@ describe.each(LEVEL_NAMES)('a map at the level %s', (level) => {
   });
 
   it('is a new one nearly every time', () => {
-    const spots = new Set(listMaps(level, 60).map(({ spot }) => `${spot.x},${spot.y}`));
+    const spots = new Set(listMaps(level, 60).map(({ room: place, spot }) => `${place.shape.id} ${spot.x},${spot.y}`));
 
     expect(spots.size).toBeGreaterThan(42);
   });
@@ -98,20 +115,28 @@ describe('maps', () => {
   });
 
   it('never lead to one of the last spots again', () => {
-    const lastSpots: Point[] = [];
+    const lastMaps: TreasureMap[] = [];
 
     for (let i = 0; i < 40; i++) {
-      const { spot } = createTreasureMap('hard', player, lastSpots)!;
-      expect(lastSpots).not.toContainEqual(spot);
-      lastSpots.push(spot);
+      const map = createMapHere('hard', player, lastMaps)!;
+      expect(lastMaps.map(({ spot }) => spot)).not.toContainEqual(map.spot);
+      lastMaps.push(map);
     }
   });
 
-  it('can be made of every place outside', () => {
-    for (const { room: place } of PUBLIC_ROOMS.filter((publicRoom) => publicRoom.room.shape.isOutdoors)) {
-      goToRoom(place);
+  it.each(LEVEL_NAMES)('are of every place outside in turn at the level %s, while the player stays', (level) => {
+    const places = PUBLIC_ROOMS.map((publicRoom) => publicRoom.room).filter(({ shape }) => shape.isOutdoors);
+    const maps = listMaps(level, 80);
 
-      expect(createTreasureMap('easy', place.shape.door)).not.toBeNull();
+    expect(new Set(maps.map((map) => map.room))).toEqual(new Set(places));
+    expect(room).toBe(grounds);
+  });
+
+  it('show something that only their place has, unless they are hard', () => {
+    for (const map of [...listMaps('easy', 30), ...listMaps('medium', 30)]) {
+      goToRoom(map.room);
+
+      expect(hasSign(listLandmarks(map))).toBe(true);
     }
   });
 
@@ -186,14 +211,17 @@ describe('digging', () => {
 });
 
 describe('the treasure hunt', () => {
-  beforeEach(() => startActivity(TREASURE_MAPS, 'medium'));
+  beforeEach(() => {
+    startActivity(TREASURE_MAPS, 'medium');
+    goToRoom(hunt.map!.room);
+  });
 
   it('gives exactly what the map shows, until the player has everything', () => {
     for (const [i] of TREASURES.entries()) {
       const { map, prize } = hunt;
       expect(prize).not.toBeNull();
       expect(isUnlocked(prize!)).toBe(false);
-      digAt(map!.spot);
+      digUpTreasure();
 
       expect(isUnlocked(prize!)).toBe(true);
       expect([getDoneCount(TREASURE_MAPS), getCoins()]).toEqual([i + 1, i + 1]);
@@ -202,7 +230,7 @@ describe('the treasure hunt', () => {
 
     expect(TREASURES.every(isUnlocked)).toBe(true);
     expect(hunt.prize).toBeNull();
-    digAt(hunt.map!.spot);
+    digUpTreasure();
     expect(getCoins()).toBe(TREASURES.length + 1);
   });
 
@@ -213,6 +241,35 @@ describe('the treasure hunt', () => {
     expect(play.mistakeCount).toBe(1);
     expect(getDoneCount(TREASURE_MAPS)).toBe(0);
     expect(hunt.map).toBe(map);
+  });
+
+  it('goes on in other places, where the same spot is wrong', () => {
+    const { map } = hunt;
+    goToRoom(clubhouse);
+    runFor(1);
+    expect(play.activity).toBe(TREASURE_MAPS);
+    expect(hunt.map).toBe(map);
+
+    goToRoom([grounds, castle].find((place) => place !== map!.room)!);
+    digAt(findWrongSpot());
+    expect(hunt.found).toBeNull();
+    digUpTreasure();
+    expect(hunt.found).not.toBeNull();
+  });
+
+  it('takes the next map at once for who leaves with the treasure', () => {
+    const { map } = hunt;
+    digUpTreasure();
+    goToRoom(clubhouse);
+
+    expect(hunt.found).toBeNull();
+    expect(hunt.map).not.toBe(map);
+  });
+
+  it('tells which place it is to who asked for help', () => {
+    expect(isPlaceShown()).toBe(false);
+    play.hasHelp = true;
+    expect(isPlaceShown()).toBe(true);
   });
 
   it('shakes the shovel near the spot only', () => {
@@ -269,7 +326,7 @@ describe('treasures', () => {
     expect(findNextTreasure()).toBe(first);
 
     startActivity(TREASURE_MAPS);
-    digAt(hunt.map!.spot);
+    digUpTreasure();
     restoreWallet(JSON.parse(JSON.stringify(createWalletSave())));
 
     expect(isUnlocked(first)).toBe(true);

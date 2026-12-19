@@ -111,6 +111,7 @@ const SNOWY_GROUNDS: Record<GroundKind, GroundStyle> = {
   plaza: { colour: SNOWY_SLAB, edge: GROUNDS.plaza.edge, draw: drawSnowyPlaza },
   sand: { colour: SNOWY_SAND, edge: GROUNDS.sand.edge, draw: drawSnowySand },
   water: { colour: ICE, edge: shadeColour(ICE, -0.2), draw: drawIce },
+  sea: GROUNDS.sea,
   jetty: { colour: SNOWY_PLANK, edge: GROUNDS.jetty.edge, draw: drawSnowyJetty },
 };
 

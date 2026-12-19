@@ -12,8 +12,8 @@ const NOON = 12;
 export const PICTURE_SURROUNDINGS: Surroundings = { musicOn: true, beat: 0, isDark: false, hasSnow: false, now: 0 };
 
 /** Whether snow lies in a place. */
-export function isSnowy({ isOutdoors }: RoomShape): boolean {
-  return isOutdoors && IS_WINTER;
+export function isSnowy({ isOutdoors, isAlwaysSummer }: RoomShape): boolean {
+  return isOutdoors && !isAlwaysSummer && IS_WINTER;
 }
 
 /** The conditions in the current room. */

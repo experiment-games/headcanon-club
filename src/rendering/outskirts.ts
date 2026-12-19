@@ -11,7 +11,7 @@ import { getFurnitureSprites } from '../furniture/furnitureSprites';
 import { getTileNumber } from '../random';
 import type { Context2D, RoomShape, Vector } from '../types';
 import { getOutskirts, type OuterTile, OUTSKIRTS_REACH } from '../world/outskirts';
-import { isInsideShape } from '../world/roomShapes';
+import { isInsideShape, isWater } from '../world/roomShapes';
 import type { Bounds } from './background';
 
 // Draws the land around a place outside. It gets darker with the distance, until nothing is left of it.
@@ -59,6 +59,7 @@ const SCENERY: Record<OuterTile['ground'], [type: string, share: number][]> = {
     ['reeds', 0.05],
   ],
   water: [],
+  sea: [],
 };
 
 /** The share of the tiles with water next to a shore that have reeds. */
@@ -134,7 +135,7 @@ function listScenery(shape: RoomShape): Scenery[] {
   const tilesByKey = new Map(tiles.map((tile) => [getKey(tile.x, tile.y), tile]));
   const takenKeys = new Set<string>();
   const isLand = (x: number, y: number) => ['meadow', 'woods'].includes(tilesByKey.get(getKey(x, y))?.ground ?? '');
-  const isWater = (x: number, y: number) => (tilesByKey.get(getKey(x, y))?.ground ?? 'water') === 'water';
+  const isWaterAt = (x: number, y: number) => isWater(tilesByKey.get(getKey(x, y))?.ground ?? 'water');
   const isLane = (x: number, y: number) => tilesByKey.get(getKey(x, y))?.ground === 'lane';
   const scenery: Scenery[] = [];
 
@@ -156,7 +157,7 @@ function listScenery(shape: RoomShape): Scenery[] {
 
   for (const tile of tiles.filter(({ x, y }) => !takenKeys.has(getKey(x, y)))) {
     const { x, y, clearance } = tile;
-    const isAtShore = !isWater(x - 1, y) || !isWater(x + 1, y) || !isWater(x, y - 1) || !isWater(x, y + 1);
+    const isAtShore = !isWaterAt(x - 1, y) || !isWaterAt(x + 1, y) || !isWaterAt(x, y - 1) || !isWaterAt(x, y + 1);
     const type = chooseType(tile, isAtShore);
 
     if (!type) {
@@ -219,7 +220,7 @@ export function drawOutskirtsGround(context: Context2D, origin: Vector, shape: R
 export function getOutskirtsEdge(shape: RoomShape, x: number, y: number, hasSnow: boolean): string | null {
   const tile = getOutskirts(shape).find((outerTile) => outerTile.x === x && outerTile.y === y);
 
-  return tile && tile.ground !== 'water' ? getWildGroundStyles(hasSnow)[tile.ground].edge : null;
+  return tile && !isWater(tile.ground) ? getWildGroundStyles(hasSnow)[tile.ground].edge : null;
 }
 
 const EDGING_STONE = '#d9d6e2';
@@ -258,7 +259,7 @@ export function drawEdging(context: Context2D, origin: Vector, shape: RoomShape,
       for (const { step, from, to } of TILE_SIDES) {
         const neighbour = outerGrounds.get(getKey(x + step[0], y + step[1]));
 
-        if (!neighbour || neighbour === 'water') {
+        if (!neighbour || isWater(neighbour)) {
           continue;
         }
 

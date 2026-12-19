@@ -98,6 +98,8 @@ export interface Activity {
   countLabel: string;
   /** The public room where this can be done. */
   home: Room;
+  /** Whether it can start in every place outside, and goes on when the player goes somewhere else. */
+  isEverywhere?: boolean;
   /** Whether this can also be done in a player's own room. */
   isForOwnRooms?: boolean;
   /** Whether a room already has all furniture for this. Only for what can be done in a player's own room. */

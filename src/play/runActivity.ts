@@ -17,9 +17,12 @@ export function stopActivity(): void {
   activity?.stop();
 }
 
-/** Stops without leaving anything behind, because the player is going to another room. */
+/** Leaves nothing behind, because the player is going to another room. Most activities stop then. */
 export function leaveActivity(): void {
-  stopActivity();
+  if (!play.activity?.isEverywhere) {
+    stopActivity();
+  }
+
   ACTIVITIES.forEach((activity) => activity.clear?.());
   removeAllEffects();
 }
@@ -39,8 +42,8 @@ export function startActivity(activity: Activity, level: Level = 'medium'): void
 }
 
 /** Whether the current room has everything for an activity, or the activity adds it. */
-export function canPlayHere({ home, isForOwnRooms, hasFurnitureFor, prepareRoom }: Activity): boolean {
-  if (home === room) {
+export function canPlayHere({ home, isEverywhere, isForOwnRooms, hasFurnitureFor, prepareRoom }: Activity): boolean {
+  if (home === room || (isEverywhere && room.shape.isOutdoors)) {
     return true;
   }
 

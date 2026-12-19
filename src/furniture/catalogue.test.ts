@@ -21,6 +21,7 @@ function createPartCounter(): { shapes: ShapeBuilder; getCount: () => number } {
     shapes: {
       startShape() {},
       turnParts: (_pivot, _turn, addParts) => addParts(),
+      shakeOffSnow: (addParts) => addParts(),
       addBox,
       addHollowBox: addBox,
       addGlass: addBox,

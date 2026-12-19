@@ -3,7 +3,7 @@ import { drawLine, fillPolygon, projectPoint } from '../drawing/pixels';
 import { getTileNumber } from '../random';
 import type { TreasureMap } from '../treasure/treasureMap';
 import type { Context2D, GroundKind, RoomShape, Vector } from '../types';
-import { getGround } from '../world/roomShapes';
+import { getGround, isWater } from '../world/roomShapes';
 import { drawPicturedSolidFurniture } from './drawList';
 import { isSnowy, PICTURE_SURROUNDINGS } from './surroundings';
 
@@ -21,6 +21,7 @@ const GROUND_COLOURS: Record<GroundKind, string> = {
   plaza: '#d6bb84',
   sand: '#f3e5bf',
   water: '#b9c4ad',
+  sea: '#b9c4ad',
   jetty: '#c39a62',
 };
 
@@ -65,7 +66,7 @@ function drawPaperGround(context: Context2D, origin: Vector, shape: RoomShape): 
       const left = projectPoint(origin, x, y + 1);
       fillPolygon(context, [back, right, front, left], GROUND_COLOURS[ground]);
 
-      if (ground === 'water' && getTileNumber(x, y, 41) < 0.4) {
+      if (isWater(ground) && getTileNumber(x, y, 41) < 0.4) {
         context.fillStyle = WAVE;
         context.fillRect(back[0] - 4, back[1] + 8, 7, 1);
       }

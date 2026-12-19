@@ -1,5 +1,5 @@
 import type { Furniture, Room, RoomShape } from '../types';
-import { CASTLE_SHAPE, GROUNDS_SHAPE, SPORTS_GROUNDS_SHAPE } from './outdoorShapes';
+import { CASTLE_SHAPE, GROUNDS_SHAPE, PIRATE_COVE_SHAPE, SPORTS_GROUNDS_SHAPE } from './outdoorShapes';
 import { CASTLE_HALL_SHAPE, ROOM_SHAPES } from './roomShapes';
 
 // Everything that changes while playing. Modules share these objects and change them in place.
@@ -20,6 +20,8 @@ export const castle = createRoom(CASTLE_SHAPE);
 export const robeTower = createRoom(ROOM_SHAPES.small, 4, 8);
 export const dragonNursery = createRoom(ROOM_SHAPES.nook, 7, 8);
 export const wandShop = createRoom(ROOM_SHAPES.corner, 4, 2);
+
+export const pirateCove = createRoom(PIRATE_COVE_SHAPE);
 
 /** Candles and magic only look like something in the dark, so it is always twilight here. */
 export const castleHall = createRoom(CASTLE_HALL_SHAPE, 8, 8, 19.7);

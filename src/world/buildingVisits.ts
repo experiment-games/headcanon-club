@@ -1,11 +1,11 @@
 import { CATALOGUE } from '../furniture/catalogue';
 import { pickRandom } from '../random';
 import type { Character, Furniture, Room } from '../types';
-import { placeAt, removeCharacter, walkTo } from './characters';
-import { getEntranceTile, isWayOut } from './doors';
+import { placeAt, removeCharacter, stepInto, walkTo } from './characters';
+import { getBoardingTile, getEntranceTile, getExitFacing, isWayOut } from './doors';
 import { clock, room } from './state';
 
-/** A bot that has gone into a building. It comes out of the same door again. */
+/** A bot that has gone into a building. It comes out of the same door again, or back in the same boat. */
 interface Visit {
   guest: Character;
   /** The place outside where the building stands. */
@@ -40,7 +40,11 @@ export function visitBuilding(guest: Character): void {
   const tile = getEntranceTile(building);
 
   if (tile) {
-    walkTo(guest, tile.x, tile.y, { onArrive: () => goInside(guest, building) });
+    const boardingTile = getBoardingTile(building);
+    const leave = () => goInside(guest, building);
+    walkTo(guest, tile.x, tile.y, {
+      onArrive: boardingTile ? () => stepInto(guest, boardingTile, leave) : leave,
+    });
   }
 }
 
@@ -50,7 +54,9 @@ export function updateVisits(): void {
 
   for (const visit of endedVisits) {
     const { guest, building } = visit;
-    placeAt(guest, getEntranceTile(building) ?? room.shape.door, building.rotation * 2);
+    const tile = getEntranceTile(building) ?? room.shape.door;
+    placeAt(guest, getBoardingTile(building) ?? tile, getExitFacing(building));
+    walkTo(guest, tile.x, tile.y);
     guest.thinkDelay = 1;
     room.characters.push(guest);
     visits.splice(visits.indexOf(visit), 1);

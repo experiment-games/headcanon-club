@@ -26,7 +26,7 @@ export function createOwnRoom(shape: RoomShape): Room {
   return newRoom;
 }
 
-/** Takes the player somewhere. What they are playing stops in another room, because it belongs to the room. */
+/** Takes the player somewhere. Most of what they can play stops in another room, because it belongs to the room. */
 export function travelTo({ room: newRoom, tile, facing = 0 }: Destination): void {
   if (newRoom === room) {
     placeAt(player, tile, facing);
