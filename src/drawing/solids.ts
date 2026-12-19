@@ -10,6 +10,8 @@ export interface Part {
   layer: number;
   /** Gives off light, so that it has no dark side. */
   isGlowing?: boolean;
+  /** Snow stays on it, however steep it is. */
+  catchesSnow?: boolean;
 }
 
 /** How a ball differs from a perfect one. */
@@ -107,6 +109,8 @@ export interface CylinderShape {
   taper?: number;
   bevel?: number;
   isGlowing?: boolean;
+  /** For branches and needles, which hold snow although they are steep. */
+  catchesSnow?: boolean;
 }
 
 /** The sides of an area on the floor. A side that is left out has no limit. */
@@ -296,7 +300,7 @@ function turnSolid(solid: Solid, turnPoint: (point: Point3D) => Point3D): Hull {
   return { colour, group, layer, isGlowing, isRound, panels: solid.isOpen ? sides : [...sides, ...ends] };
 }
 
-type SolidDetails = Pick<Solid, 'colour' | 'isGlowing' | 'isRound' | 'isOpen' | 'isHollow' | 'curve'>;
+type SolidDetails = Pick<Solid, 'colour' | 'isGlowing' | 'catchesSnow' | 'isRound' | 'isOpen' | 'isHollow' | 'curve'>;
 
 /** Creates an empty model, and the sculptor that adds parts to it. */
 export function createSculptor(): { model: Model; sculptor: Sculptor } {
@@ -366,8 +370,8 @@ export function createSculptor(): { model: Model; sculptor: Sculptor } {
       model.glasses.push({ ...createBox([minX, minY, minZ, maxX, maxY, maxZ], colour, shape), opacity });
     },
 
-    addCylinder(x, y, radius, minZ, maxZ, colour, { taper = 0, bevel = 0, isGlowing } = {}) {
-      const details: SolidDetails = { colour, isGlowing, isRound: true };
+    addCylinder(x, y, radius, minZ, maxZ, colour, { taper = 0, bevel = 0, isGlowing, catchesSnow } = {}) {
+      const details: SolidDetails = { colour, isGlowing, catchesSnow, isRound: true };
       const createCircle = (size: number) => createEllipse([x, y], [size, size], CYLINDER_SIDES);
       const edge = bevel ? maxZ - 1 : maxZ;
       const topRadius = radius - taper;

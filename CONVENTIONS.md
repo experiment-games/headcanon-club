@@ -94,6 +94,7 @@ Furniture, avatars and what they carry are made of the shapes in `src/drawing/so
 - Give soft or finished edges a small `chamfer` and `bevel`, of 0.02 to 0.05 tiles.
 - Use `addMark` for details of a few pixels, such as eyes and buttons. A small box would be 1 pixel wide from one side and 2 from another.
 - Use `isGlowing` for what gives off light, such as a screen or a flame.
+- Snow falls by itself on what faces up and has nothing above it. Use `catchesSnow` for something steep that holds snow, such as the branches of a pine. Use `hasSnow` in `getVariant` if an item has to be different in winter, such as a fountain that freezes.
 - Look at an item from all four sides, and at a seat with someone in it.
 
 ### Logic
@@ -124,6 +125,15 @@ The grounds of a holiday club connect everything. Everyone is welcome there, so 
 - Every place for players' rooms is free and as good as any other, so that a room never shows status.
 - Nothing on the grounds shows whose room is where, or who is inside. Nobody should be able to follow someone home.
 - A room of a player is where a stranger could be alone with a child. Visiting the rooms of others needs its own design for safety first.
+
+### Winter
+
+From December to February, snow covers everything outside. See `src/world/season.ts`.
+
+- It is winter for everyone at the same time, wherever they are. Asking for a location would be unsafe, and players in one place should see the same.
+- A season only changes how the game looks. Never add anything that can only be earned, unlocked or played in one.
+- Every kind of ground has a version with snow, in `src/drawing/snowyGround.ts`. Paths have to stand out from what is next to them.
+- What a game needs to be seen clearly, such as the lanes of a track, stays free of snow.
 
 ### Ways through
 

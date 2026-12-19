@@ -4,7 +4,7 @@ import { shadeColour } from './colour';
 import type { FloorSurface } from './floors';
 import { drawLine, fillEllipse } from './pixels';
 
-interface GroundStyle {
+export interface GroundStyle {
   /** What it looks like from far away. */
   colour: string;
   /** The colour of its side, where the ground ends or is next to water. */
@@ -22,7 +22,7 @@ const STONE = '#a7a5b8';
 const PEBBLE_COUNT = 9;
 
 /** The middle of every stone in tiles, and its size in pixels. */
-const STONES = [
+export const STONES = [
   { x: 0.27, y: 0.27, radiusX: 5, radiusY: 2 },
   { x: 0.76, y: 0.24, radiusX: 4, radiusY: 2 },
   { x: 0.24, y: 0.76, radiusX: 4, radiusY: 2 },
@@ -36,12 +36,12 @@ const WATER_LILY = '#4c9f5b';
 const PLANK = '#b98552';
 
 /** Every tile has its own details, which are always in the same place. */
-function createTileRandom({ tile }: FloorSurface, factorX: number, factorY: number, seed: number): () => number {
+export function createTileRandom({ tile }: FloorSurface, factorX: number, factorY: number, seed: number): () => number {
   return createRandom(tile ? tile.x * factorX + tile.y * factorY + seed : seed);
 }
 
 /** A random pixel on the tile, at least a margin away from its sides. */
-function pickPixel({ toScreen }: FloorSurface, random: () => number, margin: number): Vector {
+export function pickPixel({ toScreen }: FloorSurface, random: () => number, margin: number): Vector {
   const size = 1 - margin * 2;
   const [x, y] = toScreen(margin + random() * size, margin + random() * size);
 

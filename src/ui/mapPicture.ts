@@ -1,5 +1,6 @@
 import { getContext } from '../drawing/canvas';
-import { GROUNDS } from '../drawing/ground';
+import { getGroundStyles } from '../drawing/snowyGround';
+import { isSnowy } from '../rendering/surroundings';
 import type { Vector } from '../types';
 import { getGround } from '../world/roomShapes';
 import { grounds } from '../world/state';
@@ -25,13 +26,14 @@ export function createMapPicture(): HTMLCanvasElement {
   canvas.width = PICTURE_WIDTH;
   canvas.height = PICTURE_HEIGHT;
   const context = getContext(canvas);
+  const styles = getGroundStyles(isSnowy(grounds.shape));
 
   for (let y = 0; y < depth; y++) {
     for (let x = 0; x < width; x++) {
       const ground = getGround(grounds.shape, x, y);
 
       if (ground) {
-        context.fillStyle = GROUNDS[ground].colour;
+        context.fillStyle = styles[ground].colour;
         context.fillRect((x - y + depth - 1) * HALF_WIDTH, (x + y) * HALF_HEIGHT, HALF_WIDTH * 2, HALF_HEIGHT * 2);
       }
     }

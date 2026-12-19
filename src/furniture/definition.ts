@@ -20,6 +20,8 @@ export interface Surroundings {
   beat: number;
   /** Whether it is dark enough for lights to go on by themselves. */
   isDark: boolean;
+  /** Whether snow lies on everything: only outside, in winter. */
+  hasSnow: boolean;
   /** Seconds since the start. */
   now: number;
 }
@@ -31,6 +33,8 @@ export interface WallSurroundings {
   sky: Sky;
   /** From 0 (day) to 1 (night). */
   darkness: number;
+  /** Whether there is snow outside. */
+  hasSnow: boolean;
   /** Seconds since the start. */
   now: number;
 }

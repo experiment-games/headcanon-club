@@ -2,14 +2,15 @@ import { DOOR_HEIGHT, TILE_HALF_HEIGHT, TILE_HALF_WIDTH, WALL_HEIGHT } from '../
 import { createSpriteCanvas } from '../drawing/canvas';
 import { shadeColour } from '../drawing/colour';
 import { createFloorSurface } from '../drawing/floors';
-import { GROUNDS } from '../drawing/ground';
 import { type FloorStyle, FLOORS, WALLS, type WallStyle } from '../drawing/palette';
 import { drawLine, fillPolygon, projectPoint } from '../drawing/pixels';
+import { getGroundStyles } from '../drawing/snowyGround';
 import { createWallSurface, shadeWall, type WallSurface } from '../drawing/walls';
 import type { Context2D, Room, RoomShape, Vector, WallSpan } from '../types';
 import { getGround, hasTile } from '../world/roomShapes';
 import { room } from '../world/state';
 import { backgroundCanvas, backgroundContext } from './canvases';
+import { isSnowy } from './surroundings';
 import { view } from './view';
 
 const PANELLING_HEIGHT = 22;
@@ -188,6 +189,7 @@ function drawFloor(context: Context2D, origin: Vector, shape: RoomShape, style: 
 /** Draws the sides of the land at the back of a tile with water. */
 function drawBanks(context: Context2D, origin: Vector, shape: RoomShape, x: number, y: number): void {
   const backCorner = projectPoint(origin, x, y);
+  const styles = getGroundStyles(isSnowy(shape));
 
   const drawBank = (neighbourX: number, neighbourY: number, corner: Vector, shade: number) => {
     const neighbour = getGround(shape, neighbourX, neighbourY);
@@ -195,7 +197,7 @@ function drawBanks(context: Context2D, origin: Vector, shape: RoomShape, x: numb
     if (neighbour && neighbour !== 'water') {
       const lower = (point: Vector) => offsetPoint(point, 0, BANK_HEIGHT);
       const corners = [backCorner, corner, lower(corner), lower(backCorner)];
-      fillPolygon(context, corners, shadeColour(GROUNDS[neighbour].edge, shade));
+      fillPolygon(context, corners, shadeColour(styles[neighbour].edge, shade));
     }
   };
 
@@ -204,11 +206,13 @@ function drawBanks(context: Context2D, origin: Vector, shape: RoomShape, x: numb
 }
 
 function drawGround(context: Context2D, origin: Vector, shape: RoomShape): void {
+  const styles = getGroundStyles(isSnowy(shape));
+
   for (const [x, y] of listTiles(shape)) {
     const ground = getGround(shape, x, y) ?? 'grass';
     const surface = createFloorSurface(context, projectPoint(origin, x, y), { width: 1, depth: 1 }, { x, y });
-    GROUNDS[ground].draw(surface);
-    drawFloorEdges(context, origin, shape, x, y, GROUNDS[ground].edge);
+    styles[ground].draw(surface);
+    drawFloorEdges(context, origin, shape, x, y, styles[ground].edge);
 
     if (ground === 'water') {
       drawBanks(context, origin, shape, x, y);

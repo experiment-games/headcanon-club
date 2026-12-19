@@ -1,5 +1,6 @@
 import { mixColours, shadeColour, withAlpha } from '../../drawing/colour';
 import { fillEllipse } from '../../drawing/pixels';
+import { SNOW } from '../../drawing/snow';
 import { shadeWall, type WallSurface } from '../../drawing/walls';
 import { createRandom } from '../../random';
 import type { Sky } from '../../rendering/sky';
@@ -76,7 +77,7 @@ function drawBuildingLights(wall: WallSurface, random: () => number, left: numbe
  * Draws the part of the city that is in front of the window. Every building has its own seed and a fixed place along
  * the wall, so it looks the same at any time and through any window.
  */
-function drawCity(wall: WallSurface, sky: Sky, darkness: number): void {
+function drawCity(wall: WallSurface, { sky, darkness, hasSnow }: WallSurroundings): void {
   const colour = mixColours('#191638', sky.bottom, 0.2);
   const citySeed = wall.side === 'left' ? 1000 : 0;
 
@@ -91,6 +92,11 @@ function drawCity(wall: WallSurface, sky: Sky, darkness: number): void {
     const left = GLASS.left + BUILDING_WIDTH * i;
     const buildingColour = building % 2 ? colour : shadeColour(colour, -0.25);
     wall.fill(left, left + BUILDING_WIDTH, GLASS.bottom, GLASS.bottom + height, buildingColour);
+
+    if (hasSnow) {
+      const roof = GLASS.bottom + height;
+      wall.fill(left, left + BUILDING_WIDTH, roof - 2, roof, mixColours(SNOW, colour, darkness * 0.6));
+    }
 
     if (darkness > 0.3) {
       drawBuildingLights(wall, random, left, height);
@@ -107,7 +113,8 @@ function drawCrossbars(wall: WallSurface, trim: string): void {
 }
 
 /** Draws a window with the view outside, which depends on the time of day and on where the window is. */
-function drawWindow(wall: WallSurface, { trim, sky, darkness, now }: WallSurroundings): void {
+function drawWindow(wall: WallSurface, surroundings: WallSurroundings): void {
+  const { trim, sky, darkness, now } = surroundings;
   const isNight = darkness > 0.5;
   drawFrame(wall, trim);
   drawSky(wall, sky);
@@ -117,7 +124,7 @@ function drawWindow(wall: WallSurface, { trim, sky, darkness, now }: WallSurroun
   }
 
   drawMoonOrSun(wall, isNight);
-  drawCity(wall, sky, darkness);
+  drawCity(wall, surroundings);
   drawCrossbars(wall, trim);
 }
 

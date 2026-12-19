@@ -9,6 +9,8 @@ const DROP = '#a5e3f8';
 const FRAME_COUNT = 4;
 const STREAM_COUNT = 8;
 const DROPS_PER_STREAM = 4;
+const ICE = '#cdeefa';
+const ICICLE_COUNT = 12;
 
 export default {
   name: 'Fountain',
@@ -19,7 +21,9 @@ export default {
   depth: 2,
   frameCount: FRAME_COUNT,
   framesPerSecond: 6,
-  build(shapes, _variant, frame) {
+  // Version 1 is frozen.
+  getVariant: (_state, { hasSnow }) => (hasSnow ? 1 : 0),
+  build(shapes, variant, frame) {
     const { startShape, addCylinder, addBall, addMark } = shapes;
 
     // Basin
@@ -55,6 +59,19 @@ export default {
     );
     startShape();
     addCylinder(1, 1, 0.07, 27, 32, STONE, { taper: 0.02 });
+
+    if (variant === 1) {
+      // Icicles along the upper bowl
+      for (let i = 0; i < ICICLE_COUNT; i++) {
+        const angle = (i / ICICLE_COUNT) * Math.PI * 2;
+        const x = 1 + Math.cos(angle) * 0.37;
+        const y = 1 + Math.sin(angle) * 0.37;
+        startShape();
+        addCylinder(x, y, 0.02, 21 - ((i * 5) % 4) * 1.5, 25, ICE, { taper: -0.025 });
+      }
+
+      return;
+    }
 
     // Drops fall in arcs from the top into the basin. After the last frame, each is where the next one started.
     for (let i = 0; i < STREAM_COUNT * DROPS_PER_STREAM; i++) {

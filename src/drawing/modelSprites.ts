@@ -1,34 +1,14 @@
-import { TILE_HALF_HEIGHT, TILE_HALF_WIDTH, TILE_LENGTH } from '../config';
+import { TILE_HALF_HEIGHT, TILE_LENGTH } from '../config';
 import type { Point3D, Sprite, Vector } from '../types';
 import { createSpriteCanvas } from './canvas';
 import { shadeColour } from './colour';
 import { projectPoint } from './pixels';
 import { Raster } from './raster';
-import type { Curve, Glass, Hull, Mark, Model, Part, Solid } from './solids';
-
-/** How a model fits on its sprites. The scene is the model after it has been turned. */
-export interface Frame {
-  width: number;
-  height: number;
-  /** Where point 0,0 of the scene is inside the sprites, at floor height. */
-  origin: Vector;
-  toScene: (point: Vector) => Vector;
-  toModel: (point: Vector) => Vector;
-  spriteCount: number;
-  /** Which sprite a pixel belongs to, given the layer of its part and where it is in the scene. */
-  getSpriteIndex: (layer: number, x: number, y: number) => number;
-}
+import { type Frame, getDirectionSize, getNormalAt, getScenePoint, type Surface, turnDirection } from './scene';
+import { findSnow, SNOW } from './snow';
+import type { Glass, Hull, Mark, Model, Part, Solid } from './solids';
 
 type Colour = [red: number, green: number, blue: number];
-
-interface Surface {
-  part: Part;
-  isTop: boolean;
-  /** Which way it faces in the scene. */
-  normal: Point3D;
-  isRound?: boolean;
-  curve?: Curve;
-}
 
 /** The pixels of a model while it is drawn. */
 interface Picture {
@@ -38,6 +18,8 @@ interface Picture {
   colours: Float32Array;
   /** From 0 to 1. Only between those where there is nothing behind glass. */
   opacities: Float32Array;
+  /** 1 for every pixel with snow on it. Null without any snow. */
+  snow: Uint8Array | null;
 }
 
 /** How far a mark may be behind the surface that it is painted on, in tiles. */
@@ -95,14 +77,6 @@ function getColour(colours: Float32Array, index: number): Colour {
 
 function getDepth([x, y]: Vector): number {
   return x + y;
-}
-
-/** Turns a direction along with the model. */
-function turnDirection({ toScene }: Frame, { x, y, z }: Point3D): Point3D {
-  const [startX, startY] = toScene([0, 0]);
-  const [endX, endY] = toScene([x, y]);
-
-  return { x: endX - startX, y: endY - startY, z };
 }
 
 function drawSides(raster: Raster<Surface>, solid: Solid, bottom: Vector[], top: Vector[], origin: Vector): void {
@@ -167,8 +141,8 @@ function drawHull(raster: Raster<Surface>, hull: Hull, frame: Frame): void {
   }
 }
 
-/** Paints a mark over the pixels of its shape, unless something is in front of it. */
-function drawMark(raster: Raster<Surface>, mark: Mark, { origin, toScene }: Frame): void {
+/** Paints a mark over the pixels of its shape, unless something is in front of it. Snow covers it. */
+function drawMark({ raster, snow }: Picture, mark: Mark, { origin, toScene }: Frame): void {
   const { point, width, height, colour, offset, group } = mark;
   const [x, y] = toScene([point.x, point.y]);
   const [screenX, screenY] = projectPoint(origin, x, y, point.z);
@@ -186,62 +160,45 @@ function drawMark(raster: Raster<Surface>, mark: Mark, { origin, toScene }: Fram
     const index = raster.getIndex(left + (i % width), top + Math.floor(i / width));
     const surface = raster.surfaces[index];
 
-    if (surface?.part.group === group && raster.depths[index] <= nearestDepth) {
+    if (surface?.part.group === group && raster.depths[index] <= nearestDepth && !snow?.[index]) {
       const part: Part = { colour, group, layer: surface.part.layer };
       raster.surfaces[index] = { part, isTop: false, normal: UNSHADED };
     }
   }
 }
 
-/** Where the surface under a pixel is in the scene. */
-function getScenePoint({ origin }: Frame, x: number, y: number, depth: number): Point3D {
-  const across = (x + 0.5 - origin[0]) / TILE_HALF_WIDTH;
-
-  return {
-    x: (depth + across) / 2,
-    y: (depth - across) / 2,
-    z: origin[1] + depth * TILE_HALF_HEIGHT - (y + 0.5),
-  };
-}
-
-/** Which way the smooth surface of a ball faces at a point, in the scene. */
-function getCurveNormal({ centre, radii, form }: Curve, point: Point3D, frame: Frame): Point3D {
-  const [modelX, modelY] = frame.toModel([point.x, point.y]);
-
-  const getSlope = (distance: number, radius: number) =>
-    (Math.sign(distance) * Math.abs(distance / radius) ** (form.squareness - 1)) / radius;
-
-  return turnDirection(frame, {
-    x: getSlope(modelX - centre.x, radii.x),
-    y: getSlope(modelY - centre.y, radii.y),
-    z: getSlope(point.z - centre.z, radii.z) * TILE_LENGTH,
-  });
-}
-
 /** Light comes from above, and the side that faces +x is in the shadow. Nothing on a glowing part is. */
-function getShade({ x, y, z }: Point3D, isGlowing = false): number {
-  const size = Math.abs(x) + Math.abs(y) + Math.abs(z) || 1;
+function getShade(normal: Point3D, isGlowing = false): number {
+  const { x, z } = normal;
+  const size = getDirectionSize(normal);
   const light = (0.16 * Math.max(0, z)) / size;
   const shadow = (0.22 * Math.max(0, x) + 0.3 * Math.max(0, -z)) / size;
 
   return isGlowing ? light * 2 : light - shadow;
 }
 
-function getSurfaceColour(surface: Surface, frame: Frame, x: number, y: number, depth: number): Colour {
+function getSurfaceColour(
+  surface: Surface,
+  frame: Frame,
+  x: number,
+  y: number,
+  depth: number,
+  colour = surface.part.colour,
+): Colour {
   const { part, curve, isRound } = surface;
-  const normal = curve ? getCurveNormal(curve, getScenePoint(frame, x, y, depth), frame) : surface.normal;
-  const shade = getShade(normal, part.isGlowing);
+  const shade = getShade(getNormalAt(surface, getScenePoint(frame, x, y, depth), frame), part.isGlowing);
   const hasBands = curve !== undefined || isRound;
 
-  return parseColour(shadeColour(part.colour, hasBands ? Math.round(shade / BAND_SHADE) * BAND_SHADE : shade));
+  return parseColour(shadeColour(colour, hasBands ? Math.round(shade / BAND_SHADE) * BAND_SHADE : shade));
 }
 
-function shadePixels({ raster, colours, opacities }: Picture, frame: Frame): void {
+function shadePixels({ raster, colours, opacities, snow }: Picture, frame: Frame): void {
   raster.forEachPixel((i, x, y) => {
     const surface = raster.surfaces[i];
 
     if (surface) {
-      colours.set(getSurfaceColour(surface, frame, x, y, raster.depths[i]), i * 3);
+      const colour = snow?.[i] ? SNOW : surface.part.colour;
+      colours.set(getSurfaceColour(surface, frame, x, y, raster.depths[i], colour), i * 3);
       opacities[i] = 1;
     }
   });
@@ -372,18 +329,25 @@ function splitIntoSprites({ raster, glassRaster, colours, opacities }: Picture, 
 }
 
 /** Draws a model on one or more sprites. In their masks, 1 is a pixel of the model and 2 is one of its outline. */
-export function createModelSprites({ solids, hulls, marks, glasses }: Model, frame: Frame): Sprite[] {
+export function createModelSprites(model: Model, frame: Frame): Sprite[] {
   const { width, height } = frame;
+  const { solids, hulls, marks, glasses } = model;
   const picture: Picture = {
     raster: new Raster(width, height),
     glassRaster: new Raster(width, height),
     colours: new Float32Array(width * height * 3),
     opacities: new Float32Array(width * height),
+    snow: null,
   };
 
   solids.forEach((solid) => drawSolid(picture.raster, solid, frame));
   hulls.forEach((hull) => drawHull(picture.raster, hull, frame));
-  marks.forEach((mark) => drawMark(picture.raster, mark, frame));
+
+  if (frame.hasSnow) {
+    picture.snow = findSnow(picture.raster, model, frame);
+  }
+
+  marks.forEach((mark) => drawMark(picture, mark, frame));
   shadePixels(picture, frame);
   inkPixels(picture);
 

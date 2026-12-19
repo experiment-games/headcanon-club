@@ -62,7 +62,7 @@ function createFurnitureItems(
   const [screenX, screenY] = projectPoint(origin, x, y);
   const variant = getVariant(definition, furniture.state, surroundings);
 
-  return getFurnitureSprites(definition, rotation, variant, frame).map((sprite) => ({
+  return getFurnitureSprites(definition, rotation, variant, frame, surroundings.hasSnow).map((sprite) => ({
     depth: x + y + sprite.tileDepth + sprite.layer * LAYER_DEPTH_OFFSET,
     sprite,
     x: screenX - sprite.originX,

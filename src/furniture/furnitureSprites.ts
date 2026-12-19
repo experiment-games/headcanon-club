@@ -64,6 +64,7 @@ function createSprites(
   rotation: number,
   variant: number,
   frame: number,
+  hasSnow: boolean,
 ): FurnitureSprite[] {
   const footprint = getFootprint(definition, rotation);
   const { width, depth } = footprint;
@@ -84,6 +85,7 @@ function createSprites(
 
       return tileDepth * 2 + getLayer(SEAT_PARTS[modelLayer], rotation);
     },
+    hasSnow,
   });
 
   return sprites
@@ -103,12 +105,13 @@ export function getFurnitureSprites(
   rotation: number,
   variant: number,
   frame: number,
+  hasSnow = false,
 ): FurnitureSprite[] {
-  const key = [definition.id, rotation, variant, frame].join('|');
+  const key = [definition.id, rotation, variant, frame, hasSnow].join('|');
   let sprites = spriteCache.get(key);
 
   if (!sprites) {
-    sprites = createSprites(definition, rotation, variant, frame);
+    sprites = createSprites(definition, rotation, variant, frame, hasSnow);
     spriteCache.set(key, sprites);
   }
 

@@ -11,7 +11,7 @@ const HOURS = Array.from({ length: 24 }, (_value, hour) => hour);
 const context = new Proxy({}, { get: () => () => {}, set: () => true }) as Context2D;
 
 /** The heights of the buildings in a window, from left to right on the screen. */
-function getSkyline(side: WallSide, start: number, hour: number): number[] {
+function getSkyline(side: WallSide, start: number, hour: number, hasSnow = false): number[] {
   const wall = createWallSurface(context, [0, 0], { side, position: 0, start, end: start + window.depth });
   const heights: number[] = [];
 
@@ -23,7 +23,7 @@ function getSkyline(side: WallSide, start: number, hour: number): number[] {
     }
   };
 
-  window.draw(wall, { trim: '#ffffff', sky: getSky(hour), darkness: getDarkness(hour), now: 0 });
+  window.draw(wall, { trim: '#ffffff', sky: getSky(hour), darkness: getDarkness(hour), hasSnow, now: 0 });
 
   return heights;
 }
@@ -44,6 +44,10 @@ describe('the skyline in a window', () => {
 
     // On a left wall, further along is to the left on the screen.
     expect(getSkyline('left', 2.5, NOON).slice(2)).toEqual(getSkyline('left', 2, NOON).slice(0, -2));
+  });
+
+  it('is the same under snow', () => {
+    expect(getSkyline('right', 2, NOON, true)).toEqual(getSkyline('right', 2, NOON));
   });
 
   it('depends on the side of the wall', () => {
