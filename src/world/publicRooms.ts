@@ -14,6 +14,7 @@ import {
   room as currentRoom,
   shelter,
   sportsGrounds,
+  wandShop,
 } from './state';
 
 type Placement = [type: string, x: number, y: number, rotation: number];
@@ -232,11 +233,12 @@ const CASTLE_FURNITURE: Placement[] = [
 
   ['crookedTower', 3, 4, 0],
   ['dragonHouse', 1, 19, 0],
+  ['wandShop', 25, 2, 1],
 
   // Yard for the brooms
   ['broomShed', 28, 2, 1],
   ['broomCircle', 28, 6, 0],
-  ['brazier', 26, 7, 0],
+  ['brazier', 25, 7, 0],
   ['brazier', 33, 7, 0],
   ['gardenBench', 33, 9, 2],
 
@@ -259,8 +261,6 @@ const CASTLE_FURNITURE: Placement[] = [
     [8, 5],
     [9, 8],
     [2, 8],
-    [26, 2],
-    [26, 5],
     [3, 2],
     [3, 25],
     [31, 26],
@@ -541,6 +541,41 @@ const DRAGON_NURSERY_FURNITURE: Placement[] = [
   ['bunting', 0, 8, 0],
 ];
 
+const WAND_SHOP_FURNITURE: Placement[] = [
+  // Where the wands come from, with some to look at in between
+  ['candleStand', 0, 0, 0],
+  ['wandRack', 1, 0, 1],
+  ['starJar', 3, 0, 1],
+  ['wandRack', 5, 0, 1],
+  ['wandTree', 6, 0, 0],
+  ['wandRack', 7, 0, 1],
+  ['crystalRock', 9, 0, 1],
+  ['candleStand', 10, 0, 0],
+  ['wandRack', 0, 2, 0],
+  ['wandRack', 0, 3, 0],
+
+  // Things to try a wand on
+  ['starRug', 2, 3, 0],
+  ['table', 8, 3, 0],
+  ['chair', 8, 2, 1],
+  ['chair', 9, 3, 2],
+  ['crystalBall', 10, 5, 0],
+  ['armchair', 2, 2, 1],
+  ['sofa', 0, 7, 0],
+  ['teddy', 0, 9, 0],
+  ['armchair', 4, 8, 2],
+  ['plant', 0, 10, 0],
+  ['candleStand', 5, 10, 0],
+  ['candleStand', 6, 5, 0],
+  ['candleStand', 2, 10, 0],
+
+  // Walls
+  ['castleWindow', 0, 6, 0],
+  ['pennants', 0, 8, 0],
+  ['castleWindow', 3, 0, 1],
+  ['castleWindow', 8.5, 0, 1],
+];
+
 const TRACK_LEFT = 4;
 const TRACK_RIGHT = 51;
 const TRACK_LANES = [3, 4, 5];
@@ -691,6 +726,15 @@ export const PUBLIC_ROOMS: PublicRoom[] = [
     room: dragonNursery,
     smallTalk: 'dragonNursery',
     furniture: DRAGON_NURSERY_FURNITURE,
+  },
+  {
+    id: 'wandShop',
+    name: 'The Wand Shop',
+    icon: 'starWand',
+    building: 'wandShop',
+    room: wandShop,
+    smallTalk: 'wandShop',
+    furniture: WAND_SHOP_FURNITURE,
   },
 ];
 

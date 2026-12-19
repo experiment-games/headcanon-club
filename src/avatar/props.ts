@@ -129,6 +129,37 @@ export const PROPS = {
     addBox(x - 0.025, y - 0.025, z - 4, x + 0.025, y + 0.025, z + 11, '#8a5a3c');
     addBox(x - 0.025, y - 0.025, z + 11, x + 0.025, y + 0.025, z + 14, PAPER, { isGlowing: true });
   },
+
+  starWand({ addBox, addBall }, { x, y, z }) {
+    const tip = z + 12;
+    addBox(x - 0.025, y - 0.025, z - 4, x + 0.025, y + 0.025, tip, '#7b5fc0');
+    addBall({ x, y, z: tip }, { x: 0.08, y: 0.1, z: 2.2 }, '#ffd75e');
+    addBox(x - 0.03, y - 0.2, tip - 0.5, x + 0.03, y + 0.2, tip + 1.5, '#ffd75e', { isGlowing: true });
+    addBox(x - 0.03, y - 0.05, tip - 3, x + 0.03, y + 0.05, tip + 5, '#ffd75e', { isGlowing: true });
+  },
+
+  flowerWand({ addBox, addBall, addMark }, { x, y, z }) {
+    const tip = z + 12;
+    addBox(x - 0.025, y - 0.025, z - 4, x + 0.025, y + 0.025, tip, '#6fa53c');
+
+    for (const [side, up] of [
+      [-1, 0],
+      [1, 0],
+      [0, -1],
+      [0, 1],
+    ]) {
+      addBall({ x, y: y + side * 0.11, z: tip + up * 2.4 }, { x: 0.07, y: 0.09, z: 2 }, '#f08bb8');
+    }
+
+    addBall({ x, y, z: tip }, { x: 0.09, y: 0.07, z: 1.5 }, '#ffd84a');
+    addMark({ x: x + 0.09, y, z: tip }, 2, 2, '#ffd84a');
+  },
+
+  crystalWand({ addBox, addCylinder }, { x, y, z }) {
+    addBox(x - 0.025, y - 0.025, z - 4, x + 0.025, y + 0.025, z + 8, '#8a5a3c');
+    addCylinder(x, y, 0.04, z + 8, z + 11, '#4aa9e0', { taper: -0.08, isGlowing: true });
+    addCylinder(x, y, 0.12, z + 11, z + 18, '#8fdcff', { taper: 0.11, isGlowing: true });
+  },
 } satisfies Record<string, BuildProp>;
 
 export type PropName = keyof typeof PROPS;

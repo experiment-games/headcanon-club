@@ -17,6 +17,7 @@ import {
   shelter,
   sportsGrounds,
   tileMaps,
+  wandShop,
 } from './state';
 
 const WAVE_SECONDS = 1.6;
@@ -561,6 +562,32 @@ const CASTLE_GUESTS: { name: string; x: number; y: number; home: Room; look: Loo
       hair: '#2b2238',
       style: 2,
       clothes: wear({ dinosaurHoodie: '#6cc873', dungarees: '#2f376b', boots: '#1f5c57' }),
+    },
+  },
+  {
+    name: 'Juniper',
+    x: 4,
+    y: 5,
+    home: wandShop,
+    look: {
+      body: 1,
+      skin: '#8a5a3c',
+      hair: '#2b2238',
+      style: 3,
+      clothes: wear({ flowerWreath: '#ffc94d', robe: ['#1f5c57', '#ffc94d'] }),
+    },
+  },
+  {
+    name: 'Wick',
+    x: 7,
+    y: 4,
+    home: wandShop,
+    look: {
+      body: 3,
+      skin: '#f6d7c0',
+      hair: '#c9622f',
+      style: 1,
+      clothes: wear({ glasses: '#2a2740', jacket: '#e2559a', trousers: '#2f376b', boots: '#6b4a2f' }),
     },
   },
 ];

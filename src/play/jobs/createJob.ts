@@ -1,5 +1,5 @@
 import type { Character } from '../../types';
-import { clubhouse, ownRooms, room } from '../../world/state';
+import { ownRooms, room } from '../../world/state';
 import type { Activity } from '../activity';
 import { bring, pickUpAt } from '../carrying';
 import { completeTask } from '../completeTask';
@@ -23,6 +23,7 @@ function serve(customer: Customer): void {
   customer.character.heldProp = customer.wantedProduct.prop;
   markServed(customer);
   showEffect(customer.character, 'happy');
+  customer.job.onServed?.(customer.character);
   completeTask();
 }
 
@@ -45,7 +46,7 @@ function clickCustomer(character: Character): boolean {
 
 /** Turns a job into an activity, in which the player brings customers what they want. */
 export function createJob(job: JobDefinition): Activity {
-  const { id, name, icon, products } = job;
+  const { id, name, icon, home, products } = job;
 
   return {
     id,
@@ -54,7 +55,7 @@ export function createJob(job: JobDefinition): Activity {
     group: 'work',
     countIcon: 'happy',
     countLabel: 'Happy customers',
-    home: clubhouse,
+    home,
     isForOwnRooms: true,
     hasFurnitureFor: (candidate) => hasAllStations(candidate, products),
     start: prepareFirstCustomer,

@@ -19,6 +19,7 @@ export const sportsGrounds = createRoom(SPORTS_GROUNDS_SHAPE);
 export const castle = createRoom(CASTLE_SHAPE);
 export const robeTower = createRoom(ROOM_SHAPES.small, 4, 8);
 export const dragonNursery = createRoom(ROOM_SHAPES.nook, 7, 8);
+export const wandShop = createRoom(ROOM_SHAPES.corner, 4, 2);
 
 /** Candles and magic only look like something in the dark, so it is always twilight here. */
 export const castleHall = createRoom(CASTLE_HALL_SHAPE, 8, 8, 19.7);

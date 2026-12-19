@@ -157,6 +157,10 @@ Players draw the shape of a spell with the wand, over a piece of furniture. Ever
 - Who can't draw picks the spell first, and then the piece. Every spell needs both ways.
 - A game that is played with the wand uses `drawShape`. It never matters where the player draws, and a wrong shape is not a mistake. Extra help has a button for every shape, for who can't draw them.
 
+### The wand shop
+
+- All wands do the same, so none is better or rarer. Customers choose what they like the look of, and a wand never chooses them.
+
 ### The cauldron
 
 - The cauldron casts its spell by itself. Nobody drinks, eats or breathes in anything.

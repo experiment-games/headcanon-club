@@ -93,6 +93,14 @@ export const BOT_LINES = {
     'the eggs wobble when you sing',
     'they can fly a little. mostly down',
   ],
+  wandShop: [
+    'the tree grew a new one this morning',
+    'they all do the same magic. I just like pink',
+    'somebody tried one out, and now the sofa can hop',
+    'the jar hums at night. stars do that',
+    'mind your hat, the chairs are flying again',
+    'that wand on the roof? nobody can lift it',
+  ],
   music: ['THIS SONG', 'dance floor, now', 'ok this one slaps', 'turn it up!'],
   bar: [
     'One sparkling lemonade, coming up.',

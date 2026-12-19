@@ -1,23 +1,30 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { CATALOGUE } from '../../furniture/catalogue';
+import { canEnchant, listActiveSpells, removeAllEnchantments, SPELL_SECONDS } from '../../magic/enchantments';
 import { getCoins, restoreWallet } from '../../unlocks';
-import { player } from '../../world/characters';
+import type { Furniture } from '../../types';
+import { player, sitOn } from '../../world/characters';
 import { furnishPublicRooms } from '../../world/publicRooms';
 import { removeFurniture } from '../../world/room';
 import { goToRoom } from '../../world/rooms';
-import { clubhouse, room } from '../../world/state';
+import { clock, clubhouse, room } from '../../world/state';
 import { carrying, getHintedProduct, type Product } from '../carrying';
 import { getDoneCount, play, restorePlay } from '../playState';
 import { startActivity, stopActivity } from '../runActivity';
 import { runFor, runUntil } from '../simulate';
 import { customers, listWaitingCustomers } from './customers';
 import { JOB_DEFINITIONS, JOBS } from './jobList';
+import { tryWand } from './wandTrial';
 
-const [cafe, bookshop] = JOBS;
+const [cafe, bookshop, wandShop] = JOBS;
 const [{ products: cafeProducts }] = JOB_DEFINITIONS;
 
+function findFurniture(wantedType: string): Furniture {
+  return room.furniture.find(({ type }) => type === wantedType)!;
+}
+
 function pickUp(product: Product): boolean {
-  play.activity!.clickFurniture!(room.furniture.find(({ type }) => type === product.stationType)!);
+  play.activity!.clickFurniture!(findFurniture(product.stationType));
 
   return runUntil(() => carrying.product === product);
 }
@@ -53,7 +60,10 @@ beforeEach(() => {
 describe.each(JOB_DEFINITIONS.map((definition, i) => ({ ...definition, job: JOBS[i] })))(
   '$name',
   ({ job, products }) => {
-    beforeEach(() => startActivity(job));
+    beforeEach(() => {
+      goToRoom(job.home);
+      startActivity(job);
+    });
 
     it('has a workstation in the room for every product', () => {
       for (const { stationType } of products) {
@@ -78,10 +88,10 @@ describe.each(JOB_DEFINITIONS.map((definition, i) => ({ ...definition, job: JOBS
 
 describe('the furniture for a job', () => {
   it('shows what a room is for, until a workstation is missing', () => {
-    expect(JOBS.map((job) => job.hasFurnitureFor!(clubhouse))).toEqual([true, true]);
+    expect(JOBS.map((job) => job.hasFurnitureFor!(clubhouse))).toEqual([true, true, false]);
 
     removeFurniture(clubhouse.furniture.find(({ type }) => type === cafeProducts[0].stationType)!);
-    expect(JOBS.map((job) => job.hasFurnitureFor!(clubhouse))).toEqual([false, true]);
+    expect(JOBS.map((job) => job.hasFurnitureFor!(clubhouse))).toEqual([false, true, false]);
   });
 });
 
@@ -147,7 +157,7 @@ describe('the player', () => {
   });
 
   it('gets nothing when walking away too soon', () => {
-    play.activity!.clickFurniture!(room.furniture.find(({ type }) => type === 'coffeeMachine')!);
+    play.activity!.clickFurniture!(findFurniture('coffeeMachine'));
     runUntil(() => carrying.preparation !== null);
     player.path = [{ x: player.x, y: player.y }];
     runFor(5);
@@ -162,6 +172,55 @@ describe('the player', () => {
     expect(carrying.product).toBeNull();
     expect(player.heldProp).toBeNull();
     expect(play.activity).toBe(bookshop);
+  });
+});
+
+describe('a wand', () => {
+  const listEnchanted = () => room.furniture.filter((furniture) => listActiveSpells(furniture).length > 0);
+  const stationTypes = JOB_DEFINITIONS[2].products.map(({ stationType }) => stationType);
+
+  beforeEach(() => {
+    goToRoom(wandShop.home);
+    removeAllEnchantments();
+    startActivity(wandShop);
+  });
+
+  it('is tried out right away, on anything but a workstation', () => {
+    for (let i = 0; i < 12; i++) {
+      removeAllEnchantments();
+      expect(serveNextCustomer()).toBe(true);
+      const tried = listEnchanted();
+
+      expect(tried).toHaveLength(1);
+      expect(stationTypes).not.toContain(tried[0].type);
+    }
+  });
+
+  it('is never tried out on a seat with someone in it', () => {
+    const sofa = findFurniture('sofa');
+    sitOn(player, sofa);
+
+    for (let i = 0; i < room.furniture.length; i++) {
+      tryWand(player, stationTypes);
+    }
+
+    expect(sofa.occupants).toContain(player);
+    expect(listEnchanted()).not.toContain(sofa);
+    expect(listEnchanted().length).toBeGreaterThan(5);
+  });
+
+  it('never ends the magic of another customer', () => {
+    const free = room.furniture.filter(
+      (piece) => canEnchant(piece) && !piece.occupants.some(Boolean) && !stationTypes.includes(piece.type),
+    );
+
+    for (let i = 0; i < free.length + 3; i++) {
+      tryWand(player, stationTypes);
+      expect(listEnchanted()).toHaveLength(Math.min(i + 1, free.length));
+    }
+
+    clock.now += SPELL_SECONDS;
+    expect(listEnchanted()).toHaveLength(0);
   });
 });
 

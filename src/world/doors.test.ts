@@ -5,7 +5,18 @@ import { findPath } from './pathfinding';
 import { furnishPublicRooms, PUBLIC_ROOMS } from './publicRooms';
 import { createOwnRoom, goToRoom, travelTo } from './rooms';
 import { ROOM_SHAPES } from './roomShapes';
-import { castle, castleHall, dragonNursery, grounds, gym, ownRooms, robeTower, room, sportsGrounds } from './state';
+import {
+  castle,
+  castleHall,
+  dragonNursery,
+  grounds,
+  gym,
+  ownRooms,
+  robeTower,
+  room,
+  sportsGrounds,
+  wandShop,
+} from './state';
 import { isDoorAt } from './room';
 import { player } from './characters';
 
@@ -58,6 +69,7 @@ describe('the buildings and gates', () => {
       'The Castle Hall',
       'The Robe Tower',
       'The Dragon Nursery',
+      'The Wand Shop',
     ]);
   });
 });
@@ -68,7 +80,7 @@ describe('leaving a room', () => {
     goToRoom(exitRoom);
     const building = listEntrances().find((furniture) => findRoomBehind(furniture) === left)!;
 
-    expect(exitRoom).toBe([castleHall, robeTower, dragonNursery].includes(left) ? castle : grounds);
+    expect(exitRoom).toBe([castleHall, robeTower, dragonNursery, wandShop].includes(left) ? castle : grounds);
     expect(tile).toEqual(getEntranceTile(building));
   });
 

@@ -1,10 +1,13 @@
 import { createJob } from './createJob';
+import { clubhouse, wandShop } from '../../world/state';
 import type { JobDefinition } from './definition';
+import { tryWand } from './wandTrial';
 
 const CAFE: JobDefinition = {
   id: 'cafe',
   name: 'Café',
   icon: 'coffee',
+  home: clubhouse,
   products: [
     {
       id: 'coffee',
@@ -24,6 +27,7 @@ const BOOKSHOP: JobDefinition = {
   id: 'bookshop',
   name: 'Bookshop',
   icon: 'book',
+  home: clubhouse,
   products: [
     { id: 'book', icon: 'book', prop: 'book', stationType: 'shelf', stationHeight: 50, prepareSeconds: 1.6 },
     { id: 'comic', icon: 'comic', prop: 'comic', stationType: 'comicRack', stationHeight: 42, prepareSeconds: 0.8 },
@@ -32,7 +36,54 @@ const BOOKSHOP: JobDefinition = {
   staySeconds: 1.5,
 };
 
+/** All wands do the same, so customers only choose what they like the look of. */
+const WANDS: JobDefinition['products'] = [
+  {
+    id: 'starWand',
+    icon: 'starWand',
+    prop: 'starWand',
+    stationType: 'starJar',
+    stationHeight: 52,
+    prepareSeconds: 1.4,
+    workingState: 1,
+  },
+  {
+    id: 'flowerWand',
+    icon: 'flowerWand',
+    prop: 'flowerWand',
+    stationType: 'wandTree',
+    stationHeight: 66,
+    prepareSeconds: 1,
+    workingState: 1,
+  },
+  {
+    id: 'crystalWand',
+    icon: 'crystalWand',
+    prop: 'crystalWand',
+    stationType: 'crystalRock',
+    stationHeight: 46,
+    prepareSeconds: 1.4,
+    workingState: 1,
+  },
+];
+
+const WAND_SHOP: JobDefinition = {
+  id: 'wandShop',
+  name: 'Wand shop',
+  icon: 'wand',
+  home: wandShop,
+  products: WANDS,
+  customersSit: false,
+  staySeconds: 3,
+  onServed(customer) {
+    tryWand(
+      customer,
+      WANDS.map(({ stationType }) => stationType),
+    );
+  },
+};
+
 /** Ids are in saved games, so don't rename them. */
-export const JOB_DEFINITIONS: JobDefinition[] = [CAFE, BOOKSHOP];
+export const JOB_DEFINITIONS: JobDefinition[] = [CAFE, BOOKSHOP, WAND_SHOP];
 
 export const JOBS = JOB_DEFINITIONS.map(createJob);
