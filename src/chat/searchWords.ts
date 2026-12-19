@@ -18,12 +18,23 @@ export const OFF_TOPIC_WORDS = new Set(
     pic pics picture pictures photo photos selfie camera cam webcam video
     kiss sexy sex body naked nude bed
     boy boys girl girls boyfriend girlfriend gf bf date dating single marry
-    money buy pay
+    money buy pay coin coins price cost rich poor trade gift
+    balls
   `),
 );
 
-export const OFF_TOPIC_COMBINATIONS =
-  /\b(meet up|meet me|meet irl|come over|real life|real name|turn around|take off|(love|like|want|need|miss) (u|you))\b/;
+const OFF_TOPIC_PATTERNS = [
+  'meet up|meet me|meet irl|come over|real life|real name|turn around|take off|sleep with',
+  '(love|like|want|need|miss|missed) (u|you)|(love|like) me',
+
+  // Words that are fine for a race, an animal or a level, but not for a person
+  '(what|your|ur) race|race (r|are) (u|you)',
+  '(pet|brush) (me|u|you)',
+  '(you are|u are|you r|u r|youre|ur) ((so|such|very|really|just) )?(a|an|cute|easy)',
+  '(nice|your|ur) feet',
+];
+
+export const OFF_TOPIC_COMBINATIONS = new RegExp(`\\b(${OFF_TOPIC_PATTERNS.join('|')})\\b`);
 
 /** Words that say little about what someone means. */
 export const FILLER_WORDS = new Set(

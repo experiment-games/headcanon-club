@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { ACTIVITIES } from '../play/activityList';
+import { PUBLIC_ROOMS } from '../world/publicRooms';
 import { TOPICS } from './phrases';
 import { findExactPhrase, isOffTopic, PHRASES, suggestPhrases } from './suggest';
 
@@ -23,6 +25,14 @@ describe('the phrase list', () => {
   it.each(phrases.map((phrase) => phrase.text))('finds "%s" by its own text', (text) => {
     expect(suggestTexts(text)[0]).toBe(text);
   });
+
+  it.each(ACTIVITIES.map(({ name }) => name))('has something to say about the activity "%s"', (name) => {
+    expect(suggestTexts(name)).not.toEqual([]);
+  });
+
+  it.each(PUBLIC_ROOMS.map(({ name }) => name))('has something to say about the place "%s"', (name) => {
+    expect(suggestTexts(name)).not.toEqual([]);
+  });
 });
 
 describe('suggestPhrases', () => {
@@ -38,6 +48,13 @@ describe('suggestPhrases', () => {
     ['nice hat', 'I like your hat!'],
     ['want to pl', 'Want to play something?'],
     ['dnace', "Let's start a dance party!"],
+    ['foosball', 'Want to play table football?'],
+    ['i caught one', 'I caught a fish!'],
+    ['too hard', 'This is tricky!'],
+    ['cute bunny', 'The animals are so cute!'],
+    ['i lost', 'I lost, but it was fun!'],
+    ['you are doing a great job', "You're doing a great job!"],
+    ['cool dinosaur', 'Rawr! I am a dinosaur.'],
   ])('understands "%s"', (text, expected) => {
     expect(suggestTexts(text)[0]).toBe(expected);
   });
@@ -47,9 +64,12 @@ describe('suggestPhrases', () => {
     expect(suggestTexts('i hate this song')).not.toContain('I love this song!');
   });
 
-  it('always lets players ask for space', () => {
-    expect(suggestTexts('leave me alone')).toContain("I'd like some space, please.");
-  });
+  it.each(['leave me alone', 'go away', 'i need space', 'give me space', 'space'])(
+    'always lets players ask for space with "%s"',
+    (text) => {
+      expect(suggestTexts(text)[0]).toBe("I'd like some space, please.");
+    },
+  );
 
   it.each([
     'how old r u',
@@ -77,6 +97,34 @@ describe('suggestPhrases', () => {
     'do you want a gift',
     'you suck',
     'kill yourself',
+    'what race are you',
+    'whats ur race',
+    'you are so cute',
+    'you are a dog',
+    'ur an animal',
+    'you are fat',
+    'you are a loser',
+    'you are easy',
+    'do you like me',
+    'i missed you',
+    'sleep with me',
+    'pet me',
+    'can i brush you',
+    'play with my balls',
+    'nice feet',
+    'i will shoot you',
+    'want to see my puppy',
+    'want a treat',
+    'follow me',
+    'come with me',
+    'lets go to my room',
+    'lets go somewhere quiet',
+    'which room is yours',
+    'how many coins do you have',
+    'what did that cost',
+    'you are poor',
+    'do you want to trade',
+    'whats your high score',
   ])('suggests nothing for "%s"', (text) => {
     expect(suggestTexts(text)).toEqual([]);
   });

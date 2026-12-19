@@ -31,6 +31,19 @@ Phrases are in `src/chat/phrases.ts`. Ids are permanent, so don't rename or reus
 - No match is better than a misleading match. Put risky search words in `src/chat/searchWords.ts`.
 - Add a test to `src/chat/suggest.test.ts` for every search that should never find anything.
 
+### Keeping topics up to date
+
+Players can only talk about what has phrases, so a feature without them is one that nobody can share. Whatever players can do, visit, see or wear together needs phrases, and they are part of the feature itself.
+
+- Cover what players want to say to each other: suggest it, ask how it works, react while it happens, and be kind about how it went. A few good phrases are enough. Give it a topic of its own only if the existing ones don't fit, because a long list of topics is hard to choose from.
+- Give phrases `search` words for what else players may call it, such as "foosball" for table football.
+- A new feature gives old words a new meaning. Try the searches that it makes possible, also as an insult, a flirt or a lure, such as "race", "pet" and "treat". Block those that find something.
+- Invite others only to public rooms, never to a player's own room or to come along without saying where.
+- Never mention coins, prices, what is unlocked or personal bests. Others shouldn't know them, and shouldn't be able to ask.
+- Phrases about winning and losing are friendly to everyone. Don't add any that could mock someone, also not for the level or the help that they picked.
+- Remove phrases about something that is no longer in the game.
+- The tests check that the name of every activity and public room finds a phrase. They can't check whether there is enough to say, or anything about clothing and furniture.
+
 ### Adding names
 
 Names are in `src/chat/names.ts`. Every first word can be combined with every second word, so a word has to be fine next to all others.
