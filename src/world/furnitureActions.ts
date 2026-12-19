@@ -1,3 +1,4 @@
+import { askParrot } from '../chat/parrots';
 import { CATALOGUE } from '../furniture/catalogue';
 import type { FurnitureContext } from '../furniture/definition';
 import { throwConfetti } from '../rendering/confetti';
@@ -8,7 +9,7 @@ import { removeFurniture } from './room';
 import { room } from './state';
 
 function createContext(furniture: Furniture): FurnitureContext {
-  return { furniture, room, setMusic, throwConfetti };
+  return { furniture, room, setMusic, throwConfetti, askParrot: () => askParrot(furniture) };
 }
 
 /** Does what this piece does when clicked. Returns false if that is nothing right now. */

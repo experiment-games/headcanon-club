@@ -89,9 +89,11 @@ export default {
   entrance: [1, -1],
   boardingTile: [1, 0],
   standingHeight: FLOOR,
+  stateCount: 2,
+  parrot: { name: 'Captain Kiwi', colour: PARROT.body, place: [PERCH.x, PERCH.y], height: TOP + 32 },
   frameCount: PARROT_FRAME_COUNT,
   framesPerSecond: PARROT_FRAMES_PER_SECOND,
-  build(shapes, _variant, frame) {
+  build(shapes, state, frame) {
     const { startShape, addCylinder, shakeOffSnow } = shapes;
 
     // It bobs on the water, slower than the parrot moves.
@@ -116,6 +118,6 @@ export default {
     );
 
     // The captain
-    shakeOffSnow(() => addParrot(shapes, { ...PERCH, z: PERCH.z + lift }, PARROT, frame));
+    shakeOffSnow(() => addParrot(shapes, { ...PERCH, z: PERCH.z + lift }, PARROT, frame, state === 1));
   },
 } satisfies SolidDefinition;

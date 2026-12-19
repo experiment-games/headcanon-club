@@ -64,11 +64,23 @@ export interface FurnitureContext {
   room: Room;
   setMusic: (isOn: boolean) => void;
   throwConfetti: () => void;
+  /** Has the parrot of this item talk. */
+  askParrot: () => void;
 }
 
 export interface UseContext extends FurnitureContext {
   /** Who clicked the item. */
   user: Character;
+}
+
+/** A parrot that is a part of an item, and says again what the player said. In state 1 of the item, it talks. */
+export interface Parrot {
+  name: string;
+  /** The colour of its name. */
+  colour: string;
+  /** Where it sits, in tiles from the back corner of the item before rotation, and how high its head is in pixels. */
+  place: Vector;
+  height: number;
 }
 
 /** What happens when someone clicks an item. */
@@ -138,6 +150,7 @@ interface BaseDefinition {
   useTile?: Vector;
   /** For a building or a wall without an `entrance`, so that nobody can cast a spell on it. */
   isBuilding?: true;
+  parrot?: Parrot;
   /** Whether it is someone, so that nobody can cast a spell on it. */
   isAlive?: true;
   /** Whether guests come here to dance. */

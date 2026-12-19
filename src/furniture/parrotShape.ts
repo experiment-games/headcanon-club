@@ -13,6 +13,7 @@ const FACE = '#fffdf6';
 const BEAK = '#ffd166';
 const BEAK_TIP = '#4a3f58';
 const FOOT = '#7d748c';
+const TONGUE = '#e2574c';
 
 /** How the parrot moves: how far its head goes up and to the front, and whether its wings are up, per frame. */
 const FRAMES = [
@@ -29,14 +30,23 @@ const FRAMES = [
 export const PARROT_FRAME_COUNT = FRAMES.length;
 export const PARROT_FRAMES_PER_SECOND = 3;
 
+/** It talks with its whole body: in turn with its beak open, and with its wings up. */
+function getTalkingFrame(frame: number): (typeof FRAMES)[number] {
+  return { up: frame % 2, forward: 0.03, isFlapping: frame % 4 < 2 };
+}
+
 /** Adds a parrot that looks towards +x. Its feet are at the given point. */
 export function addParrot(
   { startShape, addBox, addBall, addMark, turnParts }: ShapeBuilder,
   feet: Point3D,
   { body, wings, edge }: ParrotColours,
   frame: number,
+  isTalking: boolean,
 ): void {
-  const { up, forward, isFlapping } = FRAMES[frame];
+  const { up, forward, isFlapping } = isTalking ? getTalkingFrame(frame) : FRAMES[frame];
+
+  /** How far the upper part of its beak goes up, in pixels. */
+  const gape = isTalking && frame % 2 === 0 ? 2 : 0;
   const { x, y, z } = feet;
 
   // Long tail feathers, with shorter ones over them
@@ -93,10 +103,16 @@ export function addParrot(
 
   // A beak with a hook
   startShape();
-  addBox(head.x + 0.1, head.y - 0.05, head.z - 2, head.x + 0.26, head.y + 0.05, head.z + 1.5, BEAK, {
+  addBox(head.x + 0.1, head.y - 0.05, head.z - 2 + gape, head.x + 0.26, head.y + 0.05, head.z + 1.5 + gape, BEAK, {
     taper: [0.03, 0.01],
   });
-  addBox(head.x + 0.18, head.y - 0.04, head.z - 4, head.x + 0.25, head.y + 0.04, head.z - 2, BEAK_TIP);
+  addBox(head.x + 0.18, head.y - 0.04, head.z - 4 + gape, head.x + 0.25, head.y + 0.04, head.z - 2 + gape, BEAK_TIP);
+
+  if (gape) {
+    startShape();
+    addBox(head.x + 0.1, head.y - 0.05, head.z - 4, head.x + 0.2, head.y + 0.05, head.z - 1, TONGUE);
+    addBox(head.x + 0.1, head.y - 0.05, head.z - 6, head.x + 0.22, head.y + 0.05, head.z - 4, BEAK);
+  }
 
   // Feathers that stand up on its head
   turnParts({ x: head.x - 0.04, y: head.y, z: head.z + 3 }, { forward: 20 }, () => {

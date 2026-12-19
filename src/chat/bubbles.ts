@@ -1,8 +1,11 @@
 import { mixColours } from '../drawing/colour';
 import { pickRandom } from '../random';
-import { getCharacterPosition, view } from '../rendering/view';
-import { playBlip } from '../sound';
-import type { Character } from '../types';
+import { CATALOGUE } from '../furniture/catalogue';
+import type { Parrot } from '../furniture/definition';
+import { rotatePoint } from '../furniture/geometry';
+import { getCharacterPosition, toScreen, view } from '../rendering/view';
+import { playBlip, playSlide } from '../sound';
+import type { Character, Furniture, Vector } from '../types';
 import { getElement } from '../ui/elements';
 import { getFlyingHeight } from '../world/animation';
 import { getHeight, player } from '../world/characters';
@@ -12,6 +15,9 @@ import { BOT_LINES, type BotLineKind } from './botLines';
 const FADE_AFTER_SECONDS = 5.5;
 const REMOVE_AFTER_SECONDS = 6.3;
 const RISE_PIXELS_PER_SECOND = 7;
+
+/** For the name of someone without clothes, such as an animal. */
+const DEFAULT_COLOUR = '#8d96b3';
 
 /** Space to keep free between a bubble and the sides of the screen, in CSS pixels. */
 const MARGIN = 8;
@@ -28,13 +34,23 @@ interface Bubble {
 
 const bubbles: Bubble[] = [];
 
-function createBubbleElement(character: Character, text: string): HTMLElement {
+/** Who says something, and where their feet and their head are. */
+interface Speaker {
+  name: string;
+  colour: string;
+  isPlayer: boolean;
+  feet: Vector;
+  /** In pixels above the feet. */
+  height: number;
+}
+
+function createBubbleElement(speaker: Speaker, text: string): HTMLElement {
   const name = document.createElement('b');
-  name.textContent = `${character.name}:`;
-  name.style.color = mixColours(character.look?.clothes.top.colour ?? '#8d96b3', '#1b1730', 0.35);
+  name.textContent = `${speaker.name}:`;
+  name.style.color = mixColours(speaker.colour, '#1b1730', 0.35);
 
   const element = document.createElement('div');
-  element.className = character.isPlayer ? 'bubble own' : 'bubble';
+  element.className = speaker.isPlayer ? 'bubble own' : 'bubble';
   element.append(name, text);
 
   return element;
@@ -71,18 +87,12 @@ function pushOlderBubbles(newBubble: Bubble): void {
   }
 }
 
-/** Shows a speech bubble. For the player, only playerSay() may call this, so that typed text can't get through. */
-export function showBubble(character: Character, text: string): void {
-  // Replies take a moment, so the player may have left the room already.
-  if (!room.characters.includes(character)) {
-    return;
-  }
-
-  const [x, y] = getCharacterPosition(character);
+function addBubble(speaker: Speaker, text: string): void {
+  const [x, y] = speaker.feet;
   const bubble: Bubble = {
-    element: createBubbleElement(character, text),
+    element: createBubbleElement(speaker, text),
     x: (x - view.originX) * view.scale,
-    y: (y - getHeight(character) - getFlyingHeight(character) - view.originY) * view.scale,
+    y: (y - speaker.height - view.originY) * view.scale,
     feetY: (y - view.originY) * view.scale,
     createdAt: clock.now,
   };
@@ -94,12 +104,33 @@ export function showBubble(character: Character, text: string): void {
   }
 
   bubbles.push(bubble);
+}
 
-  if (character.isPlayer) {
+/** Shows a speech bubble. For the player, only playerSay() may call this, so that typed text can't get through. */
+export function showBubble(character: Character, text: string): void {
+  // Replies take a moment, so the player may have left the room already.
+  if (!room.characters.includes(character)) {
+    return;
+  }
+
+  const { name, look, isPlayer = false } = character;
+  const height = getHeight(character) + getFlyingHeight(character);
+  const colour = look?.clothes.top.colour ?? DEFAULT_COLOUR;
+  addBubble({ name, colour, isPlayer, feet: getCharacterPosition(character), height }, text);
+
+  if (isPlayer) {
     playBlip(740, 0.05, 0.05);
   } else {
     playBlip(520, 0.04, 0.025);
   }
+}
+
+/** Shows a speech bubble above a parrot that is a part of a piece. */
+export function showPieceBubble({ type, x, y, rotation }: Furniture, parrot: Parrot, text: string): void {
+  const [placeX, placeY] = rotatePoint(...parrot.place, rotation, CATALOGUE[type]);
+  const feet = toScreen(x + placeX, y + placeY);
+  addBubble({ name: parrot.name, colour: parrot.colour, isPlayer: false, feet, height: parrot.height }, text);
+  playSlide(900, 1300, 0.09, 0.05);
 }
 
 /** Has a bot say a random line of this kind. */

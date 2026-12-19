@@ -1,5 +1,6 @@
 import { WELCOME_LINES } from './chat/botLines';
 import { showBubble, updateBubbles } from './chat/bubbles';
+import { updateParrots } from './chat/parrots';
 import { setUpChatBox } from './chat/chatBox';
 import { setUpDebugCommands } from './debug';
 import { play } from './play/playState';
@@ -65,6 +66,7 @@ function runFrame(timestamp: number): void {
   updateQuests();
   updateCauldron();
   updateHand();
+  updateParrots();
   updateTreasure();
   updateBigCard();
 

@@ -2,6 +2,7 @@ import type { Character } from '../types';
 import { findNearestBot, player, wave } from '../world/characters';
 import type { BotLineKind } from './botLines';
 import { showBotLine, showBubble } from './bubbles';
+import { tellParrots } from './parrots';
 import { PHRASES } from './suggest';
 
 function replyWithWave(bot: Character, kind: BotLineKind): void {
@@ -24,6 +25,7 @@ export function playerSay(phraseId: string): void {
   }
 
   showBubble(player, phrase.text);
+  tellParrots(phrase);
   const bot = findNearestBot();
 
   if (!bot) {

@@ -439,6 +439,7 @@ export const TOPICS: Record<string, Topic> = {
       { id: 'pirate_ship', text: 'Look at that pirate ship!', search: 'boat sail mast wheel flag beach' },
       { id: 'tiny_crab', text: 'Look, a tiny crab!', search: 'rock beach sea cute island' },
       { id: 'parrot', text: 'The parrot is so funny!', search: 'bird boat pirate cute' },
+      { id: 'parrot_says', text: 'The parrot says what I say!', search: 'bird talk repeat copy pirate' },
       {
         id: 'help_turtles',
         text: "Let's help the baby turtles!",

@@ -30,6 +30,7 @@ Phrases are in `src/chat/phrases.ts`. Ids are permanent, so don't rename or reus
 - Don't use digits or single letters. They can be used to spell out contact details.
 - No match is better than a misleading match. Put risky search words in `src/chat/searchWords.ts`.
 - Add a test to `src/chat/suggest.test.ts` for every search that should never find anything.
+- A parrot says what the player said again, but only as a whole phrase, because a part of one can mean something else. It never repeats the topic `kind`: nobody who asks for space should be made fun of.
 
 ### Keeping topics up to date
 
