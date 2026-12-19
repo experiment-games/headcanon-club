@@ -990,8 +990,8 @@ td {
   }
   .scene .bubble:first-of-type {
     display: block;
-    left: 56% !important;
-    top: 57% !important;
+    left: 54% !important;
+    top: 63% !important;
   }
   .hero-text {
     position: relative;
