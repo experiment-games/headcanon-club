@@ -4,7 +4,6 @@ import { saveGame } from '../save';
 import type { Destination, Room } from '../types';
 import { travelTo } from '../world/rooms';
 import { room } from '../world/state';
-import { getElement } from './elements';
 import { uiState } from './uiState';
 
 /** Takes the player somewhere, and shows it. */
@@ -15,7 +14,6 @@ export function travel(destination: Destination): void {
   if (isOtherRoom) {
     removeAllBubbles();
     Object.assign(uiState, { hoveredTile: null, hoveredWallPoint: null, hoveredItem: null });
-    getElement('hint').style.opacity = '0';
     resizeRoom();
     saveGame();
   }

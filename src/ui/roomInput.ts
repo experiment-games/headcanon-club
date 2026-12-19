@@ -226,7 +226,6 @@ function handlePointerDown(event: PointerEvent): void {
   const position = getPointerPosition(event);
   unlockAudio();
   hoverAt(position);
-  getElement('hint').style.opacity = '0';
 
   if (uiState.mode === 'build') {
     handleBuildPress(event);

@@ -87,22 +87,14 @@ function runFrame(timestamp: number): void {
   requestAnimationFrame(runFrame);
 }
 
-function hideHint(): void {
-  getElement('hint').style.opacity = '0';
-}
-
 function welcomePlayer(): void {
-  // The hint and the welcome are about the grounds.
+  // The welcome is about the grounds.
   if (room !== grounds) {
-    hideHint();
-
     return;
   }
 
   setTimeout(() => showBubble(poppy, 'hey, welcome to the club! click any tile to walk'), 1200);
   setTimeout(() => showBubble(poppy, 'click a building to go inside'), 5200);
-
-  setTimeout(hideHint, 11000);
 }
 
 function startGame(hotData?: SaveData): void {

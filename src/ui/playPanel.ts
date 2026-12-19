@@ -165,7 +165,6 @@ export function updatePlayPanel(close: () => void): void {
     const challengeStatus = isChallenge(activity) ? createChallengeStatus(activity) : [];
     playStatus.replaceChildren(createIcon(activity.icon), ...challengeStatus, createCoins(getCoins()));
     playHint.textContent = isNewTo(activity) ? activity.hint : '';
-    getElement('hint').style.display = 'none';
   }
 }
 
