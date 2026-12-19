@@ -34,7 +34,7 @@ npm run dev
 | `src/drawing/`   | Colours, pixel shapes, and the renderer that turns solid shapes into sprites                           |
 | `src/rendering/` | Draws the room: background, wall items, depth-sorted items and lighting                                |
 | `src/chat/`      | The approved phrases, the search that suggests them, the chat box and speech bubbles                   |
-| `src/ui/`        | Mouse and keyboard, build mode, rooms, wardrobe and the status bar                                     |
+| `src/ui/`        | Mouse and keyboard, build mode, unlocks, rooms, wardrobe and the status bar                            |
 | `src/sound.ts`   | Sound effects and the jukebox song                                                                     |
 | `src/unlocks.ts` | The player's coins, and the furniture that they unlock                                                 |
 | `src/save.ts`    | Saves the player's own rooms, look and coins in the browser                                            |

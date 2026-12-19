@@ -15,7 +15,7 @@ import { getFacing } from '../world/pathfinding';
 import { findOnWall, isInsideRoom } from '../world/room';
 import { tileMaps } from '../world/state';
 import { cancelPlacement, deselect, placeAtMouse, rotate, selectAt, updateBuildPanel } from './buildPanel';
-import { getElement } from './elements';
+import { createIcon, getElement } from './elements';
 import { setMode, toggleMode } from './sidePanel';
 import { uiState } from './uiState';
 
@@ -210,9 +210,15 @@ export function setUpRoomInput(): void {
   });
 
   addEventListener('keydown', handleKey);
-  getElement('waveButton').onclick = waveAtNearestBot;
 
-  getElement('danceButton').onclick = () => {
+  const waveButton = getElement('waveButton');
+  waveButton.prepend(createIcon('hand'));
+  waveButton.onclick = waveAtNearestBot;
+
+  const danceButton = getElement('danceButton');
+  danceButton.prepend(createIcon('note'));
+
+  danceButton.onclick = () => {
     unlockAudio();
     togglePlayerDance();
   };

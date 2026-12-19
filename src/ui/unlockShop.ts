@@ -2,21 +2,19 @@ import type { FurnitureDefinition } from '../furniture/definition';
 import { saveGame } from '../save';
 import { playBlip, playErrorBlip } from '../sound';
 import { canUnlock, createWalletSave, getCoins, getUnlockPrice, isUnlocked, listUnlockables, unlock } from '../unlocks';
+import { setUpCatalogueBrowser } from './catalogueBrowser';
 import { showItems } from './cataloguePicker';
 import { createIcon, getElement } from './elements';
 import { createThumbnail } from './thumbnails';
 import { uiState } from './uiState';
 
 interface UnlockButton {
-  definition: FurnitureDefinition;
   button: HTMLButtonElement;
   status: HTMLElement;
 }
 
 const coinCount = getElement('coinCount');
-const unlockItems = getElement('unlockItems');
-
-let unlockButtons: UnlockButton[] = [];
+const unlockButtons = new Map<FurnitureDefinition, UnlockButton>();
 
 /** The item that was clicked once. Only a second click unlocks it, so that nobody spends coins by accident. */
 let chosenItem: FurnitureDefinition | null = null;
@@ -48,7 +46,7 @@ function clickItem(definition: FurnitureDefinition): void {
   }
 }
 
-function updateButton({ definition, button, status }: UnlockButton): void {
+function updateButton({ button, status }: UnlockButton, definition: FurnitureDefinition): void {
   const { name } = definition;
   const price = getUnlockPrice(definition);
   const isChosen = chosenItem === definition;
@@ -69,9 +67,14 @@ function updateButton({ definition, button, status }: UnlockButton): void {
   button.setAttribute('aria-label', button.title);
 }
 
+/** Whether the player can still see the item that they clicked, instead of having looked for something else. */
+function isChosenItemShown(): boolean {
+  return uiState.mode === 'unlock' && chosenItem !== null && unlockButtons.get(chosenItem)!.button.isConnected;
+}
+
 /** Shows the player's coins, and what they can be used for. Called every frame. */
 export function updateUnlockShop(): void {
-  if (uiState.mode !== 'work') {
+  if (!isChosenItemShown()) {
     chosenItem = null;
   }
 
@@ -84,16 +87,23 @@ export function updateUnlockShop(): void {
   }
 }
 
+function createUnlockButton(definition: FurnitureDefinition): UnlockButton {
+  const button = document.createElement('button');
+  const status = document.createElement('span');
+  button.type = 'button';
+  button.append(createThumbnail(definition), status);
+  button.onclick = () => clickItem(definition);
+
+  return { button, status };
+}
+
 export function setUpUnlockShop(): void {
-  unlockButtons = listUnlockables().map((definition) => {
-    const button = document.createElement('button');
-    const status = document.createElement('span');
-    button.type = 'button';
-    button.append(createThumbnail(definition), status);
-    button.onclick = () => clickItem(definition);
+  for (const definition of listUnlockables()) {
+    unlockButtons.set(definition, createUnlockButton(definition));
+  }
 
-    return { definition, button, status };
+  setUpCatalogueBrowser(getElement('unlockPanel'), {
+    listItems: listUnlockables,
+    getItemButton: (definition) => unlockButtons.get(definition)!.button,
   });
-
-  unlockItems.append(...unlockButtons.map(({ button }) => button));
 }

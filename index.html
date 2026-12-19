@@ -70,6 +70,7 @@
             <button class="button" id="buildButton" aria-pressed="false">Build</button
             ><button class="button" id="wardrobeButton" aria-pressed="false">Wardrobe</button
             ><button class="button" id="workButton" aria-pressed="false">Work</button
+            ><button class="button" id="unlockButton" aria-pressed="false">Unlock</button
             ><button class="button" id="roomsButton" aria-pressed="false">Rooms</button>
           </div>
         </div>
@@ -82,15 +83,15 @@
             <p>Pick an item, then click where it goes. <b>R</b> rotates.</p>
             <input
               type="search"
-              id="catalogueSearch"
+              class="search-field"
               maxlength="40"
               autocomplete="off"
               placeholder="Search furniture…"
               aria-label="Search furniture"
             />
-            <div class="categories" id="catalogueCategories" role="group" aria-label="Categories"></div>
-            <p id="catalogueMessage" role="status"></p>
-            <div class="catalogue" id="catalogue"></div>
+            <div class="categories" role="group" aria-label="Categories"></div>
+            <p class="catalogue-message" role="status"></p>
+            <div class="catalogue"></div>
             <h3>Floor</h3>
             <div class="row" id="floorStyles"></div>
             <h3>Walls</h3>
@@ -130,10 +131,26 @@
               <button class="button" id="closeWorkButton">Done</button>
             </div>
             <div class="choice-grid" id="jobCards"></div>
-            <div class="unlock-header">
-              <h3>Unlock</h3>
-              <span id="coinCount"></span>
+          </section>
+          <section id="unlockPanel">
+            <div class="panel-header">
+              <h2>Unlock Catalogue</h2>
+              <button class="button" id="closeUnlockButton">Done</button>
             </div>
+            <div class="row">
+              <span id="coinCount"></span>
+              <p>Earn coins with work.</p>
+            </div>
+            <input
+              type="search"
+              class="search-field"
+              maxlength="40"
+              autocomplete="off"
+              placeholder="Search furniture…"
+              aria-label="Search furniture to unlock"
+            />
+            <div class="categories" role="group" aria-label="Categories"></div>
+            <p class="catalogue-message" role="status"></p>
             <div class="catalogue" id="unlockItems"></div>
           </section>
           <section id="roomsPanel">

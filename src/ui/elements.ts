@@ -12,6 +12,20 @@ export function getElement<ElementType extends HTMLElement = HTMLElement>(id: st
   return element as ElementType;
 }
 
+/** Finds an element that has to be inside another one. */
+export function getChild<ElementType extends HTMLElement = HTMLElement>(
+  parent: HTMLElement,
+  selector: string,
+): ElementType {
+  const element = parent.querySelector<ElementType>(selector);
+
+  if (!element) {
+    throw new Error(`There is no "${selector}" in the element with id "${parent.id}".`);
+  }
+
+  return element;
+}
+
 export function setPressed(element: HTMLElement, isPressed: boolean): void {
   element.setAttribute('aria-pressed', String(isPressed));
 }
