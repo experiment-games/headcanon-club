@@ -27,8 +27,8 @@ const VANISHING_WIDTH = 3;
 
 const TINT_STEPS = 10;
 
-/** Space for the tallest tree at the back, in pixels. */
-const SCENERY_HEIGHT = 96;
+/** Space for the tallest tower at the back, in pixels. */
+const SCENERY_HEIGHT = 170;
 
 /** The height of an item that has none of its own, in pixels. */
 const LOW_HEIGHT = 30;
@@ -58,11 +58,20 @@ const SCENERY: Record<OuterTile['ground'], [type: string, share: number][]> = {
     ['boulder', 0.05],
     ['reeds', 0.05],
   ],
-  water: [['boulder', 0.012]],
+  water: [],
 };
 
 /** The share of the tiles with water next to a shore that have reeds. */
 const REEDS_SHARE = 0.3;
+
+/** What can be seen in the distance from a place, by the id of its shape. The road to the castle leads to its towers. */
+const LANDMARKS: Record<string, [type: string, x: number, y: number, rotation: number][]> = {
+  grounds: [
+    ['castleWall', 48, -2, 0],
+    ['castleTower', 47, 1, 0],
+    ['castleTower', 53, 1, 0],
+  ],
+};
 
 interface Scenery {
   definition: SolidDefinition & { id: string };
@@ -120,14 +129,32 @@ function chooseType(tile: OuterTile, isAtShore: boolean): string | null {
 }
 
 /** Decides what stands on the land around a place. It is the same every time. */
-function listScenery(tiles: OuterTile[]): Scenery[] {
+function listScenery(shape: RoomShape): Scenery[] {
+  const tiles = getOutskirts(shape);
   const tilesByKey = new Map(tiles.map((tile) => [getKey(tile.x, tile.y), tile]));
+  const takenKeys = new Set<string>();
   const isLand = (x: number, y: number) => ['meadow', 'woods'].includes(tilesByKey.get(getKey(x, y))?.ground ?? '');
   const isWater = (x: number, y: number) => (tilesByKey.get(getKey(x, y))?.ground ?? 'water') === 'water';
   const isLane = (x: number, y: number) => tilesByKey.get(getKey(x, y))?.ground === 'lane';
   const scenery: Scenery[] = [];
 
-  for (const tile of tiles) {
+  for (const [type, x, y, rotation] of LANDMARKS[shape.id] ?? []) {
+    const tile = tilesByKey.get(getKey(x, y));
+    const definition = getSolidDefinition(type);
+
+    if (tile) {
+      scenery.push({ definition, tile, rotation });
+    }
+
+    // Trees keep some distance, because they would stick through it or hide it.
+    for (let i = -2; i < definition.width + 3; i++) {
+      for (let j = -2; j < definition.depth + 3; j++) {
+        takenKeys.add(getKey(x + i, y + j));
+      }
+    }
+  }
+
+  for (const tile of tiles.filter(({ x, y }) => !takenKeys.has(getKey(x, y)))) {
     const { x, y, clearance } = tile;
     const isAtShore = !isWater(x - 1, y) || !isWater(x + 1, y) || !isWater(x, y - 1) || !isWater(x, y + 1);
     const type = chooseType(tile, isAtShore);
@@ -307,7 +334,7 @@ export function drawOutskirtsScenery(
   shape: RoomShape,
   hasSnow: boolean,
 ): void {
-  const images = listScenery(getOutskirts(shape))
+  const images = listScenery(shape)
     .flatMap((scenery) => createImages(scenery, origin, hasSnow))
     .sort((first, second) => first.depth - second.depth);
 

@@ -1,6 +1,6 @@
 import type { Furniture, Room, RoomShape } from '../types';
-import { GROUNDS_SHAPE, SPORTS_GROUNDS_SHAPE } from './outdoorShapes';
-import { CASTLE_SHAPE, ROOM_SHAPES } from './roomShapes';
+import { CASTLE_SHAPE, GROUNDS_SHAPE, SPORTS_GROUNDS_SHAPE } from './outdoorShapes';
+import { CASTLE_HALL_SHAPE, ROOM_SHAPES } from './roomShapes';
 
 // Everything that changes while playing. Modules share these objects and change them in place.
 
@@ -16,8 +16,11 @@ export const gym = createRoom(ROOM_SHAPES.big, 0, 5);
 export const shelter = createRoom(ROOM_SHAPES.nook, 2, 4);
 export const sportsGrounds = createRoom(SPORTS_GROUNDS_SHAPE);
 
+export const castle = createRoom(CASTLE_SHAPE);
+export const robeTower = createRoom(ROOM_SHAPES.small, 4, 8);
+
 /** Candles and magic only look like something in the dark, so it is always twilight here. */
-export const castle = createRoom(CASTLE_SHAPE, 8, 8, 19.7);
+export const castleHall = createRoom(CASTLE_HALL_SHAPE, 8, 8, 19.7);
 
 /** The rooms that the player has made, oldest first. Only these can be changed and are saved. */
 export const ownRooms: Room[] = [];

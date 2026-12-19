@@ -25,8 +25,8 @@ interface Place {
   name: string;
   icon: IconName;
   isCurrent: boolean;
-  /** Where its pin is on the grounds, in tiles. */
-  position: Vector;
+  /** Where its pin is on the grounds, in tiles. Null for a place that is further away, behind a gate. */
+  position: Vector | null;
   go: Action;
 }
 
@@ -121,13 +121,15 @@ export function showGuesthouse(close: Action, isFromMap = false): void {
   showScreen('My rooms', isFromMap ? 'Back' : 'Done', goBack, createCardGrid([...roomCards, newRoomCard]));
 }
 
-/** The middle of a building on the grounds, or else of the square. */
-function getPinPosition(type: string | null): Vector {
+/** The middle of the square. */
+const SQUARE: Vector = [14.5, 14.5];
+
+/** The middle of a building on the grounds. The grounds themselves have none, so they get the square. */
+function getPinPosition(type: string | null): Vector | null {
   const building = grounds.furniture.find((furniture) => furniture.type === type);
-  const { width, depth } = grounds.shape;
 
   if (!building) {
-    return [width / 2, depth / 2];
+    return type ? null : SQUARE;
   }
 
   const size = getFootprint(CATALOGUE[building.type], building.rotation);
@@ -160,7 +162,7 @@ function createOwnRoomsPlace(close: Action): Place {
 }
 
 /** Its name is on the card of the place, so screen readers can skip the pin. */
-function createPin({ name, icon, isCurrent, position, go }: Place): HTMLElement {
+function createPin({ name, icon, isCurrent, go }: Place, position: Vector): HTMLElement {
   const { left, top } = getMapPosition(position);
   const pin = document.createElement('button');
   pin.type = 'button';
@@ -205,7 +207,10 @@ export function showMap(close: Action): void {
   const map = document.createElement('div');
   map.className = 'map';
   map.setAttribute('aria-hidden', 'true');
-  map.append(createMapPicture(), ...publicPlaces.map(createPin), createPin(ownRoomsPlace));
+  const pins = [...publicPlaces, ownRoomsPlace].flatMap((place) =>
+    place.position ? [createPin(place, place.position)] : [],
+  );
+  map.append(createMapPicture(), ...pins);
 
   const grid = createCardGrid(publicPlaces.map(createPlaceCard));
   grid.classList.add('places');

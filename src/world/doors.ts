@@ -4,6 +4,8 @@ import type { Destination, Furniture, Point, Room } from '../types';
 import { findPublicRoom, PUBLIC_ROOMS } from './publicRooms';
 import { grounds, room } from './state';
 
+// Buildings and gates stand outside: on the grounds, or in a place that a gate on the grounds leads to.
+
 /** The building on the grounds that has all rooms of the player. */
 export const GUESTHOUSE = 'guesthouse';
 
@@ -16,36 +18,45 @@ export function getEntranceTile({ type, x, y, rotation }: Furniture): Point | nu
   return definition.entrance ? getCoveredTiles(definition, x, y, rotation, [definition.entrance])[0] : null;
 }
 
-/** What to call the place behind a building or gate. On the other side, it leads back to the grounds. */
-export function getEntranceName(furniture: Furniture): string {
-  if (room !== grounds) {
-    return EXIT_NAME;
-  }
+/** Whether a gate is the way out of the current room, because the room is what is behind it. */
+export function isWayOut(entrance: Furniture): boolean {
+  return findRoomBehind(entrance) === room;
+}
 
-  const roomBehind = findRoomBehind(furniture);
+/** What to call the place behind a building or gate. */
+export function getEntranceName(furniture: Furniture): string {
+  const roomBehind = isWayOut(furniture) ? getExit(room).room : findRoomBehind(furniture);
 
   return (roomBehind && findPublicRoom(roomBehind)?.name) ?? 'The Guesthouse';
 }
 
-/** The public room that a building on the grounds leads to. Null for the one with the player's own rooms. */
+/** The public room that a building leads to. Null for the one with the player's own rooms. */
 export function findRoomBehind({ type }: Furniture): Room | null {
   return PUBLIC_ROOMS.find(({ building }) => building === type)?.room ?? null;
 }
 
-/** The building on the grounds that a room is in. */
-function findBuilding(leftRoom: Room): Furniture | undefined {
+/** The building that a room is in, and the place outside where it stands. */
+function findBuilding(leftRoom: Room): { building: Furniture; place: Room } | null {
   const publicRoom = findPublicRoom(leftRoom);
   const type = publicRoom ? publicRoom.building : GUESTHOUSE;
 
-  return grounds.furniture.find((furniture) => furniture.type === type);
+  for (const { room: place } of PUBLIC_ROOMS) {
+    const building = place === leftRoom ? undefined : place.furniture.find((furniture) => furniture.type === type);
+
+    if (building) {
+      return { building, place };
+    }
+  }
+
+  return null;
 }
 
 /** Where someone who leaves a room comes out: in front of its building. */
 export function getExit(leftRoom: Room): Destination {
-  const building = findBuilding(leftRoom);
-  const tile = building && getEntranceTile(building);
+  const found = findBuilding(leftRoom);
+  const tile = found && getEntranceTile(found.building);
 
   return tile
-    ? { room: grounds, tile, facing: building.rotation * 2 }
+    ? { room: found.place, tile, facing: found.building.rotation * 2 }
     : { room: grounds, tile: grounds.shape.door, facing: 6 };
 }

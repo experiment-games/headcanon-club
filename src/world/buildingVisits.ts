@@ -1,13 +1,15 @@
 import { CATALOGUE } from '../furniture/catalogue';
 import { pickRandom } from '../random';
-import type { Character, Furniture } from '../types';
+import type { Character, Furniture, Room } from '../types';
 import { placeAt, removeCharacter, walkTo } from './characters';
-import { getEntranceTile } from './doors';
-import { clock, grounds, room } from './state';
+import { getEntranceTile, isWayOut } from './doors';
+import { clock, room } from './state';
 
-/** A bot of the grounds that has gone into a building. It comes out of the same door again. */
+/** A bot that has gone into a building. It comes out of the same door again. */
 interface Visit {
   guest: Character;
+  /** The place outside where the building stands. */
+  place: Room;
   building: Furniture;
   endsAt: number;
 }
@@ -19,12 +21,22 @@ const visits: Visit[] = [];
 
 function goInside(guest: Character, building: Furniture): void {
   removeCharacter(guest);
-  visits.push({ guest, building, endsAt: clock.now + MINIMUM_VISIT_SECONDS + Math.random() * EXTRA_VISIT_SECONDS });
+  visits.push({
+    guest,
+    place: room,
+    building,
+    endsAt: clock.now + MINIMUM_VISIT_SECONDS + Math.random() * EXTRA_VISIT_SECONDS,
+  });
 }
 
-/** Sends a bot on the grounds to a building. */
+/** The buildings in the current room that a bot can go into. */
+export function listBuildings(): Furniture[] {
+  return room.furniture.filter((furniture) => CATALOGUE[furniture.type].entrance && !isWayOut(furniture));
+}
+
+/** Sends a bot to one of the buildings around it. */
 export function visitBuilding(guest: Character): void {
-  const building = pickRandom(grounds.furniture.filter(({ type }) => CATALOGUE[type].entrance));
+  const building = pickRandom(listBuildings());
   const tile = getEntranceTile(building);
 
   if (tile) {
@@ -34,17 +46,13 @@ export function visitBuilding(guest: Character): void {
 
 /** Lets bots out of the buildings again. Nobody moves while the player is in another room. */
 export function updateVisits(): void {
-  if (room !== grounds) {
-    return;
-  }
-
-  const endedVisits = visits.filter(({ endsAt }) => clock.now >= endsAt);
+  const endedVisits = visits.filter(({ place, endsAt }) => place === room && clock.now >= endsAt);
 
   for (const visit of endedVisits) {
     const { guest, building } = visit;
-    placeAt(guest, getEntranceTile(building) ?? grounds.shape.door, building.rotation * 2);
+    placeAt(guest, getEntranceTile(building) ?? room.shape.door, building.rotation * 2);
     guest.thinkDelay = 1;
-    grounds.characters.push(guest);
+    room.characters.push(guest);
     visits.splice(visits.indexOf(visit), 1);
   }
 }

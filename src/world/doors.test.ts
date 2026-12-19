@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { CATALOGUE } from '../furniture/catalogue';
-import { findRoomBehind, getEntranceTile, getExit } from './doors';
+import { findRoomBehind, getEntranceName, getEntranceTile, getExit, isWayOut } from './doors';
 import { findPath } from './pathfinding';
 import { furnishPublicRooms, PUBLIC_ROOMS } from './publicRooms';
 import { createOwnRoom, goToRoom, travelTo } from './rooms';
 import { ROOM_SHAPES } from './roomShapes';
-import { grounds, gym, ownRooms, room, sportsGrounds } from './state';
+import { castle, castleHall, grounds, gym, ownRooms, robeTower, room, sportsGrounds } from './state';
 import { isDoorAt } from './room';
 import { player } from './characters';
 
@@ -17,30 +17,53 @@ beforeEach(() => {
   furnishPublicRooms();
 });
 
-describe('the buildings on the grounds', () => {
-  it('lead to every other public room, and one to the rooms of the player', () => {
-    const roomsBehind = listEntrances().map(findRoomBehind);
+describe('the buildings and gates', () => {
+  const places = PUBLIC_ROOMS.map((publicRoom) => publicRoom.room).filter(({ shape }) => shape.isOutdoors);
+
+  it('lead to every public room but the grounds, and one to the rooms of the player', () => {
+    const roomsBehind = places.flatMap((place) => {
+      goToRoom(place);
+
+      return listEntrances()
+        .filter((entrance) => !isWayOut(entrance))
+        .map(findRoomBehind);
+    });
     const otherRooms = PUBLIC_ROOMS.map((publicRoom) => publicRoom.room).filter((publicRoom) => publicRoom !== grounds);
 
     expect(new Set(roomsBehind)).toEqual(new Set([...otherRooms, null]));
     expect(roomsBehind).toHaveLength(otherRooms.length + 1);
   });
 
-  it('can be reached from the gate', () => {
+  it.each(places)('can be reached from where someone comes in: $shape.name', (place) => {
+    goToRoom(place);
+
     for (const building of listEntrances()) {
       const tile = getEntranceTile(building)!;
 
-      expect(findPath(grounds.shape.door, tile)?.at(-1), building.type).toEqual(tile);
+      expect(findPath(place.shape.door, tile)?.at(-1) ?? place.shape.door, building.type).toEqual(tile);
     }
+  });
+
+  it('are called after what is on the other side', () => {
+    const [, gate] = [castle, sportsGrounds].map((place) => {
+      goToRoom(place);
+
+      return listEntrances().find(isWayOut)!;
+    });
+
+    expect(getEntranceName(gate)).toBe('The Club Grounds');
+    goToRoom(castle);
+    expect(listEntrances().map(getEntranceName)).toEqual(['The Club Grounds', 'The Castle Hall', 'The Robe Tower']);
   });
 });
 
 describe('leaving a room', () => {
   it.each(PUBLIC_ROOMS.filter(({ building }) => building))('goes to the building of $name', ({ room: left }) => {
     const { room: exitRoom, tile } = getExit(left);
+    goToRoom(exitRoom);
     const building = listEntrances().find((furniture) => findRoomBehind(furniture) === left)!;
 
-    expect(exitRoom).toBe(grounds);
+    expect(exitRoom).toBe([castleHall, robeTower].includes(left) ? castle : grounds);
     expect(tile).toEqual(getEntranceTile(building));
   });
 

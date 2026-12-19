@@ -4,7 +4,7 @@ import { type MagicShape, SHAPES } from '../magic/shapes';
 import { getCoins, restoreWallet } from '../unlocks';
 import { furnishPublicRooms } from '../world/publicRooms';
 import { goToRoom } from '../world/rooms';
-import { castle, grounds, room } from '../world/state';
+import { castleHall, grounds, room } from '../world/state';
 import { toggleHelp } from './challenge';
 import { type Level, LEVEL_NAMES } from './level';
 import { play, restorePlay } from './playState';
@@ -45,7 +45,7 @@ beforeEach(() => {
   restorePlay(undefined);
   restoreWallet();
   furnishPublicRooms();
-  goToRoom(castle);
+  goToRoom(castleHall);
   startActivity(RUNAWAY_BOOKS);
 });
 

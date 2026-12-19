@@ -14,7 +14,7 @@ import {
 } from '../buildingShape';
 import type { ShapeBuilder, SolidDefinition } from '../definition';
 
-// The door to the castle. It is hardly wider than its door, and the hall behind it is huge.
+// Where the robes are. It is hardly wider than its door, and its roof is the hat that goes with them.
 
 const STONE = '#b3adc9';
 const PLASTER = '#f3e6cf';
@@ -92,7 +92,7 @@ export default {
     addWalls(shapes, BASE, 0, BASE_TOP, { wall: STONE, trim: shadeColour(STONE, -0.2) });
     addStones(shapes);
     addDoor(shapes, BASE, MIDDLE, '#6a4fb3', isLit);
-    addSign(shapes, BASE, MIDDLE, 53, 'castle', COLOURS.navy);
+    addSign(shapes, BASE, MIDDLE, 53, 'robe', COLOURS.navy);
     addLantern(shapes, BASE, 2.26, 34, isLit);
     addWindow(shapes, BASE, { face: 'right', middle: 1.45, bottom: 30, width: 0.55, height: 20 }, isLit);
 

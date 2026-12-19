@@ -3,7 +3,7 @@ import { pickRandom, randomBelow } from '../random';
 import { playBlip, playSlide } from '../sound';
 import type { Furniture, Point3D } from '../types';
 import { player, pointWandAt } from '../world/characters';
-import { castle, clock, room } from '../world/state';
+import { castleHall, clock, room } from '../world/state';
 import type { Activity, FlyingProp } from './activity';
 import { countMistake, getCurrentEase } from './challenge';
 import { completeTask } from './completeTask';
@@ -210,7 +210,7 @@ export const RUNAWAY_BOOKS: Activity = {
   hint: 'Draw the first shape!',
   countIcon: 'runawayBook',
   countLabel: 'Books back home',
-  home: castle,
+  home: castleHall,
   startsAt: 'shelf',
   start() {
     books = [];

@@ -2,7 +2,18 @@ import type { BotLineKind } from '../chat/botLines';
 import type { IconName } from '../drawing/icons';
 import type { Room } from '../types';
 import { addFurniture, switchRoom } from './room';
-import { castle, clubhouse, greenhouse, grounds, gym, room as currentRoom, shelter, sportsGrounds } from './state';
+import {
+  castle,
+  castleHall,
+  clubhouse,
+  greenhouse,
+  grounds,
+  gym,
+  robeTower,
+  room as currentRoom,
+  shelter,
+  sportsGrounds,
+} from './state';
 
 type Placement = [type: string, x: number, y: number, rotation: number];
 
@@ -11,7 +22,7 @@ export interface PublicRoom {
   id: string;
   name: string;
   icon: IconName;
-  /** The item on the grounds that leads here. Null for the grounds themselves. */
+  /** The item that leads here. It stands outside, on the grounds or behind a gate of those. Null for the grounds. */
   building: string | null;
   room: Room;
   /** What the guests talk about here. */
@@ -32,34 +43,53 @@ function placeAll(type: string, places: [x: number, y: number][]): Placement[] {
   return places.map(([x, y]) => [type, x, y, 0]);
 }
 
+/** A row of pieces that are each as long as the step, along x for rotation 1 and along y for rotation 0. */
+function placeRow(type: string, x: number, y: number, count: number, step: number, rotation: 0 | 1): Placement[] {
+  return Array.from({ length: count }, (_value, i) =>
+    rotation ? [type, x + i * step, y, rotation] : [type, x, y + i * step, rotation],
+  );
+}
+
 /** Tall things stand at the back, because they hide what is behind them. */
 const GROUNDS_FURNITURE: Placement[] = [
   ['clubhouse', 3, 3, 0],
-  ['crookedTower', 2, 10, 0],
   ['animalHouse', 1, 13, 0],
   ['guesthouse', 1, 21, 0],
   ['glasshouse', 12, 1, 1],
   ['gymHall', 20, 1, 1],
   ['sportsGate', 29, 1, 1],
 
-  // Square
-  ['fountain', 16, 16, 0],
-  ['gardenBench', 13, 18, 0],
-  ['gardenBench', 18, 13, 1],
-  ['gardenBench', 20, 17, 2],
+  // The road down to the castle
+  ['stoneSteps', 36, 5, 0],
+  ['stoneSteps', 38, 5, 0],
+  ['castleGate', 41, 5, 2],
+  ['lowCastleWall', 41, 2, 0],
+  ['lowCastleWall', 41, 8, 0],
+  ['brazier', 40, 4, 0],
+  ['brazier', 40, 8, 0],
+
+  // Square, with a view over the lake
+  ['fountain', 13, 13, 0],
+  ['gardenBench', 11, 13, 0],
+  ['gardenBench', 15, 11, 1],
+  ['gardenBench', 17, 12, 0],
+  ['gardenBench', 13, 17, 1],
 
   // Lake
-  ['gardenBench', 24, 18, 1],
-  ['fishingSpot', 26, 24, 0],
+  ['fishingSpot', 25, 24, 0],
+  ['gardenBench', 24, 10, 1],
+  ['gardenBench', 34, 10, 1],
+  ['gardenBench', 12, 27, 0],
 
   // Gate
-  ['busStop', 14, 30, 0],
-  ['gardenBench', 13, 28, 0],
+  ['busStop', 7, 33, 0],
+  ['gardenBench', 6, 31, 0],
 
   ...placeAll('tree', [
     [1, 1],
     [0, 4],
     [0, 7],
+    [1, 10],
     [4, 0],
     [7, 0],
     [9, 1],
@@ -67,22 +97,21 @@ const GROUNDS_FURNITURE: Placement[] = [
     [26, 0],
     [1, 18],
     [1, 26],
-    [8, 19],
-    [8, 29],
-    [23, 13],
-    [27, 14],
-    [31, 13],
+    [33, 1],
+    [37, 0],
+    [4, 28],
+    [1, 32],
+    [4, 35],
   ]),
   ...placeAll('pine', [
     [0, 10],
     [0, 12],
-    [1, 11],
     [0, 13],
     [0, 17],
     [0, 20],
     [0, 23],
+    [3, 11],
     [4, 19],
-    [4, 28],
     [10, 0],
     [11, 0],
     [12, 0],
@@ -90,44 +119,54 @@ const GROUNDS_FURNITURE: Placement[] = [
     [19, 0],
     [19, 3],
     [25, 0],
-    [28, 0],
-    [33, 10],
-    [25, 12],
-    [30, 16],
+    [32, 0],
+    [35, 3],
+    [40, 1],
+    [43, 3],
+    [0, 29],
+    [3, 31],
+    [0, 35],
   ]),
   ...placeAll('birch', [
-    [10, 26],
-    [28, 17],
-    [32, 18],
+    [6, 12],
+    [6, 27],
+    [21, 9],
+    [37, 9],
+    [11, 22],
   ]),
   ...placeAll('bush', [
     [11, 10],
     [22, 9],
-    [6, 27],
-    [27, 10],
-    [12, 24],
-    [33, 15],
+    [31, 9],
+    [39, 10],
+    [11, 30],
+    [7, 20],
+    [6, 35],
   ]),
   ...placeAll('boulder', [
-    [30, 20],
-    [3, 30],
+    [12, 33],
+    [29, 11],
+    [43, 10],
   ]),
   ...placeAll('reeds', [
-    [32, 22],
-    [20, 29],
-    [19, 27],
+    [13, 24],
+    [13, 29],
+    [20, 13],
+    [33, 12],
+    [42, 12],
   ]),
   ...placeAll('streetLamp', [
     [8, 4],
-    [8, 9],
+    [7, 10],
+    [10, 8],
+    [7, 18],
     [19, 8],
-    [28, 5],
-    [8, 14],
-    [8, 22],
-    [15, 11],
-    [18, 22],
-    [18, 30],
-    [25, 24],
+    [28, 8],
+    [34, 4],
+    [10, 20],
+    [10, 26],
+    [10, 32],
+    [20, 23],
   ]),
   ...placeAll('flowerPots', [
     [8, 5],
@@ -142,10 +181,105 @@ const GROUNDS_FURNITURE: Placement[] = [
     [24, 6],
   ]),
   ...placeAll('hedge', [
-    [15, 32],
-    [15, 33],
-    [18, 32],
-    [18, 33],
+    [7, 36],
+    [7, 37],
+    [10, 36],
+    [10, 37],
+  ]),
+];
+
+/** High walls at the back and low ones at the front, so that they never hide anyone. */
+const CASTLE_WALLS: Placement[] = [
+  ['castleTower', 0, 0, 0],
+  ...placeRow('castleWall', 0, 3, 4, 3, 0),
+  ['castleGate', 0, 15, 0],
+  ...placeRow('castleWall', 0, 18, 3, 3, 0),
+  ['castleTower', 0, 27, 0],
+  ...placeRow('castleWall', 3, 0, 10, 3, 1),
+  ['castleTower', 33, 0, 0],
+  ...placeRow('lowCastleWall', 3, 29, 10, 3, 1),
+  ...placeRow('lowCastleWall', 35, 3, 8, 3, 0),
+
+  // Around the terrace of the hall
+  ...placeRow('lowCastleWall', 10, 11, 2, 3, 1),
+  ...placeRow('lowCastleWall', 19, 11, 2, 3, 1),
+];
+
+const CASTLE_FURNITURE: Placement[] = [
+  ...CASTLE_WALLS,
+
+  // Hall on its terrace, behind the bridge
+  ['castleTower', 10, 6, 0],
+  ['castleHall', 13, 2, 1],
+  ['castleTower', 22, 3, 0],
+  ...placeAll('brazier', [
+    [15, 9],
+    [19, 9],
+    [15, 14],
+    [19, 14],
+    [2, 14],
+    [2, 18],
+  ]),
+  ...placeAll('flowerPots', [
+    [10, 10],
+    [23, 9],
+    [14, 19],
+    [20, 19],
+    [14, 24],
+    [20, 24],
+  ]),
+
+  ['crookedTower', 3, 4, 0],
+
+  // Yard for the brooms
+  ['broomShed', 28, 2, 1],
+  ['broomCircle', 28, 6, 0],
+  ['brazier', 26, 7, 0],
+  ['brazier', 33, 7, 0],
+  ['gardenBench', 33, 9, 2],
+
+  // Garden
+  ['fountain', 16, 21, 0],
+  ['gardenBench', 14, 21, 0],
+  ['gardenBench', 20, 21, 2],
+  ...placeRow('hedge', 12, 19, 6, 1, 0),
+  ...placeRow('hedge', 22, 19, 6, 1, 0),
+
+  ...placeAll('tree', [
+    [3, 9],
+    [2, 22],
+    [7, 24],
+    [25, 19],
+    [30, 22],
+    [25, 25],
+  ]),
+  ...placeAll('pine', [
+    [8, 2],
+    [8, 5],
+    [9, 8],
+    [2, 8],
+    [26, 2],
+    [26, 5],
+    [3, 2],
+    [3, 25],
+    [31, 26],
+  ]),
+  ...placeAll('birch', [
+    [9, 18],
+    [28, 18],
+  ]),
+  ...placeAll('bush', [
+    [9, 4],
+    [2, 12],
+    [5, 22],
+    [10, 27],
+    [23, 27],
+    [33, 20],
+    [27, 23],
+  ]),
+  ...placeAll('boulder', [
+    [8, 20],
+    [33, 24],
   ]),
 ];
 
@@ -297,54 +431,81 @@ const SHELTER_FURNITURE: Placement[] = [
   ['bunting', 0, 8, 0],
 ];
 
-const CASTLE_FURNITURE: Placement[] = [
+const CASTLE_HALL_FURNITURE: Placement[] = [
   // Library, along the back walls
-  ['shelf', 4, 1, 0],
-  ['candleStand', 4, 0, 0],
-  ['shelf', 5, 0, 1],
+  ['candleStand', 5, 0, 0],
+  ['shelf', 5, 1, 0],
+  ['shelf', 5, 2, 0],
   ['shelf', 6, 0, 1],
   ['shelf', 7, 0, 1],
-  ['fireplace', 8, 0, 1],
-  ['shelf', 10, 0, 1],
-  ['shelf', 11, 0, 1],
-  ['shelf', 12, 0, 1],
-  ['plant', 13, 0, 0],
-  ['candleStand', 15, 0, 0],
-  ['armchair', 7, 2, 0],
-  ['armchair', 10, 2, 2],
-  ['shelf', 1, 3, 1],
-  ['shelf', 2, 3, 1],
-  ['candleStand', 0, 3, 0],
+  ['shelf', 8, 0, 1],
+  ['candleStand', 9, 0, 0],
+  ['fireplace', 10, 0, 1],
+  ['candleStand', 12, 0, 0],
+  ['shelf', 13, 0, 1],
+  ['shelf', 14, 0, 1],
+  ['shelf', 15, 0, 1],
+  ['plant', 16, 0, 0],
+  ['candleStand', 19, 0, 0],
+  ['armchair', 9, 2, 0],
+  ['armchair', 12, 2, 2],
+  ['candleStand', 0, 4, 0],
+  ['shelf', 1, 4, 1],
+  ['shelf', 2, 4, 1],
+  ['shelf', 3, 4, 1],
 
   // The middle of the hall
-  ['starRug', 6, 5, 0],
-  ['candleStand', 5, 4, 0],
-  ['candleStand', 10, 4, 0],
-  ['candleStand', 5, 9, 0],
+  ['starRug', 8, 7, 0],
+  ['candleStand', 7, 6, 0],
+  ['candleStand', 12, 6, 0],
   ['candleStand', 7, 11, 0],
-  ['candleStand', 13, 10, 0],
 
   // Next to the door
-  ['robeStand', 0, 8, 0],
+  ['piano', 0, 6, 0],
+  ['candleStand', 0, 11, 0],
+  ['plant', 0, 12, 0],
 
   // Corners to sit in
-  ['table', 3, 11, 0],
-  ['chair', 2, 11, 0],
-  ['chair', 4, 11, 2],
-  ['candleStand', 0, 10, 0],
-  ['table', 13, 6, 0],
-  ['chair', 13, 5, 1],
-  ['chair', 13, 7, 3],
-  ['crystalBall', 14, 3, 0],
-  ['sofa', 9, 11, 3],
+  ['table', 3, 14, 0],
+  ['chair', 2, 14, 0],
+  ['chair', 4, 14, 2],
+  ['table', 17, 8, 0],
+  ['chair', 17, 7, 1],
+  ['chair', 17, 9, 3],
+  ['table', 14, 13, 0],
+  ['chair', 13, 13, 0],
+  ['chair', 15, 13, 2],
+  ['candleStand', 17, 12, 0],
+  ['crystalBall', 18, 4, 0],
+  ['sofa', 9, 14, 3],
+  ['candleStand', 7, 14, 0],
 
   // Walls
-  ['castleWindow', 0, 4.5, 0],
-  ['pennants', 0, 9.5, 0],
-  ['pennants', 4.5, 0, 1],
-  ['castleWindow', 8, 0, 1],
-  ['pennants', 10, 0, 1],
-  ['castleWindow', 13.5, 0, 1],
+  ['castleWindow', 0, 5.5, 0],
+  ['pennants', 0, 11, 0],
+  ['castleWindow', 0, 14, 0],
+  ['castleWindow', 1.5, 4, 1],
+  ['pennants', 5.5, 0, 1],
+  ['castleWindow', 10, 0, 1],
+  ['pennants', 12.5, 0, 1],
+  ['castleWindow', 17, 0, 1],
+];
+
+const ROBE_TOWER_FURNITURE: Placement[] = [
+  ['robeStand', 2, 0, 1],
+  ['robeStand', 0, 4, 0],
+  ['standingMirror', 4, 0, 1],
+  ['standingMirror', 6, 0, 1],
+  ['candleStand', 0, 0, 0],
+  ['plant', 0, 6, 0],
+  ['starRug', 2, 2, 0],
+  ['sofa', 6, 3, 2],
+  ['lamp', 6, 5, 0],
+
+  // Walls
+  ['castleWindow', 2, 0, 1],
+  ['pennants', 4, 0, 1],
+  ['castleWindow', 0, 0.5, 0],
 ];
 
 const TRACK_LEFT = 4;
@@ -454,15 +615,6 @@ export const PUBLIC_ROOMS: PublicRoom[] = [
     furniture: SHELTER_FURNITURE,
   },
   {
-    id: 'castle',
-    name: 'The Castle',
-    icon: 'castle',
-    building: 'crookedTower',
-    room: castle,
-    smallTalk: 'castle',
-    furniture: CASTLE_FURNITURE,
-  },
-  {
     id: 'sportsGrounds',
     name: 'The Sports Grounds',
     icon: 'shoe',
@@ -470,6 +622,33 @@ export const PUBLIC_ROOMS: PublicRoom[] = [
     room: sportsGrounds,
     smallTalk: 'sportsGrounds',
     furniture: SPORTS_GROUNDS_FURNITURE,
+  },
+  {
+    id: 'castle',
+    name: 'The Castle',
+    icon: 'castle',
+    building: 'castleGate',
+    room: castle,
+    smallTalk: 'castle',
+    furniture: CASTLE_FURNITURE,
+  },
+  {
+    id: 'castleHall',
+    name: 'The Castle Hall',
+    icon: 'candle',
+    building: 'castleHall',
+    room: castleHall,
+    smallTalk: 'castleHall',
+    furniture: CASTLE_HALL_FURNITURE,
+  },
+  {
+    id: 'robeTower',
+    name: 'The Robe Tower',
+    icon: 'robe',
+    building: 'crookedTower',
+    room: robeTower,
+    smallTalk: 'robeTower',
+    furniture: ROBE_TOWER_FURNITURE,
   },
 ];
 

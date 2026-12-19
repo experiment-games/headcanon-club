@@ -3,7 +3,20 @@ import { wear } from '../clothing/wardrobe';
 import { createAnimation, updateAnimation } from './animation';
 import { findPath, getFacing } from './pathfinding';
 import { getSeatTiles, switchRoom } from './room';
-import { castle, clock, clubhouse, greenhouse, grounds, gym, room, shelter, sportsGrounds, tileMaps } from './state';
+import {
+  castle,
+  castleHall,
+  clock,
+  clubhouse,
+  greenhouse,
+  grounds,
+  gym,
+  robeTower,
+  room,
+  shelter,
+  sportsGrounds,
+  tileMaps,
+} from './state';
 
 const WAVE_SECONDS = 1.6;
 const THROW_SECONDS = 0.5;
@@ -64,8 +77,8 @@ export const player = addCharacter({
 export const poppy = addCharacter(
   {
     name: 'Poppy',
-    x: 18,
-    y: 29,
+    x: 10,
+    y: 34,
     facing: 3,
     look: {
       body: 3,
@@ -81,7 +94,7 @@ export const poppy = addCharacter(
 addCharacter(
   {
     name: 'Otis',
-    x: 14,
+    x: 12,
     y: 16,
     facing: 1,
     look: {
@@ -98,8 +111,8 @@ addCharacter(
 addCharacter(
   {
     name: 'Marlow',
-    x: 22,
-    y: 25,
+    x: 24,
+    y: 26,
     facing: 0,
     look: {
       body: 0,
@@ -405,7 +418,7 @@ addCharacter(
 addCharacter(
   {
     name: 'Quill',
-    x: 9,
+    x: 11,
     y: 3,
     facing: 2,
     look: {
@@ -416,14 +429,14 @@ addCharacter(
       clothes: wear({ glasses: '#2a2740', wizardHat: '#2f376b', robe: ['#2f376b', '#ffc94d'] }),
     },
   },
-  castle,
+  castleHall,
 );
 
 addCharacter(
   {
     name: 'Hazel',
-    x: 12,
-    y: 6,
+    x: 15,
+    y: 8,
     facing: 4,
     look: {
       body: 3,
@@ -433,14 +446,14 @@ addCharacter(
       clothes: wear({ robe: ['#1f5c57', '#ff7a6b'], boots: '#6b4a2f' }),
     },
   },
-  castle,
+  castleHall,
 );
 
 addCharacter(
   {
     name: 'Tuck',
-    x: 4,
-    y: 8,
+    x: 5,
+    y: 9,
     facing: 0,
     look: {
       body: 1,
@@ -450,8 +463,81 @@ addCharacter(
       clothes: wear({ catEars: '#2a2740', cape: '#7b6cf6', longSleeves: '#e2559a', trousers: '#2a2740' }),
     },
   },
-  castle,
+  castleHall,
 );
+
+/** Who is at the castle, besides the guests in its hall. */
+const CASTLE_GUESTS: { name: string; x: number; y: number; home: Room; look: Look }[] = [
+  {
+    name: 'Bramble',
+    x: 13,
+    y: 22,
+    home: castle,
+    look: {
+      body: 1,
+      skin: '#6b4430',
+      hair: '#d9d4e8',
+      style: 1,
+      clothes: wear({ sunHat: '#f6efe2', robe: ['#6b4a2f', '#6cc873'], boots: '#1f5c57' }),
+    },
+  },
+  {
+    name: 'Piper',
+    x: 27,
+    y: 14,
+    home: castle,
+    look: {
+      body: 2,
+      skin: '#e8b48c',
+      hair: '#f4d35e',
+      style: 3,
+      clothes: wear({ scarf: '#ee5a5a', wizardHat: '#2a2740', robe: ['#2a2740', '#ee5a5a'] }),
+    },
+  },
+  {
+    name: 'Flint',
+    x: 17,
+    y: 10,
+    home: castle,
+    look: {
+      body: 0,
+      skin: '#c98d63',
+      hair: '#3b2a1f',
+      style: 4,
+      clothes: wear({ jacket: '#1f5c57', trousers: '#2a2740', boots: '#6b4a2f' }),
+    },
+  },
+  {
+    name: 'Velvet',
+    x: 3,
+    y: 3,
+    home: robeTower,
+    look: {
+      body: 3,
+      skin: '#8a5a3c',
+      hair: '#e2559a',
+      style: 3,
+      clothes: wear({ glasses: '#2a2740', robe: ['#4a3b6b', '#e2559a'] }),
+    },
+  },
+  {
+    name: 'Thimble',
+    x: 5,
+    y: 5,
+    home: robeTower,
+    look: {
+      body: 1,
+      skin: '#f6d7c0',
+      hair: '#7a3f2a',
+      style: 2,
+      clothes: wear({ robe: ['#f6efe2', '#3f7fe0'], lightUpShoes: '#3f7fe0' }),
+    },
+  },
+];
+
+for (const { home, ...guest } of CASTLE_GUESTS) {
+  addCharacter({ ...guest, facing: 2 }, home);
+}
 
 const ANIMALS: { name: string; x: number; y: number; animal: AnimalLook }[] = [
   {

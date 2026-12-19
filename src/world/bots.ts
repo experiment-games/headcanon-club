@@ -3,12 +3,12 @@ import { CATALOGUE } from '../furniture/catalogue';
 import { isPlaying, play } from '../play/playState';
 import { pickRandom, randomBelow } from '../random';
 import type { Character, Furniture, Point } from '../types';
-import { visitBuilding } from './buildingVisits';
+import { listBuildings, visitBuilding } from './buildingVisits';
 import { sitOn, walkTo } from './characters';
 import { STRAIGHT_DIRECTIONS } from './pathfinding';
 import { findPublicRoom } from './publicRooms';
 import { getSeatTiles, isInsideRoom } from './room';
-import { grounds, room, tileMaps } from './state';
+import { room, tileMaps } from './state';
 
 function moveVacuum(vacuum: Character): void {
   const directions = STRAIGHT_DIRECTIONS.filter(([deltaX, deltaY]) => {
@@ -99,7 +99,7 @@ function chooseGuestAction(guest: Character): void {
 
   if (canDance && choice < 0.5) {
     goDancing(guest);
-  } else if (room === grounds && choice < 0.2) {
+  } else if (choice < 0.2 && listBuildings().length > 0) {
     visitBuilding(guest);
   } else if (choice < 0.6) {
     goSomewhere(guest);

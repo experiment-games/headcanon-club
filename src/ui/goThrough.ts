@@ -3,9 +3,9 @@ import { showEffect } from '../play/effects';
 import { playBlip } from '../sound';
 import type { Destination, Furniture, WallPoint } from '../types';
 import { player, walkTo } from '../world/characters';
-import { findRoomBehind, getEntranceTile, getExit } from '../world/doors';
+import { findRoomBehind, getEntranceTile, getExit, isWayOut } from '../world/doors';
 import { isDoorAt } from '../world/room';
-import { grounds, room } from '../world/state';
+import { room } from '../world/state';
 import { findTeleporterExit } from '../world/teleporters';
 import { travel } from './enterRoom';
 import { showGuesthouse } from './mapPanel';
@@ -25,9 +25,9 @@ function leaveRoom(): void {
   goTo(getExit(room));
 }
 
-/** Goes into a building on the grounds, or back to the grounds through a gate. */
+/** Goes into a building, or through a gate to the place on its other side. */
 function useEntrance(entrance: Furniture): void {
-  if (room !== grounds) {
+  if (isWayOut(entrance)) {
     leaveRoom();
 
     return;

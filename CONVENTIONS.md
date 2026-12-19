@@ -81,7 +81,7 @@ Others see what someone wears, so clothing must never show who has more coins or
 - What costs coins is playful, such as a dinosaur hoodie. It never looks richer, rarer or more important than what is free: no gold, jewels, crowns or medals. All of it has the same low price, `GARMENT_PRICE`.
 - Body shapes, skin, hair and colours are always free. All clothing comes in the same colours.
 - Never show others what something costs, or that it had to be unlocked. Guests wear free and unlockable clothing alike.
-- Some free clothing hangs on a stand somewhere in the club, such as the robes in the castle (`hasToBeFound`). Everyone can walk up to it at any time and wear it from then on. Finding it may never take a quest, a coin or luck, because then it would show who did more.
+- Some free clothing hangs on a stand somewhere in the club, such as the robes in the crooked tower (`hasToBeFound`). Everyone can walk up to it at any time and wear it from then on. Finding it may never take a quest, a coin or luck, because then it would show who did more.
 
 ### Activities
 
@@ -207,8 +207,8 @@ Everything that players read or hear is part of the world, also hints, labels an
 
 The grounds of a holiday club connect everything. Everyone is welcome there, so nothing is only for members or more exclusive than something else.
 
-- Every public room has a building or gate on the grounds, and its door leads back to there. A room where it is always the same time of day has a `fixedHour`. The player's own rooms are all in the guesthouse.
-- A place that needs a lot of space can be behind a small door, like the castle in its crooked tower. Then the grounds don't have to grow.
+- Every public room has a building or gate outside, on the grounds or in an area behind one of their gates, such as the castle. Its door leads back to there. A room where it is always the same time of day has a `fixedHour`. The player's own rooms are all in the guesthouse.
+- A theme such as magic gets an area of its own, with a gate on the grounds and several buildings to go into. High walls stand at the back of it and low ones at the front, so that they never hide anyone.
 - The Map and the Play menu go everywhere right away. Never make walking the only way to get somewhere.
 - The Map keeps the guesthouse, where players make rooms, apart from the places that everyone shares.
 - What a room is for, such as a café, shows from what can be played with its furniture, never from text of a player. An activity tells this with `hasFurnitureFor`.
