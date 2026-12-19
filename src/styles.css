@@ -192,6 +192,8 @@ button {
 #clock {
   right: 16px;
   top: 16px;
+  /* As high as the title. */
+  height: 46px;
 }
 #clockText {
   font: 400 24px/1 var(--display);
@@ -210,10 +212,6 @@ button {
   box-shadow:
     inset -4px -1px 0 #8d96c9,
     0 0 0 2px #0b0920;
-}
-#hourSlider {
-  width: 110px;
-  accent-color: var(--sun);
 }
 .button {
   background: var(--ink-2);
@@ -552,11 +550,15 @@ button {
   }
 }
 @media (max-width: 760px) {
-  #hourSlider {
-    width: 70px;
-  }
   #brand span {
     display: none;
+  }
+}
+/* Without enough space for the title next to the clock. */
+@media (max-width: 340px) {
+  #brand h1 {
+    font-size: var(--display-size);
+    line-height: 28px;
   }
 }
 

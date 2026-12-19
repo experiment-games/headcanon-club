@@ -24,7 +24,6 @@ interface Tone {
 }
 
 let mixer: Mixer | null = null;
-let isMuted = false;
 let songStart = 0;
 let nextStep = 0;
 let nextStepTime = 0;
@@ -34,7 +33,7 @@ function createMixer(): Mixer | null {
   try {
     const context = new AudioContext();
     const output = context.createGain();
-    output.gain.value = isMuted ? 0 : VOLUME;
+    output.gain.value = VOLUME;
     output.connect(context.destination);
 
     const noise = context.createBuffer(1, 2205, 44100);
@@ -94,24 +93,13 @@ function playHiHat({ context, output, noise }: Mixer, time: number): void {
 
 /** Plays a short beep as feedback. */
 export function playBlip(frequency: number, duration = 0.07, volume = 0.06): void {
-  if (mixer && !isMuted) {
+  if (mixer) {
     playTone(mixer, { frequency, time: mixer.context.currentTime, duration, wave: 'square', volume });
   }
 }
 
 export function playErrorBlip(): void {
   playBlip(180, 0.09);
-}
-
-/** Switches the sound on or off. Returns whether it is muted now. */
-export function toggleMuted(): boolean {
-  isMuted = !isMuted;
-
-  if (mixer) {
-    mixer.output.gain.value = isMuted ? 0 : VOLUME;
-  }
-
-  return isMuted;
 }
 
 function noteToFrequency(note: number): number {

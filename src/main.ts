@@ -1,5 +1,6 @@
 import { showBubble, updateBubbles } from './chat/bubbles';
 import { setUpChatBox } from './chat/chatBox';
+import { setUpDebugCommands } from './debug';
 import { play } from './play/playState';
 import { updateActivities } from './play/runActivity';
 import { renderRoom, resizeRoom } from './rendering/renderRoom';
@@ -14,12 +15,13 @@ import { setUpUnlockShop, updateUnlockShop } from './ui/unlockShop';
 import { setUpPlayPanel, updatePlayPanel } from './ui/playPanel';
 import { setUpRoomInput, updateHover } from './ui/roomInput';
 import { setMode, setUpSidePanel } from './ui/sidePanel';
-import { setUpStatusBar, updateStatusBar } from './ui/statusBar';
+import { updateStatusBar } from './ui/statusBar';
 import { setUpYouPanel } from './ui/youPanel';
 import { chooseBotAction } from './world/bots';
 import { updateVisits } from './world/buildingVisits';
 import { poppy, updateCharacter } from './world/characters';
 import { clock, grounds, room } from './world/state';
+import { getLocalHour } from './world/timeOfDay';
 
 declare global {
   interface Window {
@@ -36,7 +38,6 @@ declare global {
 
 /** Longest step in game time, so that nothing jumps after the tab was in the background. */
 const MAXIMUM_FRAME_SECONDS = 0.05;
-const GAME_HOURS_PER_SECOND = 0.22;
 
 let lastTimestamp = 0;
 
@@ -46,8 +47,8 @@ function runFrame(timestamp: number): void {
   clock.now += seconds;
   clock.beat = getBeat(room.musicOn, clock.now);
 
-  if (clock.isDayPassing) {
-    clock.hour = (clock.hour + seconds * GAME_HOURS_PER_SECOND) % 24;
+  if (!clock.isPaused) {
+    clock.hour = getLocalHour(new Date());
   }
 
   updateActivities(seconds);
@@ -111,13 +112,16 @@ function startGame(hotData?: SaveData): void {
   setUpFurnitureTools();
   setUpYouPanel();
   setUpSidePanel();
-  setUpStatusBar();
   setUpPlayPanel();
   setUpUnlockShop();
   setUpRoomInput();
   setUpCloseUp();
   setUpChatBox();
   setMode(null);
+
+  if (import.meta.env.DEV) {
+    setUpDebugCommands();
+  }
 
   resizeRoom();
   new ResizeObserver(resizeRoom).observe(getElement('stage'));

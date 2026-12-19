@@ -21,6 +21,14 @@ npm run dev
 | `npm run build`      | Builds the game into `dist`                            |
 | `npm run preview`    | Shows the result of the last build                     |
 
+The time of day in the game is the local time. To see another one while developing, use these in the console of the browser:
+
+| Command              | What it does                                |
+| -------------------- | ------------------------------------------- |
+| `debug.setHour(21)`  | Stops the clock at this hour                |
+| `debug.pauseTime()`  | Stops the clock at the current time         |
+| `debug.resumeTime()` | Makes the clock follow the local time again |
+
 ## Where everything is
 
 | Folder or file   | Contents                                                                                                                            |
@@ -36,6 +44,7 @@ npm run dev
 | `src/rendering/` | Draws the room: background, wall items, depth-sorted items and lighting                                                             |
 | `src/chat/`      | The approved phrases, the search that suggests them, the chat box and speech bubbles                                                |
 | `src/ui/`        | Mouse and keyboard, build mode, the panels and the status bar                                                                       |
+| `src/debug.ts`   | Commands for developers, which aren't in the built game                                                                             |
 | `src/sound.ts`   | Sound effects and the jukebox song                                                                                                  |
 | `src/unlocks.ts` | The player's coins, and the furniture and clothing that they unlock                                                                 |
 | `src/save.ts`    | Saves the player's own rooms, look and coins in the browser                                                                         |

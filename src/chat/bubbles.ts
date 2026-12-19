@@ -12,6 +12,9 @@ const FADE_AFTER_SECONDS = 5.5;
 const REMOVE_AFTER_SECONDS = 6.3;
 const RISE_PIXELS_PER_SECOND = 7;
 
+/** Space to keep free between a bubble and the sides of the screen, in CSS pixels. */
+const MARGIN = 8;
+
 interface Bubble {
   element: HTMLElement;
   /** In CSS pixels from tile 0,0, because the view can move. */
@@ -34,9 +37,18 @@ function createBubbleElement(character: Character, text: string): HTMLElement {
   return element;
 }
 
+/** Where the middle of a bubble is on the screen. It is above whoever said it, or as close to that as fits. */
+function getShownX({ element, x }: Bubble): number {
+  const closestToSide = element.offsetWidth / 2 + MARGIN;
+  const stageWidth = view.width * view.scale;
+
+  return Math.max(closestToSide, Math.min(stageWidth - closestToSide, x + view.originX * view.scale));
+}
+
 /** Moves older bubbles up to make room for a new one. */
 function pushOlderBubbles(newBubble: Bubble): void {
-  const isNearby = (bubble: Bubble) => Math.abs(bubble.x - newBubble.x) < 150;
+  const newX = getShownX(newBubble);
+  const isNearby = (bubble: Bubble) => Math.abs(getShownX(bubble) - newX) < 150;
 
   for (const bubble of bubbles) {
     if (isNearby(bubble) && bubble.y > newBubble.y - 60) {
@@ -85,7 +97,7 @@ export function updateBubbles(seconds: number): void {
     bubble.y -= seconds * RISE_PIXELS_PER_SECOND;
     const x = bubble.x + view.originX * view.scale;
     const stageWidth = view.width * view.scale;
-    element.style.left = `${Math.max(60, Math.min(stageWidth - 60, x))}px`;
+    element.style.left = `${getShownX(bubble)}px`;
     element.style.top = `${Math.max(22, bubble.y + view.originY * view.scale)}px`;
 
     // In a large room, whoever said it can be out of the view.

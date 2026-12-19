@@ -5,31 +5,22 @@ import { CATALOGUE } from '../furniture/catalogue';
 import { getFootprint } from '../furniture/geometry';
 import { getDarkness, getSky } from '../rendering/sky';
 import { getCharacterPosition, toScreen, view } from '../rendering/view';
-import { toggleMuted } from '../sound';
 import type { Character, Furniture, Point, Vector } from '../types';
 import { getHeight, player } from '../world/characters';
 import { EXIT_NAME, getEntranceName, getEntranceTile } from '../world/doors';
 import { findOnFloor } from '../world/room';
 import { getRoomName } from '../world/rooms';
 import { clock, room } from '../world/state';
+import { formatHour } from '../world/timeOfDay';
 import { getElement, setPressed } from './elements';
 import { isDoorHovered, uiState } from './uiState';
 
 const FRAMES_BETWEEN_UPDATES = 20;
 
-const hourSlider = getElement<HTMLInputElement>('hourSlider');
-const clockButton = getElement('clockButton');
 const danceButton = getElement<HTMLButtonElement>('danceButton');
 const nameTag = getElement('nameTag');
 
 let framesUntilUpdate = 0;
-
-function formatHour(hour: number): string {
-  const hours = String(Math.floor(hour) % 24).padStart(2, '0');
-  const minutes = String(Math.floor((hour % 1) * 60)).padStart(2, '0');
-
-  return `${hours}:${minutes}`;
-}
 
 function updateClock(): void {
   const sky = getSky(clock.hour);
@@ -38,10 +29,6 @@ function updateClock(): void {
   getElement('stage').style.background = `linear-gradient(${topColour},${bottomColour})`;
   getElement('clockText').textContent = formatHour(clock.hour);
   getElement('clockOrb').className = getDarkness(clock.hour) > 0.5 ? 'moon' : '';
-
-  if (document.activeElement !== hourSlider) {
-    hourSlider.value = String(clock.hour);
-  }
 }
 
 function describeCharacter({ name, isPlayer, role }: Character): string {
@@ -127,23 +114,4 @@ export function updateStatusBar(): void {
   getElement('roomInfo').textContent = `${getRoomName(room)} · ${guestCount} here`;
   updateClock();
   framesUntilUpdate = FRAMES_BETWEEN_UPDATES - 1;
-}
-
-function setClockRunning(isRunning: boolean): void {
-  clock.isDayPassing = isRunning;
-  setPressed(clockButton, !isRunning);
-  clockButton.textContent = isRunning ? 'Pause' : 'Play';
-}
-
-export function setUpStatusBar(): void {
-  hourSlider.addEventListener('input', () => {
-    clock.hour = Number(hourSlider.value) % 24;
-    setClockRunning(false);
-    framesUntilUpdate = 0;
-  });
-
-  clockButton.onclick = () => setClockRunning(!clock.isDayPassing);
-
-  const muteButton = getElement('muteButton');
-  muteButton.onclick = () => setPressed(muteButton, toggleMuted());
 }

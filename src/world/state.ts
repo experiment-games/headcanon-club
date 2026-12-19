@@ -38,7 +38,8 @@ export const clock = {
   now: 0,
   /** The beat that the dance floor and dancers follow. */
   beat: 0,
-  /** Time of day, from 0 to 24. It is the same in every room. */
-  hour: 18.2,
-  isDayPassing: true,
+  /** Time of day, from 0 to 24. It is the local time of the player, unless it is paused. */
+  hour: 0,
+  /** Only developers can pause the time of day, see debug.ts. */
+  isPaused: false,
 };

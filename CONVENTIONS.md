@@ -192,6 +192,13 @@ From December to February, snow covers everything outside. See `src/world/season
 - Every kind of ground has a version with snow, in `src/drawing/snowyGround.ts`. Paths have to stand out from what is next to them.
 - What a game needs, such as the lanes of a track or the water to fish in, stays free of snow and ice.
 
+### Time of day
+
+It is as late in the game as it is for the player, on the clock of their own device.
+
+- Never share the time of a player or anything that shows it, such as how dark it is for them. It tells others in which part of the world they are.
+- It only changes how the game looks, as a season does. Nothing can only be done at some hour, so that nobody stays up late for it.
+
 ### Ways through
 
 Doors, buildings and teleporters all end in `travelTo()`. They only differ in how they find the destination.
