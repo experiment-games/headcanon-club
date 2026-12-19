@@ -74,8 +74,23 @@ export interface Look {
   hair: string;
   /** Index in HAIR_STYLES. */
   style: number;
-  shirt: string;
-  pants: string;
+  clothes: Clothes;
+}
+
+/** Where clothing goes. Nobody can wear two things in the same slot. */
+export type ClothingSlot = 'hat' | 'face' | 'top' | 'bottoms' | 'shoes' | 'extra';
+
+export interface WornGarment {
+  /** Key in WARDROBE. */
+  id: string;
+  colour: string;
+}
+
+/** What someone wears. Nobody goes without the first three. */
+export interface Clothes extends Partial<Record<ClothingSlot, WornGarment>> {
+  top: WornGarment;
+  bottoms: WornGarment;
+  shoes: WornGarment;
 }
 
 export interface AnimalLook {

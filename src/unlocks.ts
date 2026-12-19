@@ -1,23 +1,27 @@
+import { type Garment, isGarment, WARDROBE } from './clothing/wardrobe';
 import { CATALOGUE, isScenery } from './furniture/catalogue';
 import type { FurnitureDefinition } from './furniture/definition';
 
 export interface WalletSave {
   coins: number;
-  /** Keys in the furniture catalogue. */
+  /** Keys in the furniture catalogue and the wardrobe. */
   unlocked: string[];
 }
+
+/** What players can have: furniture to place, or clothing to wear. */
+export type Item = FurnitureDefinition | Garment;
 
 // Read the rules on coins in CONVENTIONS.md before adding a way to earn or spend them.
 const wallet = { coins: 0, unlocked: new Set<string>() };
 
 /** Everything that can be unlocked, cheapest first. */
-export function listUnlockables(): FurnitureDefinition[] {
-  return Object.values(CATALOGUE)
+export function listUnlockables(): Item[] {
+  return [...Object.values(CATALOGUE), ...Object.values(WARDROBE)]
     .filter(({ unlockPrice }) => unlockPrice !== undefined)
     .sort((first, second) => getUnlockPrice(first) - getUnlockPrice(second));
 }
 
-export function getUnlockPrice({ unlockPrice = 0 }: FurnitureDefinition): number {
+export function getUnlockPrice({ unlockPrice = 0 }: Item): number {
   return unlockPrice;
 }
 
@@ -29,27 +33,28 @@ export function earnCoin(): void {
   wallet.coins++;
 }
 
-/** Whether the player can place this item, as often as they like. */
-export function isUnlocked(definition: FurnitureDefinition): boolean {
-  const isFree = definition.unlockPrice === undefined && !isScenery(definition);
+/** Whether the player can place or wear this item, as often as they like. */
+export function isUnlocked(item: Item): boolean {
+  const isForPlayers = isGarment(item) || !isScenery(item);
+  const isFree = item.unlockPrice === undefined && isForPlayers;
 
-  return isFree || wallet.unlocked.has(definition.id);
+  return isFree || wallet.unlocked.has(item.id);
 }
 
-export function canUnlock(definition: FurnitureDefinition): boolean {
-  const hasPrice = definition.unlockPrice !== undefined;
+export function canUnlock(item: Item): boolean {
+  const hasPrice = item.unlockPrice !== undefined;
 
-  return hasPrice && !isUnlocked(definition) && wallet.coins >= getUnlockPrice(definition);
+  return hasPrice && !isUnlocked(item) && wallet.coins >= getUnlockPrice(item);
 }
 
 /** Pays for an item, which then stays unlocked forever. Returns false if it can't be unlocked. */
-export function unlock(definition: FurnitureDefinition): boolean {
-  if (!canUnlock(definition)) {
+export function unlock(item: Item): boolean {
+  if (!canUnlock(item)) {
     return false;
   }
 
-  wallet.coins -= getUnlockPrice(definition);
-  wallet.unlocked.add(definition.id);
+  wallet.coins -= getUnlockPrice(item);
+  wallet.unlocked.add(item.id);
 
   return true;
 }

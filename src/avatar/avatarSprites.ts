@@ -1,7 +1,9 @@
+import { BODY_LAYER, HANGING_LEGS_LAYER } from '../clothing/patterns';
+import { CLOTHING_SLOTS } from '../clothing/wardrobe';
 import { createSculptor } from '../drawing/solids';
 import { createTurnedSprites, type SpriteSize } from '../drawing/turnedSprites';
 import type { Look, Sprite } from '../types';
-import { BODY_LAYER, buildAvatar, HANGING_LEGS_LAYER } from './avatarParts';
+import { buildAvatar } from './avatarParts';
 import type { Stance } from './posture';
 
 export const AVATAR_SIZE: SpriteSize = { width: 40, height: 72, feetX: 20, feetY: 52 };
@@ -37,9 +39,10 @@ function removeOldestSprites(): void {
 }
 
 export function getAvatarSprites(look: Look, facing: number, stance: Stance): AvatarSprites {
-  const { skin, hair, style, shirt, pants } = look;
+  const { skin, hair, style, clothes } = look;
   const { pose, frame, blend, reach, heldProp, isSeated, isBlinking, isBreathingIn } = stance;
-  const lookKey = [skin, hair, style, shirt, pants, facing].join('|');
+  const clothesKey = CLOTHING_SLOTS.map((slot) => `${clothes[slot]?.id} ${clothes[slot]?.colour}`).join('|');
+  const lookKey = [skin, hair, style, clothesKey, facing].join('|');
   const stanceKey = [pose, frame, blend, reach, heldProp, isSeated, isBlinking, isBreathingIn].join('|');
   const key = `${lookKey}|${stanceKey}`;
   let sprites = spriteCache.get(key);

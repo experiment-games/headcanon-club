@@ -1,0 +1,130 @@
+import { describe, expect, it } from 'vitest';
+import { buildAvatar } from '../avatar/avatarParts';
+import { AVATAR_SIZE } from '../avatar/avatarSprites';
+import { STANDING_STILL } from '../avatar/posture';
+import { createSculptor } from '../drawing/solids';
+import {
+  CLOTHING_COLOURS,
+  CLOTHING_SLOTS,
+  createRandomClothes,
+  type Garment,
+  GARMENT_PRICE,
+  type GarmentId,
+  isRequiredSlot,
+  listGarments,
+  REQUIRED_SLOTS,
+  restoreClothes,
+  WARDROBE,
+  wear,
+} from './wardrobe';
+
+const RED = '#ee5a5a';
+const garments = Object.values(WARDROBE);
+
+function isFree({ unlockPrice }: Garment): boolean {
+  return unlockPrice === undefined;
+}
+
+describe('the wardrobe', () => {
+  it('gives every garment another id and name', () => {
+    expect(garments).toHaveLength(CLOTHING_SLOTS.flatMap(listGarments).length);
+    expect(new Set(garments.map(({ name }) => name)).size).toBe(garments.length);
+  });
+
+  it.each(CLOTHING_SLOTS)('has several free garments for the slot %s', (slot) => {
+    const free = listGarments(slot).filter(isFree);
+
+    expect(free.length).toBeGreaterThanOrEqual(2);
+    expect(free.length).toBeGreaterThanOrEqual(listGarments(slot).length / 2);
+  });
+
+  it('has one price for everything that is not free', () => {
+    const prices = garments.filter((garment) => !isFree(garment)).map(({ unlockPrice }) => unlockPrice);
+
+    expect(new Set(prices)).toEqual(new Set([GARMENT_PRICE]));
+  });
+
+  it('starts every garment in a colour that players can pick', () => {
+    const colours = CLOTHING_COLOURS.map(({ colour }) => colour);
+
+    expect(garments.filter(({ firstColour }) => !colours.includes(firstColour))).toEqual([]);
+  });
+
+  it('gives every colour another name', () => {
+    expect(new Set(CLOTHING_COLOURS.map(({ name }) => name)).size).toBe(CLOTHING_COLOURS.length);
+    expect(new Set(CLOTHING_COLOURS.map(({ colour }) => colour)).size).toBe(CLOTHING_COLOURS.length);
+  });
+});
+
+describe.each(garments)('$name', ({ id }) => {
+  function build(clothes: ReturnType<typeof wear>, isSeated: boolean) {
+    const { model, sculptor } = createSculptor();
+    buildAvatar(sculptor, { skin: '#c98d63', hair: '#2b2238', style: 3, clothes }, 1, { ...STANDING_STILL, isSeated });
+
+    return model;
+  }
+
+  it.each([false, true])('can be worn by someone who is seated: %s', (isSeated) => {
+    const model = build(wear({ [id as GarmentId]: RED }), isSeated);
+
+    expect(model).not.toEqual(build(wear({}), isSeated));
+  });
+
+  it('fits in the sprite of an avatar', () => {
+    const { solids, hulls } = build(wear({ [id as GarmentId]: RED }), false);
+
+    const heights = [
+      ...solids.map(({ maxZ }) => maxZ),
+      ...hulls.flatMap(({ panels }) => panels.flatMap(({ corners }) => corners.map(({ z }) => z))),
+    ];
+
+    // One pixel for the outline, and one for breathing in
+    expect(Math.max(...heights)).toBeLessThanOrEqual(AVATAR_SIZE.feetY - 2);
+  });
+});
+
+describe('restoreClothes', () => {
+  const clothes = wear({ hoodie: RED, wizardHat: RED });
+
+  it('keeps what exists and is available', () => {
+    expect(restoreClothes(clothes, () => true)).toEqual(clothes);
+  });
+
+  it('replaces what is not available', () => {
+    expect(restoreClothes(clothes, isFree)).toEqual(wear({ hoodie: RED }));
+  });
+
+  it.each([
+    { id: 'crown', colour: RED },
+    { id: 'trousers', colour: RED },
+    { id: 'hoodie', colour: '#061234' },
+    { id: 'toString', colour: RED },
+    null,
+    undefined,
+  ])('does not use %j as a top', (top) => {
+    expect(restoreClothes({ ...clothes, top } as never, () => true).top).toEqual(wear({}).top);
+  });
+});
+
+describe('createRandomClothes', () => {
+  it('only picks what is available, for every slot that cannot be empty', () => {
+    for (let i = 0; i < 100; i++) {
+      const clothes = createRandomClothes(isFree);
+
+      expect(REQUIRED_SLOTS.every((slot) => clothes[slot])).toBe(true);
+      expect(restoreClothes(clothes, isFree)).toEqual(clothes);
+    }
+  });
+
+  it('dresses guests in everything', () => {
+    const worn = Array.from({ length: 2000 }, () => Object.values(createRandomClothes()).map(({ id }) => id)).flat();
+
+    expect(new Set(worn).size).toBe(garments.length);
+  });
+});
+
+describe('slots', () => {
+  it('can be empty, except for a top, bottoms and shoes', () => {
+    expect(CLOTHING_SLOTS.filter((slot) => !isRequiredSlot(slot))).toEqual(['hat', 'face', 'extra']);
+  });
+});

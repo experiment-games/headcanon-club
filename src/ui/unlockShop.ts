@@ -1,23 +1,38 @@
-import type { FurnitureDefinition } from '../furniture/definition';
+import { putOn } from '../avatar/lookParts';
+import { isGarment } from '../clothing/wardrobe';
 import { saveGame } from '../save';
 import { playBlip, playErrorBlip } from '../sound';
-import { canUnlock, createWalletSave, getCoins, getUnlockPrice, isUnlocked, listUnlockables, unlock } from '../unlocks';
-import { setUpCatalogueBrowser } from './catalogueBrowser';
+import {
+  canUnlock,
+  createWalletSave,
+  getCoins,
+  getUnlockPrice,
+  isUnlocked,
+  type Item,
+  listUnlockables,
+  unlock,
+} from '../unlocks';
+import { player } from '../world/characters';
+import { FURNITURE_CATEGORIES, setUpCatalogueBrowser } from './catalogueBrowser';
 import { showItems } from './cataloguePicker';
 import { createIcon, getElement } from './elements';
+import { createLookPicture, drawLookPicture } from './lookPicture';
 import { createThumbnail } from './thumbnails';
 import { uiState } from './uiState';
 
+const CLOTHES_CATEGORY = 'clothes';
+
 interface UnlockButton {
   button: HTMLButtonElement;
+  picture: HTMLCanvasElement;
   status: HTMLElement;
 }
 
 const coinCount = getElement('coinCount');
-const unlockButtons = new Map<FurnitureDefinition, UnlockButton>();
+const unlockButtons = new Map<Item, UnlockButton>();
 
 /** The item that was clicked once. Only a second click unlocks it, so that nobody spends coins by accident. */
-let chosenItem: FurnitureDefinition | null = null;
+let chosenItem: Item | null = null;
 
 let shownState = '';
 
@@ -31,14 +46,14 @@ export function createCoins(amount: number): HTMLElement {
   return coins;
 }
 
-function clickItem(definition: FurnitureDefinition): void {
-  if (!canUnlock(definition)) {
+function clickItem(item: Item): void {
+  if (!canUnlock(item)) {
     chosenItem = null;
     playErrorBlip();
-  } else if (chosenItem !== definition) {
-    chosenItem = definition;
+  } else if (chosenItem !== item) {
+    chosenItem = item;
     playBlip(620, 0.05);
-  } else if (unlock(definition)) {
+  } else if (unlock(item)) {
     chosenItem = null;
     playBlip(990, 0.15);
     showItems();
@@ -46,13 +61,13 @@ function clickItem(definition: FurnitureDefinition): void {
   }
 }
 
-function updateButton({ button, status }: UnlockButton, definition: FurnitureDefinition): void {
-  const { name } = definition;
-  const price = getUnlockPrice(definition);
-  const isChosen = chosenItem === definition;
+function updateButton({ button, status }: UnlockButton, item: Item): void {
+  const { name } = item;
+  const price = getUnlockPrice(item);
+  const isChosen = chosenItem === item;
   const progress = Math.min(1, getCoins() / price);
-  button.disabled = isUnlocked(definition);
-  button.classList.toggle('affordable', canUnlock(definition));
+  button.disabled = isUnlocked(item);
+  button.classList.toggle('affordable', canUnlock(item));
   button.classList.toggle('chosen', isChosen);
   button.style.setProperty('--filled', `${button.disabled ? 0 : progress * 100}%`);
 
@@ -87,23 +102,47 @@ export function updateUnlockShop(): void {
   }
 }
 
-function createUnlockButton(definition: FurnitureDefinition): UnlockButton {
+/** Shows clothing on the player, who may have changed since the last time. */
+export function drawUnlockPictures(): void {
+  for (const [item, { picture }] of unlockButtons) {
+    if (isGarment(item)) {
+      drawLookPicture(picture, putOn(player.look, item), item.slot, item.pictureFacing);
+    }
+  }
+}
+
+function createUnlockButton(item: Item): UnlockButton {
   const button = document.createElement('button');
   const status = document.createElement('span');
   button.type = 'button';
-  button.append(createThumbnail(definition), status);
-  button.onclick = () => clickItem(definition);
+  const picture = isGarment(item) ? createLookPicture() : createThumbnail(item);
+  button.append(picture, status);
+  button.onclick = () => clickItem(item);
 
-  return { button, status };
+  return { button, picture, status };
+}
+
+function createClothesPicture(): HTMLElement {
+  const picture = createLookPicture('small');
+  drawLookPicture(picture, player.look, 'top');
+
+  return picture;
 }
 
 export function setUpUnlockShop(): void {
-  for (const definition of listUnlockables()) {
-    unlockButtons.set(definition, createUnlockButton(definition));
+  for (const item of listUnlockables()) {
+    unlockButtons.set(item, createUnlockButton(item));
   }
 
+  drawUnlockPictures();
+
   setUpCatalogueBrowser(getElement('unlockPanel'), {
+    categories: [
+      ...FURNITURE_CATEGORIES,
+      { id: CLOTHES_CATEGORY, name: 'Clothes', createPicture: createClothesPicture },
+    ],
+    getCategoryId: (item) => (isGarment(item) ? CLOTHES_CATEGORY : item.category),
     listItems: listUnlockables,
-    getItemButton: (definition) => unlockButtons.get(definition)!.button,
+    getItemButton: (item) => unlockButtons.get(item)!.button,
   });
 }

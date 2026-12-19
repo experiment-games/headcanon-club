@@ -1,10 +1,11 @@
 import { createRandomName, isValidName } from './chat/names';
+import { restoreClothes } from './clothing/wardrobe';
 import { FLOORS, WALLS } from './drawing/palette';
 import { CATALOGUE, isScenery } from './furniture/catalogue';
 import { getInitialState, isValidState } from './furniture/states';
 import { createPlaySave, type PlaySave, restorePlay } from './play/playState';
 import type { Furniture, Look, Room } from './types';
-import { createWalletSave, isUsableWallet, restoreWallet, type WalletSave } from './unlocks';
+import { createWalletSave, isUnlocked, isUsableWallet, restoreWallet, type WalletSave } from './unlocks';
 import { movePlayerTo, player } from './world/characters';
 import { findPublicRoom, furnishPublicRooms, PUBLIC_ROOMS } from './world/publicRooms';
 import { addFurniture, canPlace, switchRoom } from './world/room';
@@ -27,7 +28,7 @@ interface RoomSave {
 export interface SaveData {
   version: 1;
   name: string;
-  look: Partial<Look>;
+  look: Look;
   /** The player's own rooms. Public rooms are always the same. */
   rooms: RoomSave[];
   /** Where the player is: the index of one of those rooms, or the id of a public one. */
@@ -80,6 +81,7 @@ function isComplete(saveData: SaveData | null): saveData is SaveData {
     saveData.rooms.every(
       (saved) => ROOM_SHAPES[saved?.shape] && Array.isArray(saved.furniture) && saved.furniture.every(Boolean),
     ) &&
+    Boolean(saveData.look?.clothes) &&
     Boolean(saveData.play) &&
     isUsableWallet(saveData.wallet)
   );
@@ -105,8 +107,9 @@ function restoreRoom(saved: RoomSave): Room {
   return restoredRoom;
 }
 
+/** Needs the wallet, to know which clothes are unlocked. */
 function restorePlayer({ name, look }: SaveData): void {
-  Object.assign(player.look, look);
+  Object.assign(player.look, { ...look, clothes: restoreClothes(look.clothes, isUnlocked) });
 
   if (isValidName(name)) {
     player.name = name;
@@ -130,12 +133,12 @@ export function restoreGame(saveData: SaveData | null): void {
   switchRoom(grounds);
   movePlayerTo(findSavedRoom(usableSave?.currentRoom) ?? grounds);
 
+  restorePlay(usableSave?.play);
+  restoreWallet(usableSave?.wallet);
+
   if (usableSave) {
     restorePlayer(usableSave);
   }
-
-  restorePlay(usableSave?.play);
-  restoreWallet(usableSave?.wallet);
 
   if (!isValidName(player.name)) {
     player.name = createRandomName();

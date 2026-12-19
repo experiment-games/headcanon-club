@@ -1,0 +1,111 @@
+import { CLOTHING_COLOURS, type Garment, isRequiredSlot, listGarments } from '../clothing/wardrobe';
+import type { ClothingSlot, Look } from '../types';
+import { isUnlocked } from '../unlocks';
+import { HAIR_STYLES, LOOK_COLOURS } from './looks';
+
+export type LookPartId = 'skin' | 'hair' | ClothingSlot;
+
+/** Something to pick for a part. Looks are never changed, so that a picture can show one before it is picked. */
+export interface LookOption {
+  name: string;
+  apply: (look: Look) => Look;
+  isChosen: (look: Look) => boolean;
+  /** The facing (0-7) that shows it best. */
+  pictureFacing: number;
+}
+
+export interface ColourOption {
+  name: string;
+  colour: string;
+}
+
+/** A part of how someone looks, which has a screen of its own. */
+export interface LookPart {
+  id: LookPartId;
+  name: string;
+  /** What the player can pick right now. Empty for a part that only has a colour. */
+  listOptions: () => LookOption[];
+  colours: ColourOption[];
+  /** Undefined if there is nothing to colour. */
+  getColour: (look: Look) => string | undefined;
+  setColour: (look: Look, colour: string) => Look;
+}
+
+const FRONT = 1;
+
+/** Dresses someone in a garment, in the colour of what it replaces if there is something. */
+export function putOn(look: Look, { id, slot, firstColour }: Garment): Look {
+  const colour = look.clothes[slot]?.colour ?? firstColour;
+
+  return { ...look, clothes: { ...look.clothes, [slot]: { id, colour } } };
+}
+
+function createGarmentOption(garment: Garment): LookOption {
+  const { id, slot, name, pictureFacing } = garment;
+
+  return {
+    name,
+    apply: (look) => putOn(look, garment),
+    isChosen: ({ clothes }) => clothes[slot]?.id === id,
+    pictureFacing,
+  };
+}
+
+function createEmptyOption(slot: ClothingSlot): LookOption {
+  return {
+    name: 'None',
+    apply: (look) => ({ ...look, clothes: { ...look.clothes, [slot]: undefined } }),
+    isChosen: ({ clothes }) => !clothes[slot],
+    pictureFacing: FRONT,
+  };
+}
+
+function createClothingPart(slot: ClothingSlot, name: string): LookPart {
+  return {
+    id: slot,
+    name,
+    listOptions: () => [
+      ...(isRequiredSlot(slot) ? [] : [createEmptyOption(slot)]),
+      ...listGarments(slot).filter(isUnlocked).map(createGarmentOption),
+    ],
+    colours: CLOTHING_COLOURS,
+    getColour: ({ clothes }) => clothes[slot]?.colour,
+
+    setColour(look, colour) {
+      const worn = look.clothes[slot];
+
+      return worn ? { ...look, clothes: { ...look.clothes, [slot]: { ...worn, colour } } } : look;
+    },
+  };
+}
+
+export const LOOK_PARTS: LookPart[] = [
+  {
+    id: 'skin',
+    name: 'Skin',
+    listOptions: () => [],
+    colours: LOOK_COLOURS.skin,
+    getColour: ({ skin }) => skin,
+    setColour: (look, skin) => ({ ...look, skin }),
+  },
+  {
+    id: 'hair',
+    name: 'Hair',
+    listOptions: () =>
+      HAIR_STYLES.map((name, style) => ({
+        name,
+        apply: (look) => ({ ...look, style }),
+        isChosen: (look) => look.style === style,
+        pictureFacing: FRONT,
+      })),
+    colours: LOOK_COLOURS.hair,
+    getColour: ({ hair }) => hair,
+    setColour: (look, hair) => ({ ...look, hair }),
+  },
+  createClothingPart('hat', 'Hat'),
+  createClothingPart('face', 'Face'),
+  createClothingPart('top', 'Top'),
+  createClothingPart('bottoms', 'Legs'),
+  createClothingPart('shoes', 'Shoes'),
+  createClothingPart('extra', 'Extra'),
+];

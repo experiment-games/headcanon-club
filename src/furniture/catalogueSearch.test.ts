@@ -1,16 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { CATALOGUE, isScenery } from './catalogue';
 import { searchItems } from './catalogueSearch';
+import { CATEGORIES } from './categories';
 
 const items = Object.values(CATALOGUE).filter((item) => !isScenery(item));
 
+function find(text: string) {
+  return searchItems(items, text, ({ category }) => CATEGORIES[category].name);
+}
+
 function search(text: string): string[] {
-  return searchItems(items, text).map(({ id }) => id);
+  return find(text).map(({ id }) => id);
 }
 
 describe('searchItems', () => {
   it.each(['', '   ', '!?'])('shows everything for "%s"', (text) => {
-    expect(searchItems(items, text)).toEqual(items);
+    expect(find(text)).toEqual(items);
   });
 
   it.each([

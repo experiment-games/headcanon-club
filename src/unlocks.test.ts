@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { WARDROBE } from './clothing/wardrobe';
 import { CATALOGUE, isScenery } from './furniture/catalogue';
 import { JOB_DEFINITIONS } from './play/jobs/jobList';
 import {
@@ -43,15 +44,22 @@ describe('what can be unlocked', () => {
     expect(scenery.length).toBeGreaterThan(0);
     expect(scenery.some(isUnlocked)).toBe(false);
     expect(scenery.some(canUnlock)).toBe(false);
-    expect(unlockables.some(isScenery)).toBe(false);
+    expect(unlockables.some((item) => scenery.some(({ id }) => id === item.id))).toBe(false);
   });
 
-  it('leaves all other furniture free', () => {
+  it('leaves all other furniture and clothing free', () => {
     const furniture = Object.values(CATALOGUE).filter((definition) => !isScenery(definition));
-    const locked = furniture.filter((definition) => !isUnlocked(definition));
+    const garments = Object.values(WARDROBE);
+    const lockedFurniture = furniture.filter((definition) => !isUnlocked(definition));
+    const lockedGarments = garments.filter((garment) => !isUnlocked(garment));
 
-    expect(locked).toHaveLength(unlockables.length);
-    expect(Object.keys(CATALOGUE).length).toBeGreaterThan(unlockables.length * 2);
+    expect(lockedFurniture.length + lockedGarments.length).toBe(unlockables.length);
+    expect(furniture.length).toBeGreaterThan(lockedFurniture.length * 2);
+    expect(garments.length).toBeGreaterThan(lockedGarments.length * 2);
+  });
+
+  it('never has the same id for furniture and clothing, because they are saved in one list', () => {
+    expect(Object.keys(WARDROBE).filter((id) => id in CATALOGUE)).toEqual([]);
   });
 });
 

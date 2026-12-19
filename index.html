@@ -117,16 +117,9 @@
                 ><button class="button" id="randomiseButton">Randomise</button>
               </div>
             </div>
-            <h3>Skin</h3>
-            <div class="row" id="skinColours"></div>
-            <h3>Hair style</h3>
-            <div class="row" id="hairStyles"></div>
-            <h3>Hair colour</h3>
-            <div class="row" id="hairColours"></div>
-            <h3>Top</h3>
-            <div class="row" id="shirtColours"></div>
-            <h3>Trousers</h3>
-            <div class="row" id="pantsColours"></div>
+            <div class="categories" id="lookParts" role="group" aria-label="What to change"></div>
+            <div class="catalogue" id="lookOptions" role="group" aria-label="Styles"></div>
+            <div class="row" id="lookColours" role="group" aria-label="Colours"></div>
           </section>
           <section id="playPanel">
             <div class="panel-header">
@@ -149,8 +142,8 @@
               class="search-field"
               maxlength="40"
               autocomplete="off"
-              placeholder="Search furniture…"
-              aria-label="Search furniture to unlock"
+              placeholder="Search…"
+              aria-label="Search what to unlock"
             />
             <div class="categories" role="group" aria-label="Categories"></div>
             <p class="catalogue-message" role="status"></p>

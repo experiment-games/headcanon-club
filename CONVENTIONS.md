@@ -47,7 +47,7 @@ Names are in `src/chat/names.ts`. Every first word can be combined with every se
 The game only has to cover its costs. It must never push players to spend money or to gain wealth.
 
 - No purchases, trading, gifts, loot boxes, rarity, limited offers or daily rewards, and nothing that is lost by staying away, such as a streak.
-- All clothing is free, and so is all furniture without an `unlockPrice`. Never put a price on something that was free, or on anything that others see on an avatar.
+- All furniture without an `unlockPrice` is free, and so is most clothing. Never put a price on something that was free.
 
 ### Coins
 
@@ -55,10 +55,19 @@ Coins give players something to save up for. They must never become a way to pre
 
 - Players earn one coin per finished task, in every activity. Coins can't be bought, given away, lost or exchanged.
 - Tasks take about as long in every activity, so that nobody has to choose one that they like less.
-- Coins unlock an item forever, after which it can be placed as often as a player likes. There are no copies to own, so there is nothing to trade.
+- Coins unlock an item forever, after which it can be placed or worn as often as a player likes. There are no copies to own, so there is nothing to trade.
 - Only the player sees their own coins. Never show them to others, also not as a level or a badge.
 - Keep prices low. The first item takes a few minutes at most, and it has to be possible to unlock everything.
 - Everything that can be unlocked is always available, for the same price.
+
+### Clothing
+
+Others see what someone wears, so clothing must never show who has more coins or plays more. Nobody should be laughed at for wearing what is free.
+
+- At least half of the clothing in every slot is free. Someone who never unlocks anything can look as complete and as different from others as anyone else.
+- What costs coins is playful, such as a dinosaur hoodie. It never looks richer, rarer or more important than what is free: no gold, jewels, crowns or medals. All of it has the same low price, `GARMENT_PRICE`.
+- Skin, hair and colours are always free. All clothing comes in the same colours.
+- Never show others what something costs, or that it had to be unlocked. Guests wear free and unlockable clothing alike.
 
 ### Activities
 
@@ -114,6 +123,17 @@ Furniture, avatars and what they carry are made of the shapes in `src/drawing/so
 - Keep what changes in `furniture.state`, a number that is saved, and set `stateCount`. It can't be text, because players could use that to send messages.
 - Logic belongs in the file of the item. Other code has to work for every item, so extend `definition.ts` instead of checking for an id.
 - Don't import from `src/world/` in an item, because that depends on the catalogue. Use the context that the logic receives, and extend it when an item needs more.
+
+## Clothing
+
+Every slot has its own file in `src/clothing/`, such as `hats.ts`, with everything that can be worn there. Adding something to it is all it takes: the menus find it there.
+
+- The key is the id. Ids are in saved games, so don't rename them. Furniture and clothing can't have the same id.
+- Everything is for everyone. Don't sort or name clothing by gender or age, and make it fit every hair style and skin.
+- Nothing revealing, such as swimwear or bare bellies.
+- No text, brands, flags or symbols of a religion, party or sports club. No uniforms of people that others would trust or obey, such as the police, and no characters that belong to someone.
+- Look at it from all sides, while walking and running, and on a seat. A hat needs a `hairLimit` if hair would stick through it.
+- With the highest hat on, an avatar can be at most 50 pixels high, because its sprite has a fixed size.
 
 ## Menus
 

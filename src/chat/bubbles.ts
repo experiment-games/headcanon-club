@@ -25,7 +25,7 @@ const bubbles: Bubble[] = [];
 function createBubbleElement(character: Character, text: string): HTMLElement {
   const name = document.createElement('b');
   name.textContent = character.name;
-  name.style.color = mixColours(character.look?.shirt ?? '#8d96b3', '#1b1730', 0.35);
+  name.style.color = mixColours(character.look?.clothes.top.colour ?? '#8d96b3', '#1b1730', 0.35);
 
   const element = document.createElement('div');
   element.className = character.isPlayer ? 'bubble own' : 'bubble';

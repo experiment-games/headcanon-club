@@ -1,7 +1,7 @@
 import { CATALOGUE } from '../furniture/catalogue';
 import type { FurnitureDefinition } from '../furniture/definition';
 import { isUnlocked } from '../unlocks';
-import { setUpCatalogueBrowser } from './catalogueBrowser';
+import { FURNITURE_CATEGORIES, setUpCatalogueBrowser } from './catalogueBrowser';
 import { getElement, setPressed } from './elements';
 import { createThumbnail } from './thumbnails';
 
@@ -40,6 +40,8 @@ export function setUpCataloguePicker(onPick: (id: string) => void): void {
   pickItem = onPick;
 
   showItems = setUpCatalogueBrowser(getElement('buildPanel'), {
+    categories: FURNITURE_CATEGORIES,
+    getCategoryId: ({ category }) => category,
     listItems: () => Object.values(CATALOGUE).filter(isUnlocked),
     getItemButton,
   });

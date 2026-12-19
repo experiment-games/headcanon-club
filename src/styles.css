@@ -693,6 +693,10 @@ button {
   width: 18px;
   height: 18px;
 }
+#lookOptions:empty,
+#lookColours:empty {
+  display: none;
+}
 .large-swatches {
   gap: 12px;
 }

@@ -1,6 +1,10 @@
 import { isWithinOneTypo, simplify } from '../text';
-import { CATEGORIES } from './categories';
-import type { FurnitureDefinition } from './definition';
+
+/** Something to find by its name or other words. */
+interface SearchableItem {
+  name: string;
+  searchWords?: string;
+}
 
 type WordMatcher = (word: string, candidate: string) => boolean;
 
@@ -31,25 +35,34 @@ function hasEveryWord(words: string[], candidates: string[], matches: WordMatche
 }
 
 /** Finds the items that have every word in their name, category or other search words. Those with a matching name go first. */
-function findItems(items: FurnitureDefinition[], words: string[], matches: WordMatcher): FurnitureDefinition[] {
-  const isNamed = ({ name }: FurnitureDefinition) => hasEveryWord(words, toWords(name), matches);
+function findItems<Item extends SearchableItem>(
+  items: Item[],
+  words: string[],
+  getCategoryName: (item: Item) => string,
+  matches: WordMatcher,
+): Item[] {
+  const isNamed = ({ name }: Item) => hasEveryWord(words, toWords(name), matches);
 
-  const found = items.filter(({ name, category, searchWords = '' }) =>
-    hasEveryWord(words, toWords(`${name} ${CATEGORIES[category].name} ${searchWords}`), matches),
+  const found = items.filter((item) =>
+    hasEveryWord(words, toWords(`${item.name} ${getCategoryName(item)} ${item.searchWords ?? ''}`), matches),
   );
 
   return [...found.filter(isNamed), ...found.filter((item) => !isNamed(item))];
 }
 
 /** Finds the items that fit what was typed. Only looks for typos when nothing else fits. Without any words, returns everything. */
-export function searchItems(items: FurnitureDefinition[], text: string): FurnitureDefinition[] {
+export function searchItems<Item extends SearchableItem>(
+  items: Item[],
+  text: string,
+  getCategoryName: (item: Item) => string,
+): Item[] {
   const words = toWords(text);
 
   if (!words.length) {
     return items;
   }
 
-  const found = findItems(items, words, isSameWord);
+  const found = findItems(items, words, getCategoryName, isSameWord);
 
-  return found.length ? found : findItems(items, words, isSameWordWithTypo);
+  return found.length ? found : findItems(items, words, getCategoryName, isSameWordWithTypo);
 }

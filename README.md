@@ -31,12 +31,13 @@ npm run dev
 | `src/play/`      | Everything that earns coins, listed in `activityList.ts`. The jobs are in `jobs/`                                                   |
 | `src/furniture/` | The furniture catalogue, with a file for each item in `items/`. Shapes become cached sprites                                        |
 | `src/avatar/`    | Avatars, animals, the vacuum and what avatars carry                                                                                 |
+| `src/clothing/`  | Everything that avatars can wear, with a file for each slot                                                                         |
 | `src/drawing/`   | Colours, pixel shapes, and the renderer that turns solid shapes into sprites                                                        |
 | `src/rendering/` | Draws the room: background, wall items, depth-sorted items and lighting                                                             |
 | `src/chat/`      | The approved phrases, the search that suggests them, the chat box and speech bubbles                                                |
 | `src/ui/`        | Mouse and keyboard, build mode, the panels and the status bar                                                                       |
 | `src/sound.ts`   | Sound effects and the jukebox song                                                                                                  |
-| `src/unlocks.ts` | The player's coins, and the furniture that they unlock                                                                              |
+| `src/unlocks.ts` | The player's coins, and the furniture and clothing that they unlock                                                                 |
 | `src/save.ts`    | Saves the player's own rooms, look and coins in the browser                                                                         |
 
 Tests are next to the file they test, as `*.test.ts`.

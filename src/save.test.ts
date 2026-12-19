@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isValidName } from './chat/names';
+import { wear } from './clothing/wardrobe';
 import { createSaveData, restoreGame, type SaveData } from './save';
 import { player } from './world/characters';
 import { grounds, gym, ownRooms, room } from './world/state';
@@ -7,7 +8,12 @@ import { grounds, gym, ownRooms, room } from './world/state';
 const saveData: SaveData = {
   version: 1,
   name: 'Sleepy Otter',
-  look: { shirt: '#4fd1b8' },
+  look: {
+    skin: '#c98d63',
+    hair: '#f4d35e',
+    style: 1,
+    clothes: wear({ hoodie: '#4fd1b8', shorts: '#2f376b', boots: '#6b4a2f', cape: '#ee5a5a' }),
+  },
   rooms: [
     {
       shape: 'small',
@@ -22,7 +28,7 @@ const saveData: SaveData = {
   ],
   currentRoom: 1,
   play: { done: { cafe: 3 }, rows: { 'hurdles.easy': { current: 1, best: 2 } } },
-  wallet: { coins: 4, unlocked: ['beanbag'] },
+  wallet: { coins: 4, unlocked: ['beanbag', 'cape'] },
 };
 
 describe('restoreGame', () => {
@@ -96,6 +102,8 @@ describe('restoreGame', () => {
   it.each([
     { version: undefined },
     { rooms: undefined },
+    { look: undefined },
+    { look: { skin: '#c98d63', hair: '#f4d35e', style: 1 } },
     { play: undefined },
     { wallet: undefined },
     { rooms: [null] },
@@ -106,6 +114,13 @@ describe('restoreGame', () => {
 
     expect(room).toBe(grounds);
     expect(ownRooms).toEqual([]);
+  });
+
+  it('takes off clothes that are still locked', () => {
+    restoreGame({ ...saveData, wallet: { coins: 4, unlocked: [] } });
+
+    expect(player.look.clothes.extra).toBeUndefined();
+    expect(player.look.clothes.top).toEqual(saveData.look.clothes.top);
   });
 
   it('replaces a typed name, so that it cannot hold contact details', () => {

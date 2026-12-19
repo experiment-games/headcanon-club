@@ -1,13 +1,9 @@
-import { mixColours, shadeColour } from '../drawing/colour';
-import type { FloorLimits, Sculptor } from '../drawing/solids';
+import { mixColours } from '../drawing/colour';
+import type { Sculptor } from '../drawing/solids';
 import type { Look, Point3D } from '../types';
-import { HEAD_FORM, HEAD_RADII } from './head';
+import { HEAD_RADII } from './head';
+import { addHeadCap } from './headCap';
 import { HAIR_STYLES } from './looks';
-
-const WOOL = '#f6efe2';
-
-/** Heights are a part of the size of the head: 0 in its middle, 1 at its top and -1 at its chin. */
-type GetHairLimits = (height: number) => FloorLimits | null;
 
 /** Small balls of hair all around the head: how far they are from its middle, as parts of its size. */
 const CURLS: Point3D[] = [
@@ -28,40 +24,8 @@ const CURLS: Point3D[] = [
   { x: -0.93, y: 0.5, z: -0.4 },
 ];
 
-/**
- * Adds hair that lies on the head like a cap. The limits are from the middle of the head, and say how
- * far it comes down at the front, sides and back.
- */
-function addHairCap(
-  { addBall }: Sculptor,
-  head: Point3D,
-  colour: string,
-  thickness: number,
-  getLimits: GetHairLimits,
-): void {
-  const radii: Point3D = {
-    x: HEAD_RADII.x + thickness,
-    y: HEAD_RADII.y + thickness,
-    z: HEAD_RADII.z + thickness * 18,
-  };
-
-  const getLimitsAt = (z: number): FloorLimits | null => {
-    const limits = getLimits((z - head.z) / HEAD_RADII.z);
-
-    return (
-      limits && {
-        maxX: limits.maxX === undefined ? undefined : head.x + limits.maxX,
-        minY: limits.minY === undefined ? undefined : head.y + limits.minY,
-        maxY: limits.maxY === undefined ? undefined : head.y + limits.maxY,
-      }
-    );
-  };
-
-  addBall({ ...head, x: head.x - 0.015 }, radii, colour, { getLimits: getLimitsAt }, HEAD_FORM);
-}
-
 function addShortHair(sculptor: Sculptor, head: Point3D, colour: string, napeHeight = -0.67): void {
-  addHairCap(sculptor, head, colour, 0.05, (height) => {
+  addHeadCap(sculptor, head, colour, 0.05, (height) => {
     if (height >= 0.47) {
       return {};
     }
@@ -74,8 +38,8 @@ function addShortHair(sculptor: Sculptor, head: Point3D, colour: string, napeHei
   });
 
   // A fringe that is swept to one side
-  addHairCap(sculptor, head, colour, 0.05, (height) => (height >= 0.2 && height < 0.47 ? { minY: -0.06 } : null));
-  addHairCap(sculptor, head, colour, 0.05, (height) => (height >= 0.33 && height < 0.47 ? { maxY: -0.06 } : null));
+  addHeadCap(sculptor, head, colour, 0.05, (height) => (height >= 0.2 && height < 0.47 ? { minY: -0.06 } : null));
+  addHeadCap(sculptor, head, colour, 0.05, (height) => (height >= 0.33 && height < 0.47 ? { maxY: -0.06 } : null));
 }
 
 function addLongHair(sculptor: Sculptor, head: Point3D, colour: string): void {
@@ -88,7 +52,7 @@ function addLongHair(sculptor: Sculptor, head: Point3D, colour: string): void {
 function addMohawk(sculptor: Sculptor, head: Point3D, look: Look): void {
   const stubble = mixColours(look.skin, look.hair, 0.28);
 
-  addHairCap(sculptor, head, stubble, 0.02, (height) => {
+  addHeadCap(sculptor, head, stubble, 0.02, (height) => {
     if (height >= 0.47) {
       return {};
     }
@@ -100,16 +64,8 @@ function addMohawk(sculptor: Sculptor, head: Point3D, look: Look): void {
   sculptor.addBall({ x: head.x - 0.01, y: head.y, z: head.z + 2 }, crest, look.hair, { minZ: head.z });
 }
 
-function addBeanie(sculptor: Sculptor, head: Point3D, colour: string): void {
-  const brim = shadeColour(colour, -0.22);
-  const bobble: Point3D = { x: head.x - 0.02, y: head.y, z: head.z + HEAD_RADII.z + 2 };
-  addHairCap(sculptor, head, colour, 0.055, (height) => (height >= 0.2 ? {} : null));
-  addHairCap(sculptor, head, brim, 0.07, (height) => (height >= 0.2 && height < 0.5 ? {} : null));
-  sculptor.addBall(bobble, { x: 0.1, y: 0.1, z: 2.4 }, WOOL);
-}
-
 function addCurls(sculptor: Sculptor, head: Point3D, colour: string): void {
-  addHairCap(sculptor, head, colour, 0.07, (height) => {
+  addHeadCap(sculptor, head, colour, 0.07, (height) => {
     if (height >= 0.4) {
       return {};
     }
@@ -127,7 +83,19 @@ function addCurls(sculptor: Sculptor, head: Point3D, colour: string): void {
   }
 }
 
-export function addHair(sculptor: Sculptor, look: Look, head: Point3D): void {
+/** Leaves out everything above a height, for hair under a hat. */
+function cutOffAbove(sculptor: Sculptor, limit: number): Sculptor {
+  return {
+    ...sculptor,
+    addBall: (centre, radii, colour, cut, form) =>
+      sculptor.addBall(centre, radii, colour, { ...cut, maxZ: Math.min(limit, cut?.maxZ ?? Infinity) }, form),
+  };
+}
+
+/** Adds hair. The limit is how high it can go, as a part of the size of the head. */
+export function addHair(uncutSculptor: Sculptor, look: Look, head: Point3D, limit = Infinity): void {
+  const sculptor = cutOffAbove(uncutSculptor, Math.round(head.z + limit * HEAD_RADII.z));
+
   switch (HAIR_STYLES[look.style]) {
     case 'Long':
       addLongHair(sculptor, head, look.hair);
@@ -135,10 +103,6 @@ export function addHair(sculptor: Sculptor, look: Look, head: Point3D): void {
 
     case 'Mohawk':
       addMohawk(sculptor, head, look);
-      break;
-
-    case 'Beanie':
-      addBeanie(sculptor, head, look.hair);
       break;
 
     case 'Bun':

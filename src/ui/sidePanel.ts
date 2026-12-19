@@ -9,7 +9,8 @@ import { createIcon, getElement, setPressed } from './elements';
 import { showMap } from './mapPanel';
 import { showActivities } from './playPanel';
 import { type Mode, uiState } from './uiState';
-import { drawLookPreview } from './youPanel';
+import { drawUnlockPictures } from './unlockShop';
+import { showLook } from './youPanel';
 
 /** The modes that have a panel, with the icon on their button. */
 const MODE_ICONS: Record<NonNullable<Mode>, IconName> = {
@@ -50,7 +51,9 @@ export function setMode(mode: Mode): void {
   updateBuildPanel();
 
   if (mode === 'you') {
-    drawLookPreview();
+    showLook();
+  } else if (mode === 'unlock') {
+    drawUnlockPictures();
   } else if (mode === 'map') {
     showMap(() => setMode(null));
   } else if (mode === 'play') {

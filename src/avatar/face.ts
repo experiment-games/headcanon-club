@@ -1,3 +1,4 @@
+import { getWornDefinition } from '../clothing/wardrobe';
 import { mixColours } from '../drawing/colour';
 import { getBallWidth, type Sculptor } from '../drawing/solids';
 import type { Look, Point3D, Vector } from '../types';
@@ -72,7 +73,29 @@ function getFacePoint(head: Point3D, side: number, height: number): Point3D {
   };
 }
 
-function addEye({ addMark }: Sculptor, point: Point3D, { left, top, width, pupil }: Eye, isBlinking: boolean): void {
+/** What is in front of or around an eye. */
+interface EyeWear {
+  frame?: string;
+  lens?: string;
+}
+
+function addEye(
+  { addMark }: Sculptor,
+  point: Point3D,
+  { left, top, width, pupil }: Eye,
+  isBlinking: boolean,
+  { frame, lens }: EyeWear,
+): void {
+  if (frame) {
+    addMark(point, width + 2, EYE_HEIGHT + 2, frame, [left - 1, top - 1]);
+  }
+
+  if (lens) {
+    addMark(point, width, EYE_HEIGHT, lens, [left, top]);
+
+    return;
+  }
+
   if (isBlinking) {
     addMark(point, width, 1, PUPIL, [left, top + 1]);
 
@@ -84,23 +107,29 @@ function addEye({ addMark }: Sculptor, point: Point3D, { left, top, width, pupil
 }
 
 /** In profile, one eye on the side of the head is all there is to see. */
-function addProfileEye(sculptor: Sculptor, head: Point3D, facing: number, isBlinking: boolean): void {
+function addProfileEye(sculptor: Sculptor, head: Point3D, facing: number, isBlinking: boolean, eyeWear: EyeWear): void {
   const isLookingLeft = facing === 3;
   const point = getFacePoint(head, isLookingLeft ? -0.94 : 0.94, EYE_LEVEL);
-  addEye(sculptor, point, { left: -1, top: -1, width: 2, pupil: isLookingLeft ? 0 : 1 }, isBlinking);
+  addEye(sculptor, point, { left: -1, top: -1, width: 2, pupil: isLookingLeft ? 0 : 1 }, isBlinking, eyeWear);
 }
 
 /** Paints a face on the shape that was started last, which has to be the head. */
 export function addFace(sculptor: Sculptor, look: Look, head: Point3D, facing: number, isBlinking: boolean): void {
   const blush = mixColours(look.skin, BLUSH, 0.24);
   const layout = FACE_LAYOUTS[facing];
+  const { face } = look.clothes;
+  const faceWear = getWornDefinition(look.clothes, 'face');
+  const getEyeWear = (eye: number): EyeWear => ({
+    frame: faceWear?.hasFrames ? face?.colour : undefined,
+    lens: faceWear?.lenses?.[eye],
+  });
 
   for (const side of [-0.6, 0.6]) {
     sculptor.addMark(getFacePoint(head, side, CHEEK_LEVEL), 2, 1, blush);
   }
 
   if (facing === 3 || facing === 7) {
-    addProfileEye(sculptor, head, facing, isBlinking);
+    addProfileEye(sculptor, head, facing, isBlinking, getEyeWear(facing === 3 ? 0 : 1));
   }
 
   if (layout) {
@@ -114,8 +143,13 @@ export function addFace(sculptor: Sculptor, look: Look, head: Point3D, facing: n
       mouthOffset,
     );
 
-    for (const eye of eyes) {
-      addEye(sculptor, getFacePoint(head, 0, EYE_LEVEL), { ...eye, left: eye.left + shift }, isBlinking);
-    }
+    eyes.forEach((eye, i) => {
+      const shiftedEye = { ...eye, left: eye.left + shift };
+      addEye(sculptor, getFacePoint(head, 0, EYE_LEVEL), shiftedEye, isBlinking, getEyeWear(i));
+    });
+  }
+
+  if (face) {
+    faceWear?.build?.(sculptor, head, face.colour);
   }
 }

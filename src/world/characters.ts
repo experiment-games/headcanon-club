@@ -1,4 +1,5 @@
 import type { AnimalLook, Character, Furniture, Goal, Look, Point, Room, Seat, Vector } from '../types';
+import { wear } from '../clothing/wardrobe';
 import { createAnimation, updateAnimation } from './animation';
 import { findPath, getFacing } from './pathfinding';
 import { getSeatTiles, switchRoom } from './room';
@@ -48,7 +49,12 @@ export const player = addCharacter({
   name: 'Guest',
   ...grounds.shape.door,
   isPlayer: true,
-  look: { skin: '#e8b48c', hair: '#3b2a1f', style: 0, shirt: '#3f7fe0', pants: '#2a2740' },
+  look: {
+    skin: '#e8b48c',
+    hair: '#3b2a1f',
+    style: 0,
+    clothes: wear({ tshirt: '#3f7fe0', trousers: '#2a2740', trainers: '#3a3658' }),
+  },
 }) as Character & { look: Look };
 
 /** Welcomes new players at the gate. */
@@ -58,7 +64,12 @@ export const poppy = addCharacter(
     x: 18,
     y: 29,
     facing: 3,
-    look: { skin: '#c98d63', hair: '#7a3f2a', style: 4, shirt: '#ffc94d', pants: '#2f376b' },
+    look: {
+      skin: '#c98d63',
+      hair: '#7a3f2a',
+      style: 3,
+      clothes: wear({ flowerWreath: '#f08bb8', tshirt: '#ffc94d', trousers: '#2f376b' }),
+    },
   },
   grounds,
 );
@@ -69,7 +80,12 @@ addCharacter(
     x: 14,
     y: 16,
     facing: 1,
-    look: { skin: '#6b4430', hair: '#d9d4e8', style: 0, shirt: '#5c8fd6', pants: '#4a3b6b' },
+    look: {
+      skin: '#6b4430',
+      hair: '#d9d4e8',
+      style: 0,
+      clothes: wear({ glasses: '#2a2740', tshirt: '#5c8fd6', trousers: '#4a3b6b' }),
+    },
   },
   grounds,
 );
@@ -80,7 +96,7 @@ addCharacter(
     x: 22,
     y: 25,
     facing: 0,
-    look: { skin: '#f6d7c0', hair: '#c9622f', style: 2, shirt: '#6cc873', pants: '#2a2740' },
+    look: { skin: '#f6d7c0', hair: '#c9622f', style: 2, clothes: wear({ hoodie: '#6cc873', trousers: '#2a2740' }) },
   },
   grounds,
 );
@@ -91,7 +107,12 @@ addCharacter(
     x: 10,
     y: 7,
     facing: 0,
-    look: { skin: '#e8b48c', hair: '#2b2238', style: 1, shirt: '#f08bb8', pants: '#2f376b' },
+    look: {
+      skin: '#e8b48c',
+      hair: '#2b2238',
+      style: 1,
+      clothes: wear({ headphones: '#4fd1b8', longSleeves: '#f08bb8', trousers: '#2f376b' }),
+    },
   },
   grounds,
 );
@@ -102,7 +123,12 @@ addCharacter(
     x: 27,
     y: 7,
     facing: 4,
-    look: { skin: '#8a5a3c', hair: '#3b2a1f', style: 5, shirt: '#ff7a6b', pants: '#4a3b6b' },
+    look: {
+      skin: '#8a5a3c',
+      hair: '#3b2a1f',
+      style: 4,
+      clothes: wear({ stripedShirt: '#ff7a6b', trousers: '#4a3b6b' }),
+    },
   },
   grounds,
 );
@@ -113,7 +139,12 @@ export const mika = addCharacter(
     x: 5,
     y: 5,
     facing: 2,
-    look: { skin: '#f6d7c0', hair: '#2b2238', style: 1, shirt: '#ff7a6b', pants: '#2f376b' },
+    look: {
+      skin: '#f6d7c0',
+      hair: '#2b2238',
+      style: 1,
+      clothes: wear({ scarf: '#ffc94d', tshirt: '#ff7a6b', skirt: '#2f376b' }),
+    },
   },
   clubhouse,
 );
@@ -124,7 +155,12 @@ addCharacter(
     x: 7,
     y: 8,
     facing: 4,
-    look: { skin: '#8a5a3c', hair: '#f4d35e', style: 5, shirt: '#4fd1b8', pants: '#4a3b6b' },
+    look: {
+      skin: '#8a5a3c',
+      hair: '#f4d35e',
+      style: 4,
+      clothes: wear({ butterflyWings: '#7b6cf6', tshirt: '#4fd1b8', tutu: '#4a3b6b' }),
+    },
   },
   clubhouse,
 );
@@ -136,7 +172,12 @@ export const bram = addCharacter(
     y: 0,
     facing: 2,
     role: 'bartender',
-    look: { skin: '#e8b48c', hair: '#b5522f', style: 0, shirt: '#f6efe2', pants: '#2a2740' },
+    look: {
+      skin: '#e8b48c',
+      hair: '#b5522f',
+      style: 0,
+      clothes: wear({ cap: '#3f7fe0', tshirt: '#f6efe2', patchwork: '#2a2740' }),
+    },
   },
   clubhouse,
 );
@@ -147,7 +188,12 @@ addCharacter(
     x: 3,
     y: 9,
     facing: 6,
-    look: { skin: '#c98d63', hair: '#3fb8d9', style: 2, shirt: '#ffc94d', pants: '#4a3b6b' },
+    look: {
+      skin: '#c98d63',
+      hair: '#3fb8d9',
+      style: 2,
+      clothes: wear({ sunglasses: '#2a2740', tshirt: '#ffc94d', trousers: '#4a3b6b' }),
+    },
   },
   clubhouse,
 );
@@ -158,7 +204,12 @@ addCharacter(
     x: 8,
     y: 4,
     facing: 2,
-    look: { skin: '#f6d7c0', hair: '#d94f8a', style: 4, shirt: '#7b6cf6', pants: '#2a2740' },
+    look: {
+      skin: '#f6d7c0',
+      hair: '#d94f8a',
+      style: 3,
+      clothes: wear({ wizardHat: '#4a3b6b', tshirt: '#7b6cf6', trousers: '#2a2740' }),
+    },
   },
   clubhouse,
 );
@@ -171,7 +222,12 @@ addCharacter(
     x: 4,
     y: 3,
     facing: 2,
-    look: { skin: '#8a5a3c', hair: '#2b2238', style: 4, shirt: '#6cc873', pants: '#4a3b6b' },
+    look: {
+      skin: '#8a5a3c',
+      hair: '#2b2238',
+      style: 3,
+      clothes: wear({ sunHat: '#f6efe2', tshirt: '#6cc873', dungarees: '#4a3b6b', boots: '#4fa565' }),
+    },
   },
   greenhouse,
 );
@@ -182,7 +238,7 @@ addCharacter(
     x: 1,
     y: 9,
     facing: 6,
-    look: { skin: '#e8b48c', hair: '#d9d4e8', style: 0, shirt: '#ffc94d', pants: '#2f376b' },
+    look: { skin: '#e8b48c', hair: '#d9d4e8', style: 0, clothes: wear({ tshirt: '#ffc94d', dungarees: '#2f376b' }) },
   },
   greenhouse,
 );
@@ -193,7 +249,12 @@ addCharacter(
     x: 8,
     y: 3,
     facing: 4,
-    look: { skin: '#c98d63', hair: '#2b2238', style: 2, shirt: '#ff7a6b', pants: '#2a2740' },
+    look: {
+      skin: '#c98d63',
+      hair: '#2b2238',
+      style: 2,
+      clothes: wear({ headband: '#f6efe2', tshirt: '#ff7a6b', shorts: '#2a2740', trainers: '#ee5a5a' }),
+    },
   },
   gym,
 );
@@ -204,7 +265,12 @@ addCharacter(
     x: 5,
     y: 8,
     facing: 1,
-    look: { skin: '#f6d7c0', hair: '#c9622f', style: 5, shirt: '#5c8fd6', pants: '#2f376b' },
+    look: {
+      skin: '#f6d7c0',
+      hair: '#c9622f',
+      style: 4,
+      clothes: wear({ rainbowJumper: '#5c8fd6', shorts: '#2f376b', trainers: '#3f7fe0' }),
+    },
   },
   gym,
 );
@@ -215,7 +281,12 @@ addCharacter(
     x: 5,
     y: 2,
     facing: 2,
-    look: { skin: '#f6d7c0', hair: '#3b2a1f', style: 1, shirt: '#5fb8a8', pants: '#2f376b' },
+    look: {
+      skin: '#f6d7c0',
+      hair: '#3b2a1f',
+      style: 1,
+      clothes: wear({ longSleeves: '#5fb8a8', trousers: '#2f376b', rollerSkates: '#f6efe2' }),
+    },
   },
   shelter,
 );
@@ -226,7 +297,12 @@ addCharacter(
     x: 2,
     y: 9,
     facing: 0,
-    look: { skin: '#6b4430', hair: '#2b2238', style: 5, shirt: '#f08bb8', pants: '#4a3b6b' },
+    look: {
+      skin: '#6b4430',
+      hair: '#2b2238',
+      style: 4,
+      clothes: wear({ catEars: '#2b2238', tshirt: '#f08bb8', skirt: '#4a3b6b' }),
+    },
   },
   shelter,
 );
@@ -237,7 +313,12 @@ addCharacter(
     x: 4,
     y: 3,
     role: 'runner',
-    look: { skin: '#8a5a3c', hair: '#2b2238', style: 2, shirt: '#ffc94d', pants: '#2f376b' },
+    look: {
+      skin: '#8a5a3c',
+      hair: '#2b2238',
+      style: 2,
+      clothes: wear({ dinosaurHoodie: '#ffc94d', trousers: '#2f376b', trainers: '#2a2740' }),
+    },
   },
   sportsGrounds,
 );
@@ -248,7 +329,12 @@ addCharacter(
     x: 4,
     y: 5,
     role: 'runner',
-    look: { skin: '#f6d7c0', hair: '#7b6cf6', style: 1, shirt: '#4fd1b8', pants: '#2a2740' },
+    look: {
+      skin: '#f6d7c0',
+      hair: '#7b6cf6',
+      style: 1,
+      clothes: wear({ cape: '#e2559a', starJumper: '#4fd1b8', trousers: '#2a2740', lightUpShoes: '#7b6cf6' }),
+    },
   },
   sportsGrounds,
 );
@@ -258,7 +344,12 @@ addCharacter(
     name: 'Kit',
     x: 12,
     y: 7,
-    look: { skin: '#c98d63', hair: '#c9622f', style: 0, shirt: '#5c8fd6', pants: '#4a3b6b' },
+    look: {
+      skin: '#c98d63',
+      hair: '#c9622f',
+      style: 0,
+      clothes: wear({ backpack: '#ee5a5a', jacket: '#5c8fd6', trousers: '#4a3b6b', boots: '#6b4a2f' }),
+    },
   },
   sportsGrounds,
 );
@@ -268,7 +359,7 @@ addCharacter(
     name: 'Lumi',
     x: 8,
     y: 2,
-    look: { skin: '#6b4430', hair: '#f08bb8', style: 4, shirt: '#fffdf6', pants: '#2f376b' },
+    look: { skin: '#6b4430', hair: '#f08bb8', style: 3, clothes: wear({ spaceSuit: '#fffdf6', trousers: '#2f376b' }) },
   },
   sportsGrounds,
 );

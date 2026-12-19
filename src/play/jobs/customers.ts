@@ -1,5 +1,6 @@
 import { HAIR_STYLES, LOOK_COLOURS } from '../../avatar/looks';
 import { createRandomName } from '../../chat/names';
+import { createRandomClothes } from '../../clothing/wardrobe';
 import { pickRandom, randomBelow } from '../../random';
 import type { Character, Look } from '../../types';
 import { addCharacter, isStandingStill, removeCharacter, sitOn, stopMoving, walkTo } from '../../world/characters';
@@ -29,11 +30,10 @@ let secondsUntilArrival = 0;
 
 function createRandomLook(): Look {
   return {
-    skin: pickRandom(LOOK_COLOURS.skin),
-    hair: pickRandom(LOOK_COLOURS.hair),
+    skin: pickRandom(LOOK_COLOURS.skin).colour,
+    hair: pickRandom(LOOK_COLOURS.hair).colour,
     style: randomBelow(HAIR_STYLES.length),
-    shirt: pickRandom(LOOK_COLOURS.shirt),
-    pants: pickRandom(LOOK_COLOURS.pants),
+    clothes: createRandomClothes(),
   };
 }
 
