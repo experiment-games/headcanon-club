@@ -97,8 +97,20 @@ The Play menu has everything that earns coins: work, sport, games and helping. P
 - A small screen shows only a part of the room. Markers of what is elsewhere wait at the edge. Use `listSights` for anything else that someone has to see to play, such as the hoop or the track ahead.
 - Never make someone turn their phone, only offer it, with `isBestSideways`. Some can't turn it, for example because it is in a holder.
 - A finger can be anywhere on the screen, and only tells how far to move. Otherwise a hand would cover the game.
-- Call `completeTask()` for every finished task, and nothing else that gives coins. Sport and games also call `countMistake()` for everything that goes wrong.
+- Call `completeTask()` for every finished task, and nothing else that gives coins. Only a step of a quest gives one as well. Sport and games also call `countMistake()` for everything that goes wrong.
 - The home of an activity needs all furniture for it, in `src/world/publicRooms.ts`. Jobs can also be done in a player's own room, where missing workstations are added. So can a game for one player, on a machine that is already there.
+
+### Quests
+
+A quest is a small story in a few steps, in `src/quests/questList.ts`. A guest asks for help, and the steps take the player through the club.
+
+- A step is something that the game notices by itself, and that anyone can do alone, for free and in their own time. Never ask for something that costs coins, or for another player.
+- No deadlines, no daily quests, and no rewards that can't be had in another way. Each step earns the usual coin, once.
+- The story is only for the player. Never show others which quests someone did.
+- Players can always go straight to the next step, and nothing about a quest stays on the screen.
+- The Play menu only has quests with something left to do. Those that are done are in Your stories, behind the button next to the heading.
+- The end of a quest is a small party, so that nobody misses it.
+- What a quest does to a room, such as a stray spell, is only there for that player.
 
 ### Sport and games
 

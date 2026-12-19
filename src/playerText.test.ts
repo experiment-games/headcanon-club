@@ -7,6 +7,7 @@ import { WARDROBE } from './clothing/wardrobe';
 import { CATALOGUE } from './furniture/catalogue';
 import { CATEGORIES } from './furniture/categories';
 import { ACTIVITIES } from './play/activityList';
+import { QUESTS } from './quests/questList';
 
 /** Words about the controls or about how the game is made. See "Text for players" in CONVENTIONS.md. */
 const TECHNICAL_WORDS =
@@ -47,6 +48,11 @@ const TEXTS: Record<string, string[]> = {
   'what bots say': [...WELCOME_LINES, ...Object.values(BOT_LINES).flat()],
   'the phrases': [...Object.values(TOPICS).map(({ title }) => title), ...[...PHRASES.values()].map(({ text }) => text)],
   'the activities': ACTIVITIES.flatMap(({ name, hint, countLabel }) => [name, hint ?? '', countLabel]),
+  'the quests': QUESTS.flatMap(({ name, intro, steps }) => [
+    name,
+    intro,
+    ...steps.flatMap(({ task, story, talk }) => [task, story, talk?.reply ?? '']),
+  ]),
   'the furniture and clothing': [CATALOGUE, WARDROBE, CATEGORIES].flatMap((list) =>
     Object.values(list).map(({ name }) => name),
   ),
@@ -59,7 +65,8 @@ describe('text for players', () => {
   });
 
   it('is only a few words in the menus and in hints', () => {
-    const texts = [...listVisibleTexts(), ...ACTIVITIES.flatMap(({ hint }) => hint ?? [])];
+    const tasks = QUESTS.flatMap(({ steps }) => steps.map(({ task }) => task));
+    const texts = [...listVisibleTexts(), ...ACTIVITIES.flatMap(({ hint }) => hint ?? []), ...tasks];
 
     expect(texts.filter((text) => text.split(/\s+/).length > MAXIMUM_WORDS)).toEqual([]);
   });

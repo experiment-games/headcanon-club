@@ -898,10 +898,10 @@ export function wave(character: Character): void {
   character.animationTime = 0;
 }
 
-/** Raises both arms for a moment, to throw something. */
-export function raiseArms(character: Character): void {
+/** Raises both arms for a moment, to throw something or to cheer. */
+export function raiseArms(character: Character, seconds = THROW_SECONDS): void {
   character.gesture = 'throw';
-  character.gestureUntil = clock.now + THROW_SECONDS;
+  character.gestureUntil = clock.now + seconds;
 }
 
 /** Turns someone to a point, unless they are walking or in a seat. */

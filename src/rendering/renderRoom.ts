@@ -19,6 +19,7 @@ import { type Bounds, drawBackground, drawForeground, getRoomBounds, paintBackgr
 import { setUpCamera, updateCamera } from './camera';
 import { lightCanvas, roomCanvas, roomContext } from './canvases';
 import { getLift } from '../world/animation';
+import { drawConfetti } from './confetti';
 import { drawStandingItems } from './drawList';
 import { drawFlatFurniture } from './flatFurniture';
 import { drawLighting } from './lighting';
@@ -181,6 +182,7 @@ export function renderRoom(): void {
   drawMagic(context);
   drawPlayerMarker(context);
   drawActivityMarkers(context);
+  drawConfetti(context);
 }
 
 /** The part of the stage that the side panel leaves free. It is the same while the panel is closed. */

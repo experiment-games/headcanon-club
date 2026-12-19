@@ -4,6 +4,7 @@ import { setUpChatBox } from './chat/chatBox';
 import { setUpDebugCommands } from './debug';
 import { play } from './play/playState';
 import { updateActivities } from './play/runActivity';
+import { updateQuests } from './quests/questProgress';
 import { renderRoom, resizeRoom } from './rendering/renderRoom';
 import { createSaveData, readSavedGame, restoreGame, type SaveData } from './save';
 import { getBeat } from './sound';
@@ -15,7 +16,8 @@ import { setUpFurnitureTools, updateFurnitureTools } from './ui/furnitureTools';
 import { uiState } from './ui/uiState';
 import { setUpHand, updateHand } from './ui/hand';
 import { setUpUnlockShop, updateUnlockShop } from './ui/unlockShop';
-import { setUpPlayPanel, updatePlayPanel } from './ui/playPanel';
+import { setUpPlayPanel, showQuest, updatePlayPanel } from './ui/playPanel';
+import { setUpQuestNews, updateQuestNews } from './ui/questScreen';
 import { setUpRoomInput, updateHover } from './ui/roomInput';
 import { setUpRoomPanel } from './ui/roomPanel';
 import { setMode, setUpSidePanel } from './ui/sidePanel';
@@ -57,6 +59,7 @@ function runFrame(timestamp: number): void {
   }
 
   updateActivities(seconds);
+  updateQuests();
   updateCauldron();
   updateHand();
 
@@ -89,6 +92,7 @@ function runFrame(timestamp: number): void {
   updateStatusBar();
   updateFurnitureTools();
   updatePlayPanel(() => setMode(null));
+  updateQuestNews();
   updateCloseUp(seconds);
   updateUnlockShop();
   requestAnimationFrame(runFrame);
@@ -114,6 +118,7 @@ function startGame(hotData?: SaveData): void {
   setUpYouPanel(() => setMode(null));
   setUpSidePanel();
   setUpPlayPanel();
+  setUpQuestNews(showQuest);
   setUpUnlockShop();
   setUpRoomInput();
   setUpWand();

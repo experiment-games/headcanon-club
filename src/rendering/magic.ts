@@ -170,7 +170,8 @@ function drawIngredients(context: Context2D): void {
 function drawBurst(context: Context2D): void {
   const { burst } = brew;
 
-  if (!burst) {
+  // The player can have left since then.
+  if (!burst || !room.furniture.includes(burst.cauldron)) {
     return;
   }
 

@@ -110,6 +110,7 @@ export const BOT_LINES = {
     'We close when the sun comes up.',
     'Mind the robot.',
   ],
+  cheer: ['hooray!', 'you did it!', 'what a story!', 'that was amazing!'],
   charmed: ['is it me, or do I look different?', 'best mix yet!', 'ooh, it tickles', 'one more! one more!'],
   frog: ['ribbit!', 'I have always wanted to be a frog', 'do frogs have pockets?', 'ribbit. I mean, hello'],
   float: ['whoa, up it goes!', 'that is one way to clean under it', 'it is flying!', 'do it again!'],

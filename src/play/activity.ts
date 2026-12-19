@@ -33,6 +33,8 @@ export interface Marker {
   progress?: number;
   /** Points out what to click next, for a player who is new to this. */
   hasArrow?: boolean;
+  /** Whether it disappears from the screen together with its target, instead of waiting at the edge. */
+  staysInPlace?: boolean;
 }
 
 /** A tile that shows where to go, or is kept dark so that others stand out. */

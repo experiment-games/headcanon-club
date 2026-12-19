@@ -92,6 +92,17 @@ export function castSpell(spell: SpellId, furniture: Furniture): boolean {
   return true;
 }
 
+/** Keeps a spell on a piece for as long as this is called every frame. Casting the same spell still ends it. */
+export function keepSpell(spell: SpellId, furniture: Furniture): void {
+  const current = findEnchantment(furniture, spell);
+
+  if (current) {
+    current.endsAt = clock.now + SPELL_SECONDS;
+  } else {
+    castSpell(spell, furniture);
+  }
+}
+
 /** The spells that a piece is under, for how long already, and for how long still, in seconds. */
 export function listActiveSpells(furniture: Furniture): { spell: SpellId; age: number; secondsLeft: number }[] {
   return SPELL_IDS.flatMap((spell) => {

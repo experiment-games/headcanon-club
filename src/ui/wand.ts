@@ -6,6 +6,7 @@ import { findSpell, SPELL_IDS, type SpellId, SPELLS } from '../magic/spells';
 import { wand } from '../magic/wandState';
 import { showEffect } from '../play/effects';
 import { play } from '../play/playState';
+import { noteDeed } from '../quests/deeds';
 import { findItemAt } from '../rendering/drawList';
 import { toScreen } from '../rendering/view';
 import { playErrorBlip, playSlide } from '../sound';
@@ -119,6 +120,7 @@ function playSpellSound(spell: SpellId, isOn: boolean): void {
 /** Casts a spell on a piece, or ends the same spell. */
 export function enchant(spell: SpellId, furniture: Furniture): void {
   const isOn = castSpell(spell, furniture);
+  noteDeed({ kind: 'spell', spell, furniture, isOn });
   const witness = isOn && clock.now > quietUntil ? findWitness(furniture) : null;
   wand.hasCast = true;
   pointWandAt(player, getMiddle(furniture));

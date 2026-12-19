@@ -5,11 +5,15 @@ import { getBest, isChallenge, toggleHelp } from '../play/challenge';
 import { type Level, LEVEL_NAMES, LEVELS } from '../play/level';
 import { getDoneCount, isNewTo, play } from '../play/playState';
 import { canPlayHere, startActivity, stopActivity } from '../play/runActivity';
+import type { Quest } from '../quests/quest';
+import { QUESTS } from '../quests/questList';
+import { isFinished } from '../quests/questProgress';
 import { saveGame } from '../save';
 import { unlockAudio } from '../sound';
 import { getCoins } from '../unlocks';
 import { createIcon, getElement, setPressed } from './elements';
 import { enterRoom } from './enterRoom';
+import { createQuestProgress, createQuestScreen } from './questScreen';
 import { createCoins } from './unlockShop';
 
 const playBar = getElement('playBar');
@@ -20,8 +24,16 @@ const playPanelButton = getElement('playPanelButton');
 const playScreen = getElement('playScreen');
 const helpButton = getElement('helpButton');
 
+const STORIES_NAME = 'Your stories';
+
 /** The activity that the player picks a level for, and what to do once it has started. Null while all of them are shown. */
 let levelChoice: { activity: Activity; onStart?: () => void } | null = null;
+
+/** The quest that the player reads. Null while everything that there is to play is shown. */
+let openQuest: Quest | null = null;
+
+/** Whether the player looks through the quests that they finished. */
+let isInStories = false;
 
 let shownPlay = '';
 
@@ -42,10 +54,25 @@ function createBest(activity: Activity, level: Level): HTMLElement {
 /** Shows everything that there is to play. */
 export function showActivities(): void {
   levelChoice = null;
+  openQuest = null;
+  isInStories = false;
+}
+
+/** Shows the story of a quest, and what to do next. */
+export function showQuest(quest: Quest): void {
+  showActivities();
+  openQuest = quest;
+}
+
+/** Shows the quests that the player finished. Everywhere else, there are only those with something to do. */
+function showStories(): void {
+  showActivities();
+  isInStories = true;
 }
 
 /** Lets the player pick how hard something is, before it starts. */
 export function showLevels(activity: Activity, onStart?: () => void): void {
+  showActivities();
   levelChoice = { activity, onStart };
 }
 
@@ -122,16 +149,62 @@ function createGroup(activityGroup: ActivityGroup, close: () => void): HTMLEleme
   return group;
 }
 
+function createQuestCard(quest: Quest): HTMLElement {
+  return createCard(quest.icon, quest.name, createQuestProgress(quest), () => showQuest(quest));
+}
+
+/** The way to the quests that are done. */
+function createStoriesButton(): HTMLElement {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'button stories-button';
+  button.append(createIcon('book'), STORIES_NAME);
+  button.onclick = showStories;
+
+  return button;
+}
+
+/** The quests with something left to do, with the finished ones behind a button next to the heading. */
+function createQuestGroup(): HTMLElement {
+  const openQuests = QUESTS.filter((quest) => !isFinished(quest));
+  const heading = document.createElement('h3');
+  heading.textContent = 'Quests';
+
+  const header = document.createElement('div');
+  header.className = 'quest-header';
+  header.append(heading, ...(openQuests.length < QUESTS.length ? [createStoriesButton()] : []));
+
+  const group = document.createElement('div');
+  group.className = 'play-group quests';
+  group.append(header, createGrid(openQuests.map(createQuestCard)));
+
+  return group;
+}
+
+/** Where the Back button leads to. Null if there is nothing to go back to. */
+function getWayBack(): (() => void) | null {
+  if (openQuest && isFinished(openQuest)) {
+    return showStories;
+  }
+
+  return levelChoice || openQuest || isInStories ? showActivities : null;
+}
+
 function updateScreen(close: () => void): void {
-  playTitle.textContent = levelChoice?.activity.name ?? 'Play';
-  playPanelButton.textContent = levelChoice ? 'Back' : 'Done';
-  playPanelButton.onclick = levelChoice ? showActivities : close;
+  const goBack = getWayBack();
+  playTitle.textContent = levelChoice?.activity.name ?? openQuest?.name ?? (isInStories ? STORIES_NAME : 'Play');
+  playPanelButton.textContent = goBack ? 'Back' : 'Done';
+  playPanelButton.onclick = goBack ?? close;
 
   if (levelChoice) {
     playScreen.replaceChildren(createGrid(LEVEL_NAMES.map((level) => createLevelCard(level, close))));
+  } else if (openQuest) {
+    playScreen.replaceChildren(...createQuestScreen(openQuest));
+  } else if (isInStories) {
+    playScreen.replaceChildren(createGrid(QUESTS.filter(isFinished).map(createQuestCard)));
   } else {
     const groups = Object.keys(ACTIVITY_GROUPS) as ActivityGroup[];
-    playScreen.replaceChildren(...groups.map((group) => createGroup(group, close)));
+    playScreen.replaceChildren(createQuestGroup(), ...groups.map((group) => createGroup(group, close)));
   }
 }
 
@@ -150,9 +223,21 @@ function createChallengeStatus(activity: Activity): HTMLElement[] {
 
 /** Shows what there is to play, and how the current activity goes. Called every frame. */
 export function updatePlayPanel(close: () => void): void {
-  const { activity, level, doneCounts, rows, isHelpOffered, hasHelp } = play;
-  const choiceId = levelChoice?.activity.id;
-  const newPlay = JSON.stringify([choiceId, activity?.id, level, doneCounts, rows, isHelpOffered, hasHelp, getCoins()]);
+  const { activity, level, doneCounts, rows, quests, isHelpOffered, hasHelp } = play;
+  const screenId = levelChoice?.activity.id ?? openQuest?.id;
+  const state = [
+    screenId,
+    isInStories,
+    activity?.id,
+    level,
+    doneCounts,
+    rows,
+    quests,
+    isHelpOffered,
+    hasHelp,
+    getCoins(),
+  ];
+  const newPlay = JSON.stringify(state);
 
   if (newPlay === shownPlay) {
     return;

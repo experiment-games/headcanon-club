@@ -4,6 +4,7 @@ import { getMiddle } from '../furniture/middle';
 import type { Aim, Marker } from '../play/activity';
 import { EFFECT_SECONDS, effects } from '../play/effects';
 import { play } from '../play/playState';
+import { listQuestMarkers } from '../quests/questProgress';
 import type { Character, Context2D, Furniture, Vector } from '../types';
 import { getLift } from '../world/animation';
 import { getHeight, player } from '../world/characters';
@@ -11,7 +12,7 @@ import { clock } from '../world/state';
 import { getClearArea } from './clearArea';
 import { fillTile, getCharacterPosition, toScreen } from './view';
 
-// Everything that an activity shows in the room.
+// Everything that activities and quests show in the room.
 
 interface Box {
   left: number;
@@ -53,7 +54,7 @@ function clamp(value: number, minimum: number, maximum: number): number {
 }
 
 function listMarkers(): Marker[] {
-  return play.activity?.listMarkers?.() ?? [];
+  return [...(play.activity?.listMarkers?.() ?? []), ...listQuestMarkers()];
 }
 
 export function isCharacter(target: Character | Furniture): target is Character {
@@ -85,7 +86,7 @@ function getBox(marker: Marker): Box {
   const size = marker.kind === 'source' ? TAG_SIZE : BALLOON_SIZE;
   const box = { left: x - Math.floor(size / 2), top: y - size, width: size, height: size };
 
-  if (marker.kind === 'result') {
+  if (marker.kind === 'result' || marker.staysInPlace) {
     return box;
   }
 

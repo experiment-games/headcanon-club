@@ -80,6 +80,27 @@ function playTone({ context, output }: Mixer, tone: Tone): void {
   oscillator.stop(time + duration + 0.03);
 }
 
+/** The notes of a happy ending: their pitch, when they start and how long they are, in seconds. */
+const FANFARE = [
+  [523, 0, 0.14],
+  [659, 0.13, 0.14],
+  [784, 0.26, 0.14],
+  [1047, 0.39, 0.3],
+  [784, 0.62, 0.14],
+  [1047, 0.76, 0.7],
+  [1319, 0.76, 0.7],
+];
+
+export function playFanfare(): void {
+  if (mixer) {
+    const { currentTime } = mixer.context;
+
+    for (const [frequency, start, duration] of FANFARE) {
+      playTone(mixer, { frequency, time: currentTime + start, duration, wave: 'triangle', volume: 0.16 });
+    }
+  }
+}
+
 function playHiHat({ context, output, noise }: Mixer, time: number): void {
   const source = context.createBufferSource();
   const gain = context.createGain();

@@ -411,6 +411,19 @@ export const TOPICS: Record<string, Topic> = {
     ],
   },
 
+  quests: {
+    title: 'Quests',
+    phrases: [
+      { id: 'quest_go', text: "Let's go on a quest!", search: 'adventure story help play' },
+      { id: 'quest_which', text: 'Which quest do you like most?', search: 'adventure story favourite favorite' },
+      { id: 'quest_stuck', text: 'What should we look for next?', search: 'quest stuck search find' },
+      { id: 'quest_done', text: 'We did it! Quest done!', search: 'finished yay hooray story' },
+      { id: 'dusty_party', text: "Let's throw a party for Dusty!", search: 'quest robot vacuum cake music' },
+      { id: 'magic_hiccups', text: 'Every hiccup is a spell!', search: 'quest dragon ember hiccups' },
+      { id: 'star_away', text: 'A star flew away!', search: 'quest jar lake wand shop' },
+    ],
+  },
+
   magic: {
     title: 'Magic',
     phrases: [

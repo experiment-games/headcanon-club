@@ -1,0 +1,139 @@
+import { DRAGON_NURSERY } from '../play/dragonNursery';
+import { FISHING } from '../play/fishing/fishing';
+import { GARDEN } from '../play/garden';
+import { JOBS } from '../play/jobs/jobList';
+import { player } from '../world/characters';
+import { getGround } from '../world/roomShapes';
+import { castle, castleHall, clubhouse, dragonNursery, grounds, gym, room, wandShop } from '../world/state';
+import { brewWith, danceWith, endSpell, finishTask, pickUp, type Quest, talkWith } from './quest';
+
+const [CAFE] = JOBS;
+
+function isOverLake(): boolean {
+  return room === grounds && player.isFlying && getGround(room.shape, player.x, player.y) === 'water';
+}
+
+/** In the order in which the Play menu shows them. They can be done in any order. */
+export const QUESTS: Quest[] = [
+  {
+    id: 'dustyParty',
+    name: 'A party for Dusty',
+    icon: 'cake',
+    giver: 'Mika',
+    home: clubhouse,
+    intro: "Dusty cleans for us all day. Let's throw Dusty a party!",
+    steps: [
+      {
+        icon: 'flower',
+        task: 'Help a plant grow',
+        story: 'First some flowers, fresh from the greenhouse.',
+        ...finishTask(GARDEN),
+      },
+      {
+        icon: 'coffee',
+        task: 'Help in the café',
+        story: 'Then something tasty. Everyone in the café wanted to know who it was for.',
+        ...finishTask(CAFE),
+      },
+      {
+        icon: 'speech',
+        task: 'Invite Poppy',
+        story: 'Poppy said yes before you were done asking.',
+        ...talkWith('Poppy', grounds, "A party for Dusty? I'll be there!"),
+      },
+      {
+        icon: 'note',
+        task: 'Put on some music',
+        story: 'The jukebox knew just the right song.',
+        room: clubhouse,
+        target: { type: 'jukebox' },
+        isDone: () => room === clubhouse && room.musicOn,
+      },
+      {
+        icon: 'heart',
+        task: 'Dance with Dusty',
+        story: 'Dusty went around and around. That is how Dusty dances.',
+        ...danceWith('Dusty', clubhouse),
+      },
+    ],
+  },
+  {
+    id: 'magicHiccups',
+    name: 'The magic hiccups',
+    icon: 'dragon',
+    giver: 'Maple',
+    home: dragonNursery,
+    intro: 'Ember has the hiccups, and every hiccup is a spell! Can you help?',
+    steps: [
+      {
+        task: 'Take a wand',
+        story: 'Little spells were flying all over the club. You took a wand to catch them.',
+        ...pickUp('wand', wandShop, 'wandRack'),
+      },
+      {
+        icon: 'wave',
+        task: 'Bring the table down',
+        story: 'A table hung in the air in the Clubhouse. One wave, and it came down.',
+        ...endSpell('float', 'table', clubhouse),
+      },
+      {
+        icon: 'bolt',
+        task: 'Calm the jumpy bench',
+        story: 'A bench hopped around the gym. It was only a bit shy.',
+        ...endSpell('wake', 'gymBench', gym),
+      },
+      {
+        icon: 'cocoa',
+        task: 'Help the little dragons',
+        story: 'Back in the nursery, everyone got something cosy.',
+        ...finishTask(DRAGON_NURSERY),
+      },
+      {
+        icon: 'note',
+        task: 'Dance with Ember',
+        story: 'You danced until the hiccups were only hiccups again.',
+        ...danceWith('Ember', dragonNursery),
+      },
+    ],
+  },
+  {
+    id: 'fallenStar',
+    name: 'The runaway star',
+    icon: 'star',
+    giver: 'Juniper',
+    home: wandShop,
+    intro: 'One of our stars flew out of the jar! I saw it go to the lake.',
+    steps: [
+      {
+        task: 'Take a broom',
+        story: 'Nobody can walk to the middle of a lake. Luckily there were brooms.',
+        ...pickUp('broom', castle, 'broomShed'),
+      },
+      {
+        icon: 'broom',
+        task: 'Fly over the lake',
+        story: 'From up there, you saw something shine in the water.',
+        room: grounds,
+        isDone: isOverLake,
+      },
+      {
+        icon: 'fish',
+        task: 'Go fishing',
+        story: 'You let the fish go again, and it brought you the star.',
+        ...finishTask(FISHING),
+      },
+      {
+        icon: 'star',
+        task: 'Cook up star dust',
+        story: 'The star was cold and pale. Star dust from the cauldron made it shine again.',
+        ...brewWith('starDust', castleHall),
+      },
+      {
+        icon: 'speech',
+        task: 'Tell Juniper',
+        story: 'The star went back into its jar. Juniper says it waves at you now.',
+        ...talkWith('Juniper', wandShop, 'You found our star! Look how it shines!'),
+      },
+    ],
+  },
+];

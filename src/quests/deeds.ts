@@ -1,0 +1,20 @@
+import type { SpellId } from '../magic/spells';
+import type { Furniture } from '../types';
+
+// What the player just did, for quests to notice. Whoever notes a deed doesn't have to know about quests.
+
+export type Deed =
+  | { kind: 'task'; activityId: string }
+  /** A spell on a piece went on, or off. */
+  | { kind: 'spell'; spell: SpellId; furniture: Furniture; isOn: boolean };
+
+const deeds: Deed[] = [];
+
+export function noteDeed(deed: Deed): void {
+  deeds.push(deed);
+}
+
+/** Everything since the last time. */
+export function takeDeeds(): Deed[] {
+  return deeds.splice(0);
+}

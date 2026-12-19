@@ -3,10 +3,11 @@ import { showEffect } from '../play/effects';
 import { isChallenge } from '../play/challenge';
 import { play } from '../play/playState';
 import { findActivityAt, stopActivity } from '../play/runActivity';
-import { showBotLine } from '../chat/bubbles';
+import { showBotLine, showBubble } from '../chat/bubbles';
 import { openChat } from '../chat/chatBox';
 import { CATALOGUE } from '../furniture/catalogue';
 import { wand } from '../magic/wandState';
+import { talkAboutQuest } from '../quests/questProgress';
 import { panBy, startPanning } from '../rendering/camera';
 import { roomCanvas } from '../rendering/canvases';
 import { findItemAt } from '../rendering/drawList';
@@ -103,10 +104,16 @@ function greet(character: Character): void {
   }
 
   wave(player);
+  const questLine = talkAboutQuest(character);
 
   setTimeout(() => {
     wave(character);
-    showBotLine(character, 'greeting');
+
+    if (questLine) {
+      showBubble(character, questLine);
+    } else {
+      showBotLine(character, 'greeting');
+    }
   }, 500);
 }
 
