@@ -168,6 +168,9 @@ export interface Character {
 /** What a place outside is made of. Nobody can walk on water. */
 export type GroundKind = 'grass' | 'path' | 'plaza' | 'sand' | 'water' | 'jetty';
 
+/** What the land around a place outside is made of. Nobody can go there. */
+export type WildGround = 'meadow' | 'woods' | 'lane' | 'sand' | 'water';
+
 export interface RoomShape {
   id: string;
   name: string;

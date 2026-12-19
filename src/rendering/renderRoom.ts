@@ -14,7 +14,7 @@ import { canPlace, getDoorSpan, isInsideRoom } from '../world/room';
 import { clock, room } from '../world/state';
 import { getNewState } from '../world/teleporters';
 import { drawActivityMarkers, drawLitTiles } from './activityMarkers';
-import { type Bounds, drawBackground, getRoomBounds, paintBackground } from './background';
+import { type Bounds, drawBackground, drawForeground, getRoomBounds, paintBackground } from './background';
 import { lightCanvas, roomCanvas, roomContext } from './canvases';
 import { getLift } from '../world/animation';
 import { drawStandingItems } from './drawList';
@@ -29,6 +29,9 @@ import { drawWallFurniture, drawWallPreview, highlightWallSpot } from './wallFur
 
 /** Space to keep free for the toolbar, in CSS pixels. */
 const TOOLBAR_HEIGHT = 70;
+
+/** How much of the land around a place outside the view shows beyond its edge, in low-resolution pixels. */
+const OUTSKIRTS_MARGIN = { across: 72, down: 44 };
 
 /** What the view has to fit, since the last time that the window or the room changed. */
 let layout: { stage: Size; free: Size; bounds: Bounds } | null = null;
@@ -146,6 +149,14 @@ function followPlayer(): void {
   }
 }
 
+/** What the view has to fit of the current room: all of it, and outside some of the land around it. */
+function getViewBounds(): Bounds {
+  const { left, right, top, bottom } = getRoomBounds(room.shape);
+  const { across, down } = room.shape.isOutdoors ? OUTSKIRTS_MARGIN : { across: 0, down: 0 };
+
+  return { left: left - across, right: right + across, top: top - down, bottom: bottom + down };
+}
+
 /** Draws one frame. */
 export function renderRoom(): void {
   followPlayer();
@@ -161,6 +172,7 @@ export function renderRoom(): void {
   drawDestination(context);
   drawShadows(context);
   drawStandingItems(context);
+  drawForeground(context);
   drawLighting(context, darkness);
   drawSelection(context);
   drawPlayerMarker(context);
@@ -186,7 +198,7 @@ export function resizeRoom(): void {
   }
 
   const stage = { width: clientWidth, height: clientHeight };
-  layout = { stage, free: getFreeSize(stage), bounds: getRoomBounds(room.shape) };
+  layout = { stage, free: getFreeSize(stage), bounds: getViewBounds() };
   followPlayer();
 
   for (const canvas of [roomCanvas, lightCanvas]) {

@@ -20,3 +20,8 @@ export function randomBelow(limit: number): number {
 export function pickRandom<Item>(items: readonly Item[]): Item {
   return items[randomBelow(items.length)];
 }
+
+/** A number from 0 to 1 that is always the same for a tile and a seed. */
+export function getTileNumber(x: number, y: number, seed: number): number {
+  return createRandom(Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(seed, 83492791))();
+}

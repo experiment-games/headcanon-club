@@ -47,7 +47,18 @@ const GLASS = '#8fcbe8';
 const LIT_GLASS = '#ffe08a';
 const DOOR_TOP = 48;
 const ROOF_OVERHANG = 0.22;
-const ROOF_ROW_HEIGHT = 5;
+const ROOF_ROW_HEIGHT = 4;
+
+/** The length of a row of tiles along a slanted roof, in tiles. */
+const ROOF_ROW_LENGTH = 0.2;
+
+/** How much lighter or darker the rows of tiles on a roof are, in turn. */
+const ROOF_ROW_SHADES = [-0.05, 0.04];
+
+/** How far the steep sides of a mansard roof lean in, in tiles from the eaves. */
+const MANSARD_REACH = 0.62;
+
+const AWNING_STRIPE_WIDTH = 0.25;
 
 /** Version 1 of a building has light behind its windows. */
 export function getNightVariant(_state: number, { isDark }: Surroundings): number {
@@ -114,21 +125,6 @@ export function addWindow(
   addPanel(shapes, walls, { face, ...sill, depth: 0.12 }, COLOURS.cream);
 }
 
-/** Adds windows in a row to both sides of a building. */
-export function addSideWindows(
-  shapes: ShapeBuilder,
-  walls: Walls,
-  middles: number[],
-  size: Pick<WindowPlace, 'bottom' | 'width' | 'height'>,
-  isLit: boolean,
-): void {
-  for (const face of ['left', 'right'] as const) {
-    for (const middle of middles) {
-      addWindow(shapes, walls, { face, middle, ...size }, isLit);
-    }
-  }
-}
-
 /** Adds a double door to the front, with a step. */
 export function addDoor(shapes: ShapeBuilder, walls: Walls, middle: number, colour: string, isLit: boolean): void {
   const { startShape, addBox, addMark } = shapes;
@@ -179,56 +175,276 @@ export function addSign(
   }
 }
 
-/** Adds a roof that slopes up from all four sides, in rows of tiles. */
-export function addHipRoof(
+/** Adds a board on each side of a window. */
+export function addShutters(
+  shapes: ShapeBuilder,
+  walls: Walls,
+  { face, middle, bottom, width, height }: WindowPlace,
+  colour: string,
+): void {
+  const shutterWidth = PIXEL * 3;
+
+  for (const start of [middle - width / 2 - shutterWidth, middle + width / 2]) {
+    const shutter = { start, end: start + shutterWidth, bottom: bottom - 1, top: bottom + height + 1 };
+    shapes.startShape();
+    addPanel(shapes, walls, { face, ...shutter, depth: 0.03 }, colour);
+    addPanel(shapes, walls, { face, ...shutter, bottom: bottom + height / 2, depth: 0.04 }, shadeColour(colour, 0.12));
+  }
+}
+
+/** Adds a box with flowers under a window. */
+export function addFlowerBox(shapes: ShapeBuilder, walls: Walls, face: Face, middle: number, bottom: number): void {
+  const box = { start: middle - 0.4, end: middle + 0.4, bottom, top: bottom + 4 };
+  shapes.startShape();
+  addPanel(shapes, walls, { face, ...box, depth: 0.2 }, COLOURS.darkWood);
+
+  for (let i = 0; i < 4; i++) {
+    const along = middle - 0.3 + i * 0.2;
+    const flower = { start: along - 0.1, end: along + 0.1, bottom: bottom + 3, top: bottom + 7 };
+    shapes.startShape();
+    addPanel(shapes, walls, { face, ...flower, depth: 0.18 }, i % 2 ? COLOURS.lightLeaf : COLOURS.coral, {
+      chamfer: 0.04,
+      bevel: 0.03,
+    });
+  }
+}
+
+/** Adds a lamp to the front, which burns when it is dark. */
+export function addLantern(shapes: ShapeBuilder, { maxX }: Walls, y: number, bottom: number, isLit: boolean): void {
+  const { startShape, addBox } = shapes;
+  startShape();
+  addBox(maxX, y - 0.03, bottom + 6, maxX + 0.14, y + 0.03, bottom + 8, COLOURS.dark);
+  addBox(maxX + 0.04, y - 0.09, bottom + 5, maxX + 0.22, y + 0.09, bottom + 7, COLOURS.dark, { taper: 0.04 });
+  addBox(maxX + 0.07, y - 0.06, bottom, maxX + 0.19, y + 0.06, bottom + 5, isLit ? LIT_GLASS : '#fff3c4', {
+    isGlowing: isLit,
+  });
+}
+
+/** Adds striped cloth that slopes down from the front. */
+export function addAwning(
+  { startShape, addBox, turnParts }: ShapeBuilder,
+  { maxX }: Walls,
+  place: { start: number; end: number; top: number; depth: number; drop: number },
+  colours: [string, string],
+): void {
+  const { start, end, top, depth, drop } = place;
+  const stripeCount = Math.round((end - start) / AWNING_STRIPE_WIDTH);
+  const stripeWidth = (end - start) / stripeCount;
+  const angle = (Math.atan2(drop / TILE_LENGTH, depth) * 180) / Math.PI;
+  const length = Math.hypot(drop / TILE_LENGTH, depth);
+  startShape();
+
+  for (let i = 0; i < stripeCount; i++) {
+    const stripeStart = start + i * stripeWidth;
+    const colour = colours[i % 2];
+    turnParts({ x: maxX, y: stripeStart, z: top }, { forward: -angle }, () =>
+      addBox(maxX, stripeStart, top - 2, maxX + length, stripeStart + stripeWidth, top, colour),
+    );
+    addBox(
+      maxX + depth - 0.04,
+      stripeStart,
+      top - drop - 4,
+      maxX + depth,
+      stripeStart + stripeWidth,
+      top - drop,
+      colour,
+    );
+  }
+}
+
+/** Adds a chimney with a rim. */
+export function addChimney(
+  { startShape, addBox }: ShapeBuilder,
+  [x, y]: Vector,
+  bottom: number,
+  top: number,
+  colour: string,
+): void {
+  startShape();
+  addBox(x - 0.22, y - 0.22, bottom, x + 0.22, y + 0.22, top - 3, colour);
+  startShape();
+  addBox(x - 0.27, y - 0.27, top - 3, x + 0.27, y + 0.27, top, COLOURS.cream);
+  startShape();
+  addBox(x - 0.14, y - 0.14, top, x + 0.14, y + 0.14, top + 3, shadeColour(colour, -0.25));
+}
+
+/**
+ * Adds rows of tiles that slope up from all four sides, until they are a reach away from the eaves. Returns how far
+ * the top of the last row is from the walls, in tiles.
+ */
+function addRoofRows(
   { startShape, addBox }: ShapeBuilder,
   { minX, minY, maxX, maxY }: Walls,
   bottom: number,
   height: number,
+  reach: number,
   colour: string,
-): void {
+): number {
   const rowCount = Math.ceil(height / ROOF_ROW_HEIGHT);
-
-  // It stops before the ridge, so that the roof has a flat top.
-  const reach = (Math.min(maxX - minX, maxY - minY) / 2 + ROOF_OVERHANG) * 0.86;
+  startShape();
+  addBox(minX - 0.14, minY - 0.14, bottom - 2, maxX + 0.14, maxY + 0.14, bottom, COLOURS.cream);
 
   for (let i = 0; i < rowCount; i++) {
     const inset = (i / rowCount) * reach - ROOF_OVERHANG;
     const z = bottom + i * ROOF_ROW_HEIGHT;
-    const rowColour = shadeColour(colour, i % 2 ? 0.05 : -0.03);
+    const rowColour = shadeColour(colour, ROOF_ROW_SHADES[i % ROOF_ROW_SHADES.length]);
     startShape();
     addBox(minX + inset, minY + inset, z, maxX - inset, maxY - inset, z + ROOF_ROW_HEIGHT, rowColour, {
       taper: reach / rowCount,
     });
   }
+
+  return reach - ROOF_OVERHANG;
 }
+
+/** Adds a roof that slopes up from all four sides, in rows of tiles, with a cap along its ridge. */
+export function addHipRoof(shapes: ShapeBuilder, walls: Walls, bottom: number, height: number, colour: string): void {
+  const { minX, minY, maxX, maxY } = walls;
+
+  // It stops just before the ridge, where the cap lies.
+  const reach = (Math.min(maxX - minX, maxY - minY) / 2 + ROOF_OVERHANG) * 0.94;
+  const inset = addRoofRows(shapes, walls, bottom, height, reach, colour) - 0.08;
+  const top = bottom + Math.ceil(height / ROOF_ROW_HEIGHT) * ROOF_ROW_HEIGHT;
+  shapes.startShape();
+  shapes.addBox(minX + inset, minY + inset, top - 1, maxX - inset, maxY - inset, top + 1, shadeColour(colour, 0.2), {
+    bevel: 0.04,
+  });
+}
+
+/** Adds a roof with steep sides that hold rooms, and a low top. */
+export function addMansardRoof(
+  shapes: ShapeBuilder,
+  walls: Walls,
+  bottom: number,
+  height: number,
+  colour: string,
+): void {
+  const { startShape, addBox } = shapes;
+  const { minX, minY, maxX, maxY } = walls;
+  const inset = addRoofRows(shapes, walls, bottom, height, MANSARD_REACH, colour);
+  const top = bottom + Math.ceil(height / ROOF_ROW_HEIGHT) * ROOF_ROW_HEIGHT;
+  startShape();
+  addBox(
+    minX + inset - 0.06,
+    minY + inset - 0.06,
+    top,
+    maxX - inset + 0.06,
+    maxY - inset + 0.06,
+    top + 2,
+    COLOURS.cream,
+  );
+  startShape();
+  addBox(minX + inset, minY + inset, top + 2, maxX - inset, maxY - inset, top + 8, shadeColour(colour, 0.06), {
+    taper: Math.min(maxX - minX, maxY - minY) / 2 - inset - 0.3,
+  });
+}
+
+/** Where a roof starts and ends, along y and in height. */
+interface RoofEdge {
+  y: number;
+  z: number;
+}
+
+/**
+ * Adds one side of a roof in rows of tiles, from a ridge that runs from the back to the front, down to its eave. A
+ * trim is the colour of the board along its front edge.
+ */
+export function addRoofSlope(
+  { addBox, turnParts }: ShapeBuilder,
+  { minX, maxX }: Pick<Walls, 'minX' | 'maxX'>,
+  ridge: RoofEdge,
+  eave: RoofEdge,
+  colour: string,
+  trim?: string,
+): void {
+  const side = Math.sign(eave.y - ridge.y);
+  const run = Math.abs(eave.y - ridge.y);
+  const rise = (ridge.z - eave.z) / TILE_LENGTH;
+  const angle = (Math.atan2(rise, run) * 180) / Math.PI;
+  const length = Math.hypot(rise, run);
+  const rowCount = Math.max(1, Math.round(length / ROOF_ROW_LENGTH));
+  const rowLength = length / rowCount;
+  const boardStart = trim ? maxX - 0.07 : maxX;
+
+  turnParts({ x: minX, y: ridge.y, z: ridge.z }, { sideways: -side * angle }, () => {
+    for (let i = 0; i < rowCount; i++) {
+      const start = ridge.y + side * i * rowLength;
+      const end = start + side * rowLength;
+      const rowColour = shadeColour(colour, ROOF_ROW_SHADES[i % ROOF_ROW_SHADES.length]);
+      addBox(minX, Math.min(start, end), ridge.z, boardStart, Math.max(start, end), ridge.z + 3, rowColour);
+    }
+
+    if (trim) {
+      const end = ridge.y + side * length;
+      addBox(boardStart, Math.min(ridge.y, end), ridge.z - 1, maxX, Math.max(ridge.y, end), ridge.z + 3, trim);
+    }
+  });
+}
+
+/** How far a gable roof reaches past the walls, in tiles. */
+export interface GableOverhang {
+  front: number;
+  back: number;
+  side: number;
+}
+
+const GABLE_OVERHANG: GableOverhang = { front: 0.2, back: 0.15, side: ROOF_OVERHANG };
 
 /** Adds a roof of two sides, with its ridge from the front to the back, and the top of the walls under it. */
 export function addGableRoof(
-  { startShape, addBox, turnParts }: ShapeBuilder,
+  shapes: ShapeBuilder,
   { minX, minY, maxX, maxY }: Walls,
   bottom: number,
   height: number,
-  colours: { roof: string; wall: string },
+  colours: { roof: string; wall: string; trim?: string },
+  overhang: GableOverhang = GABLE_OVERHANG,
 ): void {
+  const { startShape, addBox } = shapes;
   const middle = (minY + maxY) / 2;
   const halfDepth = middle - minY;
-  const rise = height / TILE_LENGTH;
-  const angle = (Math.atan2(rise, halfDepth) * 180) / Math.PI;
-  const length = Math.hypot(rise, halfDepth) + ROOF_OVERHANG;
-  const ridge = { x: minX, y: middle, z: bottom + height };
+  const ridge = { y: middle, z: bottom + height };
+  const span = { minX: minX - overhang.back, maxX: maxX + overhang.front };
+  const eaveDrop = (overhang.side * height) / halfDepth;
   startShape();
   addBox(minX, minY, bottom, maxX, maxY, ridge.z, colours.wall, { taper: [0, halfDepth - 0.01] });
 
   for (const side of [-1, 1]) {
-    const start = side < 0 ? middle - length : middle;
+    const eave = { y: middle + side * (halfDepth + overhang.side), z: bottom - eaveDrop };
     startShape();
-    turnParts(ridge, { sideways: -side * angle }, () =>
-      addBox(minX - 0.15, start, ridge.z, maxX + 0.2, start + length, ridge.z + 3, colours.roof),
-    );
+    addRoofSlope(shapes, span, ridge, eave, colours.roof, colours.trim);
   }
 
   const ridgeColour = shadeColour(colours.roof, 0.15);
   startShape();
-  addBox(minX - 0.16, middle - 0.1, ridge.z + 1, maxX + 0.21, middle + 0.1, ridge.z + 5, ridgeColour);
+  addBox(span.minX - 0.01, middle - 0.1, ridge.z + 1, span.maxX + 0.01, middle + 0.1, ridge.z + 5, ridgeColour);
+}
+
+/** A small window that stands on a roof and looks to the front. */
+interface DormerPlace {
+  /** Where its front is. */
+  x: number;
+  middle: number;
+  bottom: number;
+  width: number;
+  height: number;
+  /** How far it goes back into the roof, in tiles. */
+  depth: number;
+}
+
+export function addDormer(
+  shapes: ShapeBuilder,
+  { x, middle, bottom, width, height, depth }: DormerPlace,
+  colours: { roof: string; wall: string; trim?: string },
+  isLit: boolean,
+): void {
+  const walls = { minX: x - depth, maxX: x, minY: middle - width / 2, maxY: middle + width / 2 };
+  shapes.startShape();
+  shapes.addBox(walls.minX, walls.minY, bottom, walls.maxX, walls.maxY, bottom + height, colours.wall);
+  addWindow(
+    shapes,
+    walls,
+    { face: 'front', middle, bottom: bottom + 3, width: width - 0.2, height: height - 3 },
+    isLit,
+  );
+  addGableRoof(shapes, walls, bottom + height, width * 9, colours, { front: 0.1, back: 0, side: 0.1 });
 }

@@ -211,6 +211,7 @@ Doors, buildings and teleporters all end in `travelTo()`. They only differ in ho
 
 - Public rooms are in `src/world/publicRooms.ts`. Players can visit them and play in them, but never change them.
 - Places outside are rooms without walls, in `src/world/outdoorShapes.ts`. Each letter is a kind of ground from `src/drawing/ground.ts`. Only public rooms can be outside.
+- The land around a place outside continues what is at its edge, see `src/world/outskirts.ts`: grass becomes a meadow and then woods, water becomes a lake, and a path that reaches the edge goes on as a lane. Nobody can go there, and a row of stones shows where it starts.
 - Put tall things at the back of a place outside, or in front of something that nobody needs to see. A building hides about five tiles behind it.
 - Players can only build in rooms of their own. Check `isOwnRoom()` before anything that changes a room.
 - Room shapes are in `src/world/roomShapes.ts`. Only leave out floor at the back or the front of a room, because other walls would hide the floor behind them.

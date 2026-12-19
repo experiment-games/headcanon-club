@@ -189,6 +189,7 @@ export const TOPICS: Record<string, Topic> = {
       { id: 'teleporter', text: 'Try the teleporter!', search: 'teleport portal travel' },
       { id: 'fountain', text: 'I love the fountain!', search: 'water' },
       { id: 'lake', text: 'The lake is so pretty!', search: 'water view' },
+      { id: 'woods', text: 'I love the trees around the club!', search: 'woods forest nature' },
       { id: 'snow', text: 'Look at all the snow!', search: 'winter snowing cold white' },
       { id: 'snow_pretty', text: 'The snow is so pretty!', search: 'winter white' },
     ],

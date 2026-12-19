@@ -9,7 +9,14 @@ import { createWallSurface, shadeWall, type WallSurface } from '../drawing/walls
 import type { Context2D, Room, RoomShape, Vector, WallSpan } from '../types';
 import { getGround, hasTile } from '../world/roomShapes';
 import { room } from '../world/state';
-import { backgroundCanvas, backgroundContext } from './canvases';
+import { backgroundCanvas, backgroundContext, foregroundCanvas, foregroundContext } from './canvases';
+import {
+  drawEdging,
+  drawOutskirtsGround,
+  drawOutskirtsScenery,
+  getOutskirtsBounds,
+  getOutskirtsEdge,
+} from './outskirts';
 import { isSnowy } from './surroundings';
 import { view } from './view';
 
@@ -186,43 +193,58 @@ function drawFloor(context: Context2D, origin: Vector, shape: RoomShape, style: 
   }
 }
 
+/** The colour of the side of the land on a tile, or null if there is no land. */
+type FindEdge = (x: number, y: number) => string | null;
+
 /** Draws the sides of the land at the back of a tile with water. */
-function drawBanks(context: Context2D, origin: Vector, shape: RoomShape, x: number, y: number): void {
+function drawBanks(context: Context2D, origin: Vector, x: number, y: number, findEdge: FindEdge): void {
   const backCorner = projectPoint(origin, x, y);
-  const styles = getGroundStyles(isSnowy(shape));
 
-  const drawBank = (neighbourX: number, neighbourY: number, corner: Vector, shade: number) => {
-    const neighbour = getGround(shape, neighbourX, neighbourY);
-
-    if (neighbour && neighbour !== 'water') {
+  const drawBank = (edge: string | null, corner: Vector, shade: number) => {
+    if (edge) {
       const lower = (point: Vector) => offsetPoint(point, 0, BANK_HEIGHT);
       const corners = [backCorner, corner, lower(corner), lower(backCorner)];
-      fillPolygon(context, corners, shadeColour(styles[neighbour].edge, shade));
+      fillPolygon(context, corners, shadeColour(edge, shade));
     }
   };
 
-  drawBank(x - 1, y, projectPoint(origin, x, y + 1), -0.2);
-  drawBank(x, y - 1, projectPoint(origin, x + 1, y), 0);
+  drawBank(findEdge(x - 1, y), projectPoint(origin, x, y + 1), -0.2);
+  drawBank(findEdge(x, y - 1), projectPoint(origin, x + 1, y), 0);
 }
 
-function drawGround(context: Context2D, origin: Vector, shape: RoomShape): void {
-  const styles = getGroundStyles(isSnowy(shape));
+/** Draws the ground of a place outside. It has sides where it ends, unless there is land around it. */
+function drawGround(context: Context2D, origin: Vector, shape: RoomShape, hasOutskirts: boolean): void {
+  const hasSnow = isSnowy(shape);
+  const styles = getGroundStyles(hasSnow);
+
+  const findEdge: FindEdge = (x, y) => {
+    const ground = getGround(shape, x, y);
+
+    if (ground) {
+      return ground === 'water' ? null : styles[ground].edge;
+    }
+
+    return hasOutskirts ? getOutskirtsEdge(shape, x, y, hasSnow) : null;
+  };
 
   for (const [x, y] of listTiles(shape)) {
     const ground = getGround(shape, x, y) ?? 'grass';
     const surface = createFloorSurface(context, projectPoint(origin, x, y), { width: 1, depth: 1 }, { x, y });
     styles[ground].draw(surface);
-    drawFloorEdges(context, origin, shape, x, y, styles[ground].edge);
+
+    if (!hasOutskirts) {
+      drawFloorEdges(context, origin, shape, x, y, styles[ground].edge);
+    }
 
     if (ground === 'water') {
-      drawBanks(context, origin, shape, x, y);
+      drawBanks(context, origin, x, y, findEdge);
     }
   }
 }
 
 function drawEmptyRoom(context: Context2D, origin: Vector, { shape, floor, wall }: RoomLook): void {
   if (shape.isOutdoors) {
-    drawGround(context, origin, shape);
+    drawGround(context, origin, shape, false);
 
     return;
   }
@@ -273,16 +295,53 @@ export function createEmptyRoomImage(look: RoomLook): RoomImage {
 /** Where the repainted background starts, in low-resolution pixels from tile 0,0. */
 let backgroundStart: Vector = [0, 0];
 
+/** The place outside that is on the background, which is kept because its land takes long to paint. */
+let paintedLandscape: RoomShape | null = null;
+
+function resizeCanvases({ left, right, top, bottom }: Bounds): Vector {
+  backgroundStart = [left - IMAGE_MARGIN, top - IMAGE_MARGIN];
+
+  for (const canvas of [backgroundCanvas, foregroundCanvas]) {
+    canvas.width = right - left + IMAGE_MARGIN * 2;
+    canvas.height = bottom - top + IMAGE_MARGIN * 2;
+  }
+
+  return [-backgroundStart[0], -backgroundStart[1]];
+}
+
+/** Paints a place outside with the land around it. Some of what stands there is in front of the place. */
+function paintLandscape(shape: RoomShape): void {
+  if (paintedLandscape === shape) {
+    return;
+  }
+
+  const hasSnow = isSnowy(shape);
+  const origin = resizeCanvases(getOutskirtsBounds(shape));
+  drawOutskirtsGround(backgroundContext, origin, shape, hasSnow);
+  drawGround(backgroundContext, origin, shape, true);
+  drawEdging(backgroundContext, origin, shape, hasSnow);
+  drawOutskirtsScenery(backgroundContext, foregroundContext, origin, shape, hasSnow);
+  paintedLandscape = shape;
+}
+
 /** Repaints the walls and floor. Only needed when the room or its style changes. */
 export function paintBackground(): void {
-  const { left, right, top, bottom } = getRoomBounds(room.shape);
-  backgroundStart = [left - IMAGE_MARGIN, top - IMAGE_MARGIN];
-  backgroundCanvas.width = right - left + IMAGE_MARGIN * 2;
-  backgroundCanvas.height = bottom - top + IMAGE_MARGIN * 2;
-  drawEmptyRoom(backgroundContext, [-backgroundStart[0], -backgroundStart[1]], room);
+  if (room.shape.isOutdoors) {
+    paintLandscape(room.shape);
+
+    return;
+  }
+
+  paintedLandscape = null;
+  drawEmptyRoom(backgroundContext, resizeCanvases(getRoomBounds(room.shape)), room);
 }
 
 /** Draws the painted walls and floor where they are in the view. */
 export function drawBackground(context: Context2D): void {
   context.drawImage(backgroundCanvas, view.originX + backgroundStart[0], view.originY + backgroundStart[1]);
+}
+
+/** Draws what is in front of the room, over everything in it. */
+export function drawForeground(context: Context2D): void {
+  context.drawImage(foregroundCanvas, view.originX + backgroundStart[0], view.originY + backgroundStart[1]);
 }
