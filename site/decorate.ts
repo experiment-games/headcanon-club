@@ -5,6 +5,7 @@ import { getContext } from '../src/drawing/canvas';
 import type { IconName } from '../src/drawing/icons';
 import type { Look } from '../src/types';
 import { createIcon } from '../src/ui/elements';
+import './header';
 import { sharpenPictures } from './sharpen';
 
 // Draws the people and icons on the pages with the code of the game itself, so that they always look the same.
