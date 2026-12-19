@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { isGarment } from '../clothing/wardrobe';
+import { CATALOGUE } from '../furniture/catalogue';
 import { type Level, LEVEL_NAMES } from '../play/level';
 import { getDoneCount, play, restorePlay } from '../play/playState';
 import { startActivity, stopActivity } from '../play/runActivity';
@@ -226,6 +227,12 @@ describe('digging', () => {
 });
 
 describe('the treasure hunt', () => {
+  it('has its home where everyone can get a shovel', () => {
+    const types = TREASURE_MAPS.home.furniture.map(({ type }) => type);
+
+    expect(types.some((type) => CATALOGUE[type].givesThing === 'shovel')).toBe(true);
+  });
+
   beforeEach(() => {
     startActivity(TREASURE_MAPS, 'medium');
     goToRoom(hunt.map!.room);

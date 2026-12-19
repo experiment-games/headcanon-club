@@ -6,7 +6,7 @@ import { createTreasureMap, listTilesAround, type TreasureMap } from '../treasur
 import type { Point } from '../types';
 import { findNextTreasure, type Item, pickUp } from '../unlocks';
 import { player } from '../world/characters';
-import { clock, grounds, room } from '../world/state';
+import { clock, pirateCove, room } from '../world/state';
 import type { Activity } from './activity';
 import { countMistake, getCurrentEase } from './challenge';
 import { completeTask } from './completeTask';
@@ -132,7 +132,7 @@ export const TREASURE_MAPS: Activity = {
   hint: 'Dig at the X!',
   countIcon: 'chest',
   countLabel: 'Treasures found',
-  home: grounds,
+  home: pirateCove,
   isEverywhere: true,
   start: takeNextMap,
 

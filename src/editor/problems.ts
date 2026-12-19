@@ -1,5 +1,6 @@
 import { CATALOGUE } from '../furniture/catalogue';
-import type { Point } from '../types';
+import { getCoveredTiles, getFrontTile } from '../furniture/geometry';
+import type { Furniture, Point } from '../types';
 import { getEntranceTile } from '../world/doors';
 import { findPath, isPassable, STRAIGHT_DIRECTIONS } from '../world/pathfinding';
 import type { PlaceData } from '../world/places';
@@ -103,11 +104,23 @@ function listWallProblems(): Problem[] {
   });
 }
 
+/** Where people stand to use a piece, or where they come out of it. Null if any side is fine. */
+function getUseTile({ type, x, y, rotation }: Furniture): Point | null {
+  const definition = CATALOGUE[type];
+
+  if (definition.useTile) {
+    return getCoveredTiles(definition, x, y, rotation, [definition.useTile])[0];
+  }
+
+  return definition.isTeleporter ? getFrontTile(definition, x, y, rotation) : null;
+}
+
 function listFurnitureProblems(): Problem[] {
   return room.furniture.flatMap((piece) => {
     const { type, x, y, rotation } = piece;
     const definition = CATALOGUE[type];
     const entrance = getEntranceTile(piece);
+    const useTile = getUseTile(piece);
     const tile = { x: Math.floor(x), y: Math.floor(y) };
     const problems: Problem[] = [];
 
@@ -117,6 +130,13 @@ function listFurnitureProblems(): Problem[] {
 
     if (entrance && !(isPassable(entrance.x, entrance.y, false) && canReach(entrance))) {
       problems.push({ text: `Nobody can get to the door of ${definition.name}`, tile: entrance });
+    }
+
+    if (useTile && !(isPassable(useTile.x, useTile.y, false) && canReach(useTile))) {
+      problems.push({
+        text: `${definition.name} can only be used from here, but nobody can stand here`,
+        tile: useTile,
+      });
     }
 
     return problems;

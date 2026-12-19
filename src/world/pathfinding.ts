@@ -55,7 +55,7 @@ export function isPassable(x: number, y: number, isFlying: boolean): boolean {
     return isInsideRoom(x, y) && !tileMaps.solid[y][x];
   }
 
-  const obstacle = hasTile(room.shape, x, y) ? tileMaps.solid[y][x] : null;
+  const obstacle = hasTile(room.shape, x, y) ? tileMaps.overhead[y][x] : null;
 
   return hasTile(room.shape, x, y) && (!obstacle || isBelowBroom(obstacle));
 }

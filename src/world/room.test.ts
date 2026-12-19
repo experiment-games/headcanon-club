@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { CATALOGUE } from '../furniture/catalogue';
 import { getNearestWallSpot, getWallSpan } from '../furniture/wallSpots';
 import { movePlayerTo, player } from './characters';
+import { isPassable } from './pathfinding';
 import { addFurniture, canPlace, findOnWall, getSeatTiles, rebuildTileMaps, removeFurniture, switchRoom } from './room';
 import { ROOM_SHAPES } from './roomShapes';
 import { createRoom, room, tileMaps } from './state';
@@ -65,6 +66,29 @@ describe('a floor with different heights', () => {
     expect(canPlace(CATALOGUE.painting, 0, 1, 0)).toBe(true);
     expect(canPlace(CATALOGUE.painting, 0, 4, 0)).toBe(false);
     expect(canPlace(CATALOGUE.painting, 0, 5, 0)).toBe(true);
+  });
+});
+
+describe('something that hangs over tiles', () => {
+  it('leaves those free to walk and to put things on', () => {
+    const palm = addFurniture('coconutPalm', 3, 3);
+
+    expect(tileMaps.solid[3][3]).toBe(palm);
+    expect([tileMaps.solid[3][4], tileMaps.solid[4][3], tileMaps.solid[4][4]]).toEqual([null, null, null]);
+    expect(canPlace(CATALOGUE.chair, 3, 4, 0)).toBe(true);
+    expect(canPlace(CATALOGUE.chair, 3, 3, 0)).toBe(false);
+  });
+
+  it('is still in the way of a broom', () => {
+    addFurniture('coconutPalm', 3, 3);
+
+    expect([isPassable(3, 4, false), isPassable(3, 4, true)]).toEqual([true, false]);
+  });
+
+  it('stands on another tile after a turn', () => {
+    const palm = addFurniture('coconutPalm', 3, 3, 2);
+
+    expect([tileMaps.solid[3][3], tileMaps.solid[4][4]]).toEqual([null, palm]);
   });
 });
 

@@ -43,6 +43,8 @@ export function setCurrentRoom(newRoom: Room): void {
 export const tileMaps = {
   solid: [] as (Furniture | null)[][],
   flat: [] as (Furniture | null)[][],
+  /** Like solid, but also where something only hangs above the tile. */
+  overhead: [] as (Furniture | null)[][],
 };
 
 export const clock = {

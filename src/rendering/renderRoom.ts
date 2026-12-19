@@ -2,7 +2,7 @@ import { DOOR_HEIGHT } from '../config';
 import { createFloorSurface } from '../drawing/floors';
 import { createWallSurface } from '../drawing/walls';
 import { CATALOGUE } from '../furniture/catalogue';
-import { getCoveredTiles, getFootprint } from '../furniture/geometry';
+import { getBlockedTiles, getFootprint } from '../furniture/geometry';
 import { getVariant } from '../furniture/states';
 import { isFrog } from '../magic/charms';
 import type { Context2D, Point } from '../types';
@@ -85,7 +85,7 @@ function drawPlacement(context: Context2D): void {
     context.globalAlpha = 1;
   }
 
-  highlightTiles(context, getCoveredTiles(definition, x, y, rotation), colour);
+  highlightTiles(context, getBlockedTiles(definition, x, y, rotation), colour);
 }
 
 function highlightDoor(context: Context2D): void {

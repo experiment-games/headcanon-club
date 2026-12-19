@@ -107,6 +107,11 @@ interface BaseDefinition {
   /** Size in tiles, before rotation. */
   width: number;
   depth: number;
+  /**
+   * The tiles that it stands on, if it only hangs high above the others, such as the leaves of a palm. People can walk
+   * under those. Without this, it stands on all of them.
+   */
+  blockedTiles?: Vector[];
   seats?: Vector[];
   seatHeight?: number;
   /** How far above the floor people stand in it, in pixels. Only for something that they can step into. */

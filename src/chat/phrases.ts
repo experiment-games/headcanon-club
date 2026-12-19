@@ -437,7 +437,11 @@ export const TOPICS: Record<string, Topic> = {
       { id: 'treasure_warm', text: 'We are getting closer!', search: 'treasure warm warmer near map' },
       { id: 'treasure_wiggle', text: 'My shovel is wiggling!', search: 'treasure dig close map' },
       { id: 'treasure_empty', text: 'Nothing here. Keep digging!', search: 'treasure hole empty dig' },
-      { id: 'treasure_shovels', text: 'The shovels are by the pier!', search: 'treasure barrel dig get find' },
+      {
+        id: 'treasure_shovels',
+        text: 'The shovels are by the pirate ship!',
+        search: 'treasure barrel dig get find cove island',
+      },
       { id: 'i_pirate', text: 'I am a pirate!', search: 'treasure hat patch arr ship costume' },
       { id: 'arr', text: 'Arr!', search: 'pirate ahoy ship' },
       { id: 'two_patches', text: 'Who turned off the light?', search: 'eye patch patches pirate dark funny' },

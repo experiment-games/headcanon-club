@@ -36,6 +36,16 @@ export function listTiles({ width, depth }: Size): Vector[] {
   return tiles;
 }
 
+/** The room tiles that an item stands on, where nobody can walk. It can hang over the others that it covers. */
+export function getBlockedTiles(
+  item: Size & { blockedTiles?: Vector[] },
+  x: number,
+  y: number,
+  rotation: number,
+): Point[] {
+  return getCoveredTiles(item, x, y, rotation, item.blockedTiles);
+}
+
 /** The room tile in front of the middle of an item. */
 export function getFrontTile(size: Size, x: number, y: number, rotation: number): Point {
   return getCoveredTiles(size, x, y, rotation, [[size.width, Math.floor(size.depth / 2)]])[0];

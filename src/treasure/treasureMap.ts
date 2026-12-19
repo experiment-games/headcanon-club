@@ -85,7 +85,7 @@ function lookAround<Result>(place: Room, look: () => Result): Result {
 
 /** How far something reaches above the bottom of its tile, in pixels. */
 function getHeightAt(x: number, y: number): number {
-  const piece = tileMaps.solid[y]?.[x];
+  const piece = tileMaps.overhead[y]?.[x];
 
   return piece ? getModelHeight(CATALOGUE[piece.type]) : 0;
 }

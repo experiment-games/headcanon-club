@@ -10,8 +10,10 @@ const COCONUT = '#7a4a2c';
 
 const PART_COUNT = 10;
 const PART_HEIGHT = 6;
-const FOOT = { x: 0.82, y: 0.95 };
-const CROWN = { x: 1.2, y: 0.95, z: PART_COUNT * PART_HEIGHT };
+
+/** The foot is on the first tile, and the leaves hang over all four. */
+const FOOT = { x: 0.62, y: 0.62 };
+const CROWN = { x: 1.1, y: 0.95, z: PART_COUNT * PART_HEIGHT };
 
 /**
  * Leaves in two layers, the long old ones and the young ones above them: how many, how long, how far they rise
@@ -46,6 +48,7 @@ export default {
   category: 'scenery',
   width: 2,
   depth: 2,
+  blockedTiles: [[0, 0]],
   height: 84,
   build(shapes) {
     const { startShape, addCylinder, addBall } = shapes;
@@ -55,10 +58,12 @@ export default {
     // The trunk is made of rings. It is thick at its foot, and leans over more and more towards its top.
     for (let i = 0; i < PART_COUNT; i++) {
       const part = i / (PART_COUNT - 1);
-      const x = FOOT.x + (CROWN.x - FOOT.x) * part ** 1.9;
+      const lean = part ** 1.9;
+      const x = FOOT.x + (CROWN.x - FOOT.x) * lean;
+      const y = FOOT.y + (CROWN.y - FOOT.y) * lean;
       const radius = 0.1 + 0.07 * (1 - part) ** 2.5;
       startShape();
-      addCylinder(x, CROWN.y, radius, i * PART_HEIGHT, (i + 1) * PART_HEIGHT, shadeColour(TRUNK, i % 2 ? 0 : -0.08), {
+      addCylinder(x, y, radius, i * PART_HEIGHT, (i + 1) * PART_HEIGHT, shadeColour(TRUNK, i % 2 ? 0 : -0.08), {
         taper: -0.025,
       });
     }

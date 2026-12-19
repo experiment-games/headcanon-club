@@ -65,6 +65,7 @@ describe('suggestPhrases', () => {
     ['its glowing', "Look, it's glowing!"],
     ['quest', "Let's go on a quest!"],
     ['treasure', "Let's hunt for treasure!"],
+    ['get shovel', 'The shovels are by the pirate ship!'],
     ['ahoy', 'Ahoy!'],
     ['pirate cove', "Let's go to the pirate cove!"],
     ['rowing boat', 'I love the little boat!'],

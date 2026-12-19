@@ -1,11 +1,11 @@
 import { DOOR_HEIGHT } from '../config';
 import { CATALOGUE } from '../furniture/catalogue';
 import type { FurnitureDefinition, WallDefinition } from '../furniture/definition';
-import { getCoveredTiles } from '../furniture/geometry';
+import { getBlockedTiles, getCoveredTiles } from '../furniture/geometry';
 import { getInitialState } from '../furniture/states';
 import { getWallSpan, isSnapped } from '../furniture/wallSpots';
 import type { Furniture, Placement, Point, Room, Spot, WallPlane, WallPoint, WallSpan } from '../types';
-import { getGround, isEvenFloor, isInsideShape, isWater } from './roomShapes';
+import { getGround, hasTile, isEvenFloor, isInsideShape, isWater } from './roomShapes';
 import { room, setCurrentRoom, tileMaps } from './state';
 
 let nextFurnitureId = 1;
@@ -29,13 +29,22 @@ function createTileMap(): (Furniture | null)[][] {
 export function rebuildTileMaps(): void {
   tileMaps.solid = createTileMap();
   tileMaps.flat = createTileMap();
+  tileMaps.overhead = createTileMap();
 
   for (const furniture of room.furniture) {
     const definition = CATALOGUE[furniture.type];
     const tileMap = definition.isFlat ? tileMaps.flat : tileMaps.solid;
+    const { x, y, rotation } = furniture;
 
-    for (const tile of getCoveredTiles(definition, furniture.x, furniture.y, furniture.rotation)) {
+    for (const tile of getBlockedTiles(definition, x, y, rotation)) {
       tileMap[tile.y][tile.x] = furniture;
+    }
+
+    for (const tile of definition.isFlat ? [] : getCoveredTiles(definition, x, y, rotation)) {
+      // Leaves can hang over the edge of the room.
+      if (hasTile(room.shape, tile.x, tile.y)) {
+        tileMaps.overhead[tile.y][tile.x] = furniture;
+      }
     }
   }
 }
@@ -183,7 +192,7 @@ export function canPlace(
 
   const tileMap = definition.isFlat ? tileMaps.flat : tileMaps.solid;
 
-  const tiles = getCoveredTiles(definition, x, y, rotation);
+  const tiles = getBlockedTiles(definition, x, y, rotation);
 
   if (!tiles.every((tile) => isRightGround(definition, tile)) || !isEvenFloor(room.shape, tiles)) {
     return false;

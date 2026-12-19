@@ -26,7 +26,7 @@ export const BOT_LINES = {
     'I like how the windows light up in the evening',
     'there is a wand for everyone in the castle. I have mine',
     'somebody dug a hole here. it closed again, good as new',
-    'there are shovels in the barrel by the pier',
+    'the pirates on the island have a whole barrel of shovels',
     'the parrot on the boat always knows the way',
     'the steps at the end of the road go down to the castle',
     'I walked along the whole beach today, from the pier to the gate',
@@ -127,6 +127,7 @@ export const BOT_LINES = {
     'the green juice is the best. or the orange one',
     'I know every rock out there. I bumped into all of them',
     'I buried my sandwich here somewhere',
+    'take a shovel from the barrel by the ship. we never run out',
   ],
   music: ['THIS SONG', 'dance floor, now', 'ok this one slaps', 'turn it up!'],
   bar: [

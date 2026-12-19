@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { CATALOGUE } from '../furniture/catalogue';
+import { getCoveredTiles } from '../furniture/geometry';
 import { furnishPublicRooms, PUBLIC_ROOMS } from '../world/publicRooms';
 import { addFurniture } from '../world/room';
 import { goToRoom } from '../world/rooms';
@@ -15,6 +16,17 @@ it.each(PUBLIC_ROOMS)('finds nothing wrong with $name', ({ id, room: publicRoom 
 
   expect(listProblems(getPlaceData(id))).toEqual([]);
   expect(findTerrainProblem(room.shape)).toBeNull();
+});
+
+it('finds what blocks the place from where something is used', () => {
+  furnishPublicRooms();
+  const { id, room: castle } = PUBLIC_ROOMS.find((publicRoom) => publicRoom.id === 'castle')!;
+  goToRoom(castle);
+  const shed = room.furniture.find(({ type }) => type === 'broomShed')!;
+  const [tile] = getCoveredTiles(CATALOGUE.broomShed, shed.x, shed.y, shed.rotation, [CATALOGUE.broomShed.useTile!]);
+  addFurniture('boulder', tile.x, tile.y);
+
+  expect(listProblems(getPlaceData(id))).toContainEqual({ text: expect.stringContaining('can only be used'), tile });
 });
 
 it('finds what stands in the way, and what has no floor', () => {
