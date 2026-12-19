@@ -65,6 +65,8 @@ export const BOT_LINES = {
     'We close when the sun comes up.',
     'Mind the robot.',
   ],
+  float: ['whoa, up it goes!', 'that is one way to clean under it', 'it is flying!', 'do it again!'],
+  wake: ['did it just blink?', 'aww, it is awake!', 'it looked right at me', 'good morning, you!'],
   reaction: ['haha', 'true', '100%', 'say more', 'lol'],
   answer: ['no idea, ask Bram', 'I think so?', 'only on weekends', "depends who's asking"],
   greeting: ['hey {name}!', 'hi {name}, welcome in', 'oh hey {name}'],

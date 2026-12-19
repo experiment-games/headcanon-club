@@ -8,15 +8,17 @@ import type { FurnitureDefinition, Surroundings } from '../furniture/definition'
 import { getFurnitureSprites } from '../furniture/furnitureSprites';
 import { getFootprint } from '../furniture/geometry';
 import { getVariant } from '../furniture/states';
+import { getFurnitureLift, getShownRotation, getWakefulness } from '../magic/enchantments';
 import type { FlyingProp } from '../play/activity';
 import { play } from '../play/playState';
 import type { AnimalLook, Character, Context2D, Furniture, Look, Sprite, Vector } from '../types';
 import { getPlacementSpot } from '../ui/placementSpot';
 import { uiState } from '../ui/uiState';
 import { getLift, getShownFacing } from '../world/animation';
-import { getPosition } from '../world/characters';
+import { getPosition, player } from '../world/characters';
 import { clock, room } from '../world/state';
 import { getNewState } from '../world/teleporters';
+import { getEyesSprite, getFace } from './eyes';
 import { getAnimalStance, getHopHeight, getStance } from './stance';
 import { getSurroundings } from './surroundings';
 import { getCharacterPosition, toScreen, view } from './view';
@@ -39,6 +41,13 @@ const LEGS_BEHIND_SEAT_DEPTH_OFFSET = -0.01;
 const LOW_CHARACTER_DEPTH_OFFSET = 0.005;
 const AVATAR_DEPTH_OFFSET = 0.01;
 const LAYER_DEPTH_OFFSET = 0.02;
+const EYES_DEPTH_OFFSET = 0.001;
+
+/** How high above the feet of the player a piece that is awake looks, in pixels. */
+const PLAYER_FACE_HEIGHT = 32;
+
+/** How far to a side the player has to be before eyes turn there, in pixels. */
+const LOOK_DISTANCE = 12;
 
 let lastDrawList: DrawItem[] = [];
 
@@ -59,17 +68,57 @@ function createFurnitureItems(
     return [];
   }
 
-  const { x, y, rotation } = furniture;
-  const [screenX, screenY] = projectPoint(origin, x, y);
+  const { x, y } = furniture;
+  const [screenX, screenY] = projectPoint(origin, x, y, getFurnitureLift(furniture));
   const variant = getVariant(definition, furniture.state, surroundings);
 
-  return getFurnitureSprites(definition, rotation, variant, frame, surroundings.hasSnow).map((sprite) => ({
-    depth: x + y + sprite.tileDepth + sprite.layer * LAYER_DEPTH_OFFSET,
-    sprite,
-    x: screenX - sprite.originX,
-    y: screenY - sprite.originY,
-    furniture,
-  }));
+  return getFurnitureSprites(definition, getShownRotation(furniture), variant, frame, surroundings.hasSnow).map(
+    (sprite) => ({
+      depth: x + y + sprite.tileDepth + sprite.layer * LAYER_DEPTH_OFFSET,
+      sprite,
+      x: screenX - sprite.originX,
+      y: screenY - sprite.originY,
+      furniture,
+    }),
+  );
+}
+
+/** Which way to look for something at a distance, as -1, 0 or 1. */
+function getLook(distance: number): number {
+  return Math.abs(distance) < LOOK_DISTANCE ? 0 : Math.sign(distance);
+}
+
+/** The eyes of a piece that is awake, which follow the player. */
+function createEyesItems(furniture: Furniture, surroundings: Surroundings, frame: number): DrawItem[] {
+  const definition = CATALOGUE[furniture.type];
+  const wakefulness = getWakefulness(furniture);
+
+  if (!wakefulness || definition.isFlat || definition.isOnWall) {
+    return [];
+  }
+
+  const { type, x, y, state } = furniture;
+  const { hasSnow } = surroundings;
+  const variant = getVariant(definition, state, surroundings);
+  const rotation = getShownRotation(furniture);
+  const sprites = getFurnitureSprites(definition, rotation, variant, frame, hasSnow);
+  const face = getFace([type, rotation, variant, hasSnow].join('|'), sprites);
+  const [{ originX, originY }] = sprites;
+  const [screenX, screenY] = toScreen(x, y, getFurnitureLift(furniture));
+  const left = screenX - originX + face.left;
+  const top = screenY - originY + face.top;
+  const [playerX, playerY] = getCharacterPosition(player);
+  const look: Vector = [getLook(playerX - left), getLook(playerY - PLAYER_FACE_HEIGHT - top)];
+
+  return [
+    {
+      depth: x + y + face.tileDepth + face.layer * LAYER_DEPTH_OFFSET + EYES_DEPTH_OFFSET,
+      sprite: getEyesSprite(look, wakefulness, surroundings.now + x),
+      x: left,
+      y: top,
+      furniture,
+    },
+  ];
 }
 
 function createVacuumItem(vacuum: Character): DrawItem {
@@ -197,9 +246,14 @@ export function drawStandingItems(context: Context2D): void {
   const origin: Vector = [view.originX, view.originY];
   const surroundings = getSurroundings();
   lastDrawList = sortItems([
-    ...room.furniture.flatMap((piece) =>
-      createFurnitureItems(piece, origin, surroundings, getFrame(CATALOGUE[piece.type])),
-    ),
+    ...room.furniture.flatMap((piece) => {
+      const frame = getFrame(CATALOGUE[piece.type]);
+
+      return [
+        ...createFurnitureItems(piece, origin, surroundings, frame),
+        ...createEyesItems(piece, surroundings, frame),
+      ];
+    }),
     ...room.characters.flatMap(createCharacterItems),
     ...flyingItems,
     ...createPreviewItems(),

@@ -12,6 +12,7 @@ import { showActivities } from './playPanel';
 import { showRoomSettings } from './roomPanel';
 import { type Mode, uiState } from './uiState';
 import { drawUnlockPictures } from './unlockShop';
+import { stopMagic } from './wand';
 import { showLook } from './youPanel';
 
 /** The modes that have a panel, with the icon on their button. */
@@ -49,6 +50,10 @@ export function setMode(newMode: Mode): void {
   // Nobody can see what they change in a room that is covered.
   if (OWN_ROOM_MODES.includes(mode) && play.activity?.getCloseUp?.()) {
     stopActivity();
+  }
+
+  if (mode === 'build') {
+    stopMagic();
   }
 
   uiState.mode = mode;

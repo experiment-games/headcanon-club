@@ -148,8 +148,8 @@ export interface Character {
   /** 0-7, in steps of 45 degrees: 0 = +x, 2 = +y, 4 = -x, 6 = -y. */
   facing: number;
   seat: Seat | null;
-  gesture: 'wave' | 'throw' | 'dance' | null;
-  /** When a wave or throw ends. */
+  gesture: 'wave' | 'throw' | 'cast' | 'dance' | null;
+  /** When any gesture but a dance ends. */
   gestureUntil: number;
   /** What the character carries in its hand. */
   heldProp: PropName | null;

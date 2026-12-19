@@ -98,6 +98,14 @@ export function playBlip(frequency: number, duration = 0.07, volume = 0.06): voi
   }
 }
 
+/** Plays a tone that slides from one frequency to another. */
+export function playSlide(frequency: number, endFrequency: number, duration: number, volume = 0.12): void {
+  if (mixer) {
+    const time = mixer.context.currentTime;
+    playTone(mixer, { frequency, endFrequency, time, duration, wave: 'triangle', volume });
+  }
+}
+
 export function playErrorBlip(): void {
   playBlip(180, 0.09);
 }

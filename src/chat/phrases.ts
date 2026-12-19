@@ -385,6 +385,19 @@ export const TOPICS: Record<string, Topic> = {
     ],
   },
 
+  magic: {
+    title: 'Magic',
+    phrases: [
+      { id: 'magic_fun', text: 'Magic is so much fun!', search: 'wand spell wizard' },
+      { id: 'watch_spell', text: 'Watch this spell!', search: 'magic wand cast look' },
+      { id: 'it_floats', text: "Look, it's floating!", search: 'float fly flying magic spell up' },
+      { id: 'make_float', text: 'Can you make something float?', search: 'fly flying magic spell wand' },
+      { id: 'it_is_awake', text: 'Look, it has eyes!', search: 'awake wake alive blink magic spell' },
+      { id: 'chair_moved', text: 'Did that chair just move?', search: 'awake alive hop hopping magic furniture' },
+      { id: 'spell_failed', text: 'My spell went poof!', search: 'magic wand failed oops puff' },
+    ],
+  },
+
   dusty: {
     title: 'Dusty',
     phrases: [

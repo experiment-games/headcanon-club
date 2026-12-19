@@ -32,6 +32,11 @@ const OFF_TOPIC_PATTERNS = [
   '(pet|brush) (me|u|you)',
   '(you are|u are|you r|u r|youre|ur) ((so|such|very|really|just) )?(a|an|cute|easy)',
   '(nice|your|ur) feet',
+  '(my|your|ur|nice|big|long) wand',
+
+  // Spells are for things, and never for a person
+  '(spell|magic) (on|for) (me|u|you)',
+  '(wake|woke|float|enchant) (me|u|you)',
 ];
 
 export const OFF_TOPIC_COMBINATIONS = new RegExp(`\\b(${OFF_TOPIC_PATTERNS.join('|')})\\b`);

@@ -141,6 +141,20 @@ Furniture, avatars and what they carry are made of the shapes in `src/drawing/so
 - Logic belongs in the file of the item. Other code has to work for every item, so extend `definition.ts` instead of checking for an id.
 - Don't import from `src/world/` in an item, because that depends on the catalogue. Use the context that the logic receives, and extend it when an item needs more.
 
+## Magic
+
+Players draw the shape of a spell with the wand, over a piece of furniture. Everything for it is in `src/magic/`, and the spells are in `spells.ts`.
+
+- Only the id of a spell may ever reach others, like with phrases. What someone drew stays on their own screen, or players could draw words and pictures for each other.
+- Spells go to things, never to another player. Nobody should have something done to them, also not as a joke. To do magic together, players step into a place for it by themselves.
+- No spell hides someone, makes them smaller, or takes them somewhere that others can't see.
+- Magic never comes from something that a character drinks, eats or breathes in.
+- A spell only changes how a piece looks, and wears off. Never change the place or the state of the furniture, because nobody can change a public room. Don't save it.
+- Spells are free and the same for everyone. The wand never shows what someone has done or unlocked.
+- A spell works on every piece that stands on the floor, without code in the item. Only buildings and gates stay as they are, because it feels wrong if a player can lift a whole house.
+- Shapes have to be so different that a small child never gets the wrong one. A wave goes sideways and a bolt goes down, and nothing depends on how neat they are. Use plain shapes, no letters, runes or symbols.
+- Who can't draw picks the spell first, and then the piece. Every spell needs both ways.
+
 ## Body shapes
 
 Everyone should be able to pick a body that they feel good about. The shapes are in `src/avatar/bodyShapes.ts`.

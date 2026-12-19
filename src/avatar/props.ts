@@ -88,6 +88,11 @@ export const PROPS = {
     addBall({ x, y, z: z + 3.2 }, { x: 0.14, y: 0.14, z: 3.2 }, '#cfe34a');
     addMark({ x: x + 0.13, y, z: z + 3.5 }, 4, 1, PAPER);
   },
+
+  wand({ addBox }, { x, y, z }) {
+    addBox(x - 0.025, y - 0.025, z - 4, x + 0.025, y + 0.025, z + 11, '#8a5a3c');
+    addBox(x - 0.025, y - 0.025, z + 11, x + 0.025, y + 0.025, z + 14, PAPER, { isGlowing: true });
+  },
 } satisfies Record<string, BuildProp>;
 
 export type PropName = keyof typeof PROPS;

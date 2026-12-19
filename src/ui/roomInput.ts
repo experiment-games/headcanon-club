@@ -6,6 +6,7 @@ import { findActivityAt, stopActivity } from '../play/runActivity';
 import { showBotLine } from '../chat/bubbles';
 import { openChat } from '../chat/chatBox';
 import { CATALOGUE } from '../furniture/catalogue';
+import { wand } from '../magic/wandState';
 import { panBy, startPanning } from '../rendering/camera';
 import { roomCanvas } from '../rendering/canvases';
 import { findItemAt } from '../rendering/drawList';
@@ -29,6 +30,7 @@ import { goPlay, showLevels } from './playPanel';
 import { setMode, toggleMode } from './sidePanel';
 import { goThroughDoor, goThroughFurniture } from './goThrough';
 import { uiState } from './uiState';
+import { cancelLine, drawWith, enchant, findEnchantableAt, finishLine, putWandAway } from './wand';
 
 const LEFT_BUTTON = 0;
 const RIGHT_BUTTON = 2;
@@ -54,7 +56,10 @@ interface Press {
   grip: Vector | null;
 }
 
-/** A press of the left mouse button or a finger in build mode. It is a click, unless it drags a piece or the room. */
+/**
+ * A press of the left mouse button or a finger, in build mode or with the wand. It is a click, unless it drags a piece or
+ * the room, or draws a line.
+ */
 let press: Press | null = null;
 
 /** How far the view has moved since a finger came close to the edge with a piece. Null if it isn't there. */
@@ -63,7 +68,7 @@ let edgeDistance: Vector | null = null;
 /** The last event of the pointer, while it is over the room. */
 let pointer: PointerEvent | null = null;
 
-function getPointerPosition(event: PointerEvent): Vector {
+function getPointerPosition(event: Pick<PointerEvent, 'clientX' | 'clientY'>): Vector {
   const { left, top } = roomCanvas.getBoundingClientRect();
 
   return [(event.clientX - left) / view.scale, (event.clientY - top) / view.scale];
@@ -204,9 +209,43 @@ function handleBuildPress(event: PointerEvent): void {
   }
 }
 
+/** Starts a click or a line. Nothing happens until the pointer moves or is let go, because it can still be both. */
+function handleWandPress({ button, pointerId, clientX: x, clientY: y }: PointerEvent): void {
+  if (button === LEFT_BUTTON && !press) {
+    press = { pointerId, x, y, isDrag: false, grip: null };
+    roomCanvas.setPointerCapture(pointerId);
+  }
+}
+
+/** Draws a line that starts where the press did. */
+function drawAlong(event: PointerEvent, startedPress: Press): void {
+  const { x: clientX, y: clientY, isDrag } = startedPress;
+
+  if (!isDrag) {
+    if (Math.hypot(event.clientX - clientX, event.clientY - clientY) <= DRAG_DISTANCE) {
+      return;
+    }
+
+    startedPress.isDrag = true;
+    drawWith(getPointerPosition({ clientX, clientY }));
+  }
+
+  // A fast hand changes direction more than once in a frame, and the event itself only has where it ended.
+  const steps = event.getCoalescedEvents?.() ?? [];
+  (steps.length ? steps : [event]).forEach((step) => drawWith(getPointerPosition(step)));
+}
+
 /** Drags the room along with the pointer. A piece is dragged every frame instead, because the view can move under it. */
-function handleDrag({ pointerId, clientX, clientY }: PointerEvent): void {
-  if (press?.pointerId !== pointerId || uiState.mode !== 'build') {
+function handleDrag(event: PointerEvent): void {
+  const { pointerId, clientX, clientY } = event;
+
+  if (press?.pointerId !== pointerId) {
+    return;
+  }
+
+  if (uiState.mode !== 'build') {
+    drawAlong(event, press);
+
     return;
   }
 
@@ -317,6 +356,27 @@ function handlePointerDown(event: PointerEvent): void {
 
   if (uiState.mode === 'build') {
     handleBuildPress(event);
+  } else if (wand.isOut) {
+    handleWandPress(event);
+  } else {
+    handlePlayClick(position, getTileAt(...position), getWallPointAt(...position));
+  }
+}
+
+/** Finishes a line, casts the spell that was picked, or else does what a click does without a wand. */
+function releaseWand(event: PointerEvent, isDrag: boolean): void {
+  if (isDrag) {
+    finishLine();
+
+    return;
+  }
+
+  const position = getPointerPosition(event);
+  const { pickedSpell } = wand;
+  const target = pickedSpell && findEnchantableAt(position);
+
+  if (pickedSpell && target) {
+    enchant(pickedSpell, target);
   } else {
     handlePlayClick(position, getTileAt(...position), getWallPointAt(...position));
   }
@@ -325,6 +385,11 @@ function handlePointerDown(event: PointerEvent): void {
 function letGo(): void {
   press = null;
   edgeDistance = null;
+}
+
+function cancelPress(): void {
+  letGo();
+  cancelLine();
 }
 
 function handlePointerUp(event: PointerEvent): void {
@@ -337,6 +402,8 @@ function handlePointerUp(event: PointerEvent): void {
   letGo();
 
   if (uiState.mode !== 'build') {
+    releaseWand(event, isDrag);
+
     return;
   }
 
@@ -362,6 +429,8 @@ function handleEscape(): void {
     setMode(null);
   } else if (play.activity?.getCloseUp?.()) {
     stopActivity();
+  } else if (wand.isOut) {
+    putWandAway();
   }
 }
 
@@ -405,7 +474,7 @@ function handleKey(event: KeyboardEvent): void {
 
 /** After a fast drag, a browser would scroll on, and use the next tap only to stop that. Two fingers can still zoom. */
 function preventScrolling(event: TouchEvent): void {
-  if (uiState.mode === 'build' && event.touches.length === 1 && event.cancelable) {
+  if ((uiState.mode === 'build' || wand.isOut) && event.touches.length === 1 && event.cancelable) {
     event.preventDefault();
   }
 }
@@ -451,7 +520,7 @@ export function setUpRoomInput(): void {
   roomCanvas.addEventListener('pointerdown', handlePointerDown);
   roomCanvas.addEventListener('pointerup', handlePointerUp);
 
-  roomCanvas.addEventListener('pointercancel', letGo);
+  roomCanvas.addEventListener('pointercancel', cancelPress);
   roomCanvas.addEventListener('pointerleave', handlePointerLeave);
   roomCanvas.addEventListener('touchmove', preventScrolling, { passive: false });
 

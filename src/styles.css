@@ -71,8 +71,11 @@ button {
 #roomCanvas.walk {
   cursor: pointer;
 }
-/* In build mode, a finger drags the room. */
-#roomCanvas:not(.walk) {
+#roomCanvas.walk.wand {
+  cursor: crosshair;
+}
+/* In build mode, a finger drags the room. With the wand, it draws. */
+#roomCanvas:is(:not(.walk), .wand) {
   touch-action: pinch-zoom;
 }
 /* Covers the room, but nothing that floats on it, so that a player can still chat or stop. */
@@ -958,6 +961,40 @@ button {
   background: var(--sun);
   color: #1b1730;
   font-weight: 700;
+}
+#wandBar {
+  position: absolute;
+  left: 16px;
+  top: 72px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: calc(100% - 32px);
+  padding: 6px;
+}
+#wandBar[hidden],
+#wandBar:not(.open) :is(#spells, #wandHint),
+#wandHint[hidden] {
+  display: none;
+}
+#spells {
+  display: flex;
+  gap: 6px;
+}
+#wandBar .button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+}
+/* Yellow is impossible to see on yellow. */
+#wandBar .button[aria-pressed='true'] .icon {
+  filter: brightness(0);
+}
+#wandHint {
+  padding: 0 8px 0 4px;
+  font-size: 13px;
 }
 #playBar {
   position: absolute;

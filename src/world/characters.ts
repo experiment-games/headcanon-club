@@ -7,9 +7,11 @@ import { clock, clubhouse, greenhouse, grounds, gym, room, shelter, sportsGround
 
 const WAVE_SECONDS = 1.6;
 const THROW_SECONDS = 0.5;
+const CAST_SECONDS = 0.6;
 /** How long it takes to hold out an arm, or to lower it. */
 const REACH_SECONDS = 0.3;
 const DIAGONAL_STEP_FACTOR = 1.3;
+const FACING_COUNT = 8;
 
 /** Adds someone to a room. Without one, that is the current room. */
 export function addCharacter(properties: Partial<Character> & { name: string }, home = room): Character {
@@ -655,6 +657,21 @@ export function wave(character: Character): void {
 export function raiseArms(character: Character): void {
   character.gesture = 'throw';
   character.gestureUntil = clock.now + THROW_SECONDS;
+}
+
+/** Turns someone to a point, unless they are walking or in a seat. */
+function turnTo(character: Character, { x, y }: Point): void {
+  if (!character.seat && !character.nextTile && (x !== character.x || y !== character.y)) {
+    const angle = Math.atan2(y - character.y, x - character.x);
+    character.facing = (Math.round(angle / (Math.PI / 4)) + FACING_COUNT) % FACING_COUNT;
+  }
+}
+
+/** Points a wand at something for a moment. */
+export function pointWandAt(character: Character, target: Point): void {
+  turnTo(character, target);
+  character.gesture = 'cast';
+  character.gestureUntil = clock.now + CAST_SECONDS;
 }
 
 /** Starts or stops dancing. Does nothing in a seat. */

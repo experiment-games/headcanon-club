@@ -3,6 +3,7 @@ import { CATALOGUE } from '../furniture/catalogue';
 import type { FurnitureLight } from '../furniture/definition';
 import { rotatePoint } from '../furniture/geometry';
 import { getWallSpan } from '../furniture/wallSpots';
+import { getFurnitureLift } from '../magic/enchantments';
 import { play } from '../play/playState';
 import type { Context2D, Furniture, Vector } from '../types';
 import { room } from '../world/state';
@@ -24,8 +25,9 @@ interface Light {
 const LIT_TILE_RADIUS = 26;
 
 /** The screen position of a light: where the item has it, or else in the middle of its first tile. */
-function getLightPosition(furniture: Furniture, { z, position }: FurnitureLight): Vector {
+function getLightPosition(furniture: Furniture, { z: height, position }: FurnitureLight): Vector {
   const definition = CATALOGUE[furniture.type];
+  const z = height + getFurnitureLift(furniture);
 
   if (position) {
     const [x, y] = rotatePoint(...position, furniture.rotation, definition);

@@ -20,6 +20,7 @@ import { getLift } from '../world/animation';
 import { drawStandingItems } from './drawList';
 import { drawFlatFurniture } from './flatFurniture';
 import { drawLighting } from './lighting';
+import { drawFloatingShadows, drawMagic } from './magic';
 import type { Size } from './roomFit';
 import { drawSelection } from './selection';
 import { getDarkness } from './sky';
@@ -159,11 +160,13 @@ export function renderRoom(): void {
   drawLitTiles(context);
   drawHighlights(context);
   drawDestination(context);
+  drawFloatingShadows(context);
   drawShadows(context);
   drawStandingItems(context);
   drawForeground(context);
   drawLighting(context, darkness);
   drawSelection(context);
+  drawMagic(context);
   drawPlayerMarker(context);
   drawActivityMarkers(context);
 }

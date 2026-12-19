@@ -5,6 +5,8 @@ import type { FurnitureDefinition } from '../furniture/definition';
 import { getFurnitureSprites } from '../furniture/furnitureSprites';
 import { createFlatImage, createWallImage, type ItemImage } from '../furniture/itemImages';
 import { getVariant } from '../furniture/states';
+import { canEnchant, getFurnitureLift, getShownRotation } from '../magic/enchantments';
+import { wand } from '../magic/wandState';
 import type { Context2D, Furniture, Vector } from '../types';
 import { uiState } from '../ui/uiState';
 import { getFrame } from './drawList';
@@ -72,24 +74,33 @@ function getOutline(furniture: Furniture): Outline {
   const definition = CATALOGUE[furniture.type];
   const variant = getVariant(definition, furniture.state, getSurroundings());
   const frame = getFrame(definition);
-  const key = [furniture.type, furniture.rotation, variant, frame].join('|');
+  const rotation = getShownRotation(furniture);
+  const key = [furniture.type, rotation, variant, frame].join('|');
   let outline = outlineCache.get(key);
 
   if (!outline) {
-    outline = createFurnitureOutline(definition, furniture.rotation, variant, frame);
+    outline = createFurnitureOutline(definition, rotation, variant, frame);
     outlineCache.set(key, outline);
   }
 
   return outline;
 }
 
-/** Outlines the selected piece, on top of everything that stands in front of it. */
-export function drawSelection(context: Context2D): void {
-  const { selectedFurniture } = uiState;
+/** The piece that a spell goes to: while drawing, or under the mouse if the player has picked a spell. */
+function findWandTarget(): Furniture | null {
+  const hoveredFurniture = uiState.hoveredItem?.furniture;
+  const isAiming = wand.pickedSpell !== null && hoveredFurniture !== undefined && canEnchant(hoveredFurniture);
 
-  if (selectedFurniture) {
-    const { canvas, originX, originY } = getOutline(selectedFurniture);
-    const [x, y] = toScreen(selectedFurniture.x, selectedFurniture.y);
+  return wand.target ?? (isAiming ? hoveredFurniture : null);
+}
+
+/** Outlines the piece that is selected or that the wand points at, on top of everything that stands in front of it. */
+export function drawSelection(context: Context2D): void {
+  const furniture = uiState.selectedFurniture ?? findWandTarget();
+
+  if (furniture) {
+    const { canvas, originX, originY } = getOutline(furniture);
+    const [x, y] = toScreen(furniture.x, furniture.y, getFurnitureLift(furniture));
     context.drawImage(canvas, x - originX, y - originY);
   }
 }

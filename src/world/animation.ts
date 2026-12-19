@@ -1,7 +1,8 @@
 import { LEG_LENGTH, SEATED_HEIGHT } from '../avatar/avatarParts';
 import type { Pose } from '../avatar/posture';
 import { CATALOGUE } from '../furniture/catalogue';
-import type { Animation, Character } from '../types';
+import { getFurnitureLift } from '../magic/enchantments';
+import type { Animation, Character, Seat } from '../types';
 import { clock, room } from './state';
 
 const FACING_COUNT = 8;
@@ -20,6 +21,7 @@ const BLEND_SECONDS: Record<Pose, number> = {
   run: 0.1,
   jump: 0.08,
   fish: 0.2,
+  cast: 0.12,
 };
 
 /** In pixels per second. */
@@ -118,6 +120,11 @@ function getSeatAhead({ goal, path, nextTile, stepProgress }: Character) {
   return goal?.seat && nextTile && !path.length && stepProgress > SIT_START ? goal.seat : null;
 }
 
+/** How high a seat is right now, because a spell can lift it. */
+function getSeatHeight({ furniture }: Seat): number {
+  return (CATALOGUE[furniture.type].seatHeight ?? 0) + getFurnitureLift(furniture);
+}
+
 /** Keeps the hips at the same height when someone sits down or gets up, and moves them to the right height after that. */
 function updateLift(character: Character, seconds: number): void {
   const { animation, seat } = character;
@@ -129,7 +136,7 @@ function updateLift(character: Character, seconds: number): void {
   }
 
   const nearbySeat = seat ?? getSeatAhead(character);
-  const seatHeight = nearbySeat ? (CATALOGUE[nearbySeat.furniture.type].seatHeight ?? 0) : 0;
+  const seatHeight = nearbySeat ? getSeatHeight(nearbySeat) : 0;
   const target = isSeated ? seatHeight : Math.max(0, seatHeight - HIP_DIFFERENCE);
   animation.lift = moveTowards(animation.lift, target, LIFT_SPEED * seconds);
 }

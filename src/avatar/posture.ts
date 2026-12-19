@@ -1,6 +1,6 @@
 import type { PropName } from './props';
 
-export type Pose = 'stand' | 'walk' | 'dance' | 'danceArmsUp' | 'wave' | 'throw' | 'run' | 'jump' | 'fish';
+export type Pose = 'stand' | 'walk' | 'dance' | 'danceArmsUp' | 'wave' | 'throw' | 'run' | 'jump' | 'fish' | 'cast';
 
 /** How many frames each pose takes before it repeats. */
 export const POSE_FRAME_COUNTS: Record<Pose, number> = {
@@ -18,6 +18,7 @@ export const POSE_FRAME_COUNTS: Record<Pose, number> = {
   jump: 1,
   // From sitting still to leaning back
   fish: 4,
+  cast: 1,
 };
 
 /** How many steps it takes to get from standing into a pose, and to hold out an arm. */
@@ -105,6 +106,9 @@ const HOLDING_ARM: Arm = { upper: { forward: 22, outward: 0 }, fore: { forward: 
 
 /** Lets go of something above the head. */
 const THROWING_ARM: Arm = { upper: { forward: 135, outward: 8 }, fore: { forward: 162, outward: 4 } };
+
+/** Points what it holds at something further away. */
+const CASTING_ARM: Arm = { upper: { forward: 84, outward: 10 }, fore: { forward: 112, outward: 4 } };
 
 const STRIDE_LENGTH = 0.25;
 
@@ -341,6 +345,11 @@ export function getPosture({ pose, frame, blend, reach }: Stance, facing: number
   if (reach) {
     const holdingArm = getHoldingArm(facing);
     posture.arms[holdingArm] = mixArms(posture.arms[holdingArm], HOLDING_ARM, ease(reach));
+  }
+
+  if (pose === 'cast') {
+    const castingArm = getHoldingArm(facing);
+    posture.arms[castingArm] = mixArms(posture.arms[castingArm], CASTING_ARM, ease(blend));
   }
 
   return posture;

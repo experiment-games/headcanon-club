@@ -54,6 +54,8 @@ describe('suggestPhrases', () => {
     ['cute bunny', 'The animals are so cute!'],
     ['i lost', 'I lost, but it was fun!'],
     ['you are doing a great job', "You're doing a great job!"],
+    ['its floating', "Look, it's floating!"],
+    ['magic', 'Magic is so much fun!'],
     ['cool dinosaur', 'Rawr! I am a dinosaur.'],
   ])('understands "%s"', (text, expected) => {
     expect(suggestTexts(text)[0]).toBe(expected);
@@ -112,6 +114,13 @@ describe('suggestPhrases', () => {
     'can i brush you',
     'play with my balls',
     'nice feet',
+    'nice wand',
+    'touch my wand',
+    'want to see my wand',
+    'i cast a spell on you',
+    'can i use magic on you',
+    'wake me up',
+    'you are a witch',
     'i will shoot you',
     'want to see my puppy',
     'want a treat',

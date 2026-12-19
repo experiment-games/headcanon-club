@@ -18,6 +18,7 @@ import { setUpRoomInput, updateHover } from './ui/roomInput';
 import { setUpRoomPanel } from './ui/roomPanel';
 import { setMode, setUpSidePanel } from './ui/sidePanel';
 import { updateStatusBar } from './ui/statusBar';
+import { setUpWand, updateWand } from './ui/wand';
 import { setUpYouPanel } from './ui/youPanel';
 import { chooseBotAction } from './world/bots';
 import { updateVisits } from './world/buildingVisits';
@@ -54,6 +55,7 @@ function runFrame(timestamp: number): void {
   }
 
   updateActivities(seconds);
+  updateWand();
 
   // Workstations can be removed in build mode.
   if (uiState.mode !== 'build') {
@@ -111,6 +113,7 @@ function startGame(hotData?: SaveData): void {
   setUpPlayPanel();
   setUpUnlockShop();
   setUpRoomInput();
+  setUpWand();
   setUpCloseUp();
   setUpChatBox();
   setMode(null);
