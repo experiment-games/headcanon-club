@@ -21,13 +21,15 @@ npm run dev
 | `npm run build`      | Builds the game into `dist`                            |
 | `npm run preview`    | Shows the result of the last build                     |
 
-The time of day in the game is the local time. To see another one while developing, use these in the console of the browser:
+The time of day in the game is the local time. To see another one while developing, or to find out what something is called in the code, use these in the console of the browser:
 
-| Command              | What it does                                |
-| -------------------- | ------------------------------------------- |
-| `debug.setHour(21)`  | Stops the clock at this hour                |
-| `debug.pauseTime()`  | Stops the clock at the current time         |
-| `debug.resumeTime()` | Makes the clock follow the local time again |
+| Command              | What it does                                             |
+| -------------------- | -------------------------------------------------------- |
+| `debug.setHour(21)`  | Stops the clock at this hour                             |
+| `debug.pauseTime()`  | Stops the clock at the current time                      |
+| `debug.resumeTime()` | Makes the clock follow the local time again              |
+| `debug.showIds()`    | Shows the id of what you point at while you hold Control |
+| `debug.hideIds()`    | Stops showing ids                                        |
 
 ## Where everything is
 
