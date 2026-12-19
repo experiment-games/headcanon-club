@@ -7,15 +7,25 @@ import { drawLine, fillPolygon, projectPoint } from '../drawing/pixels';
 import { getGroundStyles } from '../drawing/snowyGround';
 import { createWallSurface, shadeWall, type WallSurface } from '../drawing/walls';
 import { getTileNumber } from '../random';
-import type { Context2D, Room, RoomShape, Vector, WallSpan } from '../types';
+import type { Context2D, Room, RoomShape, Vector, Wall, WallSpan } from '../types';
 import { getOutskirts } from '../world/outskirts';
-import { getGround, hasTile, isWater } from '../world/roomShapes';
+import { getGround, getWallHeight, hasTile } from '../world/roomShapes';
 import { room } from '../world/state';
 import { backgroundCanvas, backgroundContext, foregroundCanvas, foregroundContext } from './canvases';
-import { drawEdging, drawOutskirtsGround, getOutskirtsBounds, getOutskirtsEdge, listScenerySteps } from './outskirts';
+import { drawFrontSides, drawLedges, drawSteps, type FindLand, isSloping, raiseOrigin } from './ledges';
+import {
+  drawEdging,
+  drawOutskirtsGround,
+  findInnerLand,
+  findOuterLand,
+  getOutskirtsBounds,
+  listScenerySteps,
+  shadeSlope,
+} from './outskirts';
 import { type Step, splitIntoSteps } from './steps';
 import { isSnowy } from './surroundings';
 import { view } from './view';
+import { getWallOrigin } from './walls';
 
 const PANELLING_HEIGHT = 22;
 
@@ -25,9 +35,6 @@ const STONE_WIDTH = 0.75;
 const STONE_GAP = 0.06;
 
 const FLOOR_THICKNESS = 6;
-
-/** How far water is below the land next to it, in pixels. */
-const BANK_HEIGHT = 3;
 
 const IMAGE_MARGIN = 4;
 
@@ -44,15 +51,19 @@ export interface Bounds {
   bottom: number;
 }
 
-/** Draws rows of stones, where each row starts halfway a stone of the one below. */
-function drawStones({ side, start, end, fill }: WallSurface, style: WallStyle): void {
+/** Draws rows of stones, where each row starts halfway a stone of the one below. They go on along the whole wall. */
+function drawStones(
+  { side, start, end, fill }: WallSurface,
+  style: WallStyle,
+  { base, height }: { base: number; height: number },
+): void {
   const length = end - start;
   const colour = shadeWall(side, style.colour);
-  fill(0, length, 0, WALL_HEIGHT, shadeColour(colour, -0.28));
+  fill(0, length, -base, height, shadeColour(colour, -0.28));
 
-  for (let row = 0; row * STONE_HEIGHT < WALL_HEIGHT; row++) {
-    const bottom = row * STONE_HEIGHT;
-    const top = Math.min(WALL_HEIGHT, bottom + STONE_HEIGHT) - 1;
+  for (let row = 0; row * STONE_HEIGHT < base + height; row++) {
+    const bottom = row * STONE_HEIGHT - base;
+    const top = Math.min(height, bottom + STONE_HEIGHT) - 1;
 
     for (let i = -1; i < length / STONE_WIDTH; i++) {
       const left = (i + (row % 2) / 2) * STONE_WIDTH;
@@ -65,16 +76,17 @@ function drawStones({ side, start, end, fill }: WallSurface, style: WallStyle): 
     }
   }
 
-  fill(0, length, WALL_HEIGHT - 3, WALL_HEIGHT, shadeWall(side, style.trim));
+  fill(0, length, height - 3, height, shadeWall(side, style.trim));
 }
 
-function drawWall(context: Context2D, origin: Vector, wall: WallSpan, style: WallStyle): void {
-  const { side, start, end } = wall;
-  const surface = createWallSurface(context, origin, wall);
+function drawWall(context: Context2D, origin: Vector, shape: RoomShape, wall: Wall, style: WallStyle): void {
+  const { side, start, end, base } = wall;
+  const surface = createWallSurface(context, raiseOrigin(origin, base), wall);
+  const height = getWallHeight(shape, wall);
   const length = end - start;
 
   if (style.isStone) {
-    drawStones(surface, style);
+    drawStones(surface, style, { base, height });
 
     return;
   }
@@ -84,11 +96,14 @@ function drawWall(context: Context2D, origin: Vector, wall: WallSpan, style: Wal
   const skirtingBoard = shadeColour(style.panelling, side === 'left' ? -0.4 : -0.3);
   const trim = shadeWall(side, style.trim);
 
-  surface.fill(0, length, 0, WALL_HEIGHT, colour);
+  surface.fill(0, length, 0, height, colour);
+
+  // Steps go down along the wall. Everywhere else, the floor covers this.
+  surface.fill(0, length, -base, 0, skirtingBoard);
 
   // Wallpaper stripes
   for (let i = 0; i < length * 2; i++) {
-    surface.fill(i / 2 + 0.125, i / 2 + 0.375, 24, WALL_HEIGHT - 3, shadeColour(colour, -0.07));
+    surface.fill(i / 2 + 0.125, i / 2 + 0.375, 24, height - 3, shadeColour(colour, -0.07));
   }
 
   // Panelling
@@ -100,18 +115,18 @@ function drawWall(context: Context2D, origin: Vector, wall: WallSpan, style: Wal
 
   surface.fill(0, length, PANELLING_HEIGHT, PANELLING_HEIGHT + 2, trim);
   surface.fill(0, length, 0, 4, skirtingBoard);
-  surface.fill(0, length, WALL_HEIGHT - 3, WALL_HEIGHT, trim);
+  surface.fill(0, length, height - 3, height, trim);
 }
 
 function offsetPoint([x, y]: Vector, offsetX: number, offsetY: number): Vector {
   return [x + offsetX, y + offsetY];
 }
 
-/** Draws the thickness of a wall along its top. */
-function drawWallTop(context: Context2D, origin: Vector, wall: WallSpan, colour: string): void {
+/** Draws the thickness of a wall along its top, which is where the heights of the origin start. */
+function drawWallTop(context: Context2D, origin: Vector, wall: Wall, nextWall: Wall | undefined, colour: string): void {
   const surface = createWallSurface(context, origin, wall);
-  const leftEnd = surface.toScreen(0, WALL_HEIGHT);
-  const rightEnd = surface.toScreen(wall.end - wall.start, WALL_HEIGHT);
+  const leftEnd = surface.toScreen(0, 0);
+  const rightEnd = surface.toScreen(wall.end - wall.start, 0);
   const offsetX = wall.side === 'left' ? -4 : 4;
 
   fillPolygon(
@@ -120,8 +135,8 @@ function drawWallTop(context: Context2D, origin: Vector, wall: WallSpan, colour:
     colour,
   );
 
-  // On the screen, a left wall always has a right wall after it, which meets it in a corner at the back.
-  if (wall.side === 'left') {
+  // A left wall meets the right wall after it in a corner at the back.
+  if (wall.side === 'left' && nextWall?.side === 'right') {
     fillPolygon(
       context,
       [rightEnd, offsetPoint(rightEnd, -4, -2), offsetPoint(rightEnd, 0, -4), offsetPoint(rightEnd, 4, -2)],
@@ -131,19 +146,22 @@ function drawWallTop(context: Context2D, origin: Vector, wall: WallSpan, colour:
 }
 
 /** Draws the thickness of the walls: along the top, and at both ends. */
-function drawWallEdges(context: Context2D, origin: Vector, { walls }: RoomShape, style: WallStyle): void {
-  for (const wall of walls) {
-    drawWallTop(context, origin, wall, shadeColour(style.colour, 0.3));
-  }
+function drawWallEdges(context: Context2D, origin: Vector, shape: RoomShape, style: WallStyle): void {
+  const { walls, highestFloor } = shape;
+  const topOrigin = raiseOrigin(origin, highestFloor + WALL_HEIGHT);
+
+  walls.forEach((wall, i) => {
+    drawWallTop(context, topOrigin, wall, walls[i + 1], shadeColour(style.colour, 0.3));
+  });
 
   const firstWall = walls[0];
   const lastWall = walls[walls.length - 1];
-  const firstSurface = createWallSurface(context, origin, firstWall);
-  const lastSurface = createWallSurface(context, origin, lastWall);
+  const firstSurface = createWallSurface(context, raiseOrigin(origin, firstWall.base), firstWall);
+  const lastSurface = createWallSurface(context, raiseOrigin(origin, lastWall.base), lastWall);
   const leftBottom = firstSurface.toScreen(0, 0);
-  const leftTop = firstSurface.toScreen(0, WALL_HEIGHT);
+  const leftTop = firstSurface.toScreen(0, getWallHeight(shape, firstWall));
   const rightBottom = lastSurface.toScreen(lastWall.end - lastWall.start, 0);
-  const rightTop = lastSurface.toScreen(lastWall.end - lastWall.start, WALL_HEIGHT);
+  const rightTop = lastSurface.toScreen(lastWall.end - lastWall.start, getWallHeight(shape, lastWall));
 
   fillPolygon(
     context,
@@ -165,9 +183,10 @@ function drawExitSign({ fill }: WallSurface): void {
   fill(0.44, 0.56, DOOR_HEIGHT + 9, DOOR_HEIGHT + 10, '#fffdf6');
 }
 
-function drawDoor(context: Context2D, origin: Vector, { door }: RoomShape, style: WallStyle): void {
+function drawDoor(context: Context2D, origin: Vector, shape: RoomShape, style: WallStyle): void {
+  const { door } = shape;
   const span: WallSpan = { side: 'left', position: door.x, start: door.y, end: door.y + 1 };
-  const surface = createWallSurface(context, origin, span);
+  const surface = createWallSurface(context, getWallOrigin(origin, shape, span), span);
   surface.fill(-0.08, 1.08, 0, DOOR_HEIGHT + 4, shadeColour(style.trim, -0.1));
   surface.fill(0.05, 0.95, 0, DOOR_HEIGHT, '#15122b');
   surface.fill(0.05, 0.95, 0, 3, '#3a3566');
@@ -193,31 +212,6 @@ export function drawFloorTile(
   }
 }
 
-/** Draws the thickness of the floor, where it ends at the front of a tile. */
-function drawFloorEdges(
-  context: Context2D,
-  origin: Vector,
-  shape: RoomShape,
-  x: number,
-  y: number,
-  line: string,
-): void {
-  const leftCorner = projectPoint(origin, x, y + 1);
-  const frontCorner = projectPoint(origin, x + 1, y + 1);
-  const rightCorner = projectPoint(origin, x + 1, y);
-  const lower = (point: Vector) => offsetPoint(point, 0, FLOOR_THICKNESS);
-
-  if (!hasTile(shape, x, y + 1)) {
-    const corners = [leftCorner, frontCorner, lower(frontCorner), lower(leftCorner)];
-    fillPolygon(context, corners, shadeColour(line, -0.2));
-  }
-
-  if (!hasTile(shape, x + 1, y)) {
-    const corners = [rightCorner, frontCorner, lower(frontCorner), lower(rightCorner)];
-    fillPolygon(context, corners, shadeColour(line, -0.42));
-  }
-}
-
 function listTiles(shape: RoomShape): Vector[] {
   return shape.tiles.flatMap((row, y) =>
     [...row].flatMap((_letter, x): Vector[] => (hasTile(shape, x, y) ? [[x, y]] : [])),
@@ -225,34 +219,22 @@ function listTiles(shape: RoomShape): Vector[] {
 }
 
 function drawFloor(context: Context2D, origin: Vector, shape: RoomShape, style: FloorStyle): void {
-  const tiles = listTiles(shape);
+  const findLand: FindLand = (x, y) =>
+    hasTile(shape, x, y) ? { floor: shape.floors[y][x], hasSteps: true, edge: style.line, bank: 0 } : null;
 
-  for (const [x, y] of tiles) {
-    drawFloorTile(context, origin, x, y, style);
-  }
+  for (const [x, y] of listTiles(shape)) {
+    const floor = shape.floors[y][x];
 
-  for (const [x, y] of tiles) {
-    drawFloorEdges(context, origin, shape, x, y, style.line);
-  }
-}
-
-/** The colour of the side of the land on a tile, or null if there is no land. */
-type FindEdge = (x: number, y: number) => string | null;
-
-/** Draws the sides of the land at the back of a tile with water. */
-function drawBanks(context: Context2D, origin: Vector, x: number, y: number, findEdge: FindEdge): void {
-  const backCorner = projectPoint(origin, x, y);
-
-  const drawBank = (edge: string | null, corner: Vector, shade: number) => {
-    if (edge) {
-      const lower = (point: Vector) => offsetPoint(point, 0, BANK_HEIGHT);
-      const corners = [backCorner, corner, lower(corner), lower(backCorner)];
-      fillPolygon(context, corners, shadeColour(edge, shade));
+    if (isSloping(floor)) {
+      const corner = projectPoint(origin, x, y, floor.height);
+      drawSteps(context, corner, floor, (x + y) % 2 ? style.oddTile : style.evenTile);
+    } else {
+      drawFloorTile(context, raiseOrigin(origin, floor.height), x, y, style);
     }
-  };
 
-  drawBank(findEdge(x - 1, y), projectPoint(origin, x, y + 1), -0.2);
-  drawBank(findEdge(x, y - 1), projectPoint(origin, x + 1, y), 0);
+    drawLedges(context, origin, { x, y }, findLand);
+    drawFrontSides(context, origin, { x, y }, findLand, FLOOR_THICKNESS);
+  }
 }
 
 /** Draws the ground of a place outside. It has sides where it ends, unless there is land around it. */
@@ -263,30 +245,26 @@ function drawGround(
   hasOutskirts: boolean,
   tiles = listTiles(shape),
 ): void {
-  const hasSnow = isSnowy(shape);
-  const styles = getGroundStyles(hasSnow);
-
-  const findEdge: FindEdge = (x, y) => {
-    const ground = getGround(shape, x, y);
-
-    if (ground) {
-      return isWater(ground) ? null : styles[ground].edge;
-    }
-
-    return hasOutskirts ? getOutskirtsEdge(shape, x, y, hasSnow) : null;
-  };
+  const styles = getGroundStyles(isSnowy(shape));
+  const findLand: FindLand = (x, y) => findInnerLand(shape, x, y) ?? (hasOutskirts ? findOuterLand(shape, x, y) : null);
 
   for (const [x, y] of tiles) {
-    const ground = getGround(shape, x, y) ?? 'grass';
-    const surface = createFloorSurface(context, projectPoint(origin, x, y), { width: 1, depth: 1 }, { x, y });
-    styles[ground].draw(surface);
+    const { draw, steps } = styles[getGround(shape, x, y) ?? 'grass'];
+    const floor = shape.floors[y][x];
+    const corner = projectPoint(origin, x, y, floor.height);
 
-    if (!hasOutskirts) {
-      drawFloorEdges(context, origin, shape, x, y, styles[ground].edge);
+    if (isSloping(floor) && steps) {
+      drawSteps(context, corner, floor, steps);
+    } else {
+      const surface = createFloorSurface(context, corner, { width: 1, depth: 1 }, { x, y }, floor);
+      draw(surface);
+      shadeSlope(surface, floor);
     }
 
-    if (isWater(ground)) {
-      drawBanks(context, origin, x, y, findEdge);
+    drawLedges(context, origin, { x, y }, findLand);
+
+    if (!hasOutskirts) {
+      drawFrontSides(context, origin, { x, y }, findLand, FLOOR_THICKNESS);
     }
   }
 }
@@ -301,7 +279,7 @@ function drawEmptyRoom(context: Context2D, origin: Vector, { shape, floor, wall 
   const wallStyle = WALLS[wall];
 
   for (const span of shape.walls) {
-    drawWall(context, origin, span, wallStyle);
+    drawWall(context, origin, shape, span, wallStyle);
   }
 
   drawWallEdges(context, origin, shape, wallStyle);
@@ -318,7 +296,7 @@ export function getRoomBounds(shape: RoomShape): Bounds {
   return {
     left: (Math.min(...columns) - 1) * TILE_HALF_WIDTH,
     right: (Math.max(...columns) + 1) * TILE_HALF_WIDTH,
-    top: Math.min(...rows) * TILE_HALF_HEIGHT - WALL_HEIGHT,
+    top: Math.min(...rows) * TILE_HALF_HEIGHT - shape.highestFloor - WALL_HEIGHT,
     bottom: (Math.max(...rows) + 2) * TILE_HALF_HEIGHT + FLOOR_THICKNESS,
   };
 }
@@ -375,7 +353,7 @@ function listLandscapeSteps(shape: RoomShape): Step[] {
     ...splitIntoSteps(
       LAND_STEP_COUNT,
       () => getOutskirts(shape),
-      (tiles) => drawOutskirtsGround(backgroundContext, origin, tiles, hasSnow),
+      (tiles) => drawOutskirtsGround(backgroundContext, origin, shape, tiles),
     ),
     ...splitIntoSteps(
       LAND_STEP_COUNT,

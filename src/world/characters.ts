@@ -3,6 +3,7 @@ import { wear } from '../clothing/wardrobe';
 import { createAnimation, updateAnimation } from './animation';
 import { findPath, getFacing, isBelowBroom } from './pathfinding';
 import { getSeatTiles, switchRoom } from './room';
+import { getFloorHeight } from './roomShapes';
 import {
   castle,
   castleHall,
@@ -775,6 +776,15 @@ export function getPosition({ x, y, nextTile, stepProgress }: Character): Vector
   }
 
   return [x + (nextTile.x - x) * stepProgress, y + (nextTile.y - y) * stepProgress];
+}
+
+/** How high the floor under a character is, in pixels. It changes evenly from the middle of one tile to that of the next. */
+export function getFloorUnder({ x, y, nextTile, stepProgress }: Character): number {
+  const height = getFloorHeight(room.shape, x + 0.5, y + 0.5);
+
+  return nextTile
+    ? height + (getFloorHeight(room.shape, nextTile.x + 0.5, nextTile.y + 0.5) - height) * stepProgress
+    : height;
 }
 
 function releaseSeat({ furniture, index }: Seat): void {

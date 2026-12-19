@@ -5,7 +5,7 @@ import { getCoveredTiles } from '../furniture/geometry';
 import { getInitialState } from '../furniture/states';
 import { getWallSpan, isSnapped } from '../furniture/wallSpots';
 import type { Furniture, Point, Room, Spot, WallPlane, WallPoint, WallSpan } from '../types';
-import { getGround, isInsideShape, isWater } from './roomShapes';
+import { getGround, isEvenFloor, isInsideShape, isWater } from './roomShapes';
 import { room, setCurrentRoom, tileMaps } from './state';
 
 let nextFurnitureId = 1;
@@ -175,11 +175,13 @@ export function canPlace(
 
   const tileMap = definition.isFlat ? tileMaps.flat : tileMaps.solid;
 
-  return getCoveredTiles(definition, x, y, rotation).every((tile) => {
-    if (!isRightGround(definition, tile)) {
-      return false;
-    }
+  const tiles = getCoveredTiles(definition, x, y, rotation);
 
+  if (!tiles.every((tile) => isRightGround(definition, tile)) || !isEvenFloor(room.shape, tiles)) {
+    return false;
+  }
+
+  return tiles.every((tile) => {
     const obstacle = tileMap[tile.y][tile.x];
 
     if (obstacle && obstacle !== ignoredFurniture) {

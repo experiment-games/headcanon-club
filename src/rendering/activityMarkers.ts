@@ -210,10 +210,10 @@ export function drawLitTiles(context: Context2D): void {
 
   for (const { tile, colour } of play.activity?.listLitTiles?.() ?? []) {
     if (colour) {
-      fillTile(context, tile, 14, 7, colour);
-      fillTile(context, tile, 10 - pulse * 2, 5 - pulse, withAlpha('#ffffff', 0.6));
+      fillTile(context, tile, 14, colour);
+      fillTile(context, tile, 10 - pulse * 2, withAlpha('#ffffff', 0.6));
     } else {
-      fillTile(context, tile, 16, 8, 'rgba(20,16,44,.45)');
+      fillTile(context, tile, 16, 'rgba(20,16,44,.45)');
     }
   }
 }

@@ -5,6 +5,7 @@ import { playBlip } from '../sound';
 import type { Furniture, Point, Point3D, Vector } from '../types';
 import { getPosition, player, raiseArms, walkTo } from '../world/characters';
 import { isInsideRoom } from '../world/room';
+import { isEvenFloor } from '../world/roomShapes';
 import { gym, room, tileMaps } from '../world/state';
 import type { Activity, Aim, Marker } from './activity';
 import { carrying, facePoint, hold, listSourceMarkers, pickUpAt, type Product, showWhereToGet } from './carrying';
@@ -67,7 +68,10 @@ function chooseSpot(): void {
   const hoop = findHoop();
   const size = { width: 1, depth: 1 };
   const tiles = hoop ? getCoveredTiles(size, hoop.x, hoop.y, hoop.rotation, SPOTS) : [];
-  const freeTiles = tiles.filter(({ x, y }) => isInsideRoom(x, y) && !tileMaps.solid[y][x]);
+  const freeTiles = tiles.filter(
+    (tile) =>
+      hoop && isInsideRoom(tile.x, tile.y) && !tileMaps.solid[tile.y][tile.x] && isEvenFloor(room.shape, [hoop, tile]),
+  );
   const otherTiles = freeTiles.filter(({ x, y }) => x !== spot?.x || y !== spot.y);
   spot = otherTiles.length ? pickRandom(otherTiles) : (freeTiles.at(0) ?? null);
 }

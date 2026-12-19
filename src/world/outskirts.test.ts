@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CASTLE_SHAPE, GROUNDS_SHAPE, PIRATE_COVE_SHAPE, SPORTS_GROUNDS_SHAPE } from './outdoorShapes';
 import { getOutskirts, type OuterTile, OUTSKIRTS_REACH } from './outskirts';
 import { STRAIGHT_DIRECTIONS } from './pathfinding';
-import { hasTile } from './roomShapes';
+import { hasTile, isWater } from './roomShapes';
 
 function findTile(tiles: OuterTile[], x: number, y: number): OuterTile | undefined {
   return tiles.find((tile) => tile.x === x && tile.y === y);
@@ -56,6 +56,18 @@ describe('the land around the club grounds', () => {
 
   it('continues the lake', () => {
     expect(findTile(tiles, 33, 27)?.ground).toBe('water');
+  });
+
+  it('goes on as high as the place next to it', () => {
+    expect(findTile(tiles, 5, GROUNDS_SHAPE.depth + 2)?.floor.height).toBe(GROUNDS_SHAPE.highestFloor);
+    expect(findTile(tiles, GROUNDS_SHAPE.width + 3, 6)?.floor.height).toBe(0);
+    expect(findTile(tiles, 11, GROUNDS_SHAPE.depth + 2)?.floor).toEqual(GROUNDS_SHAPE.floors.at(-1)![11]);
+  });
+
+  it('has water that is equally high everywhere', () => {
+    const waterTiles = tiles.filter(({ ground }) => isWater(ground));
+
+    expect(new Set(waterTiles.map(({ floor }) => floor.height))).toEqual(new Set([0]));
   });
 
   it('starts with a meadow next to grass', () => {

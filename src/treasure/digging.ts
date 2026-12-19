@@ -3,7 +3,7 @@ import { getCoveredTiles } from '../furniture/geometry';
 import type { Character, GroundKind, Point } from '../types';
 import { isStandingStill } from '../world/characters';
 import { isInsideRoom } from '../world/room';
-import { getGround } from '../world/roomShapes';
+import { getGround, isEvenFloor } from '../world/roomShapes';
 import { clock, room, tileMaps } from '../world/state';
 
 // Digging works in every place outside, wherever the ground is soft. A hole closes by itself, because nobody can change
@@ -51,6 +51,7 @@ export function canDigAt(tile: Point): boolean {
     isInsideRoom(x, y) &&
     !tileMaps.solid[y][x] &&
     SOFT_GROUND.includes(getGround(room.shape, x, y)) &&
+    isEvenFloor(room.shape, [tile]) &&
     !isOnFlatPiece(tile)
   );
 }

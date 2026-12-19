@@ -1,8 +1,9 @@
 import { projectPoint } from '../drawing/pixels';
 import { play } from '../play/playState';
 import type { Vector } from '../types';
-import { getPosition, player } from '../world/characters';
-import { clock } from '../world/state';
+import { getFloorUnder, getPosition, player } from '../world/characters';
+import { getFloorHeight } from '../world/roomShapes';
+import { clock, room } from '../world/state';
 import type { Bounds } from './background';
 import { createGlide } from './glide';
 import { fitRoom, getFocusOn, getMiddleY, type Stage } from './roomFit';
@@ -26,8 +27,10 @@ let panStart: Vector = [0, 0];
 /** The player, and what they have to see for an activity. */
 function getWatchedFocus(stage: Stage): Vector {
   const [x, y] = getPosition(player);
-  const focus = projectPoint([0, 0], x + 0.5, y + 0.5, EYE_HEIGHT);
-  const sights = (play.activity?.listSights?.() ?? []).map((sight) => projectPoint([0, 0], sight.x, sight.y, sight.z));
+  const focus = projectPoint([0, 0], x + 0.5, y + 0.5, getFloorUnder(player) + EYE_HEIGHT);
+  const sights = (play.activity?.listSights?.() ?? []).map((sight) =>
+    projectPoint([0, 0], sight.x, sight.y, sight.z + getFloorHeight(room.shape, sight.x, sight.y)),
+  );
 
   return sights.length ? getFocusOn(sights, focus, stage, view.scale) : focus;
 }

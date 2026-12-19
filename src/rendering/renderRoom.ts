@@ -32,6 +32,7 @@ import { getDarkness } from './sky';
 import { getSurroundings } from './surroundings';
 import { fillTile, getCharacterPosition, isAreaInView, toScreen, view } from './view';
 import { drawWallFurniture, drawWallPreview, highlightWallSpot } from './wallFurniture';
+import { getWallOrigin } from './walls';
 
 /** Space to keep free for the toolbar, in CSS pixels. */
 const TOOLBAR_HEIGHT = 70;
@@ -42,7 +43,7 @@ const OUTSKIRTS_MARGIN = { across: 72, down: 44 };
 function highlightTiles(context: Context2D, tiles: Point[], colour: string): void {
   for (const tile of tiles) {
     if (player.isFlying ? hasTile(room.shape, tile.x, tile.y) : isInsideRoom(tile.x, tile.y)) {
-      fillTile(context, tile, 14, 7, colour);
+      fillTile(context, tile, 14, colour);
     }
   }
 }
@@ -51,7 +52,7 @@ function drawFlatFurnitureInView(context: Context2D): void {
   const furniture = room.furniture.filter(({ type, x, y, rotation }) =>
     isAreaInView({ x, y }, getFootprint(CATALOGUE[type], rotation)),
   );
-  drawFlatFurniture(context, [view.originX, view.originY], furniture, getSurroundings());
+  drawFlatFurniture(context, [view.originX, view.originY], room.shape, furniture, getSurroundings());
 }
 
 /** Shows where a new or moved piece would go, and whether it fits. */
@@ -88,7 +89,9 @@ function drawPlacement(context: Context2D): void {
 }
 
 function highlightDoor(context: Context2D): void {
-  const surface = createWallSurface(context, [view.originX, view.originY], getDoorSpan());
+  const span = getDoorSpan();
+  const origin = getWallOrigin([view.originX, view.originY], room.shape, span);
+  const surface = createWallSurface(context, origin, span);
   surface.fill(0.05, 0.95, 0, DOOR_HEIGHT, 'rgba(255,255,255,.25)');
 }
 
@@ -110,7 +113,7 @@ function drawDestination(context: Context2D): void {
 
   if (destination && player.runStepDuration === null) {
     const shrink = Math.floor(clock.now * 4) % 2;
-    fillTile(context, destination, 10 - shrink * 2, 5 - shrink, 'rgba(255,201,77,.6)');
+    fillTile(context, destination, 10 - shrink * 2, 'rgba(255,201,77,.6)');
   }
 }
 

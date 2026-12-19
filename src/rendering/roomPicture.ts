@@ -9,8 +9,8 @@ import { drawPicturedWallFurniture } from './wallFurniture';
 export function createRoomPicture(room: Room): HTMLCanvasElement {
   const { canvas, context, origin } = createEmptyRoomImage(room);
   drawPicturedWallFurniture(context, origin, room, getPictureWallSurroundings(room.wall), PICTURE_SURROUNDINGS);
-  drawFlatFurniture(context, origin, room.furniture, PICTURE_SURROUNDINGS);
-  drawPicturedSolidFurniture(context, origin, room.furniture, PICTURE_SURROUNDINGS);
+  drawFlatFurniture(context, origin, room.shape, room.furniture, PICTURE_SURROUNDINGS);
+  drawPicturedSolidFurniture(context, origin, room.shape, room.furniture, PICTURE_SURROUNDINGS);
 
   return canvas;
 }

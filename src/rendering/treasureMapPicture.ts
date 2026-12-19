@@ -2,9 +2,10 @@ import { createSpriteCanvas, getContext } from '../drawing/canvas';
 import { drawLine, fillPolygon, projectPoint } from '../drawing/pixels';
 import { getTileNumber } from '../random';
 import type { TreasureMap } from '../treasure/treasureMap';
-import type { Context2D, GroundKind, RoomShape, Vector } from '../types';
-import { getGround, isWater } from '../world/roomShapes';
+import type { Context2D, GroundKind, Point, RoomShape, Vector } from '../types';
+import { getFloorHeight, getGround, getHeightOn, isWater } from '../world/roomShapes';
 import { drawPicturedSolidFurniture } from './drawList';
+import { drawLedges, type FindLand } from './ledges';
 import { isSnowy, PICTURE_SURROUNDINGS } from './surroundings';
 
 // Draws a map of what is really there, in ink on old paper. The ground is only outlined, so that the things on it stand
@@ -27,6 +28,9 @@ const GROUND_COLOURS: Record<GroundKind, string> = {
 
 const WAVE = '#93a68f';
 const SHORE = '#a98557';
+
+/** The side of higher ground. */
+const LEDGE = '#d2b27a';
 
 /** The tones of everything that stands on the ground, from dark to light, and how light a pixel is for each. */
 const TONES: [upTo: number, colour: Vector3][] = [
@@ -52,6 +56,16 @@ function isDifferent(shape: RoomShape, x: number, y: number, ground: GroundKind)
 }
 
 function drawPaperGround(context: Context2D, origin: Vector, shape: RoomShape): void {
+  const projectCorner = (tile: Point, stepX: number, stepY: number) => {
+    const x = tile.x + stepX;
+    const y = tile.y + stepY;
+
+    return projectPoint(origin, x, y, getHeightOn(shape, tile, x, y));
+  };
+
+  const findLand: FindLand = (x, y) =>
+    getGround(shape, x, y) ? { floor: shape.floors[y][x], hasSteps: false, edge: LEDGE, bank: 0 } : null;
+
   for (let y = 0; y < shape.depth; y++) {
     for (let x = 0; x < shape.width; x++) {
       const ground = getGround(shape, x, y);
@@ -60,11 +74,13 @@ function drawPaperGround(context: Context2D, origin: Vector, shape: RoomShape): 
         continue;
       }
 
-      const back = projectPoint(origin, x, y);
-      const right = projectPoint(origin, x + 1, y);
-      const front = projectPoint(origin, x + 1, y + 1);
-      const left = projectPoint(origin, x, y + 1);
+      const tile = { x, y };
+      const back = projectCorner(tile, 0, 0);
+      const right = projectCorner(tile, 1, 0);
+      const front = projectCorner(tile, 1, 1);
+      const left = projectCorner(tile, 0, 1);
       fillPolygon(context, [back, right, front, left], GROUND_COLOURS[ground]);
+      drawLedges(context, origin, tile, findLand);
 
       if (isWater(ground) && getTileNumber(x, y, 41) < 0.4) {
         context.fillStyle = WAVE;
@@ -79,11 +95,11 @@ function drawPaperGround(context: Context2D, origin: Vector, shape: RoomShape): 
       const ground = getGround(shape, x, y);
 
       if (ground && x > 0 && isDifferent(shape, x - 1, y, ground)) {
-        drawLine(context, projectPoint(origin, x, y), projectPoint(origin, x, y + 1), SHORE);
+        drawLine(context, projectCorner({ x, y }, 0, 0), projectCorner({ x, y }, 0, 1), SHORE);
       }
 
       if (ground && y > 0 && isDifferent(shape, x, y - 1, ground)) {
-        drawLine(context, projectPoint(origin, x, y), projectPoint(origin, x + 1, y), SHORE);
+        drawLine(context, projectCorner({ x, y }, 0, 0), projectCorner({ x, y }, 1, 0), SHORE);
       }
     }
   }
@@ -164,14 +180,15 @@ export function createTreasureMapPicture({ room, spot, size, middle }: TreasureM
     })
     .map((piece) => ({ ...piece }));
   const drawing = createSpriteCanvas(width, height);
-  drawPicturedSolidFurniture(drawing.context, origin, pieces, {
+  drawPicturedSolidFurniture(drawing.context, origin, room.shape, pieces, {
     ...PICTURE_SURROUNDINGS,
     hasSnow: isSnowy(room.shape),
   });
   toInk(drawing.canvas);
   context.drawImage(drawing.canvas, 0, 0);
 
-  drawCross(context, projectPoint(origin, spot.x + 0.5, spot.y + 0.5));
+  const spotHeight = getFloorHeight(room.shape, spot.x + 0.5, spot.y + 0.5);
+  drawCross(context, projectPoint(origin, spot.x + 0.5, spot.y + 0.5, spotHeight));
   tearEdges(context, size, spot.x * 64 + spot.y);
 
   return canvas;

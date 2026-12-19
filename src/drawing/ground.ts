@@ -9,6 +9,8 @@ export interface GroundStyle {
   colour: string;
   /** The colour of its side, where the ground ends or is next to water. */
   edge: string;
+  /** The colour of its steps. Ground without this slopes evenly. */
+  steps?: string;
   draw: (surface: FloorSurface) => void;
 }
 
@@ -29,6 +31,7 @@ export const STONES = [
   { x: 0.73, y: 0.73, radiusX: 5, radiusY: 2 },
 ];
 
+const STONE_STEP = '#c2bcd3';
 const SLAB = '#e0d2b8';
 const SAND = '#eed9a4';
 const WATER = '#4fb2dc';
@@ -155,10 +158,10 @@ function drawJetty({ context, fill, toScreen }: FloorSurface): void {
 
 export const GROUNDS: Record<GroundKind, GroundStyle> = {
   grass: { colour: GRASS, edge: EARTH, draw: drawGrass },
-  path: { colour: GRAVEL, edge: EARTH, draw: drawGardenPath },
-  plaza: { colour: SLAB, edge: shadeColour(STONE, -0.2), draw: drawPlaza },
+  path: { colour: GRAVEL, edge: EARTH, steps: STONE_STEP, draw: drawGardenPath },
+  plaza: { colour: SLAB, edge: shadeColour(STONE, -0.2), steps: SLAB, draw: drawPlaza },
   sand: { colour: SAND, edge: shadeColour(SAND, -0.25), draw: drawSand },
   water: { colour: WATER, edge: shadeColour(WATER, -0.2), draw: drawWater },
   sea: { colour: SEA, edge: shadeColour(SEA, -0.2), draw: drawSea },
-  jetty: { colour: PLANK, edge: shadeColour(PLANK, -0.35), draw: drawJetty },
+  jetty: { colour: PLANK, edge: shadeColour(PLANK, -0.35), steps: PLANK, draw: drawJetty },
 };

@@ -62,9 +62,7 @@ const GROUNDS_FURNITURE: Placement[] = [
   ['gymHall', 20, 1, 1],
   ['sportsGate', 29, 1, 1],
 
-  // The road down to the castle
-  ['stoneSteps', 36, 5, 0],
-  ['stoneSteps', 38, 5, 0],
+  // The gate to the castle, at the bottom of the steps
   ['castleGate', 41, 5, 2],
   ['lowCastleWall', 41, 2, 0],
   ['lowCastleWall', 41, 8, 0],
@@ -80,12 +78,12 @@ const GROUNDS_FURNITURE: Placement[] = [
 
   // Lake
   ['fishingSpot', 25, 24, 0],
-  ['shovelBarrel', 20, 18, 0],
+  ['shovelBarrel', 17, 14, 0],
   ['mooring', 19, 28, 0],
   ['rowingBoat', 20, 28, 0],
   ['gardenBench', 24, 10, 1],
   ['gardenBench', 34, 10, 1],
-  ['gardenBench', 12, 27, 0],
+  ['gardenBench', 13, 27, 0],
 
   // Gate
   ['busStop', 7, 33, 0],
@@ -137,28 +135,31 @@ const GROUNDS_FURNITURE: Placement[] = [
     [6, 12],
     [6, 27],
     [21, 9],
-    [37, 9],
-    [11, 22],
+    [36, 9],
+    [10, 22],
   ]),
   ...placeAll('bush', [
     [11, 10],
     [22, 9],
     [31, 9],
-    [39, 10],
-    [11, 30],
+    [42, 9],
+    [37, 11],
+    [21, 13],
+    [10, 30],
     [7, 20],
     [6, 35],
   ]),
   ...placeAll('boulder', [
-    [12, 33],
-    [29, 11],
+    [13, 33],
+    [38, 11],
+    [29, 13],
     [43, 10],
   ]),
   ...placeAll('reeds', [
     [13, 24],
     [13, 29],
-    [20, 13],
-    [33, 12],
+    [22, 13],
+    [33, 13],
     [42, 12],
   ]),
   ...placeAll('streetLamp', [

@@ -3,10 +3,11 @@ import { CATALOGUE } from '../furniture/catalogue';
 import type { Surroundings, WallDefinition, WallSurroundings } from '../furniture/definition';
 import { getVariant } from '../furniture/states';
 import { getWallSpan } from '../furniture/wallSpots';
-import type { Context2D, Room, Spot, Vector, WallSpan } from '../types';
+import type { Context2D, Room, RoomShape, Spot, Vector, WallSpan } from '../types';
 import { room } from '../world/state';
 import { getSurroundings, getWallSurroundings } from './surroundings';
 import { isAreaInView, view } from './view';
+import { getWallOrigin } from './walls';
 
 interface HangingItem {
   definition: WallDefinition;
@@ -14,14 +15,20 @@ interface HangingItem {
   state: number;
 }
 
-function createSurface(context: Context2D, origin: Vector, definition: WallDefinition, spot: Spot): WallSurface | null {
+function createSurface(
+  context: Context2D,
+  origin: Vector,
+  shape: RoomShape,
+  definition: WallDefinition,
+  spot: Spot,
+): WallSurface | null {
   const span = getWallSpan(definition, spot);
 
-  return span && createWallSurface(context, origin, span);
+  return span && createWallSurface(context, getWallOrigin(origin, shape, span), span);
 }
 
 function createSurfaceInView(context: Context2D, definition: WallDefinition, spot: Spot): WallSurface | null {
-  return createSurface(context, [view.originX, view.originY], definition, spot);
+  return createSurface(context, [view.originX, view.originY], room.shape, definition, spot);
 }
 
 function isInView({ side, position, start, end }: WallSpan): boolean {
@@ -30,10 +37,10 @@ function isInView({ side, position, start, end }: WallSpan): boolean {
     : isAreaInView({ x: start, y: position }, { width: end - start, depth: 0 });
 }
 
-function listHangingItems(context: Context2D, origin: Vector, { furniture }: Room): HangingItem[] {
+function listHangingItems(context: Context2D, origin: Vector, { furniture, shape }: Room): HangingItem[] {
   return furniture.flatMap((piece) => {
     const definition = CATALOGUE[piece.type];
-    const surface = definition.isOnWall ? createSurface(context, origin, definition, piece) : null;
+    const surface = definition.isOnWall ? createSurface(context, origin, shape, definition, piece) : null;
 
     return definition.isOnWall && surface ? [{ definition, surface, state: piece.state }] : [];
   });

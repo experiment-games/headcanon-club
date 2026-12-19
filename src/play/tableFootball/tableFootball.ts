@@ -6,6 +6,7 @@ import type { Character, Furniture, Point } from '../../types';
 import { findNearestBot, isStandingStill, player, walkTo, wave } from '../../world/characters';
 import { getFacing } from '../../world/pathfinding';
 import { isInsideRoom } from '../../world/room';
+import { isStepLevel } from '../../world/roomShapes';
 import { clock, gym, room, tileMaps } from '../../world/state';
 import type { Activity, CloseUp } from '../activity';
 import { countMistake, getCurrentEase } from '../challenge';
@@ -72,7 +73,9 @@ function findPlace({ x, y, rotation }: Furniture, side: 0 | 1): Place | null {
       [0, row],
     ]);
 
-    if (isInsideRoom(place.x, place.y) && !tileMaps.solid[place.y][place.x]) {
+    const isFree = isInsideRoom(place.x, place.y) && !tileMaps.solid[place.y][place.x];
+
+    if (isFree && isStepLevel(room.shape, place, edge)) {
       return { ...place, facing: getFacing(edge.x - place.x, edge.y - place.y) };
     }
   }

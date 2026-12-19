@@ -1,19 +1,23 @@
 import { TILE_HALF_HEIGHT, TILE_HALF_WIDTH } from '../config';
 import { createSpriteCanvas } from '../drawing/canvas';
-import { shadeColour, withAlpha } from '../drawing/colour';
-import { createFloorSurface } from '../drawing/floors';
+import { mixColours, shadeColour, withAlpha } from '../drawing/colour';
+import { createFloorSurface, type FloorSurface } from '../drawing/floors';
+import { GROUNDS } from '../drawing/ground';
 import { projectPoint } from '../drawing/pixels';
 import { SNOW } from '../drawing/snow';
+import { getGroundStyles } from '../drawing/snowyGround';
 import { getWildGroundStyles } from '../drawing/wildGround';
 import { CATALOGUE } from '../furniture/catalogue';
 import type { SolidDefinition } from '../furniture/definition';
 import { getFurnitureSprites } from '../furniture/furnitureSprites';
 import { getTileNumber } from '../random';
-import type { Context2D, RoomShape, Vector } from '../types';
-import { getOutskirts, type OuterTile, OUTSKIRTS_REACH } from '../world/outskirts';
-import { isInsideShape, isWater } from '../world/roomShapes';
+import type { Context2D, RoomShape, TileFloor, Vector } from '../types';
+import { findOuterTile, getOutskirts, type OuterTile, OUTSKIRTS_REACH } from '../world/outskirts';
+import { getGround, getHeightOn, isInsideShape, isWater } from '../world/roomShapes';
 import type { Bounds } from './background';
+import { drawLedges, type FindLand, isSloping, type Land } from './ledges';
 import { type Step, splitIntoSteps } from './steps';
+import { isSnowy } from './surroundings';
 
 // Draws the land around a place outside. It gets darker with the distance, until nothing is left of it.
 
@@ -139,6 +143,8 @@ function listScenery(shape: RoomShape): Scenery[] {
   const tilesByKey = new Map(tiles.map((tile) => [getKey(tile.x, tile.y), tile]));
   const takenKeys = new Set<string>();
   const isLand = (x: number, y: number) => ['meadow', 'woods'].includes(tilesByKey.get(getKey(x, y))?.ground ?? '');
+  const isUneven = (first: OuterTile, x: number, y: number) =>
+    first.floor.height !== tilesByKey.get(getKey(x, y))?.floor.height;
   const isWaterAt = (x: number, y: number) => isWater(tilesByKey.get(getKey(x, y))?.ground ?? 'water');
   const isLane = (x: number, y: number) => tilesByKey.get(getKey(x, y))?.ground === 'lane';
   const scenery: Scenery[] = [];
@@ -170,7 +176,9 @@ function listScenery(shape: RoomShape): Scenery[] {
 
     const definition = getSolidDefinition(type);
     const { width, depth, height = LOW_HEIGHT } = definition;
-    const fitsOnLand = (width === 1 && depth === 1) || (isLand(x + 1, y) && isLand(x, y + 1) && isLand(x + 1, y + 1));
+    const isSmall = width === 1 && depth === 1;
+    const isEvenLand = (otherX: number, otherY: number) => isLand(otherX, otherY) && !isUneven(tile, otherX, otherY);
+    const fitsOnLand = isSmall || (isEvenLand(x + 1, y) && isEvenLand(x, y + 1) && isEvenLand(x + 1, y + 1));
 
     const hidesLane =
       height > LOW_HEIGHT &&
@@ -195,36 +203,107 @@ export function getOutskirtsBounds(shape: RoomShape): Bounds {
   return {
     left: (Math.min(...columns) - 1) * TILE_HALF_WIDTH,
     right: (Math.max(...columns) + 1) * TILE_HALF_WIDTH,
-    top: Math.min(...rows) * TILE_HALF_HEIGHT - SCENERY_HEIGHT,
+    top: Math.min(...rows) * TILE_HALF_HEIGHT - shape.highestFloor - SCENERY_HEIGHT,
     bottom: (Math.max(...rows) + 2) * TILE_HALF_HEIGHT,
   };
 }
 
+/** How much darker a slope is than flat ground, for one that goes down along x or y. */
+const SLOPE_SHADES = { x: 0.09, y: 0.04 };
+const SLOPE_SHADE_COLOUR = '#1b1650';
+
+/** What is under every kind of soft ground. */
+const EARTH = { earth: GROUNDS.grass.edge, haze: DARK, hazeShare: 0 };
+
+/** How far water is below the land next to it, in pixels. */
+const BANK_HEIGHT = 3;
+
+/** Makes a slope a bit darker, or it would only look like a longer piece of flat ground. */
+export function shadeSlope(surface: FloorSurface, floor: TileFloor): void {
+  if (isSloping(floor)) {
+    surface.fill(0, withAlpha(SLOPE_SHADE_COLOUR, floor.slopeX ? SLOPE_SHADES.x : SLOPE_SHADES.y));
+  }
+}
+
+/** What a tile of a place outside is made of. */
+export function findInnerLand(shape: RoomShape, x: number, y: number): Land | null {
+  const ground = getGround(shape, x, y);
+
+  if (!ground) {
+    return null;
+  }
+
+  const { colour, edge, steps } = getGroundStyles(isSnowy(shape))[ground];
+  const hasSteps = steps !== undefined;
+
+  return {
+    floor: shape.floors[y][x],
+    hasSteps,
+    edge,
+    earth:
+      ground === 'plaza' || ground === 'jetty' || isWater(ground)
+        ? undefined
+        : { ...EARTH, overhang: hasSteps ? undefined : colour },
+    bank: isWater(ground) ? BANK_HEIGHT : 0,
+  };
+}
+
+/** What a tile around a place is made of. */
+export function findOuterLand(shape: RoomShape, x: number, y: number): Land | null {
+  const tile = findOuterTile(shape, x, y);
+
+  if (!tile) {
+    return null;
+  }
+
+  const { colour, edge } = getWildGroundStyles(isSnowy(shape))[tile.ground];
+
+  const isUnderWater = isWater(tile.ground);
+
+  return {
+    floor: tile.floor,
+    hasSteps: false,
+    edge,
+    earth: isUnderWater ? undefined : { ...EARTH, overhang: colour },
+    bank: isUnderWater ? BANK_HEIGHT : 0,
+  };
+}
+
 /** Draws tiles of the ground around a place. */
-export function drawOutskirtsGround(context: Context2D, origin: Vector, tiles: OuterTile[], hasSnow: boolean): void {
-  const styles = getWildGroundStyles(hasSnow);
+export function drawOutskirtsGround(context: Context2D, origin: Vector, shape: RoomShape, tiles: OuterTile[]): void {
+  const styles = getWildGroundStyles(isSnowy(shape));
 
   for (const tile of tiles) {
+    const { x, y, floor, ground } = tile;
     const { tint, alpha } = getFade(tile);
-    const surface = createFloorSurface(context, projectPoint(origin, tile.x, tile.y), { width: 1, depth: 1 }, tile);
+    const corner = projectPoint(origin, x, y, floor.height);
+    const surface = createFloorSurface(context, corner, { width: 1, depth: 1 }, tile, floor);
+
+    const findLand: FindLand = (landX, landY) => {
+      const land = findInnerLand(shape, landX, landY) ?? findOuterLand(shape, landX, landY);
+
+      return (
+        land && {
+          ...land,
+          edge: mixColours(land.edge, DARK, tint),
+          earth: land.earth && { ...land.earth, hazeShare: tint },
+        }
+      );
+    };
+
     context.globalAlpha = alpha;
 
     // What has lost all its colour still has to be there, because the night makes everything that is drawn darker.
     if (tint < 1) {
-      styles[tile.ground].draw(surface);
+      styles[ground].draw(surface);
+      shadeSlope(surface, floor);
     }
 
     surface.fill(0, withAlpha(DARK, tint));
+    drawLedges(context, origin, tile, findLand);
   }
 
   context.globalAlpha = 1;
-}
-
-/** The side of the land that is next to a tile around a place, or null if it is water or too far away. */
-export function getOutskirtsEdge(shape: RoomShape, x: number, y: number, hasSnow: boolean): string | null {
-  const tile = getOutskirts(shape).find((outerTile) => outerTile.x === x && outerTile.y === y);
-
-  return tile && !isWater(tile.ground) ? getWildGroundStyles(hasSnow)[tile.ground].edge : null;
 }
 
 const EDGING_STONE = '#d9d6e2';
@@ -273,7 +352,9 @@ export function drawEdging(context: Context2D, origin: Vector, shape: RoomShape,
           const variation = getTileNumber(Math.round(stoneX * 8), Math.round(stoneY * 8), 5) * 0.16 - 0.08;
           drawEdgingStone(
             context,
-            projectPoint(origin, stoneX, stoneY).map(Math.round) as Vector,
+            projectPoint(origin, stoneX, stoneY, getHeightOn(shape, { x, y }, stoneX, stoneY)).map(
+              Math.round,
+            ) as Vector,
             shadeColour(colour, variation),
           );
         }
@@ -316,7 +397,9 @@ interface SceneryImage {
 }
 
 function createImages({ definition, tile, rotation }: Scenery, origin: Vector, hasSnow: boolean): SceneryImage[] {
-  const [screenX, screenY] = projectPoint(origin, tile.x, tile.y);
+  const { height, slopeX, slopeY } = tile.floor;
+  const middleHeight = Math.round(height + (slopeX + slopeY) / 2);
+  const [screenX, screenY] = projectPoint(origin, tile.x, tile.y, middleHeight);
   const { tint, alpha } = getFade(tile);
 
   return getFurnitureSprites(definition, rotation, 0, 0, hasSnow).map((sprite) => ({

@@ -1,7 +1,7 @@
 import { TILE_HALF_HEIGHT } from '../config';
 import { getTileNumber } from '../random';
-import type { GroundKind, Point, RoomShape, WildGround } from '../types';
-import { getGround, hasTile, isWater } from './roomShapes';
+import type { GroundKind, Point, RoomShape, TileFloor, WildGround } from '../types';
+import { getGround, getHeightOn, hasTile, isWater } from './roomShapes';
 
 // The land around a place outside. It continues what is at the edge of the place: grass becomes a meadow and then woods,
 // water becomes a lake, and a path that reaches the edge goes on as a lane.
@@ -23,6 +23,7 @@ const COVERED_COLUMNS = 2;
 
 export interface OuterTile extends Point {
   ground: WildGround;
+  floor: TileFloor;
   /** How far it is from the nearest tile of the place, in tiles. */
   distance: number;
   /**
@@ -36,10 +37,12 @@ interface EdgeTile extends Point {
   ground: GroundKind;
 }
 
-/** How far the tiles of a place reach towards and away from the camera, for every column of the screen. */
+/** How far the tiles of a place reach, for every column of the screen. */
 interface Column {
+  /** The x + y of the tile at the back. */
   backDepth: number;
-  frontDepth: number;
+  /** How far down the screen the tile at the front is, in pixels. */
+  bottom: number;
 }
 
 /** The tiles of a place that have something else next to them. */
@@ -109,15 +112,19 @@ function chooseGround(water: 'water' | 'sea', edge: EdgeTile, distance: number, 
   return distance < MEADOW_WIDTH + wander || getPatchNumber(x, y, 2) > CLEARING_LIMIT ? 'meadow' : 'woods';
 }
 
+function getDistanceDown(x: number, y: number, height: number): number {
+  return (x + y) * TILE_HALF_HEIGHT - height;
+}
+
 function listColumns(shape: RoomShape): Map<number, Column> {
   const columns = new Map<number, Column>();
 
   for (let y = 0; y < shape.depth; y++) {
     for (let x = 0; x < shape.width; x++) {
       if (hasTile(shape, x, y)) {
-        const column = columns.get(x - y) ?? { backDepth: Infinity, frontDepth: -Infinity };
+        const column = columns.get(x - y) ?? { backDepth: Infinity, bottom: -Infinity };
         column.backDepth = Math.min(column.backDepth, x + y);
-        column.frontDepth = Math.max(column.frontDepth, x + y);
+        column.bottom = Math.max(column.bottom, getDistanceDown(x, y, shape.floors[y][x].height));
         columns.set(x - y, column);
       }
     }
@@ -126,24 +133,40 @@ function listColumns(shape: RoomShape): Map<number, Column> {
   return columns;
 }
 
-function getClearance(columns: Map<number, Column>, x: number, y: number): number {
+function getClearance(columns: Map<number, Column>, x: number, y: number, height: number): number {
   let clearance = Infinity;
 
   for (let i = -COVERED_COLUMNS; i <= COVERED_COLUMNS; i++) {
     const column = columns.get(x - y + i);
 
     if (column && column.backDepth < x + y) {
-      clearance = Math.min(clearance, Math.max(0, x + y - column.frontDepth) * TILE_HALF_HEIGHT);
+      clearance = Math.min(clearance, Math.max(0, getDistanceDown(x, y, height) - column.bottom));
     }
   }
 
   return clearance;
 }
 
+/** The land goes on as high as the nearest edge of the place, also next to a slope. Water is equally high everywhere. */
+function createFloor(shape: RoomShape, edge: Point, waterHeight: number | null, { x, y }: Point): TileFloor {
+  if (waterHeight !== null) {
+    return { height: waterHeight, slopeX: 0, slopeY: 0 };
+  }
+
+  const limit = (value: number, start: number) => Math.max(start, Math.min(start + 1, value));
+  const getHeight = (cornerX: number, cornerY: number) =>
+    getHeightOn(shape, edge, limit(cornerX, edge.x), limit(cornerY, edge.y));
+  const height = getHeight(x, y);
+
+  return { height, slopeX: getHeight(x + 1, y) - height, slopeY: getHeight(x, y + 1) - height };
+}
+
 function createOutskirts(shape: RoomShape): OuterTile[] {
   const edgeTiles = listEdgeTiles(shape);
   const columns = listColumns(shape);
   const water = edgeTiles.some(({ ground }) => ground === 'sea') ? 'sea' : 'water';
+  const waterTile = edgeTiles.find(({ ground }) => isWater(ground));
+  const waterHeight = waterTile ? shape.floors[waterTile.y][waterTile.x].height : null;
   const tiles: OuterTile[] = [];
 
   for (let y = -OUTSKIRTS_REACH; y < shape.depth + OUTSKIRTS_REACH; y++) {
@@ -156,7 +179,8 @@ function createOutskirts(shape: RoomShape): OuterTile[] {
 
       if (distance <= OUTSKIRTS_REACH) {
         const ground = chooseGround(water, tile, distance, x, y);
-        tiles.push({ x, y, ground, distance, clearance: getClearance(columns, x, y) });
+        const floor = createFloor(shape, tile, isWater(ground) ? waterHeight : null, { x, y });
+        tiles.push({ x, y, ground, floor, distance, clearance: getClearance(columns, x, y, floor.height) });
       }
     }
   }
@@ -165,6 +189,9 @@ function createOutskirts(shape: RoomShape): OuterTile[] {
 }
 
 const outskirts = new Map<string, OuterTile[]>();
+
+/** The same tiles, by their place. */
+const outerTiles = new Map<string, Map<string, OuterTile>>();
 
 /** The tiles around a place outside, from the back to the front of each row. */
 export function getOutskirts(shape: RoomShape): OuterTile[] {
@@ -176,4 +203,16 @@ export function getOutskirts(shape: RoomShape): OuterTile[] {
   }
 
   return tiles;
+}
+
+/** The tile at a place in the land around a place outside, if that reaches so far. */
+export function findOuterTile(shape: RoomShape, x: number, y: number): OuterTile | undefined {
+  let tiles = outerTiles.get(shape.id);
+
+  if (!tiles) {
+    tiles = new Map(getOutskirts(shape).map((tile) => [`${tile.x},${tile.y}`, tile]));
+    outerTiles.set(shape.id, tiles);
+  }
+
+  return tiles.get(`${x},${y}`);
 }

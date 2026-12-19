@@ -306,13 +306,15 @@ Doors, buildings and teleporters all end in `travelTo()`. They only differ in ho
 - Put tall things at the back of a place outside, or in front of something that nobody needs to see. A building hides about five tiles behind it.
 - Players can only build in rooms of their own. Check `isOwnRoom()` before anything that changes a room.
 - Room shapes are in `src/world/roomShapes.ts`. Only leave out floor at the back or the front of a room, because other walls would hide the floor behind them.
+- The floor of a shape can have several heights, with `levels`. It only gets lower towards the front, so along x and along y, because a higher floor would hide who is behind it. That also means that steps always have a wall or a higher floor on their back side.
+- People only get from one height to another over steps or a slope, and furniture never stands on those. Every height needs a way down, and the door has to be on level floor. Outside, grass and sand slope, and everything else gets steps.
 
 ## Room and drawing
 
 - Everyone and everything is as large on a small screen as on a full HD one, so that it can be seen well. Never make a room smaller to fit it: it is cropped, and the view moves along with the player, see `src/rendering/camera.ts`.
 - Keep positions that last longer than a frame in tiles, or from tile 0,0, because the view moves.
 - A tile is 32 by 16 pixels. The canvas is drawn at low resolution and scaled up by a whole number, `view.scale`.
-- From room to screen: `screenX = originX + (x - y) * 16` and `screenY = originY + (x + y) * 8 - z`. The camera looks from +x +y.
+- From room to screen: `screenX = originX + (x - y) * 16` and `screenY = originY + (x + y) * 8 - z`. The camera looks from +x +y. For `toScreen`, z is the height above the floor there, and for everything on a wall, the height is from the `base` of that wall.
 - Furniture `rotation` is 0-3, in steps of 90 degrees. Character `facing` is 0-7, in steps of 45 degrees. Someone seated gets `facing = rotation * 2`.
 - A room can have several left walls, along the y axis, and right walls, along the x axis. Items on them have rotation 0 on a left wall and 1 on a right wall. They are drawn before everything in the room.
 - Things are drawn in order of `x + y`. Furniture that covers several tiles has a sprite for each tile, because a single sprite can't be both behind and in front of someone.

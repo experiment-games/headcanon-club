@@ -35,7 +35,8 @@ import {
 
 const TREASURES = listTreasures();
 const PATH: Point = { x: 8, y: 20 };
-const GRASS: Point = { x: 11, y: 24 };
+const GRASS: Point = { x: 10, y: 24 };
+const SLOPE: Point = { x: 11, y: 24 };
 
 function listMaps(level: Level, count: number) {
   return Array.from({ length: count }, () => createTreasureMap(level, player)!);
@@ -161,9 +162,9 @@ describe('maps', () => {
 });
 
 describe('digging', () => {
-  it('is for soft ground outside', () => {
+  it('is for soft and level ground outside', () => {
     expect(getGround(room.shape, PATH.x, PATH.y)).toBe('path');
-    expect([canDigAt(PATH), canDigAt(GRASS)]).toEqual([false, true]);
+    expect([canDigAt(PATH), canDigAt(GRASS), canDigAt(SLOPE)]).toEqual([false, true, false]);
 
     goToRoom(clubhouse);
     expect(canDigAt({ x: 5, y: 7 })).toBe(false);

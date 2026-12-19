@@ -6,6 +6,7 @@ import { drawLine, fillEllipse } from './pixels';
 import { SNOW } from './snow';
 
 const TRODDEN_SNOW = mixColours(SNOW, GROUNDS.path.colour, 0.5);
+const SNOWY_STEP = mixColours(SNOW, '#c2bcd3', 0.6);
 const SNOWY_SLAB = mixColours(SNOW, GROUNDS.plaza.colour, 0.55);
 const SNOWY_SAND = mixColours(SNOW, GROUNDS.sand.colour, 0.25);
 const SNOWY_PLANK = mixColours(SNOW, GROUNDS.jetty.colour, 0.6);
@@ -107,12 +108,12 @@ function drawSnowyJetty(surface: FloorSurface): void {
 /** What the ground looks like in winter. Paths and squares stay easy to tell apart from what is next to them. */
 const SNOWY_GROUNDS: Record<GroundKind, GroundStyle> = {
   grass: { colour: SNOW, edge: GROUNDS.grass.edge, draw: drawSnowyGrass },
-  path: { colour: TRODDEN_SNOW, edge: GROUNDS.path.edge, draw: drawSnowyPath },
-  plaza: { colour: SNOWY_SLAB, edge: GROUNDS.plaza.edge, draw: drawSnowyPlaza },
+  path: { colour: TRODDEN_SNOW, edge: GROUNDS.path.edge, steps: SNOWY_STEP, draw: drawSnowyPath },
+  plaza: { colour: SNOWY_SLAB, edge: GROUNDS.plaza.edge, steps: SNOWY_SLAB, draw: drawSnowyPlaza },
   sand: { colour: SNOWY_SAND, edge: GROUNDS.sand.edge, draw: drawSnowySand },
   water: { colour: ICE, edge: shadeColour(ICE, -0.2), draw: drawIce },
   sea: GROUNDS.sea,
-  jetty: { colour: SNOWY_PLANK, edge: GROUNDS.jetty.edge, draw: drawSnowyJetty },
+  jetty: { colour: SNOWY_PLANK, edge: GROUNDS.jetty.edge, steps: SNOWY_PLANK, draw: drawSnowyJetty },
 };
 
 export function getGroundStyles(hasSnow: boolean): Record<GroundKind, GroundStyle> {

@@ -42,6 +42,10 @@ const OFF_TOPIC_PATTERNS = [
   // Brooms are for everyone, and nobody is asked along
   '(fly|ride) (with )?(me|us|u|you)|(my|your|ur|a) ride|ride (my|your|ur)',
 
+  // Walks are for everyone too, and steps are only there to get somewhere
+  '(walk|walking) (with )?(me|us|u|you)',
+  '(fall|fell|falling|jump|push|pushed|throw|threw|trip) (\\w+ )*down',
+
   // A runaway is always a book
   '(run|ran|running|fly|lets) away|runaway (with|from|to|and)|(a|am|im|you|u) runaway|draw (me|u|you)',
   '(under|open|off|inside) (my|your|ur|the) robe',

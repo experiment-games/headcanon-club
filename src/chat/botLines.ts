@@ -5,6 +5,7 @@ export const WELCOME_LINES = ['hey, welcome to the club!', 'all the doors are op
 export const BOT_LINES = {
   general: [
     'anyone made their own room yet? you pick the shape and colours',
+    'I made a room with a stage. the only show so far is me, dancing',
     'the light in here at sunset is unreal',
     'who keeps moving the sofa',
     'someone start the jukebox!',
@@ -27,6 +28,8 @@ export const BOT_LINES = {
     'somebody dug a hole here. it closed again, good as new',
     'there are shovels in the barrel by the pier',
     'the parrot on the boat always knows the way',
+    'the steps at the end of the road go down to the castle',
+    'I walked along the whole beach today, from the pier to the gate',
   ],
   greenhouse: [
     'it smells so good in here',

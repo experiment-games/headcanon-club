@@ -4,7 +4,8 @@ import { CATALOGUE } from '../furniture/catalogue';
 import type { Surroundings } from '../furniture/definition';
 import { getFootprint } from '../furniture/geometry';
 import { getVariant } from '../furniture/states';
-import type { Context2D, Furniture, Vector } from '../types';
+import type { Context2D, Furniture, RoomShape, Vector } from '../types';
+import { getFloorHeight } from '../world/roomShapes';
 
 /** Larger items go underneath smaller ones. */
 function compareFlatFurniture(first: Furniture, second: Furniture): number {
@@ -15,6 +16,7 @@ function compareFlatFurniture(first: Furniture, second: Furniture): number {
 export function drawFlatFurniture(
   context: Context2D,
   origin: Vector,
+  shape: RoomShape,
   furniture: Furniture[],
   surroundings: Surroundings,
 ): void {
@@ -25,7 +27,8 @@ export function drawFlatFurniture(
 
     if (definition.isFlat) {
       const footprint = getFootprint(definition, rotation);
-      const floor = createFloorSurface(context, projectPoint(origin, x, y), footprint, { x, y });
+      const corner = projectPoint(origin, x, y, getFloorHeight(shape, x, y));
+      const floor = createFloorSurface(context, corner, footprint, { x, y });
       definition.draw(floor, surroundings, getVariant(definition, state, surroundings));
     }
   }

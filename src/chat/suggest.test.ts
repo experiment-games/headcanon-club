@@ -83,6 +83,10 @@ describe('suggestPhrases', () => {
     ['how does the portal work', 'How does the teleporter work?'],
     ['cool booth', 'I love the blue booth!'],
     ['travel tube', 'The glass tube goes whoosh!'],
+    ['nice stairs', 'I love the steps in here!'],
+    ['balcony', 'I love the steps in here!'],
+    ['stage', 'This would make a great stage!'],
+    ['beach', 'I love the beach!'],
   ])('understands "%s"', (text, expected) => {
     expect(suggestTexts(text)[0]).toBe(expected);
   });
@@ -224,6 +228,15 @@ describe('suggestPhrases', () => {
     'you are too slow',
     'you lost a customer',
     'you made them leave',
+    'go down on me',
+    'i will push you down the stairs',
+    'fall down the stairs',
+    'come up to my balcony',
+    'come upstairs',
+    'alone on the beach',
+    'walk with me',
+    'meet me on the stairs',
+    'get on the stage and strip',
   ])('suggests nothing for "%s"', (text) => {
     expect(suggestTexts(text)).toEqual([]);
   });

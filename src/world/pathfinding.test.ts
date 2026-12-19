@@ -49,6 +49,30 @@ describe('findPath', () => {
   });
 });
 
+describe('a floor with different heights', () => {
+  beforeEach(() => switchRoom(createRoom(ROOM_SHAPES.stage)));
+
+  it('is only crossed over the steps', () => {
+    const path = findPath({ x: 8, y: 2 }, { x: 8, y: 3 })!;
+
+    expect(path.at(-1)).toEqual({ x: 8, y: 3 });
+    expect(path.filter(({ y }) => y === 3).some(({ x }) => x <= 1)).toBe(true);
+  });
+
+  it('is never climbed, not even to a seat', () => {
+    addFurniture('table', 0, 3);
+    addFurniture('table', 1, 3);
+    addFurniture('chair', 8, 3);
+
+    expect(findPath({ x: 8, y: 2 }, { x: 8, y: 3 }, true)).toBeNull();
+    expect(findPath({ x: 8, y: 2 }, { x: 8, y: 5 })?.every(({ y }) => y <= 2)).toBe(true);
+  });
+
+  it('does not matter to someone who flies', () => {
+    expect(findPath({ x: 8, y: 2 }, { x: 8, y: 3 }, false, true)).toEqual([{ x: 8, y: 3 }]);
+  });
+});
+
 describe('getFacing', () => {
   it('turns in steps of 45 degrees', () => {
     expect([getFacing(1, 0), getFacing(1, 1), getFacing(0, 1), getFacing(-1, 0), getFacing(0, -1)]).toEqual([

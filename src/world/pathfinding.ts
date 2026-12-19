@@ -3,7 +3,7 @@ import { getFrontTile } from '../furniture/geometry';
 import { getModelHeight } from '../furniture/model';
 import type { Furniture, Point, Vector } from '../types';
 import { isInsideRoom } from './room';
-import { hasTile } from './roomShapes';
+import { hasTile, isStepLevel } from './roomShapes';
 import { room, tileMaps } from './state';
 
 export const STRAIGHT_DIRECTIONS: Vector[] = [
@@ -40,6 +40,10 @@ function toPoint(index: number): Point {
   return { x: index % width, y: Math.floor(index / width) };
 }
 
+function isSamePlace(first: Point, second: Point): boolean {
+  return first.x === second.x && first.y === second.y;
+}
+
 /** Whether a piece is so low that someone on a broom goes over it. */
 export function isBelowBroom({ type }: Furniture): boolean {
   return getModelHeight(CATALOGUE[type]) <= HIGHEST_BELOW_BROOM;
@@ -66,7 +70,21 @@ function findWayOut({ x, y }: Point): Point | null {
 
   const front = getFrontTile(CATALOGUE[furniture.type], x, y, furniture.rotation);
 
-  return isPassable(front.x, front.y, false) ? front : null;
+  return isPassable(front.x, front.y, false) && isStepLevel(room.shape, { x, y }, front) ? front : null;
+}
+
+/** Whether nobody has to climb to get to a tile around this one. A diagonal step has to be level along both sides. */
+function isLevelStep(from: Point, to: Point): boolean {
+  const corners = [
+    { x: to.x, y: from.y },
+    { x: from.x, y: to.y },
+  ];
+
+  return corners.every(
+    (corner) =>
+      (isSamePlace(from, corner) || isStepLevel(room.shape, from, corner)) &&
+      (isSamePlace(corner, to) || isStepLevel(room.shape, corner, to)),
+  );
 }
 
 /** The tiles that can be reached from this one in a single step, without cutting corners. */
@@ -83,7 +101,9 @@ function getNeighbours({ x, y }: Point, seatTile: Point | null, isFlying: boolea
     const isDiagonal = deltaX !== 0 && deltaY !== 0;
     const cutsCorner = isDiagonal && (!isFree(x + deltaX, y) || !isFree(x, y + deltaY));
 
-    return (isSeat || isFree(x + deltaX, y + deltaY)) && !cutsCorner;
+    const isLevel = isFlying || isLevelStep({ x, y }, { x: x + deltaX, y: y + deltaY });
+
+    return (isSeat || isFree(x + deltaX, y + deltaY)) && !cutsCorner && isLevel;
   }).map(([deltaX, deltaY]) => ({ x: x + deltaX, y: y + deltaY }));
 }
 

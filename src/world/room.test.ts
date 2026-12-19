@@ -49,6 +49,24 @@ describe('canPlace', () => {
   });
 });
 
+describe('a floor with different heights', () => {
+  beforeEach(() => switchRoom(createRoom(ROOM_SHAPES.stage)));
+
+  it('keeps furniture on one level, and off the steps', () => {
+    expect(canPlace(CATALOGUE.sofa, 5, 1, 0)).toBe(true);
+    expect(canPlace(CATALOGUE.sofa, 5, 2, 0)).toBe(false);
+    expect(canPlace(CATALOGUE.rug, 5, 2, 0)).toBe(false);
+    expect(canPlace(CATALOGUE.chair, 0, 3, 0)).toBe(false);
+    expect(canPlace(CATALOGUE.chair, 2, 3, 0)).toBe(true);
+  });
+
+  it('keeps what hangs on a wall at one height', () => {
+    expect(canPlace(CATALOGUE.painting, 0, 1, 0)).toBe(true);
+    expect(canPlace(CATALOGUE.painting, 0, 4, 0)).toBe(false);
+    expect(canPlace(CATALOGUE.painting, 0, 5, 0)).toBe(true);
+  });
+});
+
 describe('items on a wall', () => {
   it('only hang on a wall, looking into the room', () => {
     expect(canPlace(CATALOGUE.painting, 0, 2, 0)).toBe(true);

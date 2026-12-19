@@ -9,6 +9,7 @@ import { sitOn, walkTo } from './characters';
 import { STRAIGHT_DIRECTIONS } from './pathfinding';
 import { findPublicRoom } from './publicRooms';
 import { getSeatTiles, isInsideRoom } from './room';
+import { isStepLevel } from './roomShapes';
 import { room, tileMaps } from './state';
 
 /** How often a little dragon has a hiccup before it goes somewhere. */
@@ -19,7 +20,7 @@ function moveVacuum(vacuum: Character): void {
     const x = vacuum.x + deltaX;
     const y = vacuum.y + deltaY;
 
-    return isInsideRoom(x, y) && !tileMaps.solid[y][x];
+    return isInsideRoom(x, y) && !tileMaps.solid[y][x] && isStepLevel(room.shape, vacuum, { x, y });
   });
 
   if (directions.length) {

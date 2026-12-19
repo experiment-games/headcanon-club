@@ -12,11 +12,12 @@ import { getCharmColour, isFrog } from '../magic/charms';
 import { getFurnitureLift, getGlow, getWakefulness, listShownPieces } from '../magic/enchantments';
 import type { FlyingProp } from '../play/activity';
 import { play } from '../play/playState';
-import type { AnimalLook, Character, Context2D, Furniture, Look, Sprite, Vector } from '../types';
+import type { AnimalLook, Character, Context2D, Furniture, Look, RoomShape, Sprite, Vector } from '../types';
 import { getPlacementSpot } from '../ui/placementSpot';
 import { uiState } from '../ui/uiState';
 import { getLift, getShownFacing } from '../world/animation';
 import { getPosition, player } from '../world/characters';
+import { getFloorHeight } from '../world/roomShapes';
 import { clock, room } from '../world/state';
 import { getNewState } from '../world/teleporters';
 import { getColouredCanvas } from './colouredCanvas';
@@ -70,6 +71,7 @@ export function getFrame({ frameCount = 1, framesPerSecond = 0 }: FurnitureDefin
 function createFurnitureItems(
   furniture: Furniture,
   origin: Vector,
+  shape: RoomShape,
   surroundings: Surroundings,
   getFrameOf: (definition: FurnitureDefinition) => number,
 ): DrawItem[] {
@@ -80,7 +82,8 @@ function createFurnitureItems(
       return [];
     }
 
-    const [screenX, screenY] = projectPoint(origin, x, y, getFurnitureLift(furniture));
+    const height = getFloorHeight(shape, x, y) + getFurnitureLift(furniture);
+    const [screenX, screenY] = projectPoint(origin, x, y, height);
     const variant = getVariant(definition, state, surroundings);
     const layerDepthOffset = definition.isTeleporter ? DOORWAY_DEPTH_OFFSET : LAYER_DEPTH_OFFSET;
 
@@ -291,10 +294,11 @@ function sortItems(items: DrawItem[]): DrawItem[] {
 export function drawPicturedSolidFurniture(
   context: Context2D,
   origin: Vector,
+  shape: RoomShape,
   furniture: Furniture[],
   surroundings: Surroundings,
 ): void {
-  const items = furniture.flatMap((piece) => createFurnitureItems(piece, origin, surroundings, () => 0));
+  const items = furniture.flatMap((piece) => createFurnitureItems(piece, origin, shape, surroundings, () => 0));
 
   for (const { sprite, x, y } of sortItems(items)) {
     context.drawImage(sprite.canvas, x, y);
@@ -304,7 +308,9 @@ export function drawPicturedSolidFurniture(
 /** Makes the sprites of everything that stands in the current room, so that its first frame doesn't have to. */
 export function listSpriteSteps(): Step[] {
   return [
-    ...room.furniture.map((piece) => () => void createFurnitureItems(piece, [0, 0], getSurroundings(), getFrame)),
+    ...room.furniture.map(
+      (piece) => () => void createFurnitureItems(piece, [0, 0], room.shape, getSurroundings(), getFrame),
+    ),
     ...room.characters.map((character) => () => void createCharacterItems(character)),
   ];
 }
@@ -316,7 +322,7 @@ export function drawStandingItems(context: Context2D): void {
   const surroundings = getSurroundings();
   lastDrawList = sortItems([
     ...room.furniture.flatMap((piece) => [
-      ...createFurnitureItems(piece, origin, surroundings, getFrame),
+      ...createFurnitureItems(piece, origin, room.shape, surroundings, getFrame),
       ...createEyesItems(piece, surroundings),
     ]),
     ...room.characters.flatMap(createCharacterItems),

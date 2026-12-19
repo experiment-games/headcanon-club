@@ -36,9 +36,22 @@ export interface WallSpan extends WallPlane {
   end: number;
 }
 
-/** A point on a wall. The distance is a y on a left wall, and an x on a right wall. The height is in pixels. */
+/** A wall of a room. Where the floor is lower, the wall starts lower too, but all walls of a room end at the same height. */
+export interface Wall extends WallSpan {
+  /** How high the floor along it is, in pixels. Along steps, this is where they start. */
+  base: number;
+}
+
+/** The floor of a tile: how high its back corner is, and how much it rises over the tile along x and y. All in pixels. */
+export interface TileFloor {
+  height: number;
+  slopeX: number;
+  slopeY: number;
+}
+
+/** A point on a wall. The distance is a y on a left wall, and an x on a right wall. The height is in pixels, from its base. */
 export interface WallPoint {
-  wall: WallSpan;
+  wall: Wall;
   distance: number;
   height: number;
 }
@@ -187,10 +200,14 @@ export interface RoomShape {
   depth: number;
   /** One text per y and one letter per x: a # for floor, a dot for nothing, or the letter of a kind of ground. */
   tiles: string[];
+  /** The height of every tile, as [y][x]. It never gets higher towards the front. */
+  floors: TileFloor[][];
+  /** In pixels. */
+  highestFloor: number;
   /** The tile where people come in. Inside, the door is behind it in a left wall. */
   door: Point;
   /** From left to right on the screen. There are none outside. */
-  walls: WallSpan[];
+  walls: Wall[];
   isOutdoors: boolean;
   /** Whether it never snows there. */
   isAlwaysSummer: boolean;

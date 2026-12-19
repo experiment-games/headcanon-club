@@ -8,7 +8,7 @@ import type { Furniture, GroundKind, Point, Room, Vector } from '../types';
 import { findPath } from '../world/pathfinding';
 import { PUBLIC_ROOMS } from '../world/publicRooms';
 import { switchRoom } from '../world/room';
-import { getGround } from '../world/roomShapes';
+import { getFloorHeight, getGround } from '../world/roomShapes';
 import { room, tileMaps } from '../world/state';
 import { canDigAt } from './digging';
 
@@ -107,7 +107,7 @@ export function isHidden({ x, y }: Point): boolean {
 }
 
 function getPosition({ x, y }: Point): Vector {
-  return projectPoint([0, 0], x + 0.5, y + 0.5);
+  return projectPoint([0, 0], x + 0.5, y + 0.5, getFloorHeight(room.shape, x + 0.5, y + 0.5));
 }
 
 /** What stands in the picture of a map. Things that lie on the floor are too easy to miss. */
