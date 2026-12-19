@@ -9,6 +9,7 @@ import { deselect, updateBuildPanel } from './buildPanel';
 import { createIcon, getElement, setPressed } from './elements';
 import { showMap } from './mapPanel';
 import { showActivities } from './playPanel';
+import { showRoomSettings } from './roomPanel';
 import { type Mode, uiState } from './uiState';
 import { drawUnlockPictures } from './unlockShop';
 import { showLook } from './youPanel';
@@ -16,6 +17,7 @@ import { showLook } from './youPanel';
 /** The modes that have a panel, with the icon on their button. */
 const MODE_ICONS: Record<NonNullable<Mode>, IconName> = {
   build: 'hammer',
+  room: 'paint',
   you: 'person',
   play: 'gamepad',
   unlock: 'padlock',
@@ -24,19 +26,28 @@ const MODE_ICONS: Record<NonNullable<Mode>, IconName> = {
 
 const MODES = Object.keys(MODE_ICONS) as NonNullable<Mode>[];
 
+/** The modes that change a room, which players can only do in rooms of their own. */
+const OWN_ROOM_MODES: Mode[] = ['build', 'room'];
+
+function isAvailable(mode: Mode): boolean {
+  return !OWN_ROOM_MODES.includes(mode) || isOwnRoom(room);
+}
+
 function getModeButton(mode: NonNullable<Mode>): HTMLElement {
   return getElement(`${mode}Button`);
 }
 
-/** Opens the panel for a mode, or closes it for null. */
-export function setMode(mode: Mode): void {
+/** Opens the panel for a mode, or closes it for null or a mode that the current room doesn't have. */
+export function setMode(newMode: Mode): void {
+  const mode = isAvailable(newMode) ? newMode : null;
+
   if (uiState.mode === 'build') {
     deselect();
     stopPanning();
   }
 
-  // Nobody can build in a room that is covered.
-  if (mode === 'build' && play.activity?.getCloseUp?.()) {
+  // Nobody can see what they change in a room that is covered.
+  if (OWN_ROOM_MODES.includes(mode) && play.activity?.getCloseUp?.()) {
     stopActivity();
   }
 
@@ -46,13 +57,15 @@ export function setMode(mode: Mode): void {
   for (const panelMode of MODES) {
     getElement(`${panelMode}Panel`).style.display = panelMode === mode ? 'contents' : 'none';
     setPressed(getModeButton(panelMode), panelMode === mode);
+    getModeButton(panelMode).style.display = isAvailable(panelMode) ? '' : 'none';
   }
 
-  getModeButton('build').style.display = isOwnRoom(room) ? '' : 'none';
   roomCanvas.classList.toggle('walk', mode !== 'build');
   updateBuildPanel();
 
-  if (mode === 'you') {
+  if (mode === 'room') {
+    showRoomSettings();
+  } else if (mode === 'you') {
     showLook();
   } else if (mode === 'unlock') {
     drawUnlockPictures();
@@ -63,9 +76,9 @@ export function setMode(mode: Mode): void {
   }
 }
 
-/** Opens a mode, or closes it if it was open already. Only the player's own rooms have a build mode. */
+/** Opens a mode, or closes it if it was open already. Does nothing for a mode that the current room doesn't have. */
 export function toggleMode(mode: Mode): void {
-  if (mode === 'build' && !isOwnRoom(room)) {
+  if (!isAvailable(mode)) {
     return;
   }
 
@@ -79,7 +92,7 @@ export function setUpSidePanel(): void {
     button.onclick = () => toggleMode(mode);
   }
 
-  for (const closeButton of ['closeBuildButton', 'closeYouButton', 'closeUnlockButton']) {
+  for (const closeButton of ['closeBuildButton', 'closeRoomButton', 'closeYouButton', 'closeUnlockButton']) {
     getElement(closeButton).onclick = () => setMode(null);
   }
 }

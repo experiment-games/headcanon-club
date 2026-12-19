@@ -272,6 +272,17 @@ const ICONS = {
     '....nn...',
     '....nn...',
   ],
+  paint: [
+    'ooooooo..',
+    'oooooooaa',
+    'ooooooo.a',
+    '........a',
+    '....aaaaa',
+    '....a....',
+    '....n....',
+    '....n....',
+    '....n....',
+  ],
   person: [
     '...nnn...',
     '..nnnnn..',

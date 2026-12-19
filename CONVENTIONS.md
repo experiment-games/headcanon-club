@@ -171,6 +171,7 @@ Players may not read well yet.
 - Give icons and buttons a label, for tooltips and screen readers.
 - Show what happens in the room itself, not in a panel.
 - A finger can't point at something without touching it. What follows the mouse has to be visible without one too, and a finger drags it from where it is.
+- If something is too long for a panel, only that list scrolls. What finds or filters it stays in place.
 - Opening a panel never moves or resizes the room. A room that fits on the screen stays clear of the place where the panel opens, and in a larger one the player does.
 
 ## Text for players

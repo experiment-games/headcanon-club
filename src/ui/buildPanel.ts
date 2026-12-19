@@ -8,20 +8,13 @@ import { discardFurniture } from '../world/furnitureActions';
 import { addFurniture, canPlace, findOnWall, isInsideRoom, rebuildTileMaps, removeFurniture } from '../world/room';
 import { getNewState } from '../world/teleporters';
 import { setPressedItem, setUpCataloguePicker } from './cataloguePicker';
-import { getElement } from './elements';
 import { getPlacementSpot } from './placementSpot';
-import { fillStylePicker, updateStylePicker } from './stylePicker';
 import { uiState } from './uiState';
 
-const floorStyles = getElement('floorStyles');
-const wallStyles = getElement('wallStyles');
-
-/** Shows which item and styles are in use. */
+/** Shows which item is being placed. */
 export function updateBuildPanel(): void {
   const { placement } = uiState;
   setPressedItem(placement && !placement.movedFurniture ? placement.type : null);
-  updateStylePicker(floorStyles, 'floor');
-  updateStylePicker(wallStyles, 'wall');
 }
 
 /** Stops placing. A piece that was being moved goes back to where it was. */
@@ -138,15 +131,6 @@ export function removeSelected(): void {
   updateBuildPanel();
 }
 
-function emptyRoom(): void {
-  cancelPlacement();
-  [...room.furniture].forEach(discardFurniture);
-  uiState.selectedFurniture = null;
-  playBlip(300, 0.08);
-  saveGame();
-  updateBuildPanel();
-}
-
 function startPlacing(type: string): void {
   cancelPlacement();
   uiState.placement = { type, rotation: 0, position: null };
@@ -156,7 +140,4 @@ function startPlacing(type: string): void {
 
 export function setUpBuildPanel(): void {
   setUpCataloguePicker(startPlacing);
-  fillStylePicker(floorStyles, 'floor');
-  fillStylePicker(wallStyles, 'wall');
-  getElement('emptyRoomButton').onclick = emptyRoom;
 }

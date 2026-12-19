@@ -76,6 +76,7 @@
           </form>
           <div class="button-group card">
             <button class="button" id="buildButton" aria-pressed="false">Build</button
+            ><button class="button" id="roomButton" aria-pressed="false">Room</button
             ><button class="button" id="youButton" aria-pressed="false">You</button
             ><button class="button" id="playButton" aria-pressed="false">Play</button
             ><button class="button" id="unlockButton" aria-pressed="false">Unlock</button
@@ -86,26 +87,30 @@
           <section id="buildPanel">
             <div class="panel-header">
               <h2>Build</h2>
+              <input
+                type="search"
+                class="search-field"
+                maxlength="40"
+                autocomplete="off"
+                placeholder="Search…"
+                aria-label="Search furniture"
+              />
               <button class="button" id="closeBuildButton">Done</button>
             </div>
-            <input
-              type="search"
-              class="search-field"
-              maxlength="40"
-              autocomplete="off"
-              placeholder="Search furniture…"
-              aria-label="Search furniture"
-            />
             <div class="categories" role="group" aria-label="Categories"></div>
             <p class="catalogue-message" role="status"></p>
             <div class="catalogue"></div>
-            <h3>Floor</h3>
-            <div class="row" id="floorStyles"></div>
-            <h3>Walls</h3>
-            <div class="row" id="wallStyles"></div>
-            <div class="row" style="margin-top: 8px">
-              <button class="button" id="emptyRoomButton">Empty room</button>
+          </section>
+          <section id="roomPanel">
+            <div class="panel-header">
+              <h2>Room</h2>
+              <button class="button" id="closeRoomButton">Done</button>
             </div>
+            <h3>Floor</h3>
+            <div class="swatches" id="floorStyles"></div>
+            <h3>Walls</h3>
+            <div class="swatches" id="wallStyles"></div>
+            <button class="button" id="emptyRoomButton">Empty room</button>
           </section>
           <section id="youPanel">
             <div class="panel-header">
@@ -134,19 +139,17 @@
           <section id="unlockPanel">
             <div class="panel-header">
               <h2>Unlock</h2>
+              <span id="coinCount"></span>
+              <input
+                type="search"
+                class="search-field"
+                maxlength="40"
+                autocomplete="off"
+                placeholder="Search…"
+                aria-label="Search what to unlock"
+              />
               <button class="button" id="closeUnlockButton">Done</button>
             </div>
-            <div class="row">
-              <span id="coinCount"></span>
-            </div>
-            <input
-              type="search"
-              class="search-field"
-              maxlength="40"
-              autocomplete="off"
-              placeholder="Search…"
-              aria-label="Search what to unlock"
-            />
             <div class="categories" role="group" aria-label="Categories"></div>
             <p class="catalogue-message" role="status"></p>
             <div class="catalogue" id="unlockItems"></div>

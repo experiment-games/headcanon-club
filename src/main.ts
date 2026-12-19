@@ -15,6 +15,7 @@ import { uiState } from './ui/uiState';
 import { setUpUnlockShop, updateUnlockShop } from './ui/unlockShop';
 import { setUpPlayPanel, updatePlayPanel } from './ui/playPanel';
 import { setUpRoomInput, updateHover } from './ui/roomInput';
+import { setUpRoomPanel } from './ui/roomPanel';
 import { setMode, setUpSidePanel } from './ui/sidePanel';
 import { updateStatusBar } from './ui/statusBar';
 import { setUpYouPanel } from './ui/youPanel';
@@ -103,6 +104,7 @@ function startGame(hotData?: SaveData): void {
   restoreGame(hotData?.rooms ? hotData : readSavedGame());
 
   setUpBuildPanel();
+  setUpRoomPanel();
   setUpFurnitureTools();
   setUpYouPanel();
   setUpSidePanel();

@@ -70,7 +70,9 @@ export function setUpCatalogueBrowser<Item extends { name: string; searchWords?:
   const chooseCategory = (category: BrowserCategory | null) => {
     chosenCategory = category;
     categoryButtons.forEach((button, buttonCategory) => setPressed(button, buttonCategory === category));
+    categoryButtons.get(category)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     showItems();
+    items.scrollTop = 0;
   };
 
   for (const category of [null, ...categories.filter(({ id }) => usedCategories.has(id))]) {

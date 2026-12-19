@@ -2,7 +2,7 @@ import type { DrawItem } from '../rendering/drawList';
 import type { Furniture, Point, WallPoint } from '../types';
 import { isDoorAt } from '../world/room';
 
-export type Mode = 'build' | 'you' | 'play' | 'unlock' | 'map' | null;
+export type Mode = 'build' | 'room' | 'you' | 'play' | 'unlock' | 'map' | null;
 
 /** A piece that follows the mouse or is dragged by a finger, until it is put down. */
 export interface Placement {
