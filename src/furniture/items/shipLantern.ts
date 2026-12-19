@@ -33,7 +33,7 @@ export default {
   name: "Ship's lantern",
   category: 'lights',
   searchWords: 'pirate boat light fire candle',
-  hasToBeFound: true,
+  foundAt: 'treasure',
   width: 1,
   depth: 1,
   frameCount: FLAMES.length,

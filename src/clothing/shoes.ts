@@ -1,6 +1,6 @@
 import type { BoxShape, Sculptor } from '../drawing/solids';
 import type { ShoesDefinition, ShoeSpace } from './definition';
-import { WHITE } from './patterns';
+import { getContrast, WHITE } from './patterns';
 
 const SHOE_SHAPE: BoxShape = { chamfer: 0.035 };
 
@@ -40,6 +40,31 @@ export const SHOES = {
       const { minX, minY, maxX, maxY, ankle } = space;
       addShoe(sculptor, space, colour);
       sculptor.addBox(minX - 0.02, minY - 0.02, ankle, maxX - TOE_ROOM, maxY + 0.02, ankle + 3, colour, SHOE_SHAPE);
+    },
+  },
+
+  seaBoots: {
+    name: 'Sea boots',
+    searchWords: 'pirate high',
+    firstColour: '#6b4a2f',
+    foundAt: 'treasure',
+
+    build(sculptor, space, colour) {
+      const { minX, minY, maxX, maxY, ankle } = space;
+      addShoe(sculptor, space, colour);
+      sculptor.addBox(minX - 0.02, minY - 0.02, ankle, maxX - TOE_ROOM, maxY + 0.02, ankle + 4, colour, SHOE_SHAPE);
+
+      // The upper part is folded down.
+      sculptor.addBox(
+        minX - 0.045,
+        minY - 0.045,
+        ankle + 3,
+        maxX - TOE_ROOM + 0.025,
+        maxY + 0.045,
+        ankle + 6,
+        getContrast(colour),
+        SHOE_SHAPE,
+      );
     },
   },
 

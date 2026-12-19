@@ -15,13 +15,11 @@ const SWAY = 9;
 const SWAY_SPEED = 3.2;
 const TURNS_PER_SECOND = 2.5;
 
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-
 let startedAt = -Infinity;
 
 /** Lets confetti fall over the whole view. Not for someone who asked for less movement. */
 export function throwConfetti(): void {
-  if (!reducedMotion.matches) {
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     startedAt = clock.now;
   }
 }

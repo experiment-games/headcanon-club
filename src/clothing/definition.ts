@@ -17,6 +17,9 @@ export interface Torso {
   hangingBottom: number;
 }
 
+/** A stand in the club where something hangs, or a spot on a treasure map. */
+export type FindingPlace = 'stand' | 'treasure';
+
 interface BaseGarment {
   name: string;
   /** Other words that find it in the Unlock panel, besides its name. */
@@ -27,8 +30,8 @@ interface BaseGarment {
   firstColour?: string;
   /** The facing (0-7) that shows it best on a picture. Without this, it is the front. */
   pictureFacing?: number;
-  /** Is free, but hangs somewhere in the club. Players can pick it once they have tried it on there. */
-  hasToBeFound?: true;
+  /** Is free, but players have to find it first. */
+  foundAt?: FindingPlace;
 }
 
 export interface HatDefinition extends BaseGarment {
@@ -42,6 +45,8 @@ export interface FaceWearDefinition extends BaseGarment {
   hasFrames?: boolean;
   /** The colours of dark glass, from left to right on the screen. Without them, the eyes are visible. */
   lenses?: [string, string];
+  /** Which eyes have a patch, from left to right on the screen for someone who looks at the camera. */
+  patches?: [boolean, boolean];
   build?: (sculptor: Sculptor, head: Point3D, colour: string) => void;
 }
 

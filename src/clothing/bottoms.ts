@@ -92,6 +92,23 @@ export const BOTTOMS = {
       leg === 0 ? { thigh: getContrast(colour), shin: colour } : { thigh: colour, shin: getContrast(colour) },
   },
 
+  sashTrousers: {
+    name: 'Sash trousers',
+    searchWords: 'pirate sailor belt',
+    firstColour: '#f6efe2',
+    foundAt: 'treasure',
+    getLegColours: (colour) => ({ thigh: colour, shin: shadeColour(colour, -0.12) }),
+
+    addBib({ startShape, addBox }, { y, front, back, hipWidth, bottom }, colour) {
+      const sash = getContrast(colour);
+      startShape(BODY_LAYER);
+      addBox(back - 0.025, y - hipWidth - 0.025, bottom - 1, front + 0.03, y + hipWidth + 0.025, bottom + 2, sash, {
+        chamfer: 0.05,
+      });
+      addBox(front - 0.04, y + 0.06, bottom - 6, front + 0.05, y + 0.15, bottom + 1, sash);
+    },
+  },
+
   tutu: {
     name: 'Tutu',
     searchWords: 'skirt ballet dance',

@@ -66,6 +66,7 @@ describe('suggestPhrases', () => {
     ['quest', "Let's go on a quest!"],
     ['treasure', "Let's hunt for treasure!"],
     ['ahoy', 'Ahoy!'],
+    ['eye patch', 'Who turned off the light?'],
     ['potion', "Let's use the cauldron!"],
     ['ribbit', 'Ribbit! I am a frog.'],
     ['nice robe', 'I like your robe!'],

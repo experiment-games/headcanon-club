@@ -60,7 +60,7 @@ Names are in `src/chat/names.ts`. Every first word can be combined with every se
 The game only has to cover its costs. It must never push players to spend money or to gain wealth.
 
 - No purchases, trading, gifts, loot boxes, rarity, limited offers or daily rewards, and nothing that is lost by staying away, such as a streak.
-- All furniture without an `unlockPrice` is free, and so is most clothing. Furniture with `hasToBeFound` is free too, and comes from the treasure hunt. In production, never put a price on something that is free.
+- All furniture without an `unlockPrice` is free, and so is most clothing. Furniture with `foundAt` is free too, and comes from the treasure hunt. In production, never put a price on something that is free.
 
 ### Coins
 
@@ -83,7 +83,8 @@ Others see what someone wears, so clothing must never show who has more coins or
 - What costs coins is playful, such as a dinosaur hoodie. It never looks richer, rarer or more important than what is free: no gold, jewels, crowns or medals. All of it has the same low price, `GARMENT_PRICE`.
 - Body shapes, skin, hair and colours are always free. All clothing comes in the same colours.
 - Never show others what something costs, or that it had to be unlocked. Guests wear free and unlockable clothing alike.
-- Some free clothing hangs on a stand somewhere in the club, such as the robes in the crooked tower (`hasToBeFound`). Everyone can walk up to it at any time and wear it from then on. Finding it may never take a quest, a coin or luck, because then it would show who did more.
+- Some free clothing hangs on a stand somewhere in the club, such as the robes in the crooked tower (`foundAt: 'stand'`). Everyone can walk up to it at any time and wear it from then on.
+- Pirate clothing comes from the treasure hunt (`foundAt: 'treasure'`), which is the only exception to the rule that clothing never shows what someone did. It's fair because anyone can do the hunt, nobody needs luck or coins for it, and everyone finds the same. Guests wear it too, and it's playful and never looks rich. Nothing else that players do may lead to clothing.
 
 ### Activities
 

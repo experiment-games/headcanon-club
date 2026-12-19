@@ -1326,6 +1326,13 @@ button {
 #bigCard canvas {
   image-rendering: pixelated;
 }
+.card-action {
+  padding: 8px 18px;
+  font: 400 var(--display-size) / 1 var(--display);
+  background: var(--sun);
+  color: #1b1730;
+  border-radius: 8px;
+}
 @media (max-width: 760px) {
   #digBar {
     left: 8px;

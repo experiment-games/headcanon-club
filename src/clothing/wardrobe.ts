@@ -5,6 +5,7 @@ import type {
   BottomsDefinition,
   ExtraDefinition,
   FaceWearDefinition,
+  FindingPlace,
   HatDefinition,
   ShoesDefinition,
   TopDefinition,
@@ -61,8 +62,8 @@ export interface Garment {
   /** The colour that its edges have at first. Without this, it has no edges to colour. */
   firstTrim?: string;
   pictureFacing: number;
-  /** Is free, but has to be tried on somewhere in the club first. */
-  hasToBeFound?: true;
+  /** Is free, but has to be found first. */
+  foundAt?: FindingPlace;
 }
 
 export const CLOTHING_SLOTS = Object.keys(DEFINITIONS) as ClothingSlot[];
@@ -85,7 +86,7 @@ export const WARDROBE: Record<string, Garment> = Object.fromEntries(
           firstColour,
           firstTrim: 'firstTrim' in definition ? definition.firstTrim : undefined,
           pictureFacing,
-          hasToBeFound: definition.hasToBeFound,
+          foundAt: definition.foundAt,
         },
       ],
     ),

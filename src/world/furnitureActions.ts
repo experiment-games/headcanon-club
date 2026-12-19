@@ -1,5 +1,6 @@
 import { CATALOGUE } from '../furniture/catalogue';
 import type { FurnitureContext } from '../furniture/definition';
+import { throwConfetti } from '../rendering/confetti';
 import type { Character, Furniture } from '../types';
 import { vacateFurniture } from './characters';
 import { setMusic } from './music';
@@ -7,7 +8,7 @@ import { removeFurniture } from './room';
 import { room } from './state';
 
 function createContext(furniture: Furniture): FurnitureContext {
-  return { furniture, room, setMusic };
+  return { furniture, room, setMusic, throwConfetti };
 }
 
 /** Does what this piece does when clicked. Returns false if that is nothing right now. */

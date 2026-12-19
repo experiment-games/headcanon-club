@@ -1,12 +1,20 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { CATALOGUE } from '../furniture/catalogue';
+import { isGarment } from '../clothing/wardrobe';
 import { type Level, LEVEL_NAMES } from '../play/level';
 import { getDoneCount, play, restorePlay } from '../play/playState';
 import { startActivity, stopActivity } from '../play/runActivity';
 import { runFor, runUntil } from '../play/simulate';
 import { hunt, TREASURE_MAPS } from '../play/treasureMaps';
 import type { Point } from '../types';
-import { createWalletSave, findNextTreasure, getCoins, isUnlocked, listUnlockables, restoreWallet } from '../unlocks';
+import {
+  createWalletSave,
+  findNextTreasure,
+  getCoins,
+  isUnlocked,
+  listTreasures,
+  listUnlockables,
+  restoreWallet,
+} from '../unlocks';
 import { placeAt, player, walkTo } from '../world/characters';
 import { findPath } from '../world/pathfinding';
 import { furnishPublicRooms, PUBLIC_ROOMS } from '../world/publicRooms';
@@ -16,7 +24,7 @@ import { castle, clubhouse, grounds, room } from '../world/state';
 import { canDigAt, HOLE_SECONDS, holes, startDigging } from './digging';
 import { createTreasureMap, isHidden, isRepeated, listGround, listLandmarks } from './treasureMap';
 
-const TREASURES = Object.values(CATALOGUE).filter(({ hasToBeFound }) => hasToBeFound);
+const TREASURES = listTreasures();
 const PATH: Point = { x: 8, y: 20 };
 const GRASS: Point = { x: 11, y: 24 };
 
@@ -244,6 +252,16 @@ describe('the treasure hunt', () => {
 });
 
 describe('treasures', () => {
+  it('are furniture and clothing in turn, and never the robe from the tower', () => {
+    const isClothing = TREASURES.map(isGarment);
+
+    expect(isClothing.slice(0, 5)).toContain(true);
+    expect(isClothing.slice(0, 5)).toContain(false);
+    expect(isClothing.slice(-5)).toContain(true);
+    expect(TREASURES.some(({ id }) => id === 'robe')).toBe(false);
+    expect(new Set(TREASURES).size).toBe(TREASURES.length);
+  });
+
   it('are free, always come in the same order, and stay', () => {
     expect(TREASURES.length).toBeGreaterThan(4);
     expect(listUnlockables().some(({ id }) => TREASURES.some((treasure) => treasure.id === id))).toBe(false);

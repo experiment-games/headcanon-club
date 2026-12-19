@@ -135,7 +135,7 @@ export default {
   name: 'Treasure chest',
   category: 'decoration',
   searchWords: 'pirate box beach shells',
-  hasToBeFound: true,
+  foundAt: 'treasure',
   width: 1,
   depth: 1,
   stateCount: LID_ANGLES.length,

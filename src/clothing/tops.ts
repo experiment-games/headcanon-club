@@ -10,6 +10,9 @@ const RAINBOW = ['#7b6cf6', '#3fa7e0', '#5cc46c', '#ffc94d', '#ee5a5a'];
 const ROBE_LENGTH = 9;
 const ROBE_EDGE_HEIGHT = 2;
 
+/** The same for a coat. */
+const COAT_LENGTH = 5;
+
 const STAR = ['..#..', '#####', '.###.', '.#.#.'];
 
 export const TOPS = {
@@ -102,12 +105,56 @@ export const TOPS = {
     },
   },
 
+  captainCoat: {
+    name: "Captain's coat",
+    searchWords: 'pirate jacket ship',
+    firstTrim: '#f6efe2',
+    foundAt: 'treasure',
+    hasLongSleeves: true,
+
+    addDetails({ startShape, addBox, addCylinder, addMark }, { x, y, front, bottom, top }, _colour, trim) {
+      addBox(x, y - 0.06, bottom, front + 0.012, y + 0.06, top - 1, WHITE);
+
+      for (const side of [-1, 1]) {
+        const middle = y + side * 0.085;
+        addBox(x, middle - 0.025, bottom, front + 0.025, middle + 0.025, top - 1, trim);
+
+        for (const height of [2, 5, 8]) {
+          addMark({ x: front + 0.02, y: y + side * 0.16, z: bottom + height }, 1, 1, '#ffc94d');
+        }
+      }
+
+      startShape(BODY_LAYER);
+      addCylinder(x, y, 0.22, top - 2, top + 1, trim);
+    },
+
+    addSkirt({ startShape, addBox, addPrism }, space, colour, trim) {
+      const { x, y, z, width, depth, legEdges, highestAnkle, isSeated } = space;
+      startShape(BODY_LAYER);
+
+      if (isSeated) {
+        const front = x + 0.3;
+        addBox(x - depth, y - width - 0.03, z, front, y + width + 0.03, z + 4, colour, { chamfer: 0.05, bevel: 0.03 });
+        addBox(front - 0.05, y - width - 0.04, z, front + 0.01, y + width + 0.04, z + 1, trim);
+
+        return;
+      }
+
+      const hem = { z: Math.max(z - COAT_LENGTH, Math.ceil(highestAnkle)), width: width + 0.08, depth: depth + 0.08 };
+      const waist = { z: z + 3, width: width + 0.01, depth: depth + 0.01 };
+
+      for (const slice of drapeCloth({ x, y, hem, waist, chamfer: 0.08 }, legEdges)) {
+        addPrism(slice.bottom, slice.top, slice.minZ, slice.maxZ, slice.minZ < hem.z + 1 ? trim : colour);
+      }
+    },
+  },
+
   robe: {
     name: 'Robe',
     searchWords: 'wizard witch magic gown',
     firstColour: '#2f376b',
     firstTrim: '#ffc94d',
-    hasToBeFound: true,
+    foundAt: 'stand',
     hasLongSleeves: true,
 
     addDetails({ startShape, addBox, addCylinder }, { x, y, front, bottom, top }, _colour, trim) {

@@ -26,7 +26,7 @@ export default {
   name: 'Parrot',
   category: 'pets',
   searchWords: 'pirate bird perch animal',
-  hasToBeFound: true,
+  foundAt: 'treasure',
   width: 1,
   depth: 1,
   frameCount: FRAMES.length,

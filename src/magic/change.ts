@@ -27,7 +27,7 @@ function canBeLook(definition: FurnitureDefinition): boolean {
     !isSpecial &&
     !isTooTall &&
     definition.unlockPrice === undefined &&
-    !definition.hasToBeFound &&
+    definition.foundAt === undefined &&
     definition.category !== 'work'
   );
 }

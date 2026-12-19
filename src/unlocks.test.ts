@@ -58,8 +58,8 @@ describe('what can be unlocked', () => {
   it('leaves all other furniture and clothing free', () => {
     const furniture = Object.values(CATALOGUE).filter((definition) => !isScenery(definition));
     const garments = Object.values(WARDROBE);
-    const lockedFurniture = furniture.filter((definition) => !definition.hasToBeFound && !isUnlocked(definition));
-    const lockedGarments = garments.filter((garment) => !garment.hasToBeFound && !isUnlocked(garment));
+    const lockedFurniture = furniture.filter((definition) => !definition.foundAt && !isUnlocked(definition));
+    const lockedGarments = garments.filter((garment) => !garment.foundAt && !isUnlocked(garment));
 
     expect(lockedFurniture.length + lockedGarments.length).toBe(unlockables.length);
     expect(furniture.length).toBeGreaterThan(lockedFurniture.length * 2);

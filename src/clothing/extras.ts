@@ -31,6 +31,31 @@ export const EXTRAS = {
     },
   },
 
+  shoulderParrot: {
+    name: 'Shoulder parrot',
+    searchWords: 'pirate bird pet',
+    foundAt: 'treasure',
+
+    build({ startShape, addBall, addBox, addMark }, { x, y, shoulderWidth, top }, colour) {
+      const perch = { x: x + 0.02, y: y + shoulderWidth + 0.1, z: top };
+      const wing = getContrast(colour);
+      startShape(BODY_LAYER);
+      addBox(perch.x - 0.16, perch.y - 0.03, perch.z - 4, perch.x - 0.08, perch.y + 0.03, perch.z + 2, wing);
+      addBall({ ...perch, z: perch.z + 3 }, { x: 0.1, y: 0.085, z: 4 }, colour);
+      addBall({ x: perch.x - 0.02, y: perch.y + 0.05, z: perch.z + 3 }, { x: 0.085, y: 0.05, z: 3 }, wing);
+
+      const head = { x: perch.x + 0.03, y: perch.y, z: perch.z + 8 };
+      addBall(head, { x: 0.085, y: 0.08, z: 2.8 }, colour);
+      addBox(head.x + 0.06, head.y - 0.025, head.z - 1.5, head.x + 0.13, head.y + 0.025, head.z + 0.5, '#ffc94d');
+
+      for (const side of [-1, 1]) {
+        const eye = { x: head.x + 0.04, y: head.y + side * 0.07, z: head.z + 0.5 };
+        addMark(eye, 2, 2, WHITE);
+        addMark(eye, 1, 1, '#221f3a');
+      }
+    },
+  },
+
   cape: {
     name: 'Cape',
     searchWords: 'cloak',

@@ -28,7 +28,7 @@ export default {
   name: 'Crab flag',
   category: 'walls',
   searchWords: 'pirate ship banner',
-  hasToBeFound: true,
+  foundAt: 'treasure',
   isOnWall: true,
   width: 0,
   depth: 2,

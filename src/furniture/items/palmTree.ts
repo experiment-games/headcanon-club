@@ -27,7 +27,7 @@ export default {
   name: 'Palm tree',
   category: 'garden',
   searchWords: 'pirate island beach plant coconut',
-  hasToBeFound: true,
+  foundAt: 'treasure',
   width: 1,
   depth: 1,
   build(shapes) {

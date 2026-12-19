@@ -34,20 +34,31 @@ export function earnCoin(): void {
   wallet.coins++;
 }
 
-function hasToBeFound(item: Item): boolean {
-  return item.hasToBeFound === true;
+function hasToBeFound({ foundAt }: Item): boolean {
+  return foundAt !== undefined;
 }
 
 function listFindable(): Item[] {
   return [...Object.values(CATALOGUE), ...Object.values(WARDROBE)].filter(hasToBeFound);
 }
 
+/** Everything on the treasure maps in the order in which it is found, with the clothing spread between the furniture. */
+export function listTreasures(): Item[] {
+  const treasures = listFindable().filter(({ foundAt }) => foundAt === 'treasure');
+  const kinds = [treasures.filter((item) => !isGarment(item)), treasures.filter(isGarment)];
+
+  return kinds
+    .flatMap((items) => items.map((item, i) => ({ item, place: (i + 0.5) / items.length })))
+    .sort((first, second) => first.place - second.place)
+    .map(({ item }) => item);
+}
+
 /**
- * The piece that the next treasure map leads to. Everyone finds the same ones in the same order, so nobody can be lucky
- * or unlucky. Null if the player has all of them.
+ * What the next treasure map leads to. Everyone finds the same things in the same order, so nobody can be lucky or
+ * unlucky. Null if the player has all of them.
  */
-export function findNextTreasure(): FurnitureDefinition | null {
-  return Object.values(CATALOGUE).find((definition) => hasToBeFound(definition) && !isUnlocked(definition)) ?? null;
+export function findNextTreasure(): Item | null {
+  return listTreasures().find((item) => !isUnlocked(item)) ?? null;
 }
 
 /** Whether the player can place or wear this item, as often as they like. */

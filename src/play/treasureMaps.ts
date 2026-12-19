@@ -1,11 +1,10 @@
-import type { FurnitureDefinition } from '../furniture/definition';
 import type { IconName } from '../drawing/icons';
 import { pickRandom } from '../random';
 import { playBlip, playSlide } from '../sound';
 import { digging, HOLE_DISTANCE, removeHoles, updateDigging } from '../treasure/digging';
 import { createTreasureMap, listTilesAround, type TreasureMap } from '../treasure/treasureMap';
 import type { Point } from '../types';
-import { findNextTreasure, pickUp } from '../unlocks';
+import { findNextTreasure, type Item, pickUp } from '../unlocks';
 import { player } from '../world/characters';
 import { clock, grounds } from '../world/state';
 import type { Activity } from './activity';
@@ -16,7 +15,7 @@ import { type EaseRange, pickByEase } from './level';
 import { play } from './playState';
 
 // The player gets a picture of a spot and looks for it. Close to it, the shovel starts to wiggle. Every map shows what is
-// buried there, so it is never a gamble: a piece of furniture that they don't have yet, or else only the coin.
+// buried there, so it is never a gamble: something to place or to wear that they don't have yet, or else only the coin.
 
 /** How far from the spot a hole can be, and from where the shovel wiggles, in tiles. */
 const DIG_REACH: EaseRange = { hard: 1, medium: 1.5, easy: 2.4 };
@@ -42,10 +41,10 @@ const ODD_CHANCE = 0.4;
 
 export const hunt = {
   map: null as TreasureMap | null,
-  /** The piece that is at the spot of the map. Null if the player has all of them. */
-  prize: null as FurnitureDefinition | null,
+  /** The furniture or clothing at the spot of the map. Null if the player has all of it. */
+  prize: null as Item | null,
   /** The hole with the treasure, until the next map. */
-  found: null as (Point & { at: number; prize: FurnitureDefinition | null }) | null,
+  found: null as (Point & { at: number; prize: Item | null }) | null,
 };
 
 let helpMiddle: Point = { x: 0, y: 0 };

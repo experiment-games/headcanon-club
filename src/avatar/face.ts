@@ -77,6 +77,7 @@ function getFacePoint(head: Point3D, side: number, height: number): Point3D {
 interface EyeWear {
   frame?: string;
   lens?: string;
+  patch?: string;
 }
 
 function addEye(
@@ -84,8 +85,17 @@ function addEye(
   point: Point3D,
   { left, top, width, pupil }: Eye,
   isBlinking: boolean,
-  { frame, lens }: EyeWear,
+  { frame, lens, patch }: EyeWear,
 ): void {
+  // A patch is wider on the outside only, so that the nose stays visible between two of them.
+  if (patch) {
+    const patchLeft = left < 0 ? left - 1 : left;
+    addMark(point, width + 1, EYE_HEIGHT + 1, patch, [patchLeft, top - 1]);
+    addMark(point, width - 1, 1, patch, [patchLeft + 1, top + EYE_HEIGHT]);
+
+    return;
+  }
+
   if (frame) {
     addMark(point, width + 2, EYE_HEIGHT + 2, frame, [left - 1, top - 1]);
   }
@@ -122,6 +132,7 @@ export function addFace(sculptor: Sculptor, look: Look, head: Point3D, facing: n
   const getEyeWear = (eye: number): EyeWear => ({
     frame: faceWear?.hasFrames ? face?.colour : undefined,
     lens: faceWear?.lenses?.[eye],
+    patch: faceWear?.patches?.[eye] ? face?.colour : undefined,
   });
 
   for (const side of [-0.6, 0.6]) {
@@ -129,7 +140,7 @@ export function addFace(sculptor: Sculptor, look: Look, head: Point3D, facing: n
   }
 
   if (facing === 3 || facing === 7) {
-    addProfileEye(sculptor, head, facing, isBlinking, getEyeWear(facing === 3 ? 0 : 1));
+    addProfileEye(sculptor, head, facing, isBlinking, getEyeWear(facing === 3 ? 1 : 0));
   }
 
   if (layout) {

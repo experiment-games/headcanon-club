@@ -1,6 +1,7 @@
 import { addHeadCap } from '../avatar/headCap';
 import { HEAD_RADII } from '../avatar/head';
 import { mixColours, shadeColour } from '../drawing/colour';
+import type { Vector } from '../types';
 import type { HatDefinition } from './definition';
 import { getContrast, WHITE } from './patterns';
 
@@ -9,6 +10,19 @@ const FLOWER_COUNT = 8;
 
 /** Where the rim of most hats is, as a part of the size of the head. */
 const RIM = 0.2;
+
+/** The brim of a pirate hat has three points: one at the front, and two at the back. */
+const BRIM_SEGMENTS = 30;
+const BRIM_HEIGHT = 5;
+
+/** From 1 at a point of the brim to 0 in the middle of a side. */
+function getPointiness(angle: number): number {
+  return ((1 + Math.cos(angle * 3)) / 2) ** 1.4;
+}
+
+function getBrimRadius(angle: number): number {
+  return 0.4 + 0.12 * getPointiness(angle);
+}
 
 export const HATS = {
   beanie: {
@@ -57,6 +71,85 @@ export const HATS = {
       sculptor.addCylinder(head.x, head.y, 0.46, rimZ, rimZ + 1, colour);
       addHeadCap(sculptor, head, colour, 0.04, (height) => (height >= 0.35 ? {} : null));
       addHeadCap(sculptor, head, getContrast(colour), 0.05, (height) => (height >= 0.4 && height < 0.75 ? {} : null));
+    },
+  },
+
+  bandana: {
+    name: 'Bandana',
+    searchWords: 'pirate scarf cloth',
+    foundAt: 'treasure',
+    hairLimit: 0.1,
+
+    build(sculptor, head, colour) {
+      const { addBall, addBox, addMark } = sculptor;
+      const dots = getContrast(colour);
+      const knot = { x: head.x - HEAD_RADII.x - 0.05, y: head.y, z: head.z + 1 };
+      addHeadCap(sculptor, head, colour, 0.05, (height) => (height >= 0.1 ? {} : null));
+
+      for (const [side, height] of [
+        [-0.17, 3],
+        [0.02, 2],
+        [0.18, 3],
+        [-0.07, 5],
+        [0.1, 5],
+      ]) {
+        addMark({ x: head.x + HEAD_RADII.x - 0.02, y: head.y + side, z: head.z + height }, 1, 1, dots);
+      }
+
+      addBall(knot, { x: 0.06, y: 0.07, z: 1.6 }, colour);
+      addBox(knot.x - 0.05, knot.y - 0.13, knot.z - 6, knot.x, knot.y - 0.03, knot.z, colour);
+      addBox(knot.x - 0.05, knot.y + 0.02, knot.z - 4, knot.x, knot.y + 0.12, knot.z, colour);
+    },
+  },
+
+  pirateHat: {
+    name: 'Pirate hat',
+    firstColour: '#6b4a2f',
+    searchWords: 'captain ship tricorn',
+    foundAt: 'treasure',
+    hairLimit: RIM,
+
+    build(sculptor, head, colour) {
+      const { addBall, addBox, addPrism } = sculptor;
+
+      // High enough for the point at the front to stay above the eyes
+      const rimZ = Math.round(head.z + HEAD_RADII.z * RIM) + 3;
+      const inside = shadeColour(colour, -0.35);
+      const edge = shadeColour(colour, 0.3);
+      const crown = { x: HEAD_RADII.x + 0.04, y: HEAD_RADII.y + 0.04, z: 9 };
+      addHeadCap(sculptor, head, colour, 0.04, (height) => (height >= RIM ? {} : null));
+      addBall({ ...head, z: rimZ }, crown, colour, { minZ: rimZ - 1 }, { squareness: 2.6 });
+
+      const getPoint = (angle: number, radius: number): Vector => [
+        head.x + Math.cos(angle) * radius,
+        head.y + Math.sin(angle) * radius,
+      ];
+
+      for (let i = 0; i < BRIM_SEGMENTS; i++) {
+        const start = (i / BRIM_SEGMENTS) * Math.PI * 2;
+        const end = ((i + 1) / BRIM_SEGMENTS) * Math.PI * 2;
+        const top = rimZ + 1 + Math.round(BRIM_HEIGHT * (1 - getPointiness((start + end) / 2)));
+
+        /** A piece of the brim between two distances from its edge. */
+        const createOutline = (inner: number, outer: number): Vector[] => [
+          getPoint(start, getBrimRadius(start) - inner),
+          getPoint(start, getBrimRadius(start) - outer),
+          getPoint(end, getBrimRadius(end) - outer),
+          getPoint(end, getBrimRadius(end) - inner),
+        ];
+
+        // The brim goes around the crown, and its sides are folded up with a gap in between.
+        addPrism(createOutline(0.2, 0.04), createOutline(0.2, 0.04), rimZ - 1, rimZ, inside);
+        addPrism(createOutline(0.08, 0.05), createOutline(0.05, 0.02), rimZ, top, inside);
+        addPrism(createOutline(0.05, 0.02), createOutline(0.02, -0.01), rimZ - 1, top, colour);
+        addPrism(createOutline(0.05, -0.01), createOutline(0.05, -0.01), top, top + 1, edge);
+      }
+
+      // A golden button in the middle of every side
+      for (const angle of [Math.PI / 3, Math.PI, -Math.PI / 3]) {
+        const [x, y] = getPoint(angle, getBrimRadius(angle));
+        addBox(x - 0.03, y - 0.03, rimZ + 3, x + 0.03, y + 0.03, rimZ + 5, '#ffc94d');
+      }
     },
   },
 

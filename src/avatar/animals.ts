@@ -1,5 +1,5 @@
 import { shadeColour } from '../drawing/colour';
-import type { FloorLimits, BallForm, Sculptor } from '../drawing/solids';
+import type { BallCut, BallForm, FloorLimits, Sculptor } from '../drawing/solids';
 import type { AnimalLook, Point3D, Vector } from '../types';
 
 export type AnimalPose = 'sit' | 'stand' | 'walk';
@@ -87,11 +87,13 @@ export function scaleSculptor(sculptor: Sculptor, size: number): AnimalSculptor 
       sculptor.addBox(scale(minX), scale(minY), minZ * size, scale(maxX), scale(maxY), maxZ * size, colour, shape),
     addPrism: (bottom, top, minZ, maxZ, colour) =>
       sculptor.addPrism(scaleOutline(bottom), scaleOutline(top), minZ * size, maxZ * size, colour),
-    addBall(centre, { x, y, z }, colour, cut, form) {
-      const getLimits = cut?.getLimits;
-      const scaledCut = getLimits
-        ? { ...cut, getLimits: (height: number) => scaleLimits(getLimits(height / size)) }
-        : cut;
+    addBall(centre, { x, y, z }, colour, cut = {}, form) {
+      const { minZ, maxZ, getLimits } = cut;
+      const scaledCut: BallCut = {
+        minZ: minZ === undefined ? undefined : Math.round(minZ * size),
+        maxZ: maxZ === undefined ? undefined : Math.round(maxZ * size),
+        getLimits: getLimits && ((height) => scaleLimits(getLimits(height / size))),
+      };
       sculptor.addBall(scalePoint(centre), { x: x * size, y: y * size, z: z * size }, colour, scaledCut, form);
     },
     addCylinder: (x, y, radius, minZ, maxZ, colour, shape) =>

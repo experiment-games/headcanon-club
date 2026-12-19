@@ -63,6 +63,7 @@ export interface FurnitureContext {
   furniture: Furniture;
   room: Room;
   setMusic: (isOn: boolean) => void;
+  throwConfetti: () => void;
 }
 
 export interface UseContext extends FurnitureContext {
@@ -89,8 +90,8 @@ interface BaseDefinition {
   searchWords?: string;
   /** In coins. Without a price, the item is free. */
   unlockPrice?: number;
-  /** Free, but only from the treasure hunt. See "Treasure" in CONVENTIONS.md. */
-  hasToBeFound?: true;
+  /** Free, but players have to find it on a treasure map first. */
+  foundAt?: 'treasure';
   /** Size in tiles, before rotation. */
   width: number;
   depth: number;

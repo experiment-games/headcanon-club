@@ -17,7 +17,7 @@ export default {
   name: "Ship's wheel",
   category: 'fun',
   searchWords: 'pirate boat steer captain',
-  hasToBeFound: true,
+  foundAt: 'treasure',
   width: 1,
   depth: 1,
   stateCount: STATE_COUNT,
