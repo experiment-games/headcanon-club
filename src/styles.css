@@ -1007,7 +1007,7 @@ button {
   font-size: 13px;
 }
 /* Right above the toolbar, where a thumb can reach it. */
-#shapeBar {
+:is(#shapeBar, #cauldronBar) {
   position: absolute;
   left: 50%;
   bottom: 92px;
@@ -1016,19 +1016,23 @@ button {
   gap: 5px;
   padding: 6px;
 }
-#shapeBar:empty {
+#shapeBar:empty,
+#cauldronBar[hidden] {
   display: none;
 }
-#shapeBar .button {
+:is(#shapeBar, #cauldronBar) .button {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
   padding: 0;
 }
-#shapeBar .icon {
+:is(#shapeBar, #cauldronBar) .icon {
   width: 27px;
   height: 27px;
+}
+#cauldronBar #stirButton:enabled {
+  background: var(--sun);
 }
 #playBar {
   position: absolute;

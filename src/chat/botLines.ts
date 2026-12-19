@@ -75,6 +75,8 @@ export const BOT_LINES = {
     'I asked the crystal ball. it said hi',
     'somebody play the piano!',
     'sit by the fire with us',
+    'step into the circle if you want to join in',
+    'the cauldron does all the magic by itself. we only stir',
   ],
   robeTower: [
     'every colour goes with every colour. I checked',
@@ -98,6 +100,8 @@ export const BOT_LINES = {
     'We close when the sun comes up.',
     'Mind the robot.',
   ],
+  charmed: ['is it me, or do I look different?', 'best mix yet!', 'ooh, it tickles', 'one more! one more!'],
+  frog: ['ribbit!', 'I have always wanted to be a frog', 'do frogs have pockets?', 'ribbit. I mean, hello'],
   float: ['whoa, up it goes!', 'that is one way to clean under it', 'it is flying!', 'do it again!'],
   wake: ['did it just blink?', 'aww, it is awake!', 'it looked right at me', 'good morning, you!'],
   reaction: ['haha', 'true', '100%', 'say more', 'lol'],

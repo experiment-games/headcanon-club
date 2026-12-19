@@ -1,3 +1,4 @@
+import { removeCharm } from '../magic/charms';
 import type { Character, Point } from '../types';
 import { placeAt, stopMoving, walkTo } from './characters';
 import { findPath, isPassable } from './pathfinding';
@@ -31,6 +32,7 @@ export function takeOff(character: Character): void {
     stopMoving(character);
   }
 
+  removeCharm(character);
   character.gesture = null;
   character.isFlying = room.shape.isOutdoors;
 }

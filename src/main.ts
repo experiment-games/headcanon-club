@@ -9,6 +9,7 @@ import { createSaveData, readSavedGame, restoreGame, type SaveData } from './sav
 import { getBeat } from './sound';
 import { setUpBuildPanel } from './ui/buildPanel';
 import { setUpBroom, updateBroom } from './ui/broom';
+import { setUpCauldron, updateCauldron } from './ui/cauldron';
 import { isRoomCovered, setUpCloseUp, updateCloseUp } from './ui/closeUp';
 import { getElement } from './ui/elements';
 import { setUpFurnitureTools, updateFurnitureTools } from './ui/furnitureTools';
@@ -58,6 +59,7 @@ function runFrame(timestamp: number): void {
   updateActivities(seconds);
   updateWand();
   updateBroom();
+  updateCauldron();
 
   // Workstations can be removed in build mode.
   if (uiState.mode !== 'build') {
@@ -117,6 +119,7 @@ function startGame(hotData?: SaveData): void {
   setUpRoomInput();
   setUpWand();
   setUpBroom();
+  setUpCauldron();
   setUpCloseUp();
   setUpChatBox();
   setMode(null);

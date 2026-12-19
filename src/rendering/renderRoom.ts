@@ -4,6 +4,7 @@ import { createWallSurface } from '../drawing/walls';
 import { CATALOGUE } from '../furniture/catalogue';
 import { getCoveredTiles, getFootprint } from '../furniture/geometry';
 import { getVariant } from '../furniture/states';
+import { isFrog } from '../magic/charms';
 import type { Context2D, Point } from '../types';
 import { getElement } from '../ui/elements';
 import { getPlacementSpot } from '../ui/placementSpot';
@@ -123,10 +124,19 @@ function drawShadows(context: Context2D): void {
   }
 }
 
+/** How high the arrow is above the feet of the player. */
+function getMarkerHeight(): number {
+  if (isFrog(player)) {
+    return player.look?.clothes.hat ? 40 : 30;
+  }
+
+  return player.seat ? 38 : 48;
+}
+
 /** Draws the arrow above the player. */
 function drawPlayerMarker(context: Context2D): void {
   const [screenX, screenY] = getCharacterPosition(player);
-  const height = getLift(player) + (player.seat ? 38 : 48);
+  const height = getLift(player) + getMarkerHeight();
   const bounce = Math.floor(clock.now * 3) % 2;
   const x = Math.round(screenX);
   const y = Math.round(screenY - height - bounce);

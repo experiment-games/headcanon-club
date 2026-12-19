@@ -1,4 +1,5 @@
 import type { Furniture } from '../types';
+import { removeCharm } from '../magic/charms';
 import { player } from '../world/characters';
 import { landNow } from '../world/flying';
 import { ownRooms, room } from '../world/state';
@@ -31,6 +32,7 @@ export function startActivity(activity: Activity, level: Level = 'medium'): void
 
   stopActivity();
   landNow(player);
+  removeCharm(player);
   Object.assign(play, { activity, level, doneThisTime: 0, mistakeCount: 0, isHelpOffered: false, hasHelp: false });
   activity.prepareRoom?.();
   activity.start();

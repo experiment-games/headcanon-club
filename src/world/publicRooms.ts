@@ -456,13 +456,16 @@ const CASTLE_HALL_FURNITURE: Placement[] = [
   ['shelf', 3, 4, 1],
 
   // The middle of the hall
-  ['starRug', 8, 7, 0],
-  ['candleStand', 7, 6, 0],
-  ['candleStand', 12, 6, 0],
-  ['candleStand', 7, 11, 0],
+  ['magicCircle', 8, 7, 0],
+  ['cauldron', 10, 9, 0],
+  ['jarShelf', 4, 4, 1],
+  ['candleStand', 7, 5, 0],
+  ['candleStand', 13, 5, 0],
+  ['candleStand', 6, 11, 0],
 
   // Next to the door
   ['piano', 0, 6, 0],
+  ['starRug', 2, 7, 0],
   ['candleStand', 0, 11, 0],
   ['plant', 0, 12, 0],
 

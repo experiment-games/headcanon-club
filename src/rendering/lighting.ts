@@ -3,13 +3,15 @@ import { CATALOGUE } from '../furniture/catalogue';
 import type { FurnitureLight } from '../furniture/definition';
 import { rotatePoint } from '../furniture/geometry';
 import { getWallSpan } from '../furniture/wallSpots';
+import { isGlowing } from '../magic/charms';
 import { getFurnitureLift } from '../magic/enchantments';
 import { play } from '../play/playState';
 import type { Context2D, Furniture, Vector } from '../types';
+import { getLift } from '../world/animation';
 import { room } from '../world/state';
 import { lightCanvas, lightContext, roomCanvas } from './canvases';
 import { getSurroundings } from './surroundings';
-import { toScreen, view } from './view';
+import { getCharacterPosition, toScreen, view } from './view';
 import { getGlassCorners } from './wallFurniture';
 import { toWallScreen } from './walls';
 
@@ -23,6 +25,10 @@ interface Light {
 }
 
 const LIT_TILE_RADIUS = 26;
+
+/** The light of someone who glows, and how high above their feet it is. */
+const GLOW_RADIUS = 46;
+const GLOW_HEIGHT = 16;
 
 /** The screen position of a light: where the item has it, or else in the middle of its first tile. */
 function getLightPosition(furniture: Furniture, { z: height, position }: FurnitureLight): Vector {
@@ -51,6 +57,11 @@ function collectLights(): Light[] {
       const [x, y] = getLightPosition(furniture, light);
       lights.push({ ...light, x, y });
     }
+  }
+
+  for (const character of room.characters.filter(isGlowing)) {
+    const [x, y] = getCharacterPosition(character);
+    lights.push({ x, y: y - getLift(character) - GLOW_HEIGHT, radius: GLOW_RADIUS, colour: '#ffe9a6', intensity: 0.6 });
   }
 
   for (const { tile, colour } of play.activity?.listLitTiles?.() ?? []) {

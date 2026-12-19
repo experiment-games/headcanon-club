@@ -112,6 +112,10 @@ interface BaseDefinition {
    * room, and through all rooms of a player.
    */
   isTeleporter?: boolean;
+  /** Whether players can brew a spell in it, from the `useTile`. */
+  isCauldron?: true;
+  /** Whether the spell of a cauldron inside it goes to everyone who stands on it. */
+  isMagicCircle?: true;
   /** Whether players can take a broom here, from the `useTile`. */
   hasBrooms?: true;
   /** Key in the wardrobe, for a stand where everyone can try on that piece of clothing. */

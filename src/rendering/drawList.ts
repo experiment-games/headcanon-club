@@ -1,4 +1,4 @@
-import { ANIMAL_SIZE, getAnimalSprite } from '../avatar/animalSprites';
+import { ANIMAL_SIZE, getAnimalSprite, getFrogSprite } from '../avatar/animalSprites';
 import { AVATAR_SIZE, getAvatarSprites } from '../avatar/avatarSprites';
 import { getPropSprite, PROP_SIZE } from '../avatar/propSprites';
 import { getVacuumSprite, VACUUM_FRAME_COUNT, VACUUM_SIZE } from '../avatar/vacuumSprites';
@@ -8,6 +8,7 @@ import type { FurnitureDefinition, Surroundings } from '../furniture/definition'
 import { getFurnitureSprites } from '../furniture/furnitureSprites';
 import { getFootprint } from '../furniture/geometry';
 import { getVariant } from '../furniture/states';
+import { getCharmColour, isFrog } from '../magic/charms';
 import { getFurnitureLift, getShownRotation, getWakefulness } from '../magic/enchantments';
 import type { FlyingProp } from '../play/activity';
 import { play } from '../play/playState';
@@ -18,6 +19,7 @@ import { getLift, getShownFacing } from '../world/animation';
 import { getPosition, player } from '../world/characters';
 import { clock, room } from '../world/state';
 import { getNewState } from '../world/teleporters';
+import { getColouredCanvas } from './colouredCanvas';
 import { getEyesSprite, getFace } from './eyes';
 import { getAnimalStance, getHopHeight, getStance } from './stance';
 import { getSurroundings } from './surroundings';
@@ -148,9 +150,39 @@ function createAnimalItem(animal: Character, look: AnimalLook): DrawItem {
   };
 }
 
+/** Someone who was turned into a frog. */
+function createFrogItem(character: Character, look: Look): DrawItem {
+  const [tileX, tileY] = getPosition(character);
+  const [screenX, screenY] = getCharacterPosition(character);
+
+  return {
+    depth: tileX + tileY + AVATAR_DEPTH_OFFSET,
+    sprite: getFrogSprite(look, getShownFacing(character), getAnimalStance(character)),
+    x: Math.round(screenX) - ANIMAL_SIZE.feetX,
+    y: Math.round(screenY - getLift(character)) - ANIMAL_SIZE.feetY,
+    character,
+  };
+}
+
+/** Gives someone the colour that the cauldron gave them, if it did. */
+function colourItems(items: DrawItem[], character: Character): DrawItem[] {
+  const colour = getCharmColour(character);
+
+  return colour
+    ? items.map((item) => ({
+        ...item,
+        sprite: { ...item.sprite, canvas: getColouredCanvas(item.sprite.canvas, colour) },
+      }))
+    : items;
+}
+
 function createCharacterItems(character: Character): DrawItem[] {
-  if (character.look) {
-    return createAvatarItems(character, character.look);
+  const { look } = character;
+
+  if (look) {
+    const items = isFrog(character) ? [createFrogItem(character, look)] : createAvatarItems(character, look);
+
+    return colourItems(items, character);
   }
 
   return [character.animal ? createAnimalItem(character, character.animal) : createVacuumItem(character)];

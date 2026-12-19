@@ -1,6 +1,7 @@
 import { LEG_LENGTH, SEATED_HEIGHT } from '../avatar/avatarParts';
 import type { Pose } from '../avatar/posture';
 import { CATALOGUE } from '../furniture/catalogue';
+import { getCharmLift } from '../magic/charms';
 import { getFurnitureLift } from '../magic/enchantments';
 import type { Animation, Character, Seat } from '../types';
 import { clock, room } from './state';
@@ -227,7 +228,9 @@ export function getLift(character: Character): number {
   const isSittingDown = getSeatAhead(character) !== null;
   const hopProgress = (character.stepProgress - SIT_START) / (1 - SIT_START);
 
-  return character.animation.lift + (isSittingDown ? Math.sin(hopProgress * Math.PI) * HOP_HEIGHT : 0);
+  const hopHeight = isSittingDown ? Math.sin(hopProgress * Math.PI) * HOP_HEIGHT : 0;
+
+  return character.animation.lift + hopHeight + getCharmLift(character);
 }
 
 /** How far someone on a broom is above the ground, in pixels. It is 0 for everyone else. */

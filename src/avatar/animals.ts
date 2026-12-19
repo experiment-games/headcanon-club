@@ -1,5 +1,5 @@
 import { shadeColour } from '../drawing/colour';
-import type { BallForm, Sculptor } from '../drawing/solids';
+import type { FloorLimits, BallForm, Sculptor } from '../drawing/solids';
 import type { AnimalLook, Point3D, Vector } from '../types';
 
 export type AnimalPose = 'sit' | 'stand' | 'walk';
@@ -68,9 +68,17 @@ type AnimalSculptor = Pick<
 >;
 
 /** Makes everything that is added larger or smaller, compared to the middle of the tile. */
-function scaleSculptor(sculptor: Sculptor, size: number): AnimalSculptor {
+export function scaleSculptor(sculptor: Sculptor, size: number): AnimalSculptor {
   const scale = (position: number) => 0.5 + (position - 0.5) * size;
   const scalePoint = ({ x, y, z }: Point3D): Point3D => ({ x: scale(x), y: scale(y), z: z * size });
+  const scaleLimit = (limit?: number) => (limit === undefined ? undefined : scale(limit));
+  const scaleLimits = (limits: FloorLimits | null): FloorLimits | null =>
+    limits && {
+      minX: scaleLimit(limits.minX),
+      maxX: scaleLimit(limits.maxX),
+      minY: scaleLimit(limits.minY),
+      maxY: scaleLimit(limits.maxY),
+    };
   const scaleOutline = (outline: Vector[]) => outline.map(([x, y]): Vector => [scale(x), scale(y)]);
 
   return {
@@ -79,8 +87,13 @@ function scaleSculptor(sculptor: Sculptor, size: number): AnimalSculptor {
       sculptor.addBox(scale(minX), scale(minY), minZ * size, scale(maxX), scale(maxY), maxZ * size, colour, shape),
     addPrism: (bottom, top, minZ, maxZ, colour) =>
       sculptor.addPrism(scaleOutline(bottom), scaleOutline(top), minZ * size, maxZ * size, colour),
-    addBall: (centre, { x, y, z }, colour, cut, form) =>
-      sculptor.addBall(scalePoint(centre), { x: x * size, y: y * size, z: z * size }, colour, cut, form),
+    addBall(centre, { x, y, z }, colour, cut, form) {
+      const getLimits = cut?.getLimits;
+      const scaledCut = getLimits
+        ? { ...cut, getLimits: (height: number) => scaleLimits(getLimits(height / size)) }
+        : cut;
+      sculptor.addBall(scalePoint(centre), { x: x * size, y: y * size, z: z * size }, colour, scaledCut, form);
+    },
     addCylinder: (x, y, radius, minZ, maxZ, colour, shape) =>
       sculptor.addCylinder(scale(x), scale(y), radius * size, minZ * size, maxZ * size, colour, shape),
     addMark: (point, ...details) => sculptor.addMark(scalePoint(point), ...details),

@@ -26,6 +26,7 @@ import { hasTile } from '../world/roomShapes';
 import { room, tileMaps } from '../world/state';
 import { cancelPlacement, deselect, putDown, rotate, selectAt, updateBuildPanel } from './buildPanel';
 import { takeBroomAt } from './broom';
+import { goToCauldron } from './cauldron';
 import { createIcon, getElement } from './elements';
 import { getPlacementHandle, isPlacementAt, movePlacementTo } from './placementInput';
 import { goPlay, showLevels } from './playPanel';
@@ -152,7 +153,7 @@ function clickFurniture(furniture: Furniture): boolean {
     return true;
   }
 
-  if (tryOnAt(furniture) || takeBroomAt(furniture) || goThroughFurniture(furniture)) {
+  if (goToCauldron(furniture) || tryOnAt(furniture) || takeBroomAt(furniture) || goThroughFurniture(furniture)) {
     return true;
   }
 

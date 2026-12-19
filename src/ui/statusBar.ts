@@ -79,6 +79,10 @@ function findTag(): Tag | null {
     return createEntranceTag(getEntranceName(furniture), entranceTile);
   }
 
+  if (furniture && CATALOGUE[furniture.type].isCauldron) {
+    return createPlayTag('Cauldron', furniture);
+  }
+
   if (furniture && CATALOGUE[furniture.type].hasBrooms) {
     return createPlayTag('Broom', furniture);
   }
