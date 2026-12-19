@@ -144,7 +144,7 @@ From December to February, snow covers everything outside. See `src/world/season
 - It is winter for everyone at the same time, wherever they are. Asking for a location would be unsafe, and players in one place should see the same.
 - A season only changes how the game looks. Never add anything that can only be earned, unlocked or played in one.
 - Every kind of ground has a version with snow, in `src/drawing/snowyGround.ts`. Paths have to stand out from what is next to them.
-- What a game needs to be seen clearly, such as the lanes of a track, stays free of snow.
+- What a game needs, such as the lanes of a track or the water to fish in, stays free of snow and ice.
 
 ### Ways through
 

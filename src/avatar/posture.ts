@@ -1,6 +1,6 @@
 import type { PropName } from './props';
 
-export type Pose = 'stand' | 'walk' | 'dance' | 'danceArmsUp' | 'wave' | 'throw' | 'run' | 'jump';
+export type Pose = 'stand' | 'walk' | 'dance' | 'danceArmsUp' | 'wave' | 'throw' | 'run' | 'jump' | 'fish';
 
 /** How many frames each pose takes before it repeats. */
 export const POSE_FRAME_COUNTS: Record<Pose, number> = {
@@ -16,6 +16,8 @@ export const POSE_FRAME_COUNTS: Record<Pose, number> = {
   // Two steps
   run: 8,
   jump: 1,
+  // From sitting still to leaning back
+  fish: 4,
 };
 
 /** How many steps it takes to get from standing into a pose, and to hold out an arm. */
@@ -180,6 +182,18 @@ const JUMPING_POSTURE: Posture = {
   ],
 };
 
+/** Holds a rod with both hands, one further along it than the other. A fish that pulls makes the body lean back. */
+function createFishingPosture(lean: number): Posture {
+  return {
+    ...STRAIGHT,
+    lean: 5 - 20 * lean,
+    arms: [
+      { upper: { forward: 40 + 10 * lean, outward: -24 }, fore: { forward: 58 + 24 * lean, outward: -42 } },
+      { upper: { forward: 2 + 12 * lean, outward: -20 }, fore: { forward: 72 + 26 * lean, outward: -30 } },
+    ],
+  };
+}
+
 /** Steps from side to side, with the hips furthest out and lowest on the beat. */
 function createDancingPosture(phase: number): Posture {
   const sway = Math.cos(phase);
@@ -229,6 +243,8 @@ function createPosture(pose: Pose, frame: number): Posture {
       return createRunningPosture(phase);
     case 'jump':
       return JUMPING_POSTURE;
+    case 'fish':
+      return createFishingPosture(frame / (POSE_FRAME_COUNTS.fish - 1));
     case 'throw':
       return { ...STRAIGHT, lean: 3, arms: [THROWING_ARM, THROWING_ARM] };
     default:

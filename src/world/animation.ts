@@ -19,6 +19,7 @@ const BLEND_SECONDS: Record<Pose, number> = {
   throw: 0.1,
   run: 0.1,
   jump: 0.08,
+  fish: 0.2,
 };
 
 /** In pixels per second. */

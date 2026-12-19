@@ -135,6 +135,8 @@ export interface SolidDefinition extends BaseDefinition {
 export interface FlatDefinition extends BaseDefinition {
   isFlat: true;
   isOnWall?: false;
+  /** Whether it lies on water instead, where nobody can walk. Only for scenery. */
+  isOnWater?: boolean;
   draw: (floor: FloorSurface, surroundings: Surroundings, variant: number) => void;
 }
 

@@ -14,6 +14,7 @@ export const BOT_LINES = {
   grounds: [
     'I could sit by the fountain all day',
     'the lake is so still today',
+    'I let every fish go again. I think they like the bread',
     'the guesthouse has room for everyone',
     "every building here was somebody's odd idea",
     'have you seen the animals yet? the door with the paw',

@@ -77,6 +77,13 @@ export const PROPS = {
     addBox(x + 0.02, y - 0.08, z + 6, x + 0.08, y + 0.08, z + 11, '#e9edf6');
   },
 
+  fishingRod({ addBox, turnParts }, { x, y, z }) {
+    turnParts({ x, y, z }, { forward: -40 }, () => {
+      addBox(x - 0.04, y - 0.04, z - 5, x + 0.04, y + 0.04, z + 3, '#2a2740');
+      addBox(x - 0.025, y - 0.025, z + 3, x + 0.025, y + 0.025, z + 22, '#b9733f');
+    });
+  },
+
   toyBall({ addBall, addMark }, { x, y, z }) {
     addBall({ x, y, z: z + 3.2 }, { x: 0.14, y: 0.14, z: 3.2 }, '#cfe34a');
     addMark({ x: x + 0.13, y, z: z + 3.5 }, 4, 1, PAPER);

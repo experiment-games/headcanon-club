@@ -9,6 +9,7 @@ import { toggleMuted } from '../sound';
 import type { Character, Furniture, Point, Vector } from '../types';
 import { getHeight, player } from '../world/characters';
 import { EXIT_NAME, getEntranceName, getEntranceTile } from '../world/doors';
+import { findOnFloor } from '../world/room';
 import { getRoomName } from '../world/rooms';
 import { clock, room } from '../world/state';
 import { getElement, setPressed } from './elements';
@@ -72,7 +73,9 @@ function createPlayTag(text: string, { type, x, y, rotation }: Furniture): Tag {
 }
 
 function findTag(): Tag | null {
-  const { character, furniture } = uiState.hoveredItem ?? {};
+  const { hoveredItem, hoveredTile } = uiState;
+  const character = hoveredItem?.character;
+  const furniture = hoveredItem ? hoveredItem.furniture : hoveredTile && findOnFloor(hoveredTile);
 
   if (character) {
     const [x, y] = getCharacterPosition(character);

@@ -49,6 +49,7 @@ const GROUNDS_FURNITURE: Placement[] = [
 
   // Lake
   ['gardenBench', 24, 18, 1],
+  ['fishingSpot', 26, 24, 0],
 
   // Gate
   ['busStop', 14, 30, 0],

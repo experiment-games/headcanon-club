@@ -16,7 +16,7 @@ import type { AnimalLook, Character, Furniture, Point, Vector, WallPoint } from 
 import { findNearestBot, player, sitOn, togglePlayerDance, walkTo, wave } from '../world/characters';
 import { useFurniture } from '../world/furnitureActions';
 import { getFacing } from '../world/pathfinding';
-import { findOnWall, isInsideRoom } from '../world/room';
+import { findOnFloor, findOnWall, isInsideRoom } from '../world/room';
 import { room, tileMaps } from '../world/state';
 import { cancelPlacement, deselect, placeAtMouse, rotate, selectAt, updateBuildPanel } from './buildPanel';
 import { createIcon, getElement } from './elements';
@@ -73,12 +73,8 @@ function greet(character: Character): void {
 }
 
 /** What was clicked: a piece that stands there, or else one that lies on the floor or hangs on the wall. */
-function findFurnitureAt(
-  standing: Furniture | undefined,
-  { x, y }: Point,
-  wallPoint: WallPoint | null,
-): Furniture | null {
-  return standing ?? (isInsideRoom(x, y) ? tileMaps.flat[y][x] : wallPoint && findOnWall(wallPoint));
+function findFurnitureAt(standing: Furniture | undefined, tile: Point, wallPoint: WallPoint | null): Furniture | null {
+  return standing ?? findOnFloor(tile) ?? (wallPoint && findOnWall(wallPoint));
 }
 
 /** Starts an activity at a piece, after the player has picked a level if it has those. */

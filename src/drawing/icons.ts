@@ -316,6 +316,17 @@ const ICONS = {
     '.wkkwkkw.',
     '..wwwww..',
   ],
+  fish: [
+    '.........',
+    '...bb....',
+    '..bbbb..b',
+    '.bbbbbbbb',
+    'bkbbbwbb.',
+    '.bbbbbbbb',
+    '..bbbb..b',
+    '...bb....',
+    '.........',
+  ],
   visitor: [
     '....t....',
     '...ttt...',

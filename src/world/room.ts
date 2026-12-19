@@ -5,7 +5,7 @@ import { getCoveredTiles } from '../furniture/geometry';
 import { getInitialState } from '../furniture/states';
 import { getWallSpan, isSnapped } from '../furniture/wallSpots';
 import type { Furniture, Point, Room, Spot, WallPlane, WallPoint, WallSpan } from '../types';
-import { isInsideShape } from './roomShapes';
+import { getGround, isInsideShape } from './roomShapes';
 import { room, setCurrentRoom, tileMaps } from './state';
 
 let nextFurnitureId = 1;
@@ -144,6 +144,15 @@ export function findOnWall({ wall, distance, height }: WallPoint): Furniture | n
   return found ?? null;
 }
 
+/** Finds what lies on a tile, which can also be water. */
+export function findOnFloor({ x, y }: Point): Furniture | null {
+  return tileMaps.flat[y]?.[x] ?? null;
+}
+
+function isRightGround(definition: FurnitureDefinition, { x, y }: Point): boolean {
+  return definition.isFlat && definition.isOnWater ? getGround(room.shape, x, y) === 'water' : isInsideRoom(x, y);
+}
+
 /** Whether an item fits here. When moving a piece, pass it as the ignored furniture so it can't block itself. */
 export function canPlace(
   definition: FurnitureDefinition,
@@ -159,7 +168,7 @@ export function canPlace(
   const tileMap = definition.isFlat ? tileMaps.flat : tileMaps.solid;
 
   return getCoveredTiles(definition, x, y, rotation).every((tile) => {
-    if (!isInsideRoom(tile.x, tile.y)) {
+    if (!isRightGround(definition, tile)) {
       return false;
     }
 

@@ -37,6 +37,7 @@ describe('levels', () => {
       'basketball',
       'hurdles',
       'tableFootball',
+      'fishing',
       'spaceVisitors',
     ]);
   });
