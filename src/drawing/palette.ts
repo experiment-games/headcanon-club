@@ -14,6 +14,9 @@ export const COLOURS = {
   dark: '#2a2740',
 };
 
+export const BASKETBALL = '#ee8a3c';
+export const BASKETBALL_SEAM = '#7a3d1c';
+
 export interface FloorStyle {
   name: string;
   oddTile: string;

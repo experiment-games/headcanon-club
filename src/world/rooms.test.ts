@@ -1,10 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { customers } from '../jobs/customers';
-import { JOBS } from '../jobs/jobList';
-import { startJob, updateJob } from '../jobs/runJob';
-import { work } from '../jobs/workState';
-import { mika, player, sitOn, updateCharacter } from './characters';
-import { addFurniture, furnishLobby } from './room';
+import { CATALOGUE } from '../furniture/catalogue';
+import { customers } from '../play/jobs/customers';
+import { JOB_DEFINITIONS, JOBS } from '../play/jobs/jobList';
+import { play } from '../play/playState';
+import { startActivity } from '../play/runActivity';
+import { runFor, runUntil } from '../play/simulate';
+import { mika, player, sitOn } from './characters';
+import { furnishPublicRooms, PUBLIC_ROOMS } from './publicRooms';
+import { addFurniture, canPlace, rebuildTileMaps } from './room';
 import { createOwnRoom, getRoomName, goToRoom, isOwnRoom, listRooms } from './rooms';
 import { ROOM_SHAPES } from './roomShapes';
 import { lobby, ownRooms, room, tileMaps } from './state';
@@ -12,7 +15,7 @@ import { lobby, ownRooms, room, tileMaps } from './state';
 beforeEach(() => {
   goToRoom(lobby);
   ownRooms.length = 0;
-  furnishLobby();
+  furnishPublicRooms();
 });
 
 describe('going to another room', () => {
@@ -50,16 +53,13 @@ describe('going to another room', () => {
   });
 
   it('stops the work, without leaving customers or claimed seats behind', () => {
-    startJob(JOBS[0]);
-
-    for (let i = 0; i < 40; i++) {
-      updateJob(0.05);
-    }
+    startActivity(JOBS[0]);
+    runFor(2);
 
     expect(customers.length).toBeGreaterThan(0);
     goToRoom(createOwnRoom(ROOM_SHAPES.small));
 
-    expect(work.job).toBeNull();
+    expect(play.activity).toBeNull();
     expect(customers).toEqual([]);
     expect(lobby.characters.some(({ role }) => role === 'customer')).toBe(false);
     expect(lobby.furniture.flatMap(({ occupants }) => occupants).some((occupant) => occupant?.role)).toBe(false);
@@ -67,28 +67,40 @@ describe('going to another room', () => {
 });
 
 describe('own rooms', () => {
-  it('can be changed, but the lobby can not', () => {
+  it('can be changed, but public rooms can not', () => {
     const newRoom = createOwnRoom(ROOM_SHAPES.long);
 
-    expect(listRooms().map(isOwnRoom)).toEqual([false, true]);
+    expect(listRooms().map(isOwnRoom)).toEqual([false, false, false, true]);
     expect([getRoomName(lobby), getRoomName(newRoom)]).toEqual(['The Lobby', 'My room 1']);
   });
 
   it.each(Object.values(ROOM_SHAPES))('have space for every job in the shape $name', (shape) => {
-    for (const job of JOBS) {
+    for (const [i, { products }] of JOB_DEFINITIONS.entries()) {
       goToRoom(createOwnRoom(shape));
-      startJob(job);
+      startActivity(JOBS[i]);
 
-      for (let i = 0; i < 2000 && !customers.some(({ status }) => status === 'waiting'); i++) {
-        updateJob(0.05);
-        [...room.characters].forEach((character) => updateCharacter(character, 0.05));
-      }
+      expect(runUntil(() => customers.some(({ status }) => status === 'waiting'))).toBe(true);
 
-      expect(customers.some(({ status }) => status === 'waiting')).toBe(true);
-
-      for (const { stationType } of job.products) {
+      for (const { stationType } of products) {
         expect(room.furniture.some(({ type }) => type === stationType)).toBe(true);
       }
     }
+  });
+});
+
+describe.each(PUBLIC_ROOMS)('$name', (publicRoom) => {
+  beforeEach(() => goToRoom(publicRoom.room));
+
+  it('has furniture that fits without overlapping, also with the bots inside', () => {
+    for (const { type, x, y, rotation } of [...room.furniture]) {
+      const piece = room.furniture.shift()!;
+      rebuildTileMaps();
+      expect(canPlace(CATALOGUE[type], x, y, rotation), `${type} at ${x},${y}`).toBe(true);
+      room.furniture.push(piece);
+    }
+  });
+
+  it('has bots to meet', () => {
+    expect(room.characters.filter(({ isPlayer, kind }) => !isPlayer && kind === 'avatar').length).toBeGreaterThan(1);
   });
 });

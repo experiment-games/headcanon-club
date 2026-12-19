@@ -37,9 +37,10 @@
           </button>
           <button class="button" id="muteButton" aria-pressed="false" title="Mute sound">Mute</button>
         </div>
-        <div class="card" id="workBar">
-          <span id="workCount"></span>
-          <button class="button" id="stopWorkButton">Stop</button>
+        <div class="card" id="playBar">
+          <span id="playStatus"></span>
+          <span id="playHint"></span>
+          <button class="button" id="stopPlayButton">Stop</button>
         </div>
         <div class="card" id="hint">
           <b>Click a tile</b> to walk · <b>click a seat</b> to sit · click the <b>jukebox</b> on the back wall
@@ -68,8 +69,8 @@
           </form>
           <div class="button-group card">
             <button class="button" id="buildButton" aria-pressed="false">Build</button
-            ><button class="button" id="wardrobeButton" aria-pressed="false">Wardrobe</button
-            ><button class="button" id="workButton" aria-pressed="false">Work</button
+            ><button class="button" id="youButton" aria-pressed="false">You</button
+            ><button class="button" id="playButton" aria-pressed="false">Play</button
             ><button class="button" id="unlockButton" aria-pressed="false">Unlock</button
             ><button class="button" id="roomsButton" aria-pressed="false">Rooms</button>
           </div>
@@ -100,10 +101,10 @@
               <button class="button" id="emptyRoomButton">Empty room</button>
             </div>
           </section>
-          <section id="wardrobePanel">
+          <section id="youPanel">
             <div class="panel-header">
-              <h2>Wardrobe</h2>
-              <button class="button" id="closeWardrobeButton">Done</button>
+              <h2>You</h2>
+              <button class="button" id="closeYouButton">Done</button>
             </div>
             <div id="lookOverview">
               <canvas id="lookPreview" width="40" height="60" title="Click to turn around"></canvas>
@@ -125,12 +126,12 @@
             <h3>Trousers</h3>
             <div class="row" id="pantsColours"></div>
           </section>
-          <section id="workPanel">
+          <section id="playPanel">
             <div class="panel-header">
-              <h2>Work</h2>
-              <button class="button" id="closeWorkButton">Done</button>
+              <h2>Play</h2>
+              <button class="button" id="closePlayButton">Done</button>
             </div>
-            <div class="choice-grid" id="jobCards"></div>
+            <div id="playGroups"></div>
           </section>
           <section id="unlockPanel">
             <div class="panel-header">
@@ -139,7 +140,7 @@
             </div>
             <div class="row">
               <span id="coinCount"></span>
-              <p>Earn coins with work.</p>
+              <p>Earn coins in Play.</p>
             </div>
             <input
               type="search"

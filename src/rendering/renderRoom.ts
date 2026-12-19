@@ -1,6 +1,4 @@
-import { TILE_HALF_HEIGHT } from '../config';
 import { createFloorSurface } from '../drawing/floors';
-import { fillPolygon } from '../drawing/pixels';
 import { CATALOGUE } from '../furniture/catalogue';
 import { getCoveredTiles, getFootprint } from '../furniture/geometry';
 import { getInitialState, getVariant } from '../furniture/states';
@@ -11,43 +9,26 @@ import { uiState } from '../ui/uiState';
 import { player } from '../world/characters';
 import { canPlace, isInsideRoom } from '../world/room';
 import { clock, room } from '../world/state';
+import { drawActivityMarkers, drawLitTiles } from './activityMarkers';
 import { drawBackground, getRoomBounds } from './background';
 import { backgroundCanvas, lightCanvas, roomCanvas, roomContext } from './canvases';
 import { getLift } from '../world/animation';
 import { drawStandingItems } from './drawList';
-import { drawJobMarkers } from './jobMarkers';
 import { drawLighting } from './lighting';
 import { fitRoom, type Size } from './roomFit';
 import { drawSelection } from './selection';
 import { getDarkness } from './sky';
 import { getSurroundings } from './surroundings';
-import { getCharacterPosition, toScreen, view } from './view';
+import { fillTile, getCharacterPosition, toScreen, view } from './view';
 import { drawWallFurniture, drawWallPreview, highlightWallSpot } from './wallFurniture';
 
 /** Space to keep free for the toolbar, in CSS pixels. */
 const TOOLBAR_HEIGHT = 70;
 
-/** Fills a diamond shape inside a tile. */
-function fillDiamond(context: Context2D, { x, y }: Point, halfWidth: number, halfHeight: number, colour: string): void {
-  const [screenX, top] = toScreen(x, y);
-  const middle = top + TILE_HALF_HEIGHT;
-
-  fillPolygon(
-    context,
-    [
-      [screenX, middle - halfHeight],
-      [screenX + halfWidth, middle],
-      [screenX, middle + halfHeight],
-      [screenX - halfWidth, middle],
-    ],
-    colour,
-  );
-}
-
 function highlightTiles(context: Context2D, tiles: Point[], colour: string): void {
   for (const tile of tiles) {
     if (isInsideRoom(tile.x, tile.y)) {
-      fillDiamond(context, tile, 14, 7, colour);
+      fillTile(context, tile, 14, 7, colour);
     }
   }
 }
@@ -123,7 +104,7 @@ function drawDestination(context: Context2D): void {
 
   if (destination) {
     const shrink = Math.floor(clock.now * 4) % 2;
-    fillDiamond(context, destination, 10 - shrink * 2, 5 - shrink, 'rgba(255,201,77,.6)');
+    fillTile(context, destination, 10 - shrink * 2, 5 - shrink, 'rgba(255,201,77,.6)');
   }
 }
 
@@ -166,6 +147,7 @@ export function renderRoom(): void {
   context.drawImage(backgroundCanvas, 0, 0);
   drawWallFurniture(context);
   drawFlatFurniture(context);
+  drawLitTiles(context);
   drawHighlights(context);
   drawDestination(context);
   drawShadows(context);
@@ -173,7 +155,7 @@ export function renderRoom(): void {
   drawLighting(context, darkness);
   drawSelection(context);
   drawPlayerMarker(context);
-  drawJobMarkers(context);
+  drawActivityMarkers(context);
 }
 
 /** The part of the stage that the side panel leaves free. It is the same while the panel is closed. */

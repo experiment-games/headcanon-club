@@ -2,16 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { CATALOGUE } from '../furniture/catalogue';
 import { getNearestWallSpot, getWallSpan } from '../furniture/wallSpots';
 import { player } from './characters';
-import {
-  addFurniture,
-  canPlace,
-  findOnWall,
-  furnishLobby,
-  getSeatTiles,
-  rebuildTileMaps,
-  removeFurniture,
-  switchRoom,
-} from './room';
+import { addFurniture, canPlace, findOnWall, getSeatTiles, rebuildTileMaps, removeFurniture, switchRoom } from './room';
 import { ROOM_SHAPES } from './roomShapes';
 import { createRoom, lobby, room, tileMaps } from './state';
 
@@ -152,16 +143,5 @@ describe('furniture', () => {
 
     expect(canPlace(CATALOGUE.chair, 3, 3, 0)).toBe(false);
     expect(canPlace(CATALOGUE.chair, 4, 3, 0)).toBe(true);
-  });
-
-  it('fits in the lobby without overlapping, also with the bots inside', () => {
-    furnishLobby();
-
-    for (const { type, x, y, rotation } of [...room.furniture]) {
-      const piece = room.furniture.shift()!;
-      rebuildTileMaps();
-      expect(canPlace(CATALOGUE[type], x, y, rotation), `${type} at ${x},${y}`).toBe(true);
-      room.furniture.push(piece);
-    }
   });
 });

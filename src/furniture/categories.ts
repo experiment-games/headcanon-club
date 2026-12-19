@@ -6,6 +6,8 @@ export const CATEGORIES = {
   fun: { name: 'Fun', picture: 'jukebox' },
   work: { name: 'Work', picture: 'coffeeMachine' },
   decoration: { name: 'Cosy', picture: 'plant' },
+  garden: { name: 'Garden', picture: 'planter' },
+  sport: { name: 'Sport', picture: 'hoop' },
   walls: { name: 'Walls', picture: 'painting' },
 };
 

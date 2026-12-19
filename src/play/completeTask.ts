@@ -1,0 +1,22 @@
+import { saveGame } from '../save';
+import { playBlip } from '../sound';
+import { earnCoin } from '../unlocks';
+import { player } from '../world/characters';
+import { showEffect } from './effects';
+import { play } from './playState';
+
+/** Rewards the player. Every activity calls this for each task, so that all of them earn the same. */
+export function completeTask(): void {
+  const { activity } = play;
+
+  if (!activity) {
+    return;
+  }
+
+  play.doneThisTime++;
+  play.doneCounts[activity.id] = (play.doneCounts[activity.id] ?? 0) + 1;
+  earnCoin();
+  showEffect(player, 'coin');
+  playBlip(880, 0.12);
+  saveGame();
+}

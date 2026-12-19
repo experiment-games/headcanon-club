@@ -1,0 +1,184 @@
+import { withAlpha } from '../drawing/colour';
+import { drawIcon } from '../drawing/icons';
+import type { Aim, Marker } from '../play/activity';
+import { EFFECT_SECONDS, effects } from '../play/effects';
+import { play } from '../play/playState';
+import type { Character, Context2D, Furniture, Vector } from '../types';
+import { getLift } from '../world/animation';
+import { player } from '../world/characters';
+import { clock } from '../world/state';
+import { fillTile, getCharacterPosition, toScreen } from './view';
+
+// Everything that an activity shows in the room.
+
+interface Box {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+const INK = '#1b1730';
+const PAPER = '#fffdf6';
+const HIGHLIGHT = '#ffc94d';
+const EMPTY = '#3d3870';
+const TARGET = '#4fd1b8';
+const BALLOON_SIZE = 15;
+const TAG_SIZE = 13;
+const AIM_BAR_WIDTH = 61;
+const AIM_BAR_HEIGHT = 7;
+
+/** How high markers float above the hips of a character, and the bar above the feet of the player, in pixels. */
+const CHARACTER_MARKER_HEIGHT = 38;
+const AIM_BAR_LIFT = 66;
+
+function listMarkers(): Marker[] {
+  return play.activity?.listMarkers?.() ?? [];
+}
+
+export function isCharacter(target: Character | Furniture): target is Character {
+  return 'path' in target;
+}
+
+/** The point that a marker floats above. */
+function getAnchor({ target, height = 0 }: Marker): Vector {
+  if (isCharacter(target)) {
+    const [x, y] = getCharacterPosition(target);
+
+    return [Math.round(x), Math.round(y - getLift(target)) - CHARACTER_MARKER_HEIGHT];
+  }
+
+  const [x, y] = toScreen(target.x + 0.5, target.y + 0.5, height);
+
+  return [Math.round(x), Math.round(y)];
+}
+
+function getBox(marker: Marker): Box {
+  const [x, y] = getAnchor(marker);
+  const size = marker.kind === 'wish' ? BALLOON_SIZE : TAG_SIZE;
+
+  return { left: x - Math.floor(size / 2), top: y - size, width: size, height: size };
+}
+
+/** Draws a balloon with what is needed here. */
+function drawWish(context: Context2D, marker: Marker): void {
+  const { left, top } = getBox(marker);
+  context.fillStyle = INK;
+  context.fillRect(left + 1, top, BALLOON_SIZE - 2, BALLOON_SIZE);
+  context.fillRect(left, top + 1, BALLOON_SIZE, BALLOON_SIZE - 2);
+  context.fillRect(left + 6, top + BALLOON_SIZE, 3, 2);
+  context.fillStyle = PAPER;
+  context.fillRect(left + 1, top + 1, BALLOON_SIZE - 2, BALLOON_SIZE - 2);
+  context.fillRect(left + 7, top + BALLOON_SIZE - 1, 1, 2);
+  drawIcon(context, marker.icon, left + 3, top + 3);
+}
+
+/** Draws a tag with what can be picked up here, and how far along that is. */
+function drawSource(context: Context2D, marker: Marker): void {
+  const { icon, isHinted, progress } = marker;
+  const { left, top } = getBox(marker);
+  const shake = isHinted ? Math.floor(clock.now * 8) % 2 : 0;
+  context.fillStyle = INK;
+  context.fillRect(left - 1, top - shake, TAG_SIZE + 2, TAG_SIZE);
+  context.fillRect(left, top - 1 - shake, TAG_SIZE, TAG_SIZE + 2);
+  context.fillStyle = isHinted ? HIGHLIGHT : EMPTY;
+  context.fillRect(left, top - shake, TAG_SIZE, TAG_SIZE);
+  drawIcon(context, icon, left + 2, top + 2 - shake);
+
+  if (progress !== undefined) {
+    context.fillStyle = INK;
+    context.fillRect(left - 1, top + TAG_SIZE + 1, TAG_SIZE + 2, 4);
+    context.fillStyle = HIGHLIGHT;
+    context.fillRect(left, top + TAG_SIZE + 2, Math.ceil(TAG_SIZE * progress), 2);
+  }
+}
+
+function drawEffects(context: Context2D): void {
+  for (const { icon, x, y, createdAt } of effects) {
+    const progress = (clock.now - createdAt) / EFFECT_SECONDS;
+    const [screenX, screenY] = toScreen(x + 0.5, y + 0.5, 46 + progress * 14);
+    context.globalAlpha = Math.max(0, Math.min(1, 2 - progress * 2));
+    drawIcon(context, icon, Math.round(screenX) - 4, Math.round(screenY));
+    context.globalAlpha = 1;
+  }
+}
+
+/** Draws an arrow that bounces above whatever should be clicked next. */
+function drawArrow(context: Context2D, { left, top, width }: Box): void {
+  const centre = left + Math.floor(width / 2);
+  const arrowTop = top - 9 - (Math.floor(clock.now * 4) % 2) * 2;
+
+  // Each row has half its width in pixels, for the outline and the arrow inside it.
+  [2, 2, 2, 4, 4, 3, 2, 1].forEach((halfWidth, i) => {
+    context.fillStyle = INK;
+    context.fillRect(centre - halfWidth, arrowTop + i, halfWidth * 2 + 1, 1);
+
+    if (i > 0 && halfWidth > 1) {
+      context.fillStyle = HIGHLIGHT;
+      context.fillRect(centre - halfWidth + 1, arrowTop + i, halfWidth * 2 - 1, 1);
+    }
+  });
+}
+
+/** Draws a bar above the player, with the part where the marker should be in green. */
+function drawAim(context: Context2D, { position, targetStart, targetEnd }: Aim): void {
+  const [x, y] = getCharacterPosition(player);
+  const left = Math.round(x) - Math.floor(AIM_BAR_WIDTH / 2);
+  const top = Math.round(y) - AIM_BAR_LIFT;
+  const getLeft = (amount: number) => left + Math.round(amount * (AIM_BAR_WIDTH - 1));
+  context.fillStyle = INK;
+  context.fillRect(left - 2, top - 1, AIM_BAR_WIDTH + 4, AIM_BAR_HEIGHT + 2);
+  context.fillRect(left - 1, top - 2, AIM_BAR_WIDTH + 2, AIM_BAR_HEIGHT + 4);
+  context.fillStyle = EMPTY;
+  context.fillRect(left, top, AIM_BAR_WIDTH, AIM_BAR_HEIGHT);
+  context.fillStyle = TARGET;
+  context.fillRect(getLeft(targetStart), top, getLeft(targetEnd) - getLeft(targetStart) + 1, AIM_BAR_HEIGHT);
+
+  context.fillStyle = INK;
+  context.fillRect(getLeft(position) - 2, top - 3, 5, AIM_BAR_HEIGHT + 6);
+  context.fillStyle = PAPER;
+  context.fillRect(getLeft(position) - 1, top - 2, 3, AIM_BAR_HEIGHT + 4);
+}
+
+/** Draws light on the tiles that matter now. It lies on the floor, so it goes before everything that stands there. */
+export function drawLitTiles(context: Context2D): void {
+  const pulse = Math.floor(clock.now * 3) % 2;
+
+  for (const { tile, colour } of play.activity?.listLitTiles?.() ?? []) {
+    if (colour) {
+      fillTile(context, tile, 14, 7, colour);
+      fillTile(context, tile, 10 - pulse * 2, 5 - pulse, withAlpha('#ffffff', 0.6));
+    } else {
+      fillTile(context, tile, 16, 8, 'rgba(20,16,44,.45)');
+    }
+  }
+}
+
+export function drawActivityMarkers(context: Context2D): void {
+  const markers = listMarkers();
+  const aim = play.activity?.getAim?.();
+  drawEffects(context);
+  markers.filter(({ kind }) => kind === 'source').forEach((marker) => drawSource(context, marker));
+  markers.filter(({ kind }) => kind === 'wish').forEach((marker) => drawWish(context, marker));
+  markers.filter(({ hasArrow }) => hasArrow).forEach((marker) => drawArrow(context, getBox(marker)));
+
+  if (aim) {
+    drawAim(context, aim);
+  }
+}
+
+function isInBox([x, y]: Vector, { left, top, width, height }: Box): boolean {
+  return x >= left - 1 && x <= left + width && y >= top - 1 && y <= top + height + 1;
+}
+
+/**
+ * What the marker at a screen position belongs to. A wish can cover a source, and then it depends on what the player is
+ * carrying which one is meant.
+ */
+export function findMarkerTargetAt(position: Vector): Character | Furniture | undefined {
+  const markers = listMarkers().filter((marker) => isInBox(position, getBox(marker)));
+  const readyMarker = markers.findLast(({ isReady }) => isReady);
+  const sourceMarker = markers.findLast(({ kind }) => kind === 'source');
+
+  return (readyMarker ?? sourceMarker ?? markers.at(-1))?.target;
+}

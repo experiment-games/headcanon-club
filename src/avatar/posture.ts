@@ -1,6 +1,6 @@
 import type { PropName } from './props';
 
-export type Pose = 'stand' | 'walk' | 'dance' | 'danceArmsUp' | 'wave';
+export type Pose = 'stand' | 'walk' | 'dance' | 'danceArmsUp' | 'wave' | 'throw';
 
 /** How many frames each pose takes before it repeats. */
 export const POSE_FRAME_COUNTS: Record<Pose, number> = {
@@ -12,6 +12,7 @@ export const POSE_FRAME_COUNTS: Record<Pose, number> = {
   danceArmsUp: 16,
   // From side to side and back
   wave: 8,
+  throw: 1,
 };
 
 /** How many steps it takes to get from standing into a pose, and to hold out an arm. */
@@ -97,6 +98,9 @@ const STRAIGHT: Posture = {
 /** Holds something in front of the chest. */
 const HOLDING_ARM: Arm = { upper: { forward: 22, outward: 0 }, fore: { forward: 82, outward: 0 } };
 
+/** Lets go of something above the head. */
+const THROWING_ARM: Arm = { upper: { forward: 135, outward: 8 }, fore: { forward: 162, outward: 4 } };
+
 const STRIDE_LENGTH = 0.25;
 
 /** The limbs on the low y side go to the other side than those on the high y side. */
@@ -181,6 +185,8 @@ function createPosture(pose: Pose, frame: number): Posture {
       return createDancingPosture(phase);
     case 'danceArmsUp':
       return createArmsUpPosture(phase);
+    case 'throw':
+      return { ...STRAIGHT, lean: 3, arms: [THROWING_ARM, THROWING_ARM] };
     default:
       return STRAIGHT;
   }

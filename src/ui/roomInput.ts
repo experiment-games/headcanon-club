@@ -1,9 +1,9 @@
-import { clickCustomer, clickStation, isCarryingFor } from '../jobs/playerWork';
+import { play } from '../play/playState';
 import { showBotLine } from '../chat/bubbles';
 import { CATALOGUE } from '../furniture/catalogue';
 import { roomCanvas } from '../rendering/canvases';
 import { findItemAt } from '../rendering/drawList';
-import { findOrderAt, findStationTagAt } from '../rendering/jobMarkers';
+import { findMarkerTargetAt, isCharacter } from '../rendering/activityMarkers';
 import { getTileAt, view } from '../rendering/view';
 import { getWallPointAt } from '../rendering/walls';
 import { saveGame } from '../save';
@@ -55,9 +55,9 @@ function findFurnitureAt(standing: Furniture | undefined, { x, y }: Point, wallP
   return standing ?? (isInsideRoom(x, y) ? tileMaps.flat[y][x] : findOnWall(wallPoint));
 }
 
-/** Works with, uses or sits on a clicked piece. Returns false if it does nothing. */
+/** Plays with, uses or sits on a clicked piece. Returns false if it does nothing. */
 function clickFurniture(furniture: Furniture): boolean {
-  if (clickStation(furniture)) {
+  if (play.activity?.clickFurniture?.(furniture)) {
     return true;
   }
 
@@ -103,30 +103,48 @@ function handleBuildClick(button: number, furniture: Furniture | undefined, tile
   }
 }
 
+/** Does whatever there is to do at the clicked place, outside build mode. */
+function handlePlayClick(position: Vector, tile: Point, wallPoint: WallPoint): void {
+  const { activity } = play;
+
+  if (activity?.clickAnywhere?.()) {
+    return;
+  }
+
+  const item = findItemAt(...position);
+  const target = findMarkerTargetAt(position);
+
+  if (!target && activity?.clickTile?.(tile)) {
+    return;
+  }
+
+  const markedCharacter = target && isCharacter(target) ? target : undefined;
+  const markedFurniture = target && !isCharacter(target) ? target : undefined;
+  const character = markedFurniture ? undefined : (markedCharacter ?? item?.character);
+  const furniture = markedFurniture ?? findFurnitureAt(item?.furniture, tile, wallPoint);
+
+  if (character && !character.isPlayer) {
+    if (!activity?.clickCharacter?.(character)) {
+      greet(character);
+    }
+  } else if (!furniture || !clickFurniture(furniture)) {
+    goToTile(tile);
+  }
+}
+
 function handlePointerDown(event: PointerEvent): void {
   const position = getPointerPosition(event);
   const tile = getTileAt(...position);
   const wallPoint = getWallPointAt(...position);
-  const item = findItemAt(...position);
-  const clickedOrder = findOrderAt(position);
-
-  // An order can cover the icon of a workstation. Then it depends on what the player is carrying which one is meant.
-  const clickedStation = clickedOrder && isCarryingFor(clickedOrder) ? undefined : findStationTagAt(position);
-  const clickedCharacter = clickedStation ? undefined : (clickedOrder ?? item?.character);
-  const clickedFurniture = clickedStation ?? findFurnitureAt(item?.furniture, tile, wallPoint);
   unlockAudio();
   uiState.hoveredTile = tile;
   uiState.hoveredWallPoint = wallPoint;
   getElement('hint').style.opacity = '0';
 
   if (uiState.mode === 'build') {
-    handleBuildClick(event.button, item?.furniture, tile, wallPoint);
-  } else if (clickedCharacter && !clickedCharacter.isPlayer) {
-    if (!clickCustomer(clickedCharacter)) {
-      greet(clickedCharacter);
-    }
-  } else if (!clickedFurniture || !clickFurniture(clickedFurniture)) {
-    goToTile(tile);
+    handleBuildClick(event.button, findItemAt(...position)?.furniture, tile, wallPoint);
+  } else {
+    handlePlayClick(position, tile, wallPoint);
   }
 }
 

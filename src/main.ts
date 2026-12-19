@@ -1,7 +1,7 @@
 import { showBotLine, showBubble, updateBubbles } from './chat/bubbles';
 import { setUpChatBox } from './chat/chatBox';
-import { updateJob } from './jobs/runJob';
-import { placeMissingStations } from './jobs/stations';
+import { play } from './play/playState';
+import { updateActivities } from './play/runActivity';
 import { renderRoom, resizeRoom } from './rendering/renderRoom';
 import { createSaveData, readSavedGame, restoreGame, type SaveData } from './save';
 import { getBeat } from './sound';
@@ -10,11 +10,11 @@ import { getElement } from './ui/elements';
 import { setUpFurnitureTools, updateFurnitureTools } from './ui/furnitureTools';
 import { uiState } from './ui/uiState';
 import { setUpUnlockShop, updateUnlockShop } from './ui/unlockShop';
-import { setUpWork, updateWork } from './ui/work';
+import { setUpPlayPanel, updatePlayPanel } from './ui/playPanel';
 import { setUpRoomInput } from './ui/roomInput';
 import { setMode, setUpSidePanel } from './ui/sidePanel';
 import { setUpStatusBar, updateStatusBar } from './ui/statusBar';
-import { setUpWardrobePanel } from './ui/wardrobePanel';
+import { setUpYouPanel } from './ui/youPanel';
 import { chooseBotAction } from './world/bots';
 import { bram, mika, updateCharacter } from './world/characters';
 import { clock, lobby, room } from './world/state';
@@ -48,11 +48,11 @@ function runFrame(timestamp: number): void {
     clock.hour = (clock.hour + seconds * GAME_HOURS_PER_SECOND) % 24;
   }
 
-  updateJob(seconds);
+  updateActivities(seconds);
 
   // Workstations can be removed in build mode.
   if (uiState.mode !== 'build') {
-    placeMissingStations();
+    play.activity?.prepareRoom?.();
   }
 
   // Customers can leave the room while this goes on, so go through a copy.
@@ -72,7 +72,7 @@ function runFrame(timestamp: number): void {
   updateBubbles(seconds);
   updateStatusBar();
   updateFurnitureTools();
-  updateWork(() => setMode(null));
+  updatePlayPanel(() => setMode(null));
   updateUnlockShop();
   requestAnimationFrame(runFrame);
 }
@@ -82,7 +82,7 @@ function hideHint(): void {
 }
 
 function welcomePlayer(): void {
-  // The hint and the bots are about the lobby.
+  // The hint and what the bots say are about the lobby.
   if (room !== lobby) {
     hideHint();
 
@@ -100,10 +100,10 @@ function startGame(hotData?: SaveData): void {
 
   setUpBuildPanel();
   setUpFurnitureTools();
-  setUpWardrobePanel();
+  setUpYouPanel();
   setUpSidePanel();
   setUpStatusBar();
-  setUpWork();
+  setUpPlayPanel();
   setUpUnlockShop();
   setUpRoomInput();
   setUpChatBox();

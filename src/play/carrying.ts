@@ -1,0 +1,162 @@
+import type { PropName } from '../avatar/props';
+import type { IconName } from '../drawing/icons';
+import { playBlip, playErrorBlip } from '../sound';
+import type { Furniture, Point } from '../types';
+import { isStandingStill, player, walkTo } from '../world/characters';
+import { getFacing } from '../world/pathfinding';
+import { clock, room } from '../world/state';
+import type { Marker } from './activity';
+
+/** Something to carry from one place to another. It is picked up at a station, which is a piece of furniture. */
+export interface Product {
+  id: string;
+  icon: IconName;
+  /** What it looks like in someone's hand. */
+  prop: PropName;
+  /** Key in the furniture catalogue. */
+  stationType: string;
+  /** How high above the floor the icon of the station floats, in pixels. Keep it above other icons that are close to it. */
+  stationHeight: number;
+  /** How long it takes to make one, or to get it. */
+  prepareSeconds: number;
+}
+
+interface Preparation {
+  station: Furniture;
+  product: Product;
+  secondsLeft: number;
+}
+
+/** What the player is carrying and preparing. */
+export const carrying = {
+  product: null as Product | null,
+  preparation: null as Preparation | null,
+};
+
+/** How close the player has to be to use a station or hand something over. */
+const REACH = 2;
+
+const HINT_SECONDS = 2;
+
+/** The product whose station is pointed out, because the player needs it first. */
+let hint: { product: Product; until: number } | null = null;
+
+export function getHintedProduct(): Product | null {
+  return hint && hint.until > clock.now ? hint.product : null;
+}
+
+export function showWhereToGet(product: Product): void {
+  hint = { product, until: clock.now + HINT_SECONDS };
+  playErrorBlip();
+}
+
+export function hold(product: Product | null): void {
+  carrying.product = product;
+  player.heldProp = product?.prop ?? null;
+}
+
+export function putEverythingDown(): void {
+  hold(null);
+  carrying.preparation = null;
+  hint = null;
+}
+
+/** Turns the player to something nearby. */
+export function facePoint({ x, y }: Point): void {
+  player.facing = getFacing(Math.sign(x - player.x), Math.sign(y - player.y));
+}
+
+/** Has the player walk next to something, turn to it, and then do something. */
+function walkUpTo(target: Point, onArrive: () => void): void {
+  walkTo(player, target.x, target.y, {
+    onArrive: () => {
+      if (Math.hypot(target.x - player.x, target.y - player.y) < REACH) {
+        facePoint(target);
+        onArrive();
+      }
+    },
+  });
+}
+
+/** Handles a click on furniture. Returns false if it isn't a station of one of these products. */
+export function pickUpAt(station: Furniture, products: Product[]): boolean {
+  const product = products.find(({ stationType }) => stationType === station.type);
+
+  if (!product) {
+    return false;
+  }
+
+  if (carrying.preparation?.station !== station) {
+    walkUpTo(station, () => {
+      carrying.preparation = { station, product, secondsLeft: product.prepareSeconds };
+    });
+  }
+
+  return true;
+}
+
+/** Brings a product to whatever needs it. If the player doesn't have it yet, shows where to get it. */
+export function bring(product: Product, target: Point, isStillNeeded: () => boolean, onGive: () => void): void {
+  if (carrying.product !== product) {
+    showWhereToGet(product);
+
+    return;
+  }
+
+  walkUpTo(target, () => {
+    if (carrying.product === product && isStillNeeded()) {
+      hold(null);
+      onGive();
+    }
+  });
+}
+
+/** Continues what the player is preparing. Walking away cancels it. */
+export function updateCarrying(seconds: number): void {
+  const { preparation } = carrying;
+
+  if (!preparation) {
+    return;
+  }
+
+  if (!isStandingStill(player)) {
+    carrying.preparation = null;
+
+    return;
+  }
+
+  preparation.secondsLeft -= seconds;
+
+  if (preparation.secondsLeft <= 0) {
+    carrying.preparation = null;
+    hold(preparation.product);
+    playBlip(660, 0.07);
+  }
+}
+
+/** Shows what can be picked up where. An arrow points at the stations of one of the products, if it is given. */
+export function listSourceMarkers(products: Product[], pointedProduct: Product | null): Marker[] {
+  const { preparation } = carrying;
+
+  return room.furniture.flatMap((station): Marker[] => {
+    const product = products.find(({ stationType }) => stationType === station.type);
+
+    if (!product) {
+      return [];
+    }
+
+    const isPreparing = preparation?.station === station;
+
+    return [
+      {
+        target: station,
+        icon: product.icon,
+        kind: 'source',
+        height: product.stationHeight,
+        isHinted: product === getHintedProduct(),
+        progress: isPreparing ? 1 - preparation.secondsLeft / product.prepareSeconds : undefined,
+        hasArrow: product === pointedProduct,
+      },
+    ];
+  });
+}

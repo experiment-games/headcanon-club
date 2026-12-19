@@ -1,4 +1,5 @@
 import type { Sculptor } from '../drawing/solids';
+import { BASKETBALL, BASKETBALL_SEAM } from '../drawing/palette';
 import type { Point3D } from '../types';
 
 /** Builds something to carry, which rests on the hand. Like avatars, it looks towards +x. */
@@ -32,6 +33,37 @@ export const PROPS = {
     addBox(x - 0.02, y - 0.16, z, x + 0.02, y + 0.16, z + 9, '#ffc94d');
     addMark({ x: x + 0.02, y, z: z + 6.5 }, 4, 2, '#ee5a5a');
     addMark({ x: x + 0.02, y, z: z + 3 }, 4, 3, '#4fd1b8');
+  },
+
+  basketball({ addBall, addMark }, { x, y, z }) {
+    const centre = { x, y, z: z + 4.5 };
+    const front = { ...centre, x: x + 0.19 };
+    addBall(centre, { x: 0.2, y: 0.2, z: 4.5 }, BASKETBALL);
+    addMark(front, 1, 9, BASKETBALL_SEAM);
+    addMark(front, 9, 1, BASKETBALL_SEAM);
+  },
+
+  seedBag({ addBox, addMark }, { x, y, z }) {
+    addBox(x - 0.05, y - 0.13, z, x + 0.05, y + 0.13, z + 8, PAPER, { taper: [0.03, 0] });
+    addBox(x - 0.025, y - 0.13, z + 8, x + 0.025, y + 0.13, z + 10, '#f2637e');
+    addMark({ x: x + 0.04, y, z: z + 4.5 }, 3, 3, '#ffc94d');
+  },
+
+  wateringCan({ addCylinder, addBox, turnParts }, { x, y, z }) {
+    const tin = '#5cb8d8';
+    const handle = '#3f93b3';
+    addCylinder(x, y, 0.14, z, z + 7, tin, { taper: 0.02 });
+    turnParts({ x: x + 0.1, y, z: z + 2 }, { forward: 35 }, () =>
+      addBox(x + 0.1, y - 0.03, z + 1, x + 0.36, y + 0.03, z + 3, tin),
+    );
+    addBox(x - 0.2, y - 0.03, z + 3, x - 0.16, y + 0.03, z + 9, handle);
+    addBox(x - 0.18, y - 0.03, z + 8, x + 0.06, y + 0.03, z + 9, handle);
+  },
+
+  compostBucket({ addCylinder, addBall, addMark }, { x, y, z }) {
+    addCylinder(x, y, 0.12, z, z + 6, '#4fa565', { taper: -0.04 });
+    addBall({ x, y, z: z + 6 }, { x: 0.13, y: 0.13, z: 2.6 }, '#5b3a2c', { minZ: z + 6 });
+    addMark({ x: x + 0.14, y, z: z + 3.5 }, 2, 2, '#a7e0a0');
   },
 } satisfies Record<string, BuildProp>;
 

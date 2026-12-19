@@ -1,3 +1,4 @@
+import { createJob } from './createJob';
 import type { JobDefinition } from './definition';
 
 const CAFE: JobDefinition = {
@@ -31,5 +32,7 @@ const BOOKSHOP: JobDefinition = {
   staySeconds: 1.5,
 };
 
-/** Every job, in the order in which they are offered. Ids are in saved games, so don't rename them. */
-export const JOBS: JobDefinition[] = [CAFE, BOOKSHOP];
+/** Ids are in saved games, so don't rename them. */
+export const JOB_DEFINITIONS: JobDefinition[] = [CAFE, BOOKSHOP];
+
+export const JOBS = JOB_DEFINITIONS.map(createJob);

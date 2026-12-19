@@ -1,0 +1,29 @@
+import type { Character, Furniture } from '../types';
+import type { Marker } from './activity';
+import { carrying, listSourceMarkers, type Product } from './carrying';
+import { isNewTo, play } from './playState';
+
+/** Something that someone or something needs. */
+export interface Wish {
+  target: Character | Furniture;
+  product: Product;
+}
+
+/** Shows all wishes, and where to get the products. While the player is learning, an arrow points out what to click. */
+export function listWishMarkers(wishes: Wish[], products: Product[], height?: number): Marker[] {
+  const isLearning = play.activity !== null && isNewTo(play.activity) && !carrying.preparation;
+  const readyWish = wishes.find(({ product }) => product === carrying.product);
+  const pointedWish = isLearning ? readyWish : undefined;
+  const pointedProduct = isLearning && !readyWish && wishes.length ? wishes[0].product : null;
+
+  const wishMarkers = wishes.map((wish): Marker => ({
+    target: wish.target,
+    icon: wish.product.icon,
+    kind: 'wish',
+    height,
+    isReady: wish.product === carrying.product,
+    hasArrow: wish === pointedWish,
+  }));
+
+  return [...listSourceMarkers(products, pointedProduct), ...wishMarkers];
+}

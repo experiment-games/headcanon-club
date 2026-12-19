@@ -1,12 +1,13 @@
-import { HAIR_STYLES, LOOK_COLOURS } from '../avatar/looks';
-import { createRandomName } from '../chat/names';
-import { pickRandom, randomBelow } from '../random';
-import type { Character, Look } from '../types';
-import { addCharacter, isStandingStill, removeCharacter, sitOn, stopMoving, walkTo } from '../world/characters';
-import { getSeatTiles, isInsideRoom } from '../world/room';
-import { room, tileMaps } from '../world/state';
-import type { JobDefinition, Product } from './definition';
-import { work } from './workState';
+import { HAIR_STYLES, LOOK_COLOURS } from '../../avatar/looks';
+import { createRandomName } from '../../chat/names';
+import { pickRandom, randomBelow } from '../../random';
+import type { Character, Look } from '../../types';
+import { addCharacter, isStandingStill, removeCharacter, sitOn, stopMoving, walkTo } from '../../world/characters';
+import { getSeatTiles, isInsideRoom } from '../../world/room';
+import { room, tileMaps } from '../../world/state';
+import type { Product } from '../carrying';
+import { getWishLimit } from '../playState';
+import type { JobDefinition } from './definition';
 
 export interface Customer {
   character: Character;
@@ -18,10 +19,6 @@ export interface Customer {
   secondsLeft: number;
 }
 
-/** It starts with one customer at a time, and gets busier as the player serves more of them. */
-const MAXIMUM_CUSTOMERS = 4;
-const SERVED_PER_EXTRA_CUSTOMER = 4;
-
 const FIRST_ARRIVAL_SECONDS = 1;
 const MINIMUM_ARRIVAL_SECONDS = 2;
 const EXTRA_ARRIVAL_SECONDS = 3;
@@ -29,11 +26,6 @@ const EXTRA_ARRIVAL_SECONDS = 3;
 export const customers: Customer[] = [];
 
 let secondsUntilArrival = 0;
-
-/** How many customers can want something at the same time. */
-export function getCustomerLimit(): number {
-  return Math.min(MAXIMUM_CUSTOMERS, 1 + Math.floor(work.servedThisShift / SERVED_PER_EXTRA_CUSTOMER));
-}
 
 function createRandomLook(): Look {
   return {
@@ -164,22 +156,22 @@ export function prepareFirstCustomer(): void {
   secondsUntilArrival = FIRST_ARRIVAL_SECONDS;
 }
 
-/** Lets customers come in, find a place and leave. */
-export function updateCustomers(seconds: number): void {
-  for (const customer of [...customers]) {
+/** Lets the customers of a job find a place and leave. New ones only come in while the player does this job. */
+export function updateCustomers(job: JobDefinition, seconds: number, isOpen: boolean): void {
+  for (const customer of customers.filter((candidate) => candidate.job === job)) {
     updateCustomer(customer, seconds);
   }
 
   const activeCount = customers.filter(({ status }) => status === 'arriving' || status === 'waiting').length;
 
-  if (!work.job || activeCount >= getCustomerLimit()) {
+  if (!isOpen || activeCount >= getWishLimit()) {
     return;
   }
 
   secondsUntilArrival -= seconds;
 
   if (secondsUntilArrival <= 0) {
-    addCustomer(work.job);
+    addCustomer(job);
     secondsUntilArrival = MINIMUM_ARRIVAL_SECONDS + Math.random() * EXTRA_ARRIVAL_SECONDS;
   }
 }

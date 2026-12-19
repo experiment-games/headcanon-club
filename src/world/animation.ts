@@ -16,6 +16,7 @@ const BLEND_SECONDS: Record<Pose, number> = {
   dance: 0.3,
   danceArmsUp: 0.3,
   wave: 0.25,
+  throw: 0.1,
 };
 
 /** In pixels per second. */
@@ -66,11 +67,7 @@ function getWantedPose(character: Character): Pose {
     return DANCES[Math.floor(getDanceBeat(character) / BEATS_PER_DANCE) % DANCES.length];
   }
 
-  if (character.gesture === 'wave') {
-    return 'wave';
-  }
-
-  return 'stand';
+  return character.gesture ?? 'stand';
 }
 
 /** Someone who stops first goes back to standing in the pose that they were in. Any other pose starts right away. */

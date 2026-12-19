@@ -6,13 +6,13 @@ import { deselect, updateBuildPanel } from './buildPanel';
 import { createIcon, getElement, setPressed } from './elements';
 import { showRooms } from './roomsPanel';
 import { type Mode, uiState } from './uiState';
-import { drawLookPreview } from './wardrobePanel';
+import { drawLookPreview } from './youPanel';
 
 /** The modes that have a panel, with the icon on their button. */
 const MODE_ICONS: Record<NonNullable<Mode>, IconName> = {
   build: 'hammer',
-  wardrobe: 'shirt',
-  work: 'briefcase',
+  you: 'person',
+  play: 'gamepad',
   unlock: 'padlock',
   rooms: 'house',
 };
@@ -41,7 +41,7 @@ export function setMode(mode: Mode): void {
   roomCanvas.classList.toggle('walk', mode !== 'build');
   updateBuildPanel();
 
-  if (mode === 'wardrobe') {
+  if (mode === 'you') {
     drawLookPreview();
   } else if (mode === 'rooms') {
     showRooms(() => setMode(null));
@@ -64,7 +64,7 @@ export function setUpSidePanel(): void {
     button.onclick = () => toggleMode(mode);
   }
 
-  for (const closeButton of ['closeBuildButton', 'closeWardrobeButton', 'closeWorkButton', 'closeUnlockButton']) {
+  for (const closeButton of ['closeBuildButton', 'closeYouButton', 'closePlayButton', 'closeUnlockButton']) {
     getElement(closeButton).onclick = () => setMode(null);
   }
 }

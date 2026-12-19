@@ -1,5 +1,5 @@
-import { projectPoint } from '../drawing/pixels';
-import type { Character, Point, Vector } from '../types';
+import { fillPolygon, projectPoint } from '../drawing/pixels';
+import type { Character, Context2D, Point, Vector } from '../types';
 import { getPosition } from '../world/characters';
 import { TILE_HALF_HEIGHT, TILE_HALF_WIDTH } from '../config';
 
@@ -18,6 +18,29 @@ export const view: View = { scale: 2, width: 0, height: 0, originX: 0, originY: 
 /** The screen position of a point in the room (x and y in tiles, z in pixels). */
 export function toScreen(x: number, y: number, z = 0): Vector {
   return projectPoint([view.originX, view.originY], x, y, z);
+}
+
+/** Fills a diamond in the middle of a tile. The sizes are in pixels. */
+export function fillTile(
+  context: Context2D,
+  { x, y }: Point,
+  halfWidth: number,
+  halfHeight: number,
+  colour: string,
+): void {
+  const [screenX, top] = toScreen(x, y);
+  const middle = top + TILE_HALF_HEIGHT;
+
+  fillPolygon(
+    context,
+    [
+      [screenX, middle - halfHeight],
+      [screenX + halfWidth, middle],
+      [screenX, middle + halfHeight],
+      [screenX - halfWidth, middle],
+    ],
+    colour,
+  );
 }
 
 /** The tile at a screen position. It may be outside the room. */

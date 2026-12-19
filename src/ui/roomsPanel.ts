@@ -1,14 +1,11 @@
-import { removeAllBubbles } from '../chat/bubbles';
 import { createRoomImage } from '../rendering/background';
-import { resizeRoom } from '../rendering/renderRoom';
-import { saveGame } from '../save';
-import type { Room, RoomShape } from '../types';
-import { createOwnRoom, getRoomName, goToRoom, listRooms } from '../world/rooms';
+import type { RoomShape } from '../types';
+import { createOwnRoom, getRoomName, listRooms } from '../world/rooms';
 import { ROOM_SHAPES } from '../world/roomShapes';
 import { createRoom, room } from '../world/state';
 import { createIcon, getElement, setPressed } from './elements';
+import { enterRoom } from './enterRoom';
 import { fillStylePicker, type Surface } from './stylePicker';
-import { uiState } from './uiState';
 
 // The panel shows one screen at a time. A new room goes from its shape to its walls and then its floor. The player
 // is inside from the moment that the shape is picked, so that the colours can be seen in the room itself.
@@ -24,15 +21,6 @@ function showScreen(title: string, buttonText: string, onButtonClick: Action, co
   roomsButton.textContent = buttonText;
   roomsButton.onclick = onButtonClick;
   roomsScreen.replaceChildren(content);
-}
-
-function enterRoom(newRoom: Room): void {
-  goToRoom(newRoom);
-  removeAllBubbles();
-  Object.assign(uiState, { hoveredTile: null, hoveredWallPoint: null, hoveredItem: null });
-  getElement('hint').style.opacity = '0';
-  resizeRoom();
-  saveGame();
 }
 
 function createCard(picture: HTMLElement, name: string, onClick: Action): HTMLElement {

@@ -1,6 +1,7 @@
 import { withAlpha } from '../drawing/colour';
 import { CATALOGUE } from '../furniture/catalogue';
 import { getWallSpan } from '../furniture/wallSpots';
+import { play } from '../play/playState';
 import type { Context2D, Furniture, Vector } from '../types';
 import { room } from '../world/state';
 import { backgroundCanvas, lightCanvas, lightContext } from './canvases';
@@ -17,6 +18,8 @@ interface Light {
   intensity: number;
   glowOnly?: boolean;
 }
+
+const LIT_TILE_RADIUS = 26;
 
 /** The screen position of the middle of a piece, at a height above the floor. */
 function getMiddle(furniture: Furniture, height: number): Vector {
@@ -38,6 +41,13 @@ function collectLights(): Light[] {
     if (light) {
       const [x, y] = getMiddle(furniture, light.z);
       lights.push({ ...light, x, y });
+    }
+  }
+
+  for (const { tile, colour } of play.activity?.listLitTiles?.() ?? []) {
+    if (colour) {
+      const [x, y] = toScreen(tile.x + 0.5, tile.y + 0.5);
+      lights.push({ x, y, radius: LIT_TILE_RADIUS, colour, intensity: 1 });
     }
   }
 

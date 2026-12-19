@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { isValidName } from './chat/names';
 import { createSaveData, restoreGame, type SaveData } from './save';
 import { player } from './world/characters';
-import { lobby, ownRooms, room } from './world/state';
+import { gym, lobby, ownRooms, room } from './world/state';
 
 const saveData: SaveData = {
   version: 1,
@@ -21,7 +21,7 @@ const saveData: SaveData = {
     { shape: 'zigzag', floor: 0, wall: 3, furniture: [{ type: 'chair', x: 11, y: 0, rotation: 2, state: 0 }] },
   ],
   currentRoom: 1,
-  work: { served: {} },
+  play: { done: { cafe: 3 } },
   wallet: { coins: 4, unlocked: ['beanbag'] },
 };
 
@@ -39,7 +39,14 @@ describe('restoreGame', () => {
     expect(room.characters).toEqual([player]);
   });
 
-  it.each([null, 7])('starts in the lobby when the current room is %s', (currentRoom) => {
+  it('remembers a public room by its id', () => {
+    restoreGame({ ...saveData, currentRoom: 'gym' });
+
+    expect(room).toBe(gym);
+    expect(createSaveData().currentRoom).toBe('gym');
+  });
+
+  it.each(['castle', 7])('starts in the lobby when the current room is %s', (currentRoom) => {
     restoreGame({ ...saveData, currentRoom });
 
     expect(room).toBe(lobby);
@@ -55,10 +62,10 @@ describe('restoreGame', () => {
     expect(room.furniture.length).toBeGreaterThan(20);
   });
 
-  it('never saves the lobby', () => {
+  it('never saves the furniture of public rooms', () => {
     restoreGame(null);
 
-    expect(createSaveData()).toMatchObject({ rooms: [], currentRoom: null });
+    expect(createSaveData()).toMatchObject({ rooms: [], currentRoom: 'lobby' });
   });
 
   it('skips furniture that does not exist or does not fit', () => {
@@ -81,7 +88,7 @@ describe('restoreGame', () => {
   it.each([
     { version: undefined },
     { rooms: undefined },
-    { work: undefined },
+    { play: undefined },
     { wallet: undefined },
     { rooms: [null] },
     { rooms: [{ ...saveData.rooms[0], shape: 'castle' }] },

@@ -66,6 +66,8 @@ export interface Interaction {
   use: (context: UseContext) => void;
 }
 
+export type GrowthNeed = 'seeds' | 'water' | 'compost';
+
 interface BaseDefinition {
   name: string;
   category: Category;
@@ -84,6 +86,11 @@ interface BaseDefinition {
   initialState?: number;
   /** Which version of the item to draw, numbered from 0. Without this, it is the state. */
   getVariant?: (state: number, surroundings: Surroundings) => number;
+  /**
+   * For something that grows: what it needs to get to the next state, for every state in which it needs something. It
+   * blooms in all states after that.
+   */
+  growthNeeds?: GrowthNeed[];
   frameCount?: number;
   framesPerSecond?: number;
   /** Whether it is a bar counter with something on it, so it can stand between other counters. */

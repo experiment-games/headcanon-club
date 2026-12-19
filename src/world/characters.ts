@@ -2,15 +2,16 @@ import type { Character, Furniture, Goal, Look, Room, Seat, Vector } from '../ty
 import { createAnimation, updateAnimation } from './animation';
 import { findPath, getFacing } from './pathfinding';
 import { getSeatTiles, switchRoom } from './room';
-import { clock, room, tileMaps } from './state';
+import { clock, greenhouse, gym, room, tileMaps } from './state';
 
 const WAVE_SECONDS = 1.6;
+const THROW_SECONDS = 0.5;
 /** How long it takes to hold out an arm, or to lower it. */
 const REACH_SECONDS = 0.3;
 const DIAGONAL_STEP_FACTOR = 1.3;
 
-/** Adds someone to the current room. */
-export function addCharacter(properties: Partial<Character> & { name: string }): Character {
+/** Adds someone to a room. Without one, that is the current room. */
+export function addCharacter(properties: Partial<Character> & { name: string }, home = room): Character {
   const character: Character = {
     kind: 'avatar',
     x: 0,
@@ -24,7 +25,7 @@ export function addCharacter(properties: Partial<Character> & { name: string }):
     facing: 0,
     seat: null,
     gesture: null,
-    waveUntil: 0,
+    gestureUntil: 0,
     heldProp: null,
     armReach: 0,
     animationTime: Math.random() * 10,
@@ -32,7 +33,7 @@ export function addCharacter(properties: Partial<Character> & { name: string }):
     thinkDelay: 2 + Math.random() * 4,
     ...properties,
   };
-  room.characters.push(character);
+  home.characters.push(character);
 
   return character;
 }
@@ -41,7 +42,7 @@ export function removeCharacter(character: Character): void {
   room.characters = room.characters.filter((other) => other !== character);
 }
 
-// The player starts in the lobby, and the bots always stay there.
+// The player starts in the lobby. Bots always stay in their own public room.
 export const player = addCharacter({
   name: 'Guest',
   ...room.shape.door,
@@ -91,6 +92,50 @@ addCharacter({
 });
 
 addCharacter({ kind: 'vacuum', name: 'Dusty', x: 5, y: 8, baseStepDuration: 0.7, thinkDelay: 1 });
+
+addCharacter(
+  {
+    name: 'Fern',
+    x: 4,
+    y: 3,
+    facing: 2,
+    look: { skin: '#8a5a3c', hair: '#2b2238', style: 4, shirt: '#6cc873', pants: '#4a3b6b' },
+  },
+  greenhouse,
+);
+
+addCharacter(
+  {
+    name: 'Basil',
+    x: 1,
+    y: 9,
+    facing: 6,
+    look: { skin: '#e8b48c', hair: '#d9d4e8', style: 0, shirt: '#ffc94d', pants: '#2f376b' },
+  },
+  greenhouse,
+);
+
+addCharacter(
+  {
+    name: 'Ace',
+    x: 8,
+    y: 3,
+    facing: 4,
+    look: { skin: '#c98d63', hair: '#2b2238', style: 2, shirt: '#ff7a6b', pants: '#2a2740' },
+  },
+  gym,
+);
+
+addCharacter(
+  {
+    name: 'Pippa',
+    x: 5,
+    y: 8,
+    facing: 1,
+    look: { skin: '#f6d7c0', hair: '#c9622f', style: 5, shirt: '#5c8fd6', pants: '#2f376b' },
+  },
+  gym,
+);
 
 /** Whether a character has nowhere to go. */
 export function isStandingStill({ nextTile, path, goal }: Character): boolean {
@@ -248,7 +293,7 @@ export function updateCharacter(character: Character, seconds: number): void {
     arrive(character, character.goal);
   }
 
-  if (character.gesture === 'wave' && clock.now > character.waveUntil) {
+  if (character.gesture && character.gesture !== 'dance' && clock.now > character.gestureUntil) {
     character.gesture = null;
   }
 
@@ -257,8 +302,14 @@ export function updateCharacter(character: Character, seconds: number): void {
 
 export function wave(character: Character): void {
   character.gesture = 'wave';
-  character.waveUntil = clock.now + WAVE_SECONDS;
+  character.gestureUntil = clock.now + WAVE_SECONDS;
   character.animationTime = 0;
+}
+
+/** Raises both arms for a moment, to throw something. */
+export function raiseArms(character: Character): void {
+  character.gesture = 'throw';
+  character.gestureUntil = clock.now + THROW_SECONDS;
 }
 
 /** Starts or stops dancing. Does nothing in a seat. */

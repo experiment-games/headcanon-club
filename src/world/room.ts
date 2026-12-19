@@ -5,66 +5,7 @@ import { getInitialState } from '../furniture/states';
 import { getWallSpan, isSnapped } from '../furniture/wallSpots';
 import type { Furniture, Point, Room, Spot, WallPlane, WallPoint, WallSpan } from '../types';
 import { isInsideShape } from './roomShapes';
-import { lobby, room, setCurrentRoom, tileMaps } from './state';
-
-type Placement = [type: string, x: number, y: number, rotation: number];
-
-// The lobby needs a workstation for every product of every job, because nothing is added to it.
-const LOBBY_FURNITURE: Placement[] = [
-  // Lounge
-  ['shelf', 0, 1, 0],
-  ['shelf', 0, 2, 0],
-  ['comicRack', 0, 3, 0],
-  ['plant', 0, 0, 0],
-  ['lamp', 2, 1, 0],
-  ['sofa', 2, 2, 0],
-  ['rug', 3, 2, 0],
-  ['coffee', 4, 2, 0],
-  ['armchair', 6, 2, 2],
-  ['armchair', 4, 4, 3],
-
-  // Back wall and bar
-  ['tank', 2, 0, 1],
-  ['plant', 4, 0, 0],
-  ['jukebox', 5, 0, 1],
-  ['arcade', 6, 0, 1],
-  ['cakeDisplay', 8, 1, 1],
-  ['coffeeMachine', 9, 1, 1],
-  ['counter', 10, 1, 1],
-  ['stool', 8, 2, 3],
-  ['stool', 9, 2, 3],
-  ['stool', 10, 2, 3],
-
-  // Café corner
-  ['table', 2, 7, 0],
-  ['chair', 1, 7, 0],
-  ['chair', 3, 7, 2],
-  ['chair', 2, 8, 3],
-
-  // Other corners
-  ['lamp', 0, 9, 0],
-  ['plant', 10, 9, 0],
-  ['lamp', 10, 4, 0],
-
-  // Dance floor
-  ['dance', 6, 5, 0],
-  ['dance', 7, 5, 0],
-  ['dance', 8, 5, 0],
-  ['dance', 6, 6, 0],
-  ['dance', 7, 6, 0],
-  ['dance', 8, 6, 0],
-  ['dance', 6, 7, 0],
-  ['dance', 7, 7, 0],
-  ['dance', 8, 7, 0],
-];
-
-const LOBBY_WALL_ITEMS: Placement[] = [
-  ['painting', 0, 1, 0],
-  ['window', 0, 7, 0],
-  ['window', 1, 0, 1],
-  ['neonSign', 4, 0, 1],
-  ['window', 7.5, 0, 1],
-];
+import { room, setCurrentRoom, tileMaps } from './state';
 
 let nextFurnitureId = 1;
 
@@ -226,14 +167,4 @@ export function canPlace(
 
     return !isDoor && !isCharacterOn(tile, ignoredFurniture);
   });
-}
-
-/** Goes to the lobby and puts all of its furniture in place. */
-export function furnishLobby(): void {
-  lobby.furniture = [];
-  switchRoom(lobby);
-
-  for (const placement of [...LOBBY_FURNITURE, ...LOBBY_WALL_ITEMS]) {
-    addFurniture(...placement);
-  }
 }

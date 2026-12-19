@@ -1,10 +1,11 @@
 import { showBotLine } from '../chat/bubbles';
 import { CATALOGUE } from '../furniture/catalogue';
-import { isWorking } from '../jobs/workState';
+import { isPlaying, play } from '../play/playState';
 import { pickRandom, randomBelow } from '../random';
 import type { Character, Furniture } from '../types';
 import { sitOn, walkTo } from './characters';
 import { STRAIGHT_DIRECTIONS } from './pathfinding';
+import { findPublicRoom } from './publicRooms';
 import { getSeatTiles, isInsideRoom } from './room';
 import { room, tileMaps } from './state';
 
@@ -28,7 +29,7 @@ function moveVacuum(vacuum: Character): void {
 }
 
 function tendBar(bartender: Character): void {
-  if (!isWorking() && Math.random() < 0.35) {
+  if (!isPlaying() && Math.random() < 0.35) {
     showBotLine(bartender, 'bar');
   }
 
@@ -69,9 +70,9 @@ function findSeat(guest: Character): void {
 }
 
 function makeConversation(guest: Character): void {
-  // Small talk would cover what customers want.
-  if (!isWorking()) {
-    showBotLine(guest, 'general');
+  // Small talk would cover what the player has to see.
+  if (!isPlaying()) {
+    showBotLine(guest, findPublicRoom(room)?.smallTalk ?? 'general');
   }
 
   guest.thinkDelay = 5 + Math.random() * 6;
@@ -79,7 +80,7 @@ function makeConversation(guest: Character): void {
 
 function chooseGuestAction(guest: Character): void {
   const choice = Math.random();
-  const canDance = room.musicOn && room.furniture.some(isDanceFloor);
+  const canDance = room.musicOn && !play.activity?.needsDanceFloor && room.furniture.some(isDanceFloor);
 
   if (canDance && choice < 0.5) {
     goDancing(guest);

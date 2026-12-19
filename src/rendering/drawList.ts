@@ -1,10 +1,13 @@
 import { AVATAR_SIZE, getAvatarSprites } from '../avatar/avatarSprites';
+import { getPropSprite, PROP_SIZE } from '../avatar/propSprites';
 import { getVacuumSprite, VACUUM_FRAME_COUNT, VACUUM_SIZE } from '../avatar/vacuumSprites';
 import { CATALOGUE } from '../furniture/catalogue';
 import type { FurnitureDefinition } from '../furniture/definition';
 import { getFurnitureSprites } from '../furniture/furnitureSprites';
 import { getFootprint } from '../furniture/geometry';
 import { getInitialState, getVariant } from '../furniture/states';
+import type { FlyingProp } from '../play/activity';
+import { play } from '../play/playState';
 import type { Character, Context2D, Furniture, Look, Sprite } from '../types';
 import { uiState } from '../ui/uiState';
 import { getLift, getShownFacing } from '../world/animation';
@@ -99,6 +102,18 @@ function createAvatarItems(character: Character, look: Look): DrawItem[] {
   return [{ ...bodyItem, depth: tileDepth + legsDepthOffset, sprite: hangingLegs }, bodyItem];
 }
 
+function createFlyingItem({ prop, x, y, z }: FlyingProp): DrawItem {
+  const [screenX, screenY] = toScreen(x, y, z);
+
+  return {
+    // This is where it really is, and not the back corner of its tile like for everything else.
+    depth: x + y - 1 + LAYER_DEPTH_OFFSET,
+    sprite: getPropSprite(prop),
+    x: Math.round(screenX) - PROP_SIZE.feetX,
+    y: Math.round(screenY) - PROP_SIZE.feetY,
+  };
+}
+
 /** The furniture that is being placed, under the mouse. */
 function createPreviewItems(): DrawItem[] {
   const { placement, hoveredTile } = uiState;
@@ -132,7 +147,13 @@ export function drawStandingItems(context: Context2D): void {
   const characterItems = room.characters.flatMap((character) =>
     character.look ? createAvatarItems(character, character.look) : createVacuumItem(character),
   );
-  lastDrawList = [...room.furniture.flatMap(createFurnitureItems), ...characterItems, ...createPreviewItems()];
+  const flyingItems = (play.activity?.listFlyingProps?.() ?? []).map(createFlyingItem);
+  lastDrawList = [
+    ...room.furniture.flatMap(createFurnitureItems),
+    ...characterItems,
+    ...flyingItems,
+    ...createPreviewItems(),
+  ];
   lastDrawList.sort((first, second) => first.depth - second.depth);
 
   for (const { sprite, x, y, isPreview } of lastDrawList) {

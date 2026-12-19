@@ -1,0 +1,276 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { CATALOGUE } from '../furniture/catalogue';
+import type { Furniture, Point } from '../types';
+import { getCoins, restoreWallet } from '../unlocks';
+import { player } from '../world/characters';
+import { furnishPublicRooms } from '../world/publicRooms';
+import { goToRoom } from '../world/rooms';
+import { lobby, room } from '../world/state';
+import { ACTIVITY_GROUPS } from './activity';
+import { ACTIVITIES } from './activityList';
+import { BASKETBALL } from './basketball';
+import { carrying } from './carrying';
+import { DANCE_STEPS } from './danceSteps';
+import { GARDEN } from './garden';
+import { createPlaySave, getDoneCount, getWishLimit, isNewTo, play, restorePlay } from './playState';
+import { startActivity, stopActivity } from './runActivity';
+import { runFor, runUntil } from './simulate';
+
+function begin(activity: (typeof ACTIVITIES)[number]): void {
+  goToRoom(activity.home);
+  startActivity(activity);
+}
+
+function findFurniture(type: string): Furniture {
+  return room.furniture.find((furniture) => furniture.type === type)!;
+}
+
+beforeEach(() => {
+  goToRoom(lobby);
+  stopActivity();
+  restorePlay(undefined);
+  restoreWallet();
+  furnishPublicRooms();
+});
+
+describe('the activities', () => {
+  it('each have their own id', () => {
+    expect(new Set(ACTIVITIES.map(({ id }) => id)).size).toBe(ACTIVITIES.length);
+  });
+
+  it('are in every group', () => {
+    const groups = new Set(ACTIVITIES.map(({ group }) => group));
+
+    expect(groups).toEqual(new Set(Object.keys(ACTIVITY_GROUPS)));
+  });
+
+  it.each(ACTIVITIES)('never change the furniture of the room for $name', (activity) => {
+    goToRoom(activity.home);
+    const furniture = [...room.furniture];
+    startActivity(activity);
+    activity.prepareRoom?.();
+    runFor(10);
+
+    expect(room.furniture).toEqual(furniture);
+  });
+
+  it.each(ACTIVITIES)('leave nothing behind when the player goes away from $name', (activity) => {
+    begin(activity);
+    runFor(10);
+    goToRoom(activity.home === lobby ? GARDEN.home : lobby);
+
+    expect(play.activity).toBeNull();
+    expect(player.heldProp).toBeNull();
+    expect(activity.listMarkers?.().filter(({ kind }) => kind === 'wish') ?? []).toEqual([]);
+    expect(activity.getAim?.() ?? null).toBeNull();
+  });
+
+  it('get busier as the player does more, up to a limit', () => {
+    expect(getWishLimit()).toBe(1);
+    play.doneThisTime = 4;
+    expect(getWishLimit()).toBe(2);
+    play.doneThisTime = 1000;
+    expect(getWishLimit()).toBe(4);
+  });
+});
+
+describe('the garden', () => {
+  const getWish = () => GARDEN.listMarkers!().find(({ kind }) => kind === 'wish')?.target as Furniture | undefined;
+
+  function helpNextPlant(): boolean {
+    runUntil(() => getWish() !== undefined);
+    const plant = getWish()!;
+    const need = CATALOGUE[plant.type].growthNeeds![plant.state];
+    const doneCount = getDoneCount(GARDEN);
+    GARDEN.clickFurniture!(findFurniture({ seeds: 'seedStand', water: 'waterBarrel', compost: 'compostBin' }[need]));
+    runUntil(() => carrying.product !== null);
+    GARDEN.clickFurniture!(plant);
+
+    return runUntil(() => getDoneCount(GARDEN) > doneCount);
+  }
+
+  beforeEach(() => begin(GARDEN));
+
+  it('can be looked after for as long as the player likes', () => {
+    for (let i = 0; i < 25; i++) {
+      expect(helpNextPlant()).toBe(true);
+    }
+
+    expect(getCoins()).toBe(25);
+  });
+
+  it('makes a plant grow once it has what it needs', () => {
+    runUntil(() => getWish() !== undefined);
+    const plant = getWish()!;
+    const { state } = plant;
+    helpNextPlant();
+
+    expect(plant.state).toBeGreaterThan(state);
+  });
+
+  it('never wilts', () => {
+    runUntil(() => getWish() !== undefined);
+    const states = room.furniture.map(({ state }) => state);
+    runFor(600);
+
+    expect(room.furniture.map(({ state }) => state)).toEqual(states);
+    expect(getCoins()).toBe(0);
+  });
+
+  it('needs the right thing', () => {
+    runUntil(() => getWish() !== undefined);
+    const plant = getWish()!;
+    GARDEN.clickFurniture!(plant);
+    runFor(5);
+
+    expect(getCoins()).toBe(0);
+  });
+});
+
+describe('basketball', () => {
+  function goToLight(): void {
+    BASKETBALL.clickFurniture!(findFurniture('ballRack'));
+    runUntil(() => carrying.product !== null);
+    BASKETBALL.clickTile!(BASKETBALL.listLitTiles!()[0].tile);
+    runUntil(() => BASKETBALL.getAim!() !== null);
+  }
+
+  function isOnTarget(): boolean {
+    const { position, targetStart, targetEnd } = BASKETBALL.getAim!()!;
+
+    return position > targetStart && position < targetEnd;
+  }
+
+  function throwBall(isHit: boolean): void {
+    runUntil(() => isOnTarget() === isHit);
+    BASKETBALL.clickAnywhere!();
+    runUntil(() => BASKETBALL.listFlyingProps!().length === 0);
+  }
+
+  beforeEach(() => begin(BASKETBALL));
+
+  it('gives a coin for every ball in the hoop, from another place each time', () => {
+    for (let i = 0; i < 8; i++) {
+      const [{ tile }] = BASKETBALL.listLitTiles!();
+      goToLight();
+      throwBall(true);
+
+      expect(getCoins()).toBe(i + 1);
+      expect(BASKETBALL.listLitTiles!()[0].tile).not.toEqual(tile);
+    }
+  });
+
+  it('gives the ball back after a miss, and makes it easier', () => {
+    goToLight();
+    const getTargetSize = () => BASKETBALL.getAim!()!.targetEnd - BASKETBALL.getAim!()!.targetStart;
+    const size = getTargetSize();
+    throwBall(false);
+
+    expect(getCoins()).toBe(0);
+    expect(player.heldProp).toBe('basketball');
+    expect(getTargetSize()).toBeGreaterThan(size);
+
+    throwBall(true);
+    expect(getCoins()).toBe(1);
+  });
+
+  it('waits for the player to throw', () => {
+    goToLight();
+    runFor(300);
+
+    expect(BASKETBALL.getAim!()).not.toBeNull();
+  });
+});
+
+describe('dance steps', () => {
+  const getLitTile = () => DANCE_STEPS.listLitTiles!().find(({ colour }) => colour)?.tile;
+
+  /** Watches until every step was shown. */
+  function watch(): Point[] {
+    const steps: Point[] = [];
+    let previousTile: Point | undefined;
+    runUntil(() => getLitTile() !== undefined);
+
+    runUntil(() => {
+      const tile = getLitTile();
+
+      if (tile && !previousTile) {
+        steps.push(tile);
+      }
+
+      previousTile = tile;
+
+      // The dance floor only reacts to clicks once it is the turn of the player.
+      return DANCE_STEPS.clickTile!(player);
+    });
+
+    return steps;
+  }
+
+  function stepOn(tile: Point): void {
+    DANCE_STEPS.clickTile!(tile);
+    runUntil(() => !player.goal);
+  }
+
+  beforeEach(() => {
+    begin(DANCE_STEPS);
+
+    // The player has to stand on the dance floor for watch() to see when it is their turn.
+    const { x, y } = findFurniture('dance');
+    Object.assign(player, { x, y });
+  });
+
+  it('gives a coin for following the steps, which slowly get longer', () => {
+    const lengths: number[] = [];
+
+    for (let i = 0; i < 8; i++) {
+      const steps = watch();
+      player.goal = null;
+      steps.forEach(stepOn);
+      lengths.push(steps.length);
+
+      expect(getCoins()).toBe(i + 1);
+    }
+
+    expect(lengths).toEqual([2, 2, 3, 3, 4, 4, 5, 5]);
+  });
+
+  it('shows the same steps again after a wrong one', () => {
+    const steps = watch();
+    player.goal = null;
+    const wrongTile = room.furniture.find(
+      ({ type, x, y }) => type === 'dance' && (x !== steps[0].x || y !== steps[0].y),
+    )!;
+    stepOn(wrongTile);
+
+    expect(getCoins()).toBe(0);
+    expect(watch()).toEqual(steps);
+  });
+
+  it('points out the next step to someone who waits', () => {
+    const [firstStep] = watch();
+    player.goal = null;
+    runUntil(() => getLitTile() !== undefined);
+
+    expect(getLitTile()).toEqual(firstStep);
+  });
+});
+
+describe('saving', () => {
+  it('remembers how often everything was done', () => {
+    play.doneCounts = { cafe: 7, garden: 2 };
+    restorePlay(JSON.parse(JSON.stringify(createPlaySave())));
+
+    expect(ACTIVITIES.map(getDoneCount)).toEqual([7, 0, 0, 0, 2]);
+    expect(ACTIVITIES.filter(isNewTo).map(({ id }) => id)).toEqual(['bookshop', 'danceSteps', 'basketball']);
+  });
+
+  it.each([undefined, {}, { done: null }, { done: { cafe: -1 } }, { done: { cafe: 'many' } }])(
+    'starts at zero for a save like %j',
+    (saved) => {
+      restorePlay(saved as never);
+
+      expect(play.doneCounts).toEqual({});
+    },
+  );
+});

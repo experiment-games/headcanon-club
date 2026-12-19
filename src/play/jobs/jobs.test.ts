@@ -1,0 +1,171 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { CATALOGUE } from '../../furniture/catalogue';
+import { getCoins, restoreWallet } from '../../unlocks';
+import { player } from '../../world/characters';
+import { furnishPublicRooms } from '../../world/publicRooms';
+import { removeFurniture } from '../../world/room';
+import { goToRoom } from '../../world/rooms';
+import { lobby, room } from '../../world/state';
+import { carrying, getHintedProduct, type Product } from '../carrying';
+import { getDoneCount, play, restorePlay } from '../playState';
+import { startActivity, stopActivity } from '../runActivity';
+import { runFor, runUntil } from '../simulate';
+import { customers, listWaitingCustomers } from './customers';
+import { JOB_DEFINITIONS, JOBS } from './jobList';
+
+const [cafe, bookshop] = JOBS;
+const [{ products: cafeProducts }] = JOB_DEFINITIONS;
+
+function pickUp(product: Product): boolean {
+  play.activity!.clickFurniture!(room.furniture.find(({ type }) => type === product.stationType)!);
+
+  return runUntil(() => carrying.product === product);
+}
+
+function waitForCustomer() {
+  runUntil(() => listWaitingCustomers().length > 0);
+
+  return listWaitingCustomers()[0];
+}
+
+function serveNextCustomer(): boolean {
+  const customer = waitForCustomer();
+  pickUp(customer.wantedProduct);
+  play.activity!.clickCharacter!(customer.character);
+
+  return runUntil(() => customer.status !== 'waiting');
+}
+
+/** What the arrow for new players points at. */
+function getPointedTarget() {
+  return play.activity!.listMarkers!().find(({ hasArrow }) => hasArrow)?.target;
+}
+
+beforeEach(() => {
+  goToRoom(lobby);
+  stopActivity();
+  runUntil(() => customers.length === 0);
+  restorePlay(undefined);
+  restoreWallet();
+  furnishPublicRooms();
+});
+
+describe.each(JOB_DEFINITIONS.map((definition, i) => ({ ...definition, job: JOBS[i] })))(
+  '$name',
+  ({ job, products }) => {
+    beforeEach(() => startActivity(job));
+
+    it('has a workstation in the room for every product', () => {
+      for (const { stationType } of products) {
+        expect(CATALOGUE[stationType]).toBeDefined();
+        expect(room.furniture.some(({ type }) => type === stationType)).toBe(true);
+      }
+    });
+
+    it('can be done from start to finish', () => {
+      for (let i = 0; i < 12; i++) {
+        expect(serveNextCustomer()).toBe(true);
+      }
+
+      expect(getDoneCount(job)).toBe(12);
+      expect(getCoins()).toBe(12);
+      stopActivity();
+      expect(runUntil(() => customers.length === 0)).toBe(true);
+      expect(room.characters.some(({ role }) => role === 'customer')).toBe(false);
+    });
+  },
+);
+
+describe('customers', () => {
+  beforeEach(() => startActivity(cafe));
+
+  it('wait as long as needed', () => {
+    const customer = waitForCustomer();
+    runFor(300);
+
+    expect(customer.status).toBe('waiting');
+    expect(customers).toHaveLength(1);
+  });
+
+  it('come more at once when the player has served more', () => {
+    play.doneThisTime = 1000;
+    runFor(60);
+
+    expect(listWaitingCustomers()).toHaveLength(4);
+  });
+
+  it('find a place to stand when there are no seats', () => {
+    for (const furniture of room.furniture.filter(({ type }) => CATALOGUE[type].seats)) {
+      removeFurniture(furniture);
+    }
+
+    expect(serveNextCustomer()).toBe(true);
+  });
+
+  it('only accept what they want, and show where to get it', () => {
+    const customer = waitForCustomer();
+    const otherProduct = cafeProducts.find((product) => product !== customer.wantedProduct)!;
+    pickUp(otherProduct);
+    play.activity!.clickCharacter!(customer.character);
+    expect(getHintedProduct()).toBe(customer.wantedProduct);
+    runFor(5);
+
+    expect(customer.status).toBe('waiting');
+    expect(carrying.product).toBe(otherProduct);
+  });
+
+  it('are still there for the player to greet when they do not want anything', () => {
+    const customer = waitForCustomer();
+    serveNextCustomer();
+
+    expect(play.activity!.clickCharacter!(customer.character)).toBe(false);
+  });
+});
+
+describe('the player', () => {
+  beforeEach(() => startActivity(cafe));
+
+  it('is shown what to do for the first customers only', () => {
+    const customer = waitForCustomer();
+    expect(getPointedTarget()).toMatchObject({ type: customer.wantedProduct.stationType });
+    pickUp(customer.wantedProduct);
+    expect(getPointedTarget()).toBe(customer.character);
+
+    serveNextCustomer();
+    serveNextCustomer();
+    waitForCustomer();
+    expect(getPointedTarget()).toBeUndefined();
+  });
+
+  it('gets nothing when walking away too soon', () => {
+    play.activity!.clickFurniture!(room.furniture.find(({ type }) => type === 'coffeeMachine')!);
+    runUntil(() => carrying.preparation !== null);
+    player.path = [{ x: player.x, y: player.y }];
+    runFor(5);
+
+    expect(carrying.product).toBeNull();
+  });
+
+  it('puts everything down when stopping, or when starting something else', () => {
+    pickUp(cafeProducts[0]);
+    startActivity(bookshop);
+
+    expect(carrying.product).toBeNull();
+    expect(player.heldProp).toBeNull();
+    expect(play.activity).toBe(bookshop);
+  });
+});
+
+describe('what was made', () => {
+  it('goes from the hand of the player to that of the customer', () => {
+    startActivity(cafe);
+    const { character, wantedProduct } = waitForCustomer();
+    pickUp(wantedProduct);
+    expect(player.heldProp).toBe(wantedProduct.prop);
+
+    play.activity!.clickCharacter!(character);
+    runUntil(() => carrying.product === null);
+    expect(player.heldProp).toBeNull();
+    expect(character.heldProp).toBe(wantedProduct.prop);
+  });
+});

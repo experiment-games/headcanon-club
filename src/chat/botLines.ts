@@ -11,6 +11,22 @@ export const BOT_LINES = {
     'this lamp is doing a lot of work tonight',
     'this floor matches my shoes',
   ],
+  greenhouse: [
+    'it smells so good in here',
+    'I talk to the sunflowers. they are great listeners',
+    'the fountain makes me sleepy, in a nice way',
+    'that lemon tree is taller than last week',
+    'plants need friends too',
+    'I found a worm! I said hello and put it back',
+  ],
+  gym: [
+    'I missed ten times and it was still fun',
+    'who wants to play table football?',
+    'these mats are great for lying on',
+    'those banners look so good up there',
+    'someone left a towel on the lockers',
+    'my locker is the yellow one',
+  ],
   music: ['THIS SONG', 'dance floor, now', 'ok this one slaps', 'turn it up!'],
   bar: [
     'One sparkling lemonade, coming up.',

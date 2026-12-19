@@ -7,8 +7,10 @@ export function createRoom(shape: RoomShape, floor = 0, wall = 0): Room {
   return { shape, floor, wall, furniture: [], characters: [], musicOn: false };
 }
 
-/** The public room. Everyone can visit it and work in it, but players can't change it. */
+// The public rooms. Everyone can visit them and play in them, but players can't change them.
 export const lobby = createRoom(ROOM_SHAPES.big);
+export const greenhouse = createRoom(ROOM_SHAPES.corner, 7, 6);
+export const gym = createRoom(ROOM_SHAPES.big, 0, 5);
 
 /** The rooms that the player has made, oldest first. Only these can be changed and are saved. */
 export const ownRooms: Room[] = [];

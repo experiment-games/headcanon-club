@@ -1,0 +1,168 @@
+import type { BotLineKind } from '../chat/botLines';
+import type { Room } from '../types';
+import { addFurniture, switchRoom } from './room';
+import { greenhouse, gym, lobby, room as currentRoom } from './state';
+
+type Placement = [type: string, x: number, y: number, rotation: number];
+
+export interface PublicRoom {
+  /** Ids are in saved games, so don't rename them. */
+  id: string;
+  name: string;
+  room: Room;
+  /** What the guests talk about here. */
+  smallTalk: BotLineKind;
+  furniture: Placement[];
+}
+
+function createArea(type: string, minX: number, minY: number, width: number, depth: number): Placement[] {
+  return Array.from({ length: width * depth }, (_value, i) => [
+    type,
+    minX + (i % width),
+    minY + Math.floor(i / width),
+    0,
+  ]);
+}
+
+// Nothing is ever added to a public room, so each needs everything for the activities that have it as their home.
+
+const LOBBY_FURNITURE: Placement[] = [
+  // Lounge
+  ['shelf', 0, 1, 0],
+  ['shelf', 0, 2, 0],
+  ['comicRack', 0, 3, 0],
+  ['plant', 0, 0, 0],
+  ['lamp', 2, 1, 0],
+  ['sofa', 2, 2, 0],
+  ['rug', 3, 2, 0],
+  ['coffee', 4, 2, 0],
+  ['armchair', 6, 2, 2],
+  ['armchair', 4, 4, 3],
+
+  // Back wall and bar
+  ['tank', 2, 0, 1],
+  ['plant', 4, 0, 0],
+  ['jukebox', 5, 0, 1],
+  ['arcade', 6, 0, 1],
+  ['cakeDisplay', 8, 1, 1],
+  ['coffeeMachine', 9, 1, 1],
+  ['counter', 10, 1, 1],
+  ['stool', 8, 2, 3],
+  ['stool', 9, 2, 3],
+  ['stool', 10, 2, 3],
+
+  // Café corner
+  ['table', 2, 7, 0],
+  ['chair', 1, 7, 0],
+  ['chair', 3, 7, 2],
+  ['chair', 2, 8, 3],
+
+  // Other corners
+  ['lamp', 0, 9, 0],
+  ['plant', 10, 9, 0],
+  ['lamp', 10, 4, 0],
+
+  ...createArea('dance', 6, 5, 3, 3),
+
+  // Walls
+  ['painting', 0, 1, 0],
+  ['window', 0, 7, 0],
+  ['window', 1, 0, 1],
+  ['neonSign', 4, 0, 1],
+  ['window', 7.5, 0, 1],
+];
+
+const GREENHOUSE_FURNITURE: Placement[] = [
+  // Everything to look after plants, along the back wall
+  ['plant', 0, 0, 0],
+  ['seedStand', 1, 0, 1],
+  ['pottingBench', 3, 0, 1],
+  ['compostBin', 6, 0, 1],
+  ['waterBarrel', 8, 0, 1],
+  ['lemonTree', 10, 0, 0],
+
+  ['planter', 3, 2, 0],
+  ['planter', 5, 2, 0],
+  ['planter', 7, 2, 0],
+  ['planter', 3, 4, 0],
+  ['planter', 5, 4, 0],
+  ['planter', 7, 4, 0],
+
+  ['flowerPots', 0, 2, 0],
+  ['lamp', 0, 3, 0],
+  ['lemonTree', 10, 5, 0],
+  ['lamp', 10, 3, 0],
+
+  // Lawn around the fountain
+  ...createArea('gardenPath', 0, 5, 10, 1),
+  ...createArea('grass', 0, 6, 6, 5),
+  ['fountain', 2, 7, 0],
+  ['gardenBench', 0, 7, 0],
+  ['lemonTree', 0, 10, 0],
+  ['flowerPots', 2, 10, 0],
+  ['lamp', 5, 7, 0],
+
+  // Walls
+  ['window', 0, 1.5, 0],
+  ['hangingPlants', 0, 6, 0],
+  ['trellis', 0, 8.5, 0],
+  ['window', 0.5, 0, 1],
+  ['fairyLights', 3, 0, 1],
+  ['window', 7.5, 0, 1],
+];
+
+const GYM_FURNITURE: Placement[] = [
+  ['court', 3, 0, 1],
+  ['hoop', 5, 0, 1],
+  ['ballRack', 9, 0, 1],
+  ['waterCooler', 1, 0, 1],
+
+  // Changing corner
+  ['lockers', 0, 1, 0],
+  ['lockers', 0, 3, 0],
+  ['gymBench', 0, 7, 0],
+
+  // Mats and games
+  ['gymMat', 8, 7, 0],
+  ['gymMat', 6, 7, 0],
+  ['foosball', 2, 8, 1],
+  ['plant', 10, 9, 0],
+  ['lamp', 10, 4, 0],
+  ['lamp', 0, 9, 0],
+  ['lamp', 0, 0, 0],
+
+  // Walls
+  ['pennants', 0, 6.5, 0],
+  ['window', 1, 0, 1],
+  ['window', 7.5, 0, 1],
+];
+
+/** The rooms that everyone can visit and play in, but that players can't change. */
+export const PUBLIC_ROOMS: PublicRoom[] = [
+  { id: 'lobby', name: 'The Lobby', room: lobby, smallTalk: 'general', furniture: LOBBY_FURNITURE },
+  {
+    id: 'greenhouse',
+    name: 'The Greenhouse',
+    room: greenhouse,
+    smallTalk: 'greenhouse',
+    furniture: GREENHOUSE_FURNITURE,
+  },
+  { id: 'gym', name: 'The Gym', room: gym, smallTalk: 'gym', furniture: GYM_FURNITURE },
+];
+
+export function findPublicRoom(room: Room): PublicRoom | undefined {
+  return PUBLIC_ROOMS.find((publicRoom) => publicRoom.room === room);
+}
+
+/** Puts all furniture of the public rooms in place. */
+export function furnishPublicRooms(): void {
+  const previousRoom = currentRoom;
+
+  for (const { room, furniture } of PUBLIC_ROOMS) {
+    room.furniture = [];
+    switchRoom(room);
+    furniture.forEach((placement) => addFurniture(...placement));
+  }
+
+  switchRoom(previousRoom);
+}

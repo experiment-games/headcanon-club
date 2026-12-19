@@ -42,20 +42,25 @@ The game only has to cover its costs. It must never push players to spend money 
 
 Coins give players something to save up for. They must never become a way to pressure someone, or to show off.
 
-- Players earn one coin per customer. Coins can't be bought, given away, lost or exchanged.
+- Players earn one coin per finished task, in every activity. Coins can't be bought, given away, lost or exchanged.
+- Tasks take about as long in every activity, so that nobody has to choose one that they like less.
 - Coins unlock an item forever, after which it can be placed as often as a player likes. There are no copies to own, so there is nothing to trade.
 - Only the player sees their own coins. Never show them to others, also not as a level or a badge.
 - Keep prices low. The first item takes a few minutes at most, and it has to be possible to unlock everything.
 - Everything that can be unlocked is always available, for the same price.
 
-### Jobs
+### Activities
 
-Jobs let players try out different work, without anything to lose.
+The Play menu has everything that earns coins: work, sport and helping. Players try things out there, without anything to lose.
 
-- Customers are bots. They wait as long as needed, and a player can stop at any time.
-- No timers, stock or other things to manage. It gets busier only because the player serves more customers.
-- Add a job to `src/jobs/jobList.ts`. Other code in `src/jobs/` has to work for every job, so extend `JobDefinition` when a job needs something special.
-- Workstations are furniture. In a player's own room, missing ones are added when the job starts. The lobby needs all of them in `src/world/room.ts`.
+- Nothing has a time limit. Customers and plants wait as long as needed, and a player can stop at any time.
+- No stock or other things to manage. It gets busier only because the player does more.
+- Nobody can lose, and a mistake costs nothing. If something can be missed, it gets easier after every miss.
+- No records or rankings, also not in sport. Never comment on someone's body or fitness.
+- Helping never makes anyone feel guilty. Nothing wilts, gets sad or suffers while the player is away. No real charities, and never ask for donations.
+- Add an activity to `src/play/activityList.ts`, and a job to `src/play/jobs/jobList.ts`. Other code has to work for every activity, so extend `Activity` when one needs something special.
+- Call `completeTask()` for every finished task, and nothing else that gives coins.
+- The home of an activity needs all furniture for it, in `src/world/publicRooms.ts`. Jobs can also be done in a player's own room, where missing workstations are added.
 
 ## Furniture
 
@@ -97,7 +102,7 @@ Players may not read well yet.
 
 ## Rooms
 
-- The lobby is public. Players can visit it and work in it, but never change it.
+- Public rooms are in `src/world/publicRooms.ts`. Players can visit them and play in them, but never change them.
 - Players can only build in rooms of their own. Check `isOwnRoom()` before anything that changes a room.
 - Room shapes are in `src/world/roomShapes.ts`. Only leave out floor at the back or the front of a room, because other walls would hide the floor behind them.
 

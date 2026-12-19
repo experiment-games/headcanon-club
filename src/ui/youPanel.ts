@@ -98,7 +98,7 @@ function setUpNameSelect(select: HTMLSelectElement, names: string[]): void {
   };
 }
 
-export function setUpWardrobePanel(): void {
+export function setUpYouPanel(): void {
   for (const key of LOOK_COLOUR_KEYS) {
     colourContainers[key].append(...LOOK_COLOURS[key].map((colour) => createColourButton(key, colour)));
   }

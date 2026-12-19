@@ -2,11 +2,12 @@ import { createRandomName, isValidName } from './chat/names';
 import { FLOORS, WALLS } from './drawing/palette';
 import { CATALOGUE } from './furniture/catalogue';
 import { getInitialState, isValidState } from './furniture/states';
-import { createWorkSave, restoreWork, type WorkSave } from './jobs/workState';
+import { createPlaySave, type PlaySave, restorePlay } from './play/playState';
 import type { Furniture, Look, Room } from './types';
 import { createWalletSave, isUsableWallet, restoreWallet, type WalletSave } from './unlocks';
 import { movePlayerTo, player } from './world/characters';
-import { addFurniture, canPlace, furnishLobby, switchRoom } from './world/room';
+import { findPublicRoom, furnishPublicRooms, PUBLIC_ROOMS } from './world/publicRooms';
+import { addFurniture, canPlace, switchRoom } from './world/room';
 import { ROOM_SHAPES } from './world/roomShapes';
 import { createRoom, lobby, ownRooms, room } from './world/state';
 
@@ -27,11 +28,11 @@ export interface SaveData {
   version: 1;
   name: string;
   look: Partial<Look>;
-  /** The player's own rooms. The lobby is always the same. */
+  /** The player's own rooms. Public rooms are always the same. */
   rooms: RoomSave[];
-  /** Which of those rooms the player is in, or null for the lobby. */
-  currentRoom: number | null;
-  work: WorkSave;
+  /** Where the player is: the index of one of those rooms, or the id of a public one. */
+  currentRoom: number | string;
+  play: PlaySave;
   wallet: WalletSave;
 }
 
@@ -50,8 +51,8 @@ export function createSaveData(): SaveData {
     name: player.name,
     look: player.look,
     rooms: ownRooms.map(createRoomSave),
-    currentRoom: room === lobby ? null : ownRooms.indexOf(room),
-    work: createWorkSave(),
+    currentRoom: findPublicRoom(room)?.id ?? ownRooms.indexOf(room),
+    play: createPlaySave(),
     wallet: createWalletSave(),
   };
 }
@@ -79,7 +80,7 @@ function isComplete(saveData: SaveData | null): saveData is SaveData {
     saveData.rooms.every(
       (saved) => ROOM_SHAPES[saved?.shape] && Array.isArray(saved.furniture) && saved.furniture.every(Boolean),
     ) &&
-    Boolean(saveData.work) &&
+    Boolean(saveData.play) &&
     isUsableWallet(saveData.wallet)
   );
 }
@@ -112,19 +113,28 @@ function restorePlayer({ name, look }: SaveData): void {
   }
 }
 
+function findSavedRoom(currentRoom: number | string | undefined): Room | undefined {
+  return typeof currentRoom === 'number'
+    ? ownRooms[currentRoom]
+    : PUBLIC_ROOMS.find(({ id }) => id === currentRoom)?.room;
+}
+
 /** Restores the player and their rooms. Without a usable save, the player starts in the lobby without any rooms. */
 export function restoreGame(saveData: SaveData | null): void {
   const usableSave = isComplete(saveData) ? saveData : null;
   movePlayerTo(lobby);
   ownRooms.splice(0, Infinity, ...(usableSave?.rooms.map(restoreRoom) ?? []));
-  furnishLobby();
-  movePlayerTo(ownRooms[usableSave?.currentRoom ?? -1] ?? lobby);
+  furnishPublicRooms();
+
+  // Restoring a room makes it the current one, but the player is still in the lobby.
+  switchRoom(lobby);
+  movePlayerTo(findSavedRoom(usableSave?.currentRoom) ?? lobby);
 
   if (usableSave) {
     restorePlayer(usableSave);
   }
 
-  restoreWork(usableSave?.work);
+  restorePlay(usableSave?.play);
   restoreWallet(usableSave?.wallet);
 
   if (!isValidName(player.name)) {

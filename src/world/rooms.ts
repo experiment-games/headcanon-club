@@ -1,11 +1,12 @@
-import { leaveJob } from '../jobs/runJob';
+import { leaveActivity } from '../play/runActivity';
 import type { Room, RoomShape } from '../types';
 import { movePlayerTo } from './characters';
 import { setMusic } from './music';
-import { createRoom, lobby, ownRooms, room } from './state';
+import { findPublicRoom, PUBLIC_ROOMS } from './publicRooms';
+import { createRoom, ownRooms, room } from './state';
 
 export function listRooms(): Room[] {
-  return [lobby, ...ownRooms];
+  return [...PUBLIC_ROOMS.map((publicRoom) => publicRoom.room), ...ownRooms];
 }
 
 /** Whether the player may change this room. */
@@ -15,7 +16,7 @@ export function isOwnRoom(candidate: Room): boolean {
 
 /** Own rooms get a number, because a typed name could be used to share contact details. */
 export function getRoomName(namedRoom: Room): string {
-  return isOwnRoom(namedRoom) ? `My room ${ownRooms.indexOf(namedRoom) + 1}` : 'The Lobby';
+  return findPublicRoom(namedRoom)?.name ?? `My room ${ownRooms.indexOf(namedRoom) + 1}`;
 }
 
 export function createOwnRoom(shape: RoomShape): Room {
@@ -25,10 +26,10 @@ export function createOwnRoom(shape: RoomShape): Room {
   return newRoom;
 }
 
-/** Takes the player to another room. Work stops, because customers don't come along. */
+/** Takes the player to another room. What they were playing stops, because it belongs to the room. */
 export function goToRoom(newRoom: Room): void {
   if (newRoom !== room) {
-    leaveJob();
+    leaveActivity();
     movePlayerTo(newRoom);
     setMusic(newRoom.musicOn);
   }

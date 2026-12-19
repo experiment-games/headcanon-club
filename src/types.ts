@@ -115,8 +115,9 @@ export interface Character {
   /** 0-7, in steps of 45 degrees: 0 = +x, 2 = +y, 4 = -x, 6 = -y. */
   facing: number;
   seat: Seat | null;
-  gesture: 'wave' | 'dance' | null;
-  waveUntil: number;
+  gesture: 'wave' | 'throw' | 'dance' | null;
+  /** When a wave or throw ends. */
+  gestureUntil: number;
   /** What the character carries in its hand. */
   heldProp: PropName | null;
   /** How far the arm that carries things is held out, from 0 to 1. */
