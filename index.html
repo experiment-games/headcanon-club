@@ -73,77 +73,78 @@
             ><button class="button" id="roomsButton" aria-pressed="false">Rooms</button>
           </div>
         </div>
-      </main>
-
-      <aside id="sidePanel" aria-label="Tools">
-        <section id="buildPanel">
-          <div class="panel-header">
-            <h2>Build mode</h2>
-            <button class="button" id="closeBuildButton">Done</button>
-          </div>
-          <p>Pick an item, then click where it goes. <b>R</b> rotates.</p>
-          <input
-            type="search"
-            id="catalogueSearch"
-            maxlength="40"
-            autocomplete="off"
-            placeholder="Search furniture…"
-            aria-label="Search furniture"
-          />
-          <div class="categories" id="catalogueCategories" role="group" aria-label="Categories"></div>
-          <p id="catalogueMessage" role="status"></p>
-          <div class="catalogue" id="catalogue"></div>
-          <h3>Floor</h3>
-          <div class="row" id="floorStyles"></div>
-          <h3>Walls</h3>
-          <div class="row" id="wallStyles"></div>
-          <div class="row" style="margin-top: 8px"><button class="button" id="emptyRoomButton">Empty room</button></div>
-        </section>
-        <section id="wardrobePanel">
-          <div class="panel-header">
-            <h2>Wardrobe</h2>
-            <button class="button" id="closeWardrobeButton">Done</button>
-          </div>
-          <div id="lookOverview">
-            <canvas id="lookPreview" width="40" height="60" title="Click to turn around"></canvas>
-            <div style="flex: 1; display: flex; flex-direction: column; gap: 8px">
-              <span style="font-size: 13px; color: var(--muted)">Name</span
-              ><select id="firstNameSelect" class="name-select" aria-label="First part of your name"></select
-              ><select id="lastNameSelect" class="name-select" aria-label="Second part of your name"></select
-              ><button class="button" id="randomiseButton">Randomise</button>
+        <aside class="card" id="sidePanel" aria-label="Tools">
+          <section id="buildPanel">
+            <div class="panel-header">
+              <h2>Build mode</h2>
+              <button class="button" id="closeBuildButton">Done</button>
             </div>
-          </div>
-          <h3>Skin</h3>
-          <div class="row" id="skinColours"></div>
-          <h3>Hair style</h3>
-          <div class="row" id="hairStyles"></div>
-          <h3>Hair colour</h3>
-          <div class="row" id="hairColours"></div>
-          <h3>Top</h3>
-          <div class="row" id="shirtColours"></div>
-          <h3>Trousers</h3>
-          <div class="row" id="pantsColours"></div>
-        </section>
-        <section id="workPanel">
-          <div class="panel-header">
-            <h2>Work</h2>
-            <button class="button" id="closeWorkButton">Done</button>
-          </div>
-          <div class="choice-grid" id="jobCards"></div>
-          <div class="unlock-header">
-            <h3>Unlock</h3>
-            <span id="coinCount"></span>
-          </div>
-          <div class="catalogue" id="unlockItems"></div>
-        </section>
-        <section id="roomsPanel">
-          <div class="panel-header">
-            <h2 id="roomsTitle">Rooms</h2>
-            <button class="button" id="roomsPanelButton">Done</button>
-          </div>
-          <div id="roomsScreen"></div>
-        </section>
-      </aside>
+            <p>Pick an item, then click where it goes. <b>R</b> rotates.</p>
+            <input
+              type="search"
+              id="catalogueSearch"
+              maxlength="40"
+              autocomplete="off"
+              placeholder="Search furniture…"
+              aria-label="Search furniture"
+            />
+            <div class="categories" id="catalogueCategories" role="group" aria-label="Categories"></div>
+            <p id="catalogueMessage" role="status"></p>
+            <div class="catalogue" id="catalogue"></div>
+            <h3>Floor</h3>
+            <div class="row" id="floorStyles"></div>
+            <h3>Walls</h3>
+            <div class="row" id="wallStyles"></div>
+            <div class="row" style="margin-top: 8px">
+              <button class="button" id="emptyRoomButton">Empty room</button>
+            </div>
+          </section>
+          <section id="wardrobePanel">
+            <div class="panel-header">
+              <h2>Wardrobe</h2>
+              <button class="button" id="closeWardrobeButton">Done</button>
+            </div>
+            <div id="lookOverview">
+              <canvas id="lookPreview" width="40" height="60" title="Click to turn around"></canvas>
+              <div style="flex: 1; display: flex; flex-direction: column; gap: 8px">
+                <span style="font-size: 13px; color: var(--muted)">Name</span
+                ><select id="firstNameSelect" class="name-select" aria-label="First part of your name"></select
+                ><select id="lastNameSelect" class="name-select" aria-label="Second part of your name"></select
+                ><button class="button" id="randomiseButton">Randomise</button>
+              </div>
+            </div>
+            <h3>Skin</h3>
+            <div class="row" id="skinColours"></div>
+            <h3>Hair style</h3>
+            <div class="row" id="hairStyles"></div>
+            <h3>Hair colour</h3>
+            <div class="row" id="hairColours"></div>
+            <h3>Top</h3>
+            <div class="row" id="shirtColours"></div>
+            <h3>Trousers</h3>
+            <div class="row" id="pantsColours"></div>
+          </section>
+          <section id="workPanel">
+            <div class="panel-header">
+              <h2>Work</h2>
+              <button class="button" id="closeWorkButton">Done</button>
+            </div>
+            <div class="choice-grid" id="jobCards"></div>
+            <div class="unlock-header">
+              <h3>Unlock</h3>
+              <span id="coinCount"></span>
+            </div>
+            <div class="catalogue" id="unlockItems"></div>
+          </section>
+          <section id="roomsPanel">
+            <div class="panel-header">
+              <h2 id="roomsTitle">Rooms</h2>
+              <button class="button" id="roomsPanelButton">Done</button>
+            </div>
+            <div id="roomsScreen"></div>
+          </section>
+        </aside>
+      </main>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

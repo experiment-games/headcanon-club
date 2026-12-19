@@ -17,7 +17,7 @@ const IMAGE_MARGIN = 4;
 /** The part of a room that stays empty: its walls and floor. */
 type RoomLook = Pick<Room, 'shape' | 'floor' | 'wall'>;
 
-interface Bounds {
+export interface Bounds {
   left: number;
   right: number;
   top: number;

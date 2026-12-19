@@ -1,5 +1,5 @@
 :root {
-  /* One visual world: night-lobby ink panels, sodium-lamp yellow as the single accent. Canvas fills the stage, HUD floats on it, tools dock right. */
+  /* One visual world: night-lobby ink panels, sodium-lamp yellow as the single accent. Canvas fills the stage, HUD and tools float on it. */
   --ink: #17142e;
   --ink-2: #231f45;
   --line: #3d3870;
@@ -50,13 +50,11 @@ button {
 }
 
 #app {
-  display: flex;
   height: 100%;
 }
 #stage {
   position: relative;
-  flex: 1;
-  min-width: 0;
+  height: 100%;
   overflow: hidden;
   background: #141230;
 }
@@ -112,6 +110,7 @@ button {
 }
 #furnitureTools {
   position: absolute;
+  z-index: 1;
   display: none;
   gap: 4px;
   padding-bottom: 5px;
@@ -206,6 +205,7 @@ button {
 }
 #toolbar {
   position: absolute;
+  z-index: 1;
   left: 16px;
   right: 16px;
   bottom: 16px;
@@ -320,20 +320,23 @@ button {
   font-weight: 700;
 }
 
+/* Fits between the clock and the toolbar. Its size can't depend on its content, and it keeps its place while it is
+   closed, because the room is fitted around it. */
 #sidePanel {
+  position: absolute;
+  top: 76px;
+  right: 16px;
+  bottom: 84px;
   width: 320px;
-  flex: none;
-  background: var(--ink);
-  border-left: 2px solid #0b0920;
-  box-shadow: inset 1px 0 0 var(--line);
   padding: 16px;
   overflow-y: auto;
-  display: none;
+  visibility: hidden;
+  display: flex;
   flex-direction: column;
   gap: 14px;
 }
 #sidePanel.open {
-  display: flex;
+  visibility: visible;
 }
 #sidePanel h2 {
   font: 400 28px/1 var(--display);
@@ -479,16 +482,27 @@ button {
   width: 100%;
   box-shadow: inset 0 0 0 1px var(--line);
 }
-@media (max-width: 760px) {
-  #app {
-    flex-direction: column;
-  }
+/* Without enough space between the clock and the toolbar, the panel covers them. */
+@media (max-width: 900px) {
   #sidePanel {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 0;
+  }
+  #stage:has(#sidePanel.open) #toolbar {
+    visibility: hidden;
+  }
+}
+@media (max-width: 900px) and (orientation: portrait) {
+  #sidePanel {
+    top: auto;
+    left: 0;
     width: auto;
     height: 44%;
-    border-left: 0;
-    border-top: 2px solid #0b0920;
   }
+}
+@media (max-width: 760px) {
   #hourSlider {
     width: 70px;
   }

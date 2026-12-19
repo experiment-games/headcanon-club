@@ -4,14 +4,16 @@ import { getPosition } from '../world/characters';
 import { TILE_HALF_HEIGHT, TILE_HALF_WIDTH } from '../config';
 
 /** How the room fits on the screen. Everything is in low-resolution pixels, which are scaled up by a whole number. */
-export const view = {
-  scale: 2,
-  width: 0,
-  height: 0,
+export interface View {
+  scale: number;
+  width: number;
+  height: number;
   /** Where the back corner of the room is. */
-  originX: 0,
-  originY: 0,
-};
+  originX: number;
+  originY: number;
+}
+
+export const view: View = { scale: 2, width: 0, height: 0, originX: 0, originY: 0 };
 
 /** The screen position of a point in the room (x and y in tiles, z in pixels). */
 export function toScreen(x: number, y: number, z = 0): Vector {

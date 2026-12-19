@@ -17,11 +17,15 @@ import { getLift } from '../world/animation';
 import { drawStandingItems } from './drawList';
 import { drawJobMarkers } from './jobMarkers';
 import { drawLighting } from './lighting';
+import { fitRoom, type Size } from './roomFit';
 import { drawSelection } from './selection';
 import { getDarkness } from './sky';
 import { getSurroundings } from './surroundings';
 import { getCharacterPosition, toScreen, view } from './view';
 import { drawWallFurniture, drawWallPreview, highlightWallSpot } from './wallFurniture';
+
+/** Space to keep free for the toolbar, in CSS pixels. */
+const TOOLBAR_HEIGHT = 70;
 
 /** Fills a diamond shape inside a tile. */
 function fillDiamond(context: Context2D, { x, y }: Point, halfWidth: number, halfHeight: number, colour: string): void {
@@ -172,7 +176,17 @@ export function renderRoom(): void {
   drawJobMarkers(context);
 }
 
-/** Fits the current room to the window, at the largest whole scale. */
+/** The part of the stage that the side panel leaves free. It is the same while the panel is closed. */
+function getFreeSize(stage: Size): Size {
+  const { offsetLeft, offsetTop } = getElement('sidePanel');
+  const isAtBottom = offsetLeft === 0;
+
+  return isAtBottom
+    ? { width: stage.width, height: offsetTop }
+    : { width: offsetLeft, height: stage.height - TOOLBAR_HEIGHT };
+}
+
+/** Fits the current room to the window. The side panel doesn't matter for this, so that the room never moves for it. */
 export function resizeRoom(): void {
   const { clientWidth, clientHeight } = getElement('stage');
 
@@ -180,15 +194,8 @@ export function resizeRoom(): void {
     return;
   }
 
-  const { left, right, top, bottom } = getRoomBounds(room.shape);
-  const roomWidth = right - left;
-  const roomHeight = bottom - top;
-  const fittingScale = Math.floor(Math.min(clientWidth / (roomWidth + 14), (clientHeight - 70) / (roomHeight + 22)));
-  view.scale = Math.max(1, Math.min(4, fittingScale));
-  view.width = Math.ceil(clientWidth / view.scale);
-  view.height = Math.ceil(clientHeight / view.scale);
-  view.originX = Math.round((view.width - roomWidth) / 2 - left);
-  view.originY = Math.round((view.height - roomHeight) / 2 - top - 14 / view.scale);
+  const stage = { width: clientWidth, height: clientHeight };
+  Object.assign(view, fitRoom(stage, getFreeSize(stage), getRoomBounds(room.shape)));
 
   for (const canvas of [roomCanvas, lightCanvas]) {
     canvas.width = view.width;
