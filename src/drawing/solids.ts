@@ -157,6 +157,8 @@ export interface Sculptor {
   /** Starts a new shape in a layer. Everything that is added after it belongs together, without lines in between. */
   startShape: (layer?: number) => void;
   addBox: AddBox;
+  /** Adds a part between two outlines. Both are convex, and have the same number of corners in the same order. */
+  addPrism: (bottom: Vector[], top: Vector[], minZ: number, maxZ: number, colour: string) => void;
   /** Adds the inside of a box, to put other parts in. Cover it with glass. */
   addHollowBox: AddBox;
   /** Adds a see-through box, which tints everything behind and inside it. */
@@ -360,6 +362,10 @@ export function createSculptor(): { model: Model; sculptor: Sculptor } {
       if (bevel) {
         addSolid(createBox([minX, minY, edge, maxX, maxY, maxZ], colour, { ...shape, taper: bevel }));
       }
+    },
+
+    addPrism(bottom, top, minZ, maxZ, colour) {
+      addSolid(createSolid(bottom, top, minZ, maxZ, { colour }));
     },
 
     addHollowBox(minX, minY, minZ, maxX, maxY, maxZ, colour, shape = {}) {

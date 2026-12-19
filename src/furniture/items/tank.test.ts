@@ -36,6 +36,7 @@ function buildTank(frame: number): { glass: BoxBounds; contents: BoxBounds[] } {
     startShape() {},
     turnParts: (_pivot, _turn, addParts) => addParts(),
     addCylinder() {},
+    addPrism() {},
     addBall() {},
     addLeaf() {},
     addMark() {},

@@ -1,6 +1,7 @@
 import { mixColours, shadeColour } from '../drawing/colour';
 import type { Sculptor } from '../drawing/solids';
-import type { BottomsDefinition, HipSpace } from './definition';
+import type { BottomsDefinition, SkirtSpace } from './definition';
+import { drapeCloth } from './drape';
 import { BODY_LAYER, getContrast, WHITE } from './patterns';
 
 /** A skirt goes over leggings. */
@@ -8,34 +9,43 @@ function getLeggings(colour: string): string {
   return shadeColour(colour, -0.4);
 }
 
-function addSkirt(
-  { startShape, addBox }: Sculptor,
-  { x, y, z, width, depth }: HipSpace,
-  colour: string,
-  isSeated: boolean,
-): void {
+function addSkirt({ startShape, addBox, addPrism }: Sculptor, space: SkirtSpace, colour: string): void {
+  const { x, y, z, width, depth, legEdges, highestAnkle, isSeated } = space;
   startShape(BODY_LAYER);
 
   if (isSeated) {
     addBox(x - depth, y - width - 0.03, z, x + 0.36, y + width + 0.03, z + 5, colour, { chamfer: 0.05, bevel: 0.03 });
   } else {
-    const skirtWidth = width + 0.08;
-    const skirtDepth = depth + 0.08;
-    addBox(x - skirtDepth, y - skirtWidth, z - 5, x + skirtDepth, y + skirtWidth, z + 3, colour, {
-      chamfer: 0.08,
-      taper: 0.07,
-    });
+    // A foot high off the floor pulls the skirt up, and stays visible below it.
+    const hem = { z: Math.max(z - 5, Math.ceil(highestAnkle)), width: width + 0.08, depth: depth + 0.08 };
+    const waist = { z: z + 3, width: width + 0.01, depth: depth + 0.01 };
+
+    for (const { bottom, top, minZ, maxZ } of drapeCloth({ x, y, hem, waist, chamfer: 0.08 }, legEdges)) {
+      addPrism(bottom, top, minZ, maxZ, colour);
+    }
   }
 }
 
+/** A tutu gets higher from its edge towards the middle: this many pixels, over this many tiles. */
+const TUTU_HEIGHT = 4;
+const TUTU_SLOPE = 0.18;
+
 function addTutu(
   { startShape, addCylinder }: Sculptor,
-  { x, y, z, width }: HipSpace,
+  { x, y, z, width, legEdges, isSeated }: SkirtSpace,
   colour: string,
-  isSeated: boolean,
 ): void {
-  const bottom = isSeated ? z + 3 : z - 2;
   const radius = width + 0.19;
+  const lowest = z - 2;
+  const highest = z + 3;
+
+  // It is too stiff to bend, so a leg that would stick through it lifts all of it.
+  const heightsBelowLegs = legEdges.flat().map((point) => {
+    const distanceFromEdge = radius - Math.hypot(point.x - x, point.y - y);
+
+    return point.z - TUTU_HEIGHT * Math.max(0, Math.min(1, distanceFromEdge / TUTU_SLOPE));
+  });
+  const bottom = isSeated ? highest : Math.min(highest, Math.ceil(Math.max(lowest, ...heightsBelowLegs)));
   startShape(BODY_LAYER);
   addCylinder(x, y, radius, bottom, bottom + 1, mixColours(colour, WHITE, 0.35));
   addCylinder(x, y, radius - 0.04, bottom + 1, bottom + 2, colour);

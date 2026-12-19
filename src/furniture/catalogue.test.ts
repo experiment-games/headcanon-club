@@ -28,6 +28,7 @@ function createPartCounter(): { shapes: ShapeBuilder; getCount: () => number } {
         expect([radius > 0, radius - taper - bevel > 0, maxZ > minZ]).toEqual([true, true, true]);
         addPart();
       },
+      addPrism: addPart,
       addBall: addPart,
       addLeaf: addPart,
       addMark: addPart,

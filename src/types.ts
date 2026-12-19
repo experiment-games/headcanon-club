@@ -10,6 +10,9 @@ export interface Point3D extends Point {
   z: number;
 }
 
+/** A straight line between two points. */
+export type Line3D = [start: Point3D, end: Point3D];
+
 /** An x and y pair, for drawing code that handles many of them. */
 export type Vector = [x: number, y: number];
 

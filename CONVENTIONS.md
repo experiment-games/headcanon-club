@@ -159,6 +159,7 @@ Every slot has its own file in `src/clothing/`, such as `hats.ts`, with everythi
 - Nothing revealing, such as swimwear or bare bellies.
 - No text, brands, flags or symbols of a religion, party or sports club. No uniforms of people that others would trust or obey, such as the police, and no characters that belong to someone.
 - Use the measurements that a garment receives, such as `front` and `hipWidth`, so that it fits every body shape.
+- Use `drapeCloth` for cloth that hangs around both legs, such as a skirt. It moves along with the legs, so that they never stick through it.
 - Look at it on every body shape and from all sides, while walking and running, and on a seat. A hat needs a `hairLimit` if hair would stick through it.
 - With the highest hat on, an avatar can be at most 50 pixels high, because its sprite has a fixed size.
 

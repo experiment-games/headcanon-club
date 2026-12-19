@@ -1,10 +1,10 @@
-import type { LegColours, Torso } from '../clothing/definition';
+import type { LegColours, SkirtSpace, Torso } from '../clothing/definition';
 import { BODY_LAYER, HANGING_LEGS_LAYER } from '../clothing/patterns';
 import { getWornDefinition } from '../clothing/wardrobe';
 import { TILE_LENGTH } from '../config';
 import type { BoxShape, Sculptor } from '../drawing/solids';
 import { type Turn, turnAround } from '../drawing/turns';
-import type { Look, Point, Point3D, Vector } from '../types';
+import type { Line3D, Look, Point, Point3D, Vector } from '../types';
 import { BODY_SHAPES, type BodyShape, type BodySize } from './bodyShapes';
 import { addFace } from './face';
 import { addHair } from './hair';
@@ -22,12 +22,17 @@ const SHOE_HEIGHT = 2;
 /** The length of a thigh, which is also that of a shin. */
 const THIGH_LENGTH = (LEG_LENGTH - SHOE_HEIGHT) / 2;
 
+/** How far a thigh goes on above the hip joint. */
+const THIGH_TOP = 1;
+
 /** How far shoes stick out in front of the leg, in tiles. */
 const TOE_LENGTH = 0.06;
 
 /** The thickness of limbs from their middle, in tiles. Thighs depend on the body. */
 const LEG_RADIUS = { x: 0.105, y: 0.1 };
 const ARM_RADIUS = 0.07;
+
+const KNEE_RADII: Point3D = { x: 0.095, y: 0.09, z: 1.9 };
 
 const LEG_SHAPE = { chamfer: 0.035 };
 const ARM_SHAPE = { chamfer: 0.032 };
@@ -37,6 +42,14 @@ const LEG_X = 0.505;
 
 /** The limbs on the low y side come first. */
 const SIDES = [-1, 1];
+
+/** The sides of the corners of a limb, in the order around it. */
+const LIMB_CORNERS: Vector[] = [
+  [-1, -1],
+  [1, -1],
+  [1, 1],
+  [-1, 1],
+];
 
 /** How far the middle of an arm is from the side of the shoulders, in tiles. */
 const ARM_DISTANCE = 0.06;
@@ -143,11 +156,17 @@ function getTiltedFootLift(pitch: number): number {
   return Math.sin((Math.abs(pitch) * Math.PI) / 180) * length * TILE_LENGTH;
 }
 
-function addLeg(sculptor: Sculptor, look: Look, leg: number, hips: Point3D, foot: Foot): void {
+/** Where the joints of a leg are, and how its parts are turned around them. */
+interface BentLeg {
+  hip: Point3D;
+  knee: Point3D;
+  ankle: Point3D;
+  thigh: Turn;
+  shin: Turn;
+}
+
+function getBentLeg(look: Look, leg: number, hips: Point3D, foot: Foot): BentLeg {
   const side = getLegSides(look)[leg];
-  const { thighs } = getBody(look);
-  const colours = getLegColours(look)[leg];
-  const { startShape, addBox, addBall, turnParts } = sculptor;
   const hip: Point3D = { x: LEG_X, y: side + hips.y - 0.5, z: hips.z };
   const { thigh, shin } = bendLeg(hip, {
     x: LEG_X + foot.forward,
@@ -157,6 +176,56 @@ function addLeg(sculptor: Sculptor, look: Look, leg: number, hips: Point3D, foot
   const knee = turnAround({ ...hip, z: hip.z - THIGH_LENGTH }, hip, thigh);
   const ankle = turnAround({ ...knee, z: knee.z - THIGH_LENGTH }, knee, shin);
 
+  return { hip, knee, ankle, thigh, shin };
+}
+
+/** The long edges of a thigh or a shin and those around its end. It hangs from a joint, and starts above it. */
+function getLimbEdges(joint: Point3D, turn: Turn, radius: Point, start: number): Line3D[] {
+  const corners = LIMB_CORNERS.map(([sideX, sideY]) => {
+    const x = joint.x + sideX * radius.x;
+    const y = joint.y + sideY * radius.y;
+
+    return {
+      top: turnAround({ x, y, z: joint.z + start }, joint, turn),
+      bottom: turnAround({ x, y, z: joint.z - THIGH_LENGTH }, joint, turn),
+    };
+  });
+
+  return corners.flatMap(({ top, bottom }, i): Line3D[] => [
+    [top, bottom],
+    [bottom, corners[(i + 1) % corners.length].bottom],
+  ]);
+}
+
+/** Upright lines around a knee, which sticks out of the thigh and the shin when it is bent. */
+function getKneeEdges({ x, y, z }: Point3D): Line3D[] {
+  return Array.from({ length: 8 }, (_value, i): Line3D => {
+    const angle = (i / 8) * Math.PI * 2;
+    const side: Point = { x: x + Math.cos(angle) * KNEE_RADII.x, y: y + Math.sin(angle) * KNEE_RADII.y };
+
+    return [
+      { ...side, z: z - KNEE_RADII.z },
+      { ...side, z: z + KNEE_RADII.z },
+    ];
+  });
+}
+
+function getLegEdges(look: Look, { hip, knee, thigh, shin }: BentLeg): Line3D[] {
+  const { thighs } = getBody(look);
+
+  return [
+    ...getLimbEdges(hip, thigh, { x: thighs.depth, y: thighs.width }, THIGH_TOP),
+    ...getKneeEdges(knee),
+    ...getLimbEdges(knee, shin, LEG_RADIUS, 0),
+  ];
+}
+
+function addLeg(sculptor: Sculptor, look: Look, leg: number, bentLeg: BentLeg, foot: Foot): void {
+  const { hip, knee, ankle, thigh, shin } = bentLeg;
+  const { thighs } = getBody(look);
+  const colours = getLegColours(look)[leg];
+  const { startShape, addBox, addBall, turnParts } = sculptor;
+
   /** Adds a piece of leg around a joint, between two heights above it. */
   const addPiece = ({ x, y, z }: Point3D, radius: Point, bottom: number, top: number, colour: string) =>
     addBox(x - radius.x, y - radius.y, z + bottom, x + radius.x, y + radius.y, z + top, colour, {
@@ -165,8 +234,10 @@ function addLeg(sculptor: Sculptor, look: Look, leg: number, hips: Point3D, foot
     });
 
   startShape(BODY_LAYER);
-  turnParts(hip, thigh, () => addPiece(hip, { x: thighs.depth, y: thighs.width }, -THIGH_LENGTH, 1, colours.thigh));
-  addBall(knee, { x: 0.095, y: 0.09, z: 1.9 }, colours.thigh);
+  turnParts(hip, thigh, () =>
+    addPiece(hip, { x: thighs.depth, y: thighs.width }, -THIGH_LENGTH, THIGH_TOP, colours.thigh),
+  );
+  addBall(knee, KNEE_RADII, colours.thigh);
   turnParts(knee, shin, () => addPiece(knee, LEG_RADIUS, -THIGH_LENGTH, 0, colours.shin));
 
   startShape(BODY_LAYER);
@@ -333,10 +404,17 @@ function addHairAndHat(sculptor: Sculptor, look: Look, head: Point3D): void {
   }
 }
 
-function addSkirt(sculptor: Sculptor, look: Look, hips: Point3D, isSeated: boolean): void {
+/** Someone seated has no bent legs, because a skirt lies on the thighs then. */
+function addSkirt(sculptor: Sculptor, look: Look, hips: Point3D, bentLegs: BentLeg[] = []): void {
   const { colour } = look.clothes.bottoms;
-  const space = { ...hips, ...getBody(look).hips };
-  getWornDefinition(look.clothes, 'bottoms')?.addSkirt?.(sculptor, space, colour, isSeated);
+  const space: SkirtSpace = {
+    ...hips,
+    ...getBody(look).hips,
+    legEdges: bentLegs.flatMap((leg) => getLegEdges(look, leg)),
+    highestAnkle: Math.max(0, ...bentLegs.map(({ ankle }) => ankle.z)),
+    isSeated: bentLegs.length === 0,
+  };
+  getWornDefinition(look.clothes, 'bottoms')?.addSkirt?.(sculptor, space, colour);
 }
 
 /** Builds an avatar that looks towards +x. The facing only decides how the face is drawn, and which arm does things. */
@@ -347,14 +425,15 @@ export function buildAvatar(sculptor: Sculptor, look: Look, facing: number, stan
     addHangingLegs(sculptor, look);
     const hips: Point3D = { x: SEATED_X, y: 0.5, z: SEATED_HEIGHT };
     addThighs(sculptor, look);
-    addSkirt(sculptor, look, { ...hips, z: 0 }, true);
+    addSkirt(sculptor, look, { ...hips, z: 0 });
     addUpperBody(sculptor, look, facing, stance, posture, hips);
 
     return;
   }
 
   const hips: Point3D = { x: 0.5, y: 0.5 + posture.hipShift, z: LEG_LENGTH + posture.hipLift };
-  posture.feet.forEach((foot, i) => addLeg(sculptor, look, i, hips, foot));
-  addSkirt(sculptor, look, hips, false);
+  const legs = posture.feet.map((foot, i) => getBentLeg(look, i, hips, foot));
+  posture.feet.forEach((foot, i) => addLeg(sculptor, look, i, legs[i], foot));
+  addSkirt(sculptor, look, hips, legs);
   addUpperBody(sculptor, look, facing, stance, posture, hips);
 }

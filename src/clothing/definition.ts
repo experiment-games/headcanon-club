@@ -1,5 +1,5 @@
 import type { Sculptor } from '../drawing/solids';
-import type { Point3D } from '../types';
+import type { Line3D, Point3D } from '../types';
 
 /** The upper body, before it leans or turns. The middle is in tiles, the heights are in pixels. */
 export interface Torso {
@@ -62,11 +62,19 @@ export interface HipSpace extends Point3D {
   depth: number;
 }
 
+export interface SkirtSpace extends HipSpace {
+  /** The outside of the thighs, knees and shins as lines along them, to keep the legs inside. Empty for someone seated. */
+  legEdges: Line3D[];
+  /** The height of the foot that is furthest off the floor, at its ankle. */
+  highestAnkle: number;
+  isSeated: boolean;
+}
+
 export interface BottomsDefinition extends BaseGarment {
   /** The colours of a leg. Without this, both parts have the colour of the garment. */
   getLegColours?: (colour: string, skin: string, leg: number) => LegColours;
   /** Adds what goes around both legs. */
-  addSkirt?: (sculptor: Sculptor, hips: HipSpace, colour: string, isSeated: boolean) => void;
+  addSkirt?: (sculptor: Sculptor, space: SkirtSpace, colour: string) => void;
   /** Adds what goes over the top, and moves along with the upper body. */
   addBib?: (sculptor: Sculptor, torso: Torso, colour: string) => void;
 }
