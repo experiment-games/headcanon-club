@@ -4,11 +4,17 @@ import { saveGame } from '../save';
 import type { Destination, Room } from '../types';
 import { travelTo } from '../world/rooms';
 import { room } from '../world/state';
+import { startTrip } from './travelScreen';
 import { uiState } from './uiState';
 
-/** Takes the player somewhere, and shows it. */
+/** Takes the player somewhere. They are there right away, but only see another room once it is ready. */
 export function travel(destination: Destination): void {
   const isOtherRoom = destination.room !== room;
+
+  if (isOtherRoom) {
+    startTrip(destination.room);
+  }
+
   travelTo(destination);
 
   if (isOtherRoom) {

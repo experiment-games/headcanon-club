@@ -8,6 +8,7 @@ import { enterRoom } from './enterRoom';
 import { goPlay, showLevels } from './playPanel';
 import { celebrate } from './questCelebration';
 import { setMode } from './sidePanel';
+import { afterTrip } from './travelScreen';
 
 // The story of a quest with its next step, and the note that shows this for a moment when something happens.
 
@@ -51,13 +52,15 @@ function goOn(quest: Quest): void {
   startQuest(quest);
   setMode(null);
 
-  setTimeout(() => {
+  const askForHelp = () => {
     const giver = findCharacter(quest.giver);
 
     if (giver) {
       showBubble(giver, quest.intro);
     }
-  }, TALK_DELAY);
+  };
+
+  afterTrip(() => setTimeout(askForHelp, TALK_DELAY));
 }
 
 /** A dot for every step, which is filled once it is done. The last of those can jump, for a step that was just done. */

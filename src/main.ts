@@ -7,6 +7,7 @@ import { play } from './play/playState';
 import { updateActivities } from './play/runActivity';
 import { TREASURE_MAPS } from './play/treasureMaps';
 import { updateQuests } from './quests/questProgress';
+import { paintBackground } from './rendering/background';
 import { renderRoom, resizeRoom } from './rendering/renderRoom';
 import { createSaveData, readSavedGame, restoreGame, type SaveData } from './save';
 import { getBeat } from './sound';
@@ -25,6 +26,7 @@ import { setUpRoomInput, updateHover } from './ui/roomInput';
 import { setUpRoomPanel } from './ui/roomPanel';
 import { setMode, setUpSidePanel } from './ui/sidePanel';
 import { updateStatusBar } from './ui/statusBar';
+import { updateTravelScreen } from './ui/travelScreen';
 import { digHere, setUpTreasure, updateTreasure } from './ui/treasure';
 import { setUpWand } from './ui/wand';
 import { setUpYouPanel, updateLook } from './ui/youPanel';
@@ -55,6 +57,14 @@ let lastTimestamp = 0;
 function runFrame(timestamp: number): void {
   const seconds = Math.min(MAXIMUM_FRAME_SECONDS, (timestamp - lastTimestamp) / 1000);
   lastTimestamp = timestamp;
+
+  // Nothing happens in a room before the player can see it.
+  if (updateTravelScreen(seconds)) {
+    requestAnimationFrame(runFrame);
+
+    return;
+  }
+
   clock.now += seconds;
   clock.beat = getBeat(room.musicOn, clock.now);
 
@@ -147,6 +157,7 @@ function startGame(hotData?: SaveData): void {
     setUpDebugCommands();
   }
 
+  paintBackground();
   resizeRoom();
   new ResizeObserver(resizeRoom).observe(getElement('stage'));
 

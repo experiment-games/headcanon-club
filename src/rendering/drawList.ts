@@ -22,6 +22,7 @@ import { getNewState } from '../world/teleporters';
 import { getColouredCanvas } from './colouredCanvas';
 import { getEyesSprite, getFace } from './eyes';
 import { getAnimalStance, getHopHeight, getStance } from './stance';
+import type { Step } from './steps';
 import { getSurroundings } from './surroundings';
 import { getCharacterPosition, toScreen, view } from './view';
 
@@ -190,7 +191,7 @@ function createFrogItem(character: Character, look: Look): DrawItem {
 }
 
 /** How much of the colour of a charm there is. */
-const CHARM_SHARE = 0.5;
+export const CHARM_SHARE = 0.5;
 
 /** Gives someone the colour that the cauldron gave them, if it did. */
 function colourItems(items: DrawItem[], character: Character): DrawItem[] {
@@ -298,6 +299,14 @@ export function drawPicturedSolidFurniture(
   for (const { sprite, x, y } of sortItems(items)) {
     context.drawImage(sprite.canvas, x, y);
   }
+}
+
+/** Makes the sprites of everything that stands in the current room, so that its first frame doesn't have to. */
+export function listSpriteSteps(): Step[] {
+  return [
+    ...room.furniture.map((piece) => () => void createFurnitureItems(piece, [0, 0], getSurroundings(), getFrame)),
+    ...room.characters.map((character) => () => void createCharacterItems(character)),
+  ];
 }
 
 /** Draws everything that stands in the current room, from back to front. */

@@ -8,16 +8,12 @@ import { getGroundStyles } from '../drawing/snowyGround';
 import { createWallSurface, shadeWall, type WallSurface } from '../drawing/walls';
 import { getTileNumber } from '../random';
 import type { Context2D, Room, RoomShape, Vector, WallSpan } from '../types';
+import { getOutskirts } from '../world/outskirts';
 import { getGround, hasTile, isWater } from '../world/roomShapes';
 import { room } from '../world/state';
 import { backgroundCanvas, backgroundContext, foregroundCanvas, foregroundContext } from './canvases';
-import {
-  drawEdging,
-  drawOutskirtsGround,
-  drawOutskirtsScenery,
-  getOutskirtsBounds,
-  getOutskirtsEdge,
-} from './outskirts';
+import { drawEdging, drawOutskirtsGround, getOutskirtsBounds, getOutskirtsEdge, listScenerySteps } from './outskirts';
+import { type Step, splitIntoSteps } from './steps';
 import { isSnowy } from './surroundings';
 import { view } from './view';
 
@@ -34,6 +30,9 @@ const FLOOR_THICKNESS = 6;
 const BANK_HEIGHT = 3;
 
 const IMAGE_MARGIN = 4;
+
+/** In how many steps the ground of a place outside is painted, and that of the land around it. */
+const LAND_STEP_COUNT = 12;
 
 /** The part of a room that stays empty: its walls and floor. */
 type RoomLook = Pick<Room, 'shape' | 'floor' | 'wall'>;
@@ -175,7 +174,13 @@ function drawDoor(context: Context2D, origin: Vector, { door }: RoomShape, style
   drawExitSign(surface);
 }
 
-function drawFloorTile(context: Context2D, origin: Vector, tileX: number, tileY: number, style: FloorStyle): void {
+export function drawFloorTile(
+  context: Context2D,
+  origin: Vector,
+  tileX: number,
+  tileY: number,
+  style: FloorStyle,
+): void {
   const top = projectPoint(origin, tileX, tileY);
   const outline = [top, offsetPoint(top, 16, 8), offsetPoint(top, 0, 16), offsetPoint(top, -16, 8)];
   const surface = [offsetPoint(top, 0, 1), offsetPoint(top, 14, 8), offsetPoint(top, 0, 15), offsetPoint(top, -14, 8)];
@@ -251,7 +256,13 @@ function drawBanks(context: Context2D, origin: Vector, x: number, y: number, fin
 }
 
 /** Draws the ground of a place outside. It has sides where it ends, unless there is land around it. */
-function drawGround(context: Context2D, origin: Vector, shape: RoomShape, hasOutskirts: boolean): void {
+function drawGround(
+  context: Context2D,
+  origin: Vector,
+  shape: RoomShape,
+  hasOutskirts: boolean,
+  tiles = listTiles(shape),
+): void {
   const hasSnow = isSnowy(shape);
   const styles = getGroundStyles(hasSnow);
 
@@ -265,7 +276,7 @@ function drawGround(context: Context2D, origin: Vector, shape: RoomShape, hasOut
     return hasOutskirts ? getOutskirtsEdge(shape, x, y, hasSnow) : null;
   };
 
-  for (const [x, y] of listTiles(shape)) {
+  for (const [x, y] of tiles) {
     const ground = getGround(shape, x, y) ?? 'grass';
     const surface = createFloorSurface(context, projectPoint(origin, x, y), { width: 1, depth: 1 }, { x, y });
     styles[ground].draw(surface);
@@ -347,31 +358,55 @@ function resizeCanvases({ left, right, top, bottom }: Bounds): Vector {
   return [-backgroundStart[0], -backgroundStart[1]];
 }
 
-/** Paints a place outside with the land around it. Some of what stands there is in front of the place. */
-function paintLandscape(shape: RoomShape): void {
+/** Everything to paint for a place outside and the land around it. Some of what stands there is in front of the place. */
+function listLandscapeSteps(shape: RoomShape): Step[] {
   if (paintedLandscape === shape) {
-    return;
+    return [];
   }
 
   const hasSnow = isSnowy(shape);
-  const origin = resizeCanvases(getOutskirtsBounds(shape));
-  drawOutskirtsGround(backgroundContext, origin, shape, hasSnow);
-  drawGround(backgroundContext, origin, shape, true);
-  drawEdging(backgroundContext, origin, shape, hasSnow);
-  drawOutskirtsScenery(backgroundContext, foregroundContext, origin, shape, hasSnow);
-  paintedLandscape = shape;
+  let origin: Vector = [0, 0];
+
+  return [
+    () => {
+      paintedLandscape = null;
+      origin = resizeCanvases(getOutskirtsBounds(shape));
+    },
+    ...splitIntoSteps(
+      LAND_STEP_COUNT,
+      () => getOutskirts(shape),
+      (tiles) => drawOutskirtsGround(backgroundContext, origin, tiles, hasSnow),
+    ),
+    ...splitIntoSteps(
+      LAND_STEP_COUNT,
+      () => listTiles(shape),
+      (tiles) => drawGround(backgroundContext, origin, shape, true, tiles),
+    ),
+    () => drawEdging(backgroundContext, origin, shape, hasSnow),
+    ...listScenerySteps(backgroundContext, foregroundContext, () => origin, shape, hasSnow),
+    () => {
+      paintedLandscape = shape;
+    },
+  ];
 }
 
-/** Repaints the walls and floor. Only needed when the room or its style changes. */
-export function paintBackground(): void {
+/** Everything to paint for the walls and floor of the current room. Do all of it, and in this order. */
+export function listBackgroundSteps(): Step[] {
   if (room.shape.isOutdoors) {
-    paintLandscape(room.shape);
-
-    return;
+    return listLandscapeSteps(room.shape);
   }
 
-  paintedLandscape = null;
-  drawEmptyRoom(backgroundContext, resizeCanvases(getRoomBounds(room.shape)), room);
+  return [
+    () => {
+      paintedLandscape = null;
+      drawEmptyRoom(backgroundContext, resizeCanvases(getRoomBounds(room.shape)), room);
+    },
+  ];
+}
+
+/** Repaints the walls and floor at once. Only needed when the room or its style changes. */
+export function paintBackground(): void {
+  listBackgroundSteps().forEach((step) => step());
 }
 
 /** Draws the painted walls and floor where they are in the view. */

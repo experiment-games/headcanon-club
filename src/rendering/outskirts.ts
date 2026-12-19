@@ -13,6 +13,7 @@ import type { Context2D, RoomShape, Vector } from '../types';
 import { getOutskirts, type OuterTile, OUTSKIRTS_REACH } from '../world/outskirts';
 import { isInsideShape, isWater } from '../world/roomShapes';
 import type { Bounds } from './background';
+import { type Step, splitIntoSteps } from './steps';
 
 // Draws the land around a place outside. It gets darker with the distance, until nothing is left of it.
 
@@ -26,6 +27,9 @@ const FADE_START = 5;
 const VANISHING_WIDTH = 3;
 
 const TINT_STEPS = 10;
+
+/** In how many steps to make the pictures of everything that stands around a place. */
+const PICTURE_STEP_COUNT = 40;
 
 /** Space for the tallest tower at the back, in pixels. */
 const SCENERY_HEIGHT = 170;
@@ -196,11 +200,11 @@ export function getOutskirtsBounds(shape: RoomShape): Bounds {
   };
 }
 
-/** Draws the ground around a place. */
-export function drawOutskirtsGround(context: Context2D, origin: Vector, shape: RoomShape, hasSnow: boolean): void {
+/** Draws tiles of the ground around a place. */
+export function drawOutskirtsGround(context: Context2D, origin: Vector, tiles: OuterTile[], hasSnow: boolean): void {
   const styles = getWildGroundStyles(hasSnow);
 
-  for (const tile of getOutskirts(shape)) {
+  for (const tile of tiles) {
     const { tint, alpha } = getFade(tile);
     const surface = createFloorSurface(context, projectPoint(origin, tile.x, tile.y), { width: 1, depth: 1 }, tile);
     context.globalAlpha = alpha;
@@ -325,19 +329,30 @@ function createImages({ definition, tile, rotation }: Scenery, origin: Vector, h
 }
 
 /**
- * Draws what stands around a place: on the first canvas what is behind the place, and on the second what is in front
- * of it.
+ * The steps that draw what stands around a place: on the first canvas what is behind the place, and on the second what is in front
+ * of it. The origin is only asked for once the first step runs.
  */
-export function drawOutskirtsScenery(
+export function listScenerySteps(
   backContext: Context2D,
   frontContext: Context2D,
-  origin: Vector,
+  getOrigin: () => Vector,
   shape: RoomShape,
   hasSnow: boolean,
-): void {
-  const images = listScenery(shape)
-    .flatMap((scenery) => createImages(scenery, origin, hasSnow))
-    .sort((first, second) => first.depth - second.depth);
+): Step[] {
+  const images: SceneryImage[] = [];
+
+  return [
+    ...splitIntoSteps(
+      PICTURE_STEP_COUNT,
+      () => listScenery(shape),
+      (scenery) => images.push(...scenery.flatMap((piece) => createImages(piece, getOrigin(), hasSnow))),
+    ),
+    () => drawImages(backContext, frontContext, images),
+  ];
+}
+
+function drawImages(backContext: Context2D, frontContext: Context2D, images: SceneryImage[]): void {
+  images.sort((first, second) => first.depth - second.depth);
 
   for (const { canvas, position, alpha, isInFront } of images) {
     const context = isInFront ? frontContext : backContext;

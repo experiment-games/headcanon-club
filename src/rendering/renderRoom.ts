@@ -15,7 +15,7 @@ import { hasTile } from '../world/roomShapes';
 import { clock, getHourHere, room } from '../world/state';
 import { getNewState } from '../world/teleporters';
 import { drawActivityMarkers, drawLitTiles } from './activityMarkers';
-import { type Bounds, drawBackground, drawForeground, getRoomBounds, paintBackground } from './background';
+import { type Bounds, drawBackground, drawForeground, getRoomBounds } from './background';
 import { setUpCamera, updateCamera } from './camera';
 import { lightCanvas, roomCanvas, roomContext } from './canvases';
 import { getLift } from '../world/animation';
@@ -219,5 +219,4 @@ export function resizeRoom(): void {
   roomCanvas.style.width = `${view.width * view.scale}px`;
   roomCanvas.style.height = `${view.height * view.scale}px`;
   roomContext.imageSmoothingEnabled = false;
-  paintBackground();
 }

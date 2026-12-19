@@ -318,6 +318,15 @@ Doors, buildings and teleporters all end in `travelTo()`. They only differ in ho
 - Things are drawn in order of `x + y`. Furniture that covers several tiles has a sprite for each tile, because a single sprite can't be both behind and in front of someone.
 - On the same tile, small offsets put avatars after furniture, and the front of a seat after avatars. The lower legs of someone who faces away from the camera go before the seat.
 
+### On the way to another room
+
+The first picture of a room takes long to make, so `src/ui/travelScreen.ts` covers the screen until it is ready. The first time that a player goes somewhere, they see themselves walk to its building.
+
+- Whatever takes long for a new room goes in a `Step` of a few milliseconds, in `listBackgroundSteps` or `listSpriteSteps`. Otherwise the animation stands still.
+- The player is in the other room right away, but the game waits until they can see it. Use `afterTrip` for what happens after a delay, such as a guest who says something.
+- Only the first visit has a walk, so that nobody has to wait for an animation that they know already.
+- Keep what moves over the whole screen calm, without bright flashes. Some people get ill from those.
+
 ### Movement
 
 - The poses of avatars are in `src/avatar/posture.ts`, as angles of the limbs. Feet are placed on the floor, and the legs bend to reach them.
