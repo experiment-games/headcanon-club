@@ -73,7 +73,7 @@ function runFrame(timestamp: number): void {
   }
 
   updateVisits();
-  updateHover();
+  updateHover(seconds);
 
   if (!isRoomCovered()) {
     renderRoom();

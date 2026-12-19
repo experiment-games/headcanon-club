@@ -11,6 +11,7 @@ import { getVariant } from '../furniture/states';
 import type { FlyingProp } from '../play/activity';
 import { play } from '../play/playState';
 import type { AnimalLook, Character, Context2D, Furniture, Look, Sprite, Vector } from '../types';
+import { getPlacementSpot } from '../ui/placementSpot';
 import { uiState } from '../ui/uiState';
 import { getLift, getShownFacing } from '../world/animation';
 import { getPosition } from '../world/characters';
@@ -143,11 +144,12 @@ function createFlyingItem({ prop, x, y, z }: FlyingProp): DrawItem {
   };
 }
 
-/** The furniture that is being placed, under the mouse. */
+/** The furniture that is being placed. */
 function createPreviewItems(): DrawItem[] {
-  const { placement, hoveredTile } = uiState;
+  const { placement } = uiState;
+  const spot = getPlacementSpot();
 
-  if (!placement || !hoveredTile) {
+  if (!placement || !spot) {
     return [];
   }
 
@@ -158,12 +160,12 @@ function createPreviewItems(): DrawItem[] {
   }
 
   const { width, depth } = getFootprint(definition, placement.rotation);
-  const [screenX, screenY] = toScreen(hoveredTile.x, hoveredTile.y);
+  const [screenX, screenY] = toScreen(spot.x, spot.y);
   const state = placement.movedFurniture?.state ?? getNewState(definition);
   const variant = getVariant(definition, state, getSurroundings());
 
   return getFurnitureSprites(definition, placement.rotation, variant, 0).map((sprite) => ({
-    depth: hoveredTile.x + hoveredTile.y + width + depth - 1.5,
+    depth: spot.x + spot.y + width + depth - 1.5,
     sprite,
     x: screenX - sprite.originX,
     y: screenY - sprite.originY,
@@ -211,15 +213,20 @@ export function drawStandingItems(context: Context2D): void {
   context.globalAlpha = 1;
 }
 
+function isDrawnAt({ sprite, x, y }: DrawItem, screenX: number, screenY: number): boolean {
+  const spriteX = Math.floor(screenX) - x;
+  const spriteY = Math.floor(screenY) - y;
+  const isInside = spriteX >= 0 && spriteX < sprite.width && spriteY >= 0 && spriteY < sprite.height;
+
+  return isInside && sprite.mask[spriteY * sprite.width + spriteX] > 0;
+}
+
 /** Finds what is drawn on top at a screen position. */
 export function findItemAt(screenX: number, screenY: number): DrawItem | null {
-  const item = lastDrawList.findLast(({ sprite, x, y, isPreview }) => {
-    const spriteX = Math.floor(screenX) - x;
-    const spriteY = Math.floor(screenY) - y;
-    const isInside = spriteX >= 0 && spriteX < sprite.width && spriteY >= 0 && spriteY < sprite.height;
+  return lastDrawList.findLast((item) => !item.isPreview && isDrawnAt(item, screenX, screenY)) ?? null;
+}
 
-    return !isPreview && isInside && sprite.mask[spriteY * sprite.width + spriteX] > 0;
-  });
-
-  return item ?? null;
+/** Whether the furniture that is being placed is at a screen position, also behind something else. */
+export function isPreviewAt(screenX: number, screenY: number): boolean {
+  return lastDrawList.some((item) => item.isPreview && isDrawnAt(item, screenX, screenY));
 }

@@ -43,8 +43,8 @@ export function deselect(): void {
   updateBuildPanel();
 }
 
-/** Puts down the piece that follows the mouse, if it fits. */
-export function placeAtMouse(): void {
+/** Puts down the piece that is being placed, if it fits where it is. */
+export function putDown(): void {
   const { placement } = uiState;
   const spot = getPlacementSpot();
 
@@ -104,20 +104,21 @@ export function rotate(): void {
   const { placement, selectedFurniture } = uiState;
 
   if (placement) {
-    placement.rotation = (placement.rotation + 1) % 4;
+    placement.rotation = CATALOGUE[placement.type].isOnWall ? placement.rotation : (placement.rotation + 1) % 4;
   } else if (selectedFurniture && !CATALOGUE[selectedFurniture.type].isOnWall) {
     rotateSelected(selectedFurniture);
   }
 }
 
+/** Lifts the selected piece. It stays visible where it was, so that a finger can drag it from there. */
 export function moveSelected(): void {
   const { selectedFurniture } = uiState;
 
   if (selectedFurniture) {
-    const { type, rotation } = selectedFurniture;
+    const { type, x, y, rotation } = selectedFurniture;
     vacateFurniture(selectedFurniture);
     removeFurniture(selectedFurniture);
-    uiState.placement = { type, rotation, movedFurniture: selectedFurniture };
+    uiState.placement = { type, rotation, position: { x, y }, movedFurniture: selectedFurniture };
     uiState.selectedFurniture = null;
     updateBuildPanel();
   }
@@ -148,7 +149,7 @@ function emptyRoom(): void {
 
 function startPlacing(type: string): void {
   cancelPlacement();
-  uiState.placement = { type, rotation: 0 };
+  uiState.placement = { type, rotation: 0, position: null };
   uiState.selectedFurniture = null;
   updateBuildPanel();
 }

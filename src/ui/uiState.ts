@@ -4,10 +4,12 @@ import { isDoorAt } from '../world/room';
 
 export type Mode = 'build' | 'you' | 'play' | 'unlock' | 'map' | null;
 
-/** A piece that follows the mouse until it is put down. */
+/** A piece that follows the mouse or is dragged by a finger, until it is put down. */
 export interface Placement {
   type: string;
   rotation: number;
+  /** Null for a new piece, while there is no mouse over the room. */
+  position: Point | null;
   /** Set when moving a piece that was already in the room. */
   movedFurniture?: Furniture;
 }

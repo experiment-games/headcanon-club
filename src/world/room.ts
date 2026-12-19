@@ -126,19 +126,25 @@ export function isDoorAt({ wall, distance, height }: WallPoint): boolean {
   );
 }
 
+/** Whether a piece that hangs somewhere covers a point on the walls. */
+export function isHangingAt(definition: WallDefinition, spot: Spot, { wall, distance, height }: WallPoint): boolean {
+  const span = getWallSpan(definition, spot);
+
+  if (!span || !isOnSamePlane(span, wall)) {
+    return false;
+  }
+
+  const isInSpan = distance >= span.start && distance < span.end;
+
+  return isInSpan && height >= definition.bottom && height < definition.top;
+}
+
 /** Finds what hangs at a point on the walls. */
-export function findOnWall({ wall, distance, height }: WallPoint): Furniture | null {
+export function findOnWall(wallPoint: WallPoint): Furniture | null {
   const found = room.furniture.find((furniture) => {
     const definition = CATALOGUE[furniture.type];
-    const span = getCoveredSpan(furniture);
 
-    if (!definition.isOnWall || !span || !isOnSamePlane(span, wall)) {
-      return false;
-    }
-
-    const isInSpan = distance >= span.start && distance < span.end;
-
-    return isInSpan && height >= definition.bottom && height < definition.top;
+    return definition.isOnWall && isHangingAt(definition, furniture, wallPoint);
   });
 
   return found ?? null;
