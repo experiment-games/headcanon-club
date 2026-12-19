@@ -95,7 +95,6 @@ export const SPACE_VISITORS: Activity = {
   name: 'Space visitors',
   icon: 'visitor',
   group: 'game',
-  hint: 'Move left and right, and shoot stars.',
   countIcon: 'visitor',
   countLabel: 'Groups sent home',
   home: clubhouse,

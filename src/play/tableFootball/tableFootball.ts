@@ -177,7 +177,6 @@ export const TABLE_FOOTBALL: Activity = {
   name: 'Table football',
   icon: 'football',
   group: 'sport',
-  hint: 'Move up and down, and kick the ball.',
   countIcon: 'football',
   countLabel: 'Goals',
   home: gym,

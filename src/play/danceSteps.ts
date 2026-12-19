@@ -167,7 +167,7 @@ export const DANCE_STEPS: Activity = {
   name: 'Dance steps',
   icon: 'note',
   group: 'sport',
-  hint: 'Watch the lights, then step on them in the same order.',
+  hint: 'Copy the lights!',
   countIcon: 'note',
   countLabel: 'Dances',
   home: clubhouse,

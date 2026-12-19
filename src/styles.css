@@ -318,6 +318,7 @@ button {
   max-height: min(216px, 38vh);
   overflow-y: auto;
 }
+#chatPopup p:empty,
 #chatPopupPhrases:empty,
 #chatPopupTopics:empty {
   display: none;
@@ -668,24 +669,20 @@ button {
   height: 36px;
   margin: 0;
 }
-/* An icon on the left, with the name and the sentence next to it. */
+/* An icon on the left, with the name next to it. */
 #mapScreen .own-rooms {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 2px 14px;
+  align-items: center;
+  gap: 14px;
   width: 100%;
   padding: 12px 14px;
   text-align: left;
 }
 #mapScreen .own-rooms .icon {
-  grid-row: span 2;
   width: 45px;
   height: 45px;
   margin: 0;
-}
-.own-rooms span {
-  color: var(--muted);
-  font-size: 13px;
 }
 #mapScreen h3 {
   margin: 16px 0 8px;
@@ -981,8 +978,6 @@ button {
   width: max-content;
   max-width: calc(100% - 32px);
   padding: 10px 12px 10px 16px;
-  text-align: left;
-  text-wrap: balance;
 }
 #turnTip .button {
   display: grid;

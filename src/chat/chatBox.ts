@@ -101,7 +101,7 @@ function updateSuggestions(): void {
   const text = input.value;
 
   if (simplify(text).length < 2) {
-    openPopup('Type, or pick a topic', [], createTopicButtons());
+    openPopup('', [], createTopicButtons());
 
     return;
   }
@@ -109,11 +109,11 @@ function updateSuggestions(): void {
   const phrases = suggestPhrases(text);
 
   if (phrases.length) {
-    openPopup('Pick what you want to say', phrases);
+    openPopup('', phrases);
   } else if (hasOnlyFillerWords(text)) {
     openPopup('Keep typing…', []);
   } else {
-    openPopup('No phrase for that. Try a topic:', [], createTopicButtons());
+    openPopup('Nothing found', [], createTopicButtons());
   }
 }
 

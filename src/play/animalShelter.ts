@@ -90,7 +90,6 @@ export const ANIMAL_SHELTER: Activity = {
   name: 'Animal shelter',
   icon: 'paw',
   group: 'help',
-  hint: 'Bring animals what they would like.',
   countIcon: 'heart',
   countLabel: 'Happy animals',
   home: shelter,

@@ -22,7 +22,7 @@
         <div id="closeUp"><canvas id="closeUpCanvas" aria-label="The game, from up close."></canvas></div>
         <div id="bubbles"><div class="name-tag" id="nameTag"></div></div>
         <div id="furnitureTools" role="group">
-          <button class="button" id="rotateButton" title="Turn" aria-label="Turn"></button>
+          <button class="button" id="rotateButton" title="Turn (R)" aria-label="Turn"></button>
           <button class="button" id="moveButton" title="Move" aria-label="Move"></button>
           <button class="button" id="removeButton" title="Remove" aria-label="Remove"></button>
         </div>
@@ -41,9 +41,8 @@
             <button class="button" id="stopPlayButton">Stop</button>
           </div>
         </div>
-        <button class="card" id="turnTip">
+        <button class="card" id="turnTip" aria-label="Turn the game sideways">
           <span id="turnTipPhone"></span>
-          <span>Turn your phone to make it bigger</span>
           <b class="button">Turn</b>
         </button>
         <div id="toolbar">
@@ -67,7 +66,7 @@
             <input
               id="chatInput"
               maxlength="80"
-              placeholder="Type to find something to say…"
+              placeholder="Say something…"
               aria-label="Find something to say"
               role="combobox"
               aria-autocomplete="list"
@@ -89,7 +88,6 @@
               <h2>Build</h2>
               <button class="button" id="closeBuildButton">Done</button>
             </div>
-            <p>Pick something, then pick a place for it. <b>R</b> turns it. Drag the room to look around.</p>
             <input
               type="search"
               class="search-field"
@@ -117,8 +115,7 @@
             <div id="lookOverview">
               <canvas id="lookPreview" width="40" height="60" title="Turn around"></canvas>
               <div style="flex: 1; display: flex; flex-direction: column; gap: 8px">
-                <span style="font-size: 13px; color: var(--muted)">Name</span
-                ><select id="firstNameSelect" class="name-select" aria-label="First part of your name"></select
+                <select id="firstNameSelect" class="name-select" aria-label="First part of your name"></select
                 ><select id="lastNameSelect" class="name-select" aria-label="Second part of your name"></select
                 ><button class="button" id="randomiseButton">Surprise me</button>
               </div>
@@ -141,7 +138,6 @@
             </div>
             <div class="row">
               <span id="coinCount"></span>
-              <p>Earn coins in Play.</p>
             </div>
             <input
               type="search"

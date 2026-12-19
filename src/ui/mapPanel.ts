@@ -182,14 +182,10 @@ function createPlaceCard({ name, icon, isCurrent, go }: Place): HTMLElement {
   return card;
 }
 
-/** A wide card with a sentence, because the building alone doesn't tell that players can make something there. */
+/** A wide card, because it stands apart from the places that everyone shares. */
 function createOwnRoomsCard(place: Place): HTMLElement {
-  const explanation = document.createElement('span');
-  explanation.textContent = 'Make a room of your own.';
-
   const card = createPlaceCard(place);
   card.classList.add('own-rooms');
-  card.append(explanation);
 
   return card;
 }

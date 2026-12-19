@@ -139,7 +139,6 @@ export const GARDEN: Activity = {
   name: 'Garden',
   icon: 'flower',
   group: 'help',
-  hint: 'Bring plants what they need.',
   countIcon: 'flower',
   countLabel: 'Times you helped a plant',
   home: greenhouse,

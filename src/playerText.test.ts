@@ -18,13 +18,20 @@ const SOURCES = import.meta.glob<string>(['./ui/*.ts', './chat/chatBox.ts', './w
   eager: true,
 });
 
-/** What someone can see, hover or hear in index.html. */
-function listPageTexts(): string[] {
-  const body = page.slice(page.indexOf('<body>'));
-  const labels = [...body.matchAll(/\b(?:title|aria-label|placeholder)="([^"]*)"/g)].map(([, label]) => label);
-  const texts = body.replaceAll(/<[^>]*>/g, '\n').split('\n');
+/** How many words a text on the screen can have. Someone who needs more can't see what to do. */
+const MAXIMUM_WORDS = 4;
 
-  return [...labels, ...texts].map((text) => text.trim()).filter(Boolean);
+const BODY = page.slice(page.indexOf('<body>'));
+
+function listAttributes(names: string): string[] {
+  return [...BODY.matchAll(new RegExp(`\\b(?:${names})="([^"]*)"`, 'g'))].map(([, text]) => text);
+}
+
+/** What is on the screen in index.html. */
+function listVisibleTexts(): string[] {
+  const texts = BODY.replaceAll(/<[^>]*>/g, '\n').split('\n');
+
+  return [...listAttributes('placeholder'), ...texts].map((text) => text.trim()).filter(Boolean);
 }
 
 /** Text in code starts with a capital letter, unlike ids and class names. */
@@ -35,11 +42,11 @@ function listSourceTexts(source: string): string[] {
 }
 
 const TEXTS: Record<string, string[]> = {
-  'the page': listPageTexts(),
+  'the page': [...listVisibleTexts(), ...listAttributes('title|aria-label')],
   'the code of the menus': Object.values(SOURCES).flatMap(listSourceTexts),
   'what bots say': [...WELCOME_LINES, ...Object.values(BOT_LINES).flat()],
   'the phrases': [...Object.values(TOPICS).map(({ title }) => title), ...[...PHRASES.values()].map(({ text }) => text)],
-  'the activities': ACTIVITIES.flatMap(({ name, hint, countLabel }) => [name, hint, countLabel]),
+  'the activities': ACTIVITIES.flatMap(({ name, hint, countLabel }) => [name, hint ?? '', countLabel]),
   'the furniture and clothing': [CATALOGUE, WARDROBE, CATEGORIES].flatMap((list) =>
     Object.values(list).map(({ name }) => name),
   ),
@@ -49,5 +56,11 @@ describe('text for players', () => {
   it.each(Object.entries(TEXTS))('has no technical words in %s', (_place, texts) => {
     expect(texts.length).toBeGreaterThan(0);
     expect(texts.filter((text) => TECHNICAL_WORDS.test(text))).toEqual([]);
+  });
+
+  it('is only a few words in the menus and in hints', () => {
+    const texts = [...listVisibleTexts(), ...ACTIVITIES.flatMap(({ hint }) => hint ?? [])];
+
+    expect(texts.filter((text) => text.split(/\s+/).length > MAXIMUM_WORDS)).toEqual([]);
   });
 });

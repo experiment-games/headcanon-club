@@ -246,7 +246,7 @@ export const BASKETBALL: Activity = {
   name: 'Basketball',
   icon: 'basketball',
   group: 'sport',
-  hint: 'Stand in the light, and throw on green.',
+  hint: 'Throw on green!',
   countIcon: 'basketball',
   countLabel: 'Balls in the hoop',
   home: gym,

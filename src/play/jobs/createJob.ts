@@ -52,7 +52,6 @@ export function createJob(job: JobDefinition): Activity {
     name,
     icon,
     group: 'work',
-    hint: 'Bring customers what they want.',
     countIcon: 'happy',
     countLabel: 'Happy customers',
     home: clubhouse,

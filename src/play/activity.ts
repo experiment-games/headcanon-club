@@ -86,8 +86,8 @@ export interface Activity {
   name: string;
   icon: IconName;
   group: ActivityGroup;
-  /** One short sentence for players who are new to this. */
-  hint: string;
+  /** A few words for players who are new to this. Only for a rule that can't be seen, because markers show the rest. */
+  hint?: string;
   /** What is counted: an icon, and what it stands for. */
   countIcon: IconName;
   countLabel: string;

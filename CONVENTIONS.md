@@ -167,7 +167,7 @@ Every slot has its own file in `src/clothing/`, such as `hats.ts`, with everythi
 Players may not read well yet.
 
 - Ask for one decision per screen.
-- Show amounts and effects with icons. Use words for names and buttons, and at most one short sentence.
+- Show amounts and effects with icons. Use words only for names and buttons, never to explain how something works. If a menu needs an explanation, improve the menu.
 - Give icons and buttons a label, for tooltips and screen readers.
 - Show what happens in the room itself, not in a panel.
 - A finger can't point at something without touching it. What follows the mouse has to be visible without one too, and a finger drags it from where it is.
@@ -179,8 +179,10 @@ Everything that players read or hear is part of the world, also hints, labels an
 
 - Say what happens in the world, not how the controls or the game work: "have a look around", not "click any tile to walk". Some players use a mouse, and others a finger or keys.
 - Never use words that only a developer or a manual would, such as tile, item, mode, marker, rotate, randomise, panel or button. Say spot, thing, turn or surprise me, or name the thing itself.
-- Only explain what players can't find out by trying. Bots don't give instructions: they invite, such as "all the doors are open".
-- `src/playerText.test.ts` finds the most common of these words. Add a word there when another one slips through, and add new places with text to it.
+- Only explain what players can't see or find out by trying, such as when to throw a ball, in at most four words. Never explain what icons, markers or arrows show already.
+- Keys are only for who has a keyboard, so they go in a tooltip, such as "Turn (R)".
+- Bots don't give instructions: they invite, such as "all the doors are open".
+- `src/playerText.test.ts` finds the most common of these words, and text that is too long. Add a word there when another one slips through, and add new places with text to it.
 
 ## Places
 
