@@ -31,11 +31,11 @@ body {
   font: 500 17px/1.55 var(--body);
   overflow-x: clip;
 }
-img {
-  max-width: 100%;
-}
+/* Pictures always have a whole size, such as twice their own. Otherwise some of their pixels would be wider than others,
+   which makes lines jagged. Where a picture doesn't fit, its place or its edges change, and never its size. */
 img,
 canvas {
+  flex: none;
   image-rendering: pixelated;
 }
 a {
@@ -171,10 +171,21 @@ figure {
 .night {
   --band-edge: var(--edge);
   color: var(--paper);
-  background:
-    linear-gradient(rgba(14, 12, 32, 0.62), rgba(14, 12, 32, 0.62)),
-    url('./pictures/castle.png') center / max(1350px, 100%);
-  image-rendering: pixelated;
+  position: relative;
+  overflow: hidden;
+  background: #0e0c20;
+}
+.night .inner {
+  position: relative;
+}
+.backdrop {
+  --width: 2000px;
+  position: absolute;
+  left: calc(50% - var(--width) / 2);
+  top: calc(50% - var(--width) * 0.24);
+  width: var(--width);
+  height: auto;
+  opacity: 0.28;
 }
 :is(.ink, .night) h2 {
   color: var(--sun);
@@ -248,16 +259,15 @@ figure {
   border-bottom: 12px solid var(--edge);
 }
 .scene {
+  --width: 1620px;
   position: absolute;
-  left: 50%;
+  left: calc(50% - var(--width) / 2);
   bottom: 0;
-  width: 1620px;
-  transform: translateX(-50%);
+  width: var(--width);
 }
 .scene img {
   display: block;
   width: 100%;
-  max-width: none;
   height: auto;
 }
 .hero-text {
@@ -273,17 +283,17 @@ figure {
 }
 .places {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 48px 40px;
+  grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+  gap: 48px 24px;
   margin-top: 40px;
 }
 .places figure {
   display: flex;
   flex-direction: column;
+  align-items: center;
 }
 .places img {
-  height: auto;
-  margin: auto auto 0;
+  margin-top: auto;
 }
 .places figcaption {
   width: 100%;
@@ -298,17 +308,16 @@ figcaption p {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 40px;
 }
-.wide-places figure {
-  display: flex;
-  flex-direction: column;
-}
-.wide-places img {
-  height: auto;
-  margin: auto 0 0;
-}
-.wide-places .framed {
+/* Cuts off the sides of its picture if there is no room for them. */
+.framed {
+  max-width: 524px;
+  overflow: hidden;
   border: 2px solid var(--edge);
   border-radius: 12px;
+}
+.framed img {
+  display: block;
+  margin-left: calc(50% - 260px);
 }
 .wide-places figcaption {
   margin-top: 16px;
@@ -666,11 +675,8 @@ details p {
   translate: 24px;
 }
 .topic-head {
-  display: grid;
-  grid-template-columns: 1fr 56px 56px;
-  gap: 14px;
   margin-top: 12px;
-  text-align: center;
+  text-align: right;
   color: var(--muted);
 }
 .times p {
@@ -721,8 +727,7 @@ details p {
 
 /* Schools and clubs */
 .diorama {
-  width: 688px;
-  height: auto;
+  justify-self: center;
 }
 .plan {
   margin: 16px 0 0;
@@ -829,12 +834,14 @@ td {
 .footer nav a {
   padding: 6px 0;
 }
-.footer .disclosure {
+.footer .small-print {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 32px;
   grid-column: 1 / -1;
-  max-width: none;
-  padding-top: 24px;
+  padding-top: 18px;
   border-top: 1px solid var(--line);
-  color: var(--muted);
 }
 
 @media (min-width: 1621px) {
@@ -842,7 +849,27 @@ td {
     height: 900px;
   }
   .scene {
-    width: 2430px;
+    --width: 2430px;
+  }
+}
+@media (min-width: 2001px) {
+  .backdrop {
+    --width: 3000px;
+  }
+}
+@media (min-width: 2431px) {
+  .scene {
+    --width: 3240px;
+  }
+}
+@media (min-width: 1300px) {
+  .showcase {
+    grid-template-columns: minmax(0, 1fr) 688px;
+    gap: 40px;
+  }
+  .diorama {
+    width: 688px;
+    height: auto;
   }
 }
 @media (max-width: 1000px) {
@@ -853,8 +880,7 @@ td {
     position: static;
     max-height: none;
   }
-  .facts,
-  .places {
+  .facts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -889,7 +915,7 @@ td {
     padding-top: 540px;
   }
   .scene {
-    left: calc(50% - 40px);
+    left: calc(50% - 40px - var(--width) / 2);
     top: 0;
     bottom: auto;
     height: 580px;
@@ -923,7 +949,6 @@ td {
     font-size: calc(var(--display-size) * 2);
   }
   .facts,
-  .places,
   .prices,
   .promises,
   .steps,
@@ -958,6 +983,13 @@ td {
   }
   .tabs {
     padding-bottom: 20px;
+  }
+  .footer .small-print {
+    gap: 4px 12px;
+    font-size: 15px;
+  }
+  .backdrop {
+    --width: 3000px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

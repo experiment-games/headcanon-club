@@ -5,8 +5,6 @@ import { FIXED_TOPICS, OPEN_PLACES, type Theme, THEMES } from './themes';
 
 // An example of the parent area. Nothing is saved: the choices only change what the preview shows.
 
-type Direction = 'say' | 'hear';
-
 const themeList = getElement('themes');
 const topicList = getElement('topics');
 const contacts = getElement('contacts');
@@ -47,16 +45,10 @@ function createThemeRow({ id, name, description, icon }: Theme): HTMLElement {
 
 function createTopicRow(id: string): HTMLElement {
   const { title, phrases } = TOPICS[id];
-  const row = document.createElement('div');
+  const row = document.createElement('label');
   row.className = 'line';
   row.id = `topic-${id}`;
-  const switches = (['say', 'hear'] satisfies Direction[]).map((direction) => {
-    const input = createSwitch(`${title}: your child can ${direction} it`);
-    input.name = direction;
-
-    return input;
-  });
-  row.append(createDescription(title, `“${phrases[0].text}”`), ...switches);
+  row.append(createDescription(title, `“${phrases[0].text}”`), createSwitch(`${title}: say and hear`));
 
   return row;
 }
@@ -80,31 +72,13 @@ function isTopicInClub(topic: string): boolean {
   return THEMES.every((theme) => !theme.topics.includes(topic) || isOpen(theme));
 }
 
-function isAllowed(topic: string, direction: Direction): boolean {
+/** Whether the child can talk about a topic, and hear others talk about it. */
+function isAllowed(topic: string): boolean {
   if (FIXED_TOPICS.includes(topic)) {
     return true;
   }
 
-  return (
-    isTopicInClub(topic) && getChild<HTMLInputElement>(getElement(`topic-${topic}`), `[name=${direction}]`).checked
-  );
-}
-
-/** The name of a topic as the preview shows it, or nothing if the child never comes across it. */
-function listTopicLabels(topic: string): string[] {
-  const { title } = TOPICS[topic];
-  const canSay = isAllowed(topic, 'say');
-  const canHear = isAllowed(topic, 'hear');
-
-  if (canSay && canHear) {
-    return [title];
-  }
-
-  if (!canSay && !canHear) {
-    return [];
-  }
-
-  return [canSay ? `${title} (only say)` : `${title} (only hear)`];
+  return isTopicInClub(topic) && getChild<HTMLInputElement>(getElement(`topic-${topic}`), 'input').checked;
 }
 
 function showList(id: string, texts: string[]): void {
@@ -162,9 +136,12 @@ function showPreview(): void {
   updateAvailability();
 
   const partners = describePartners();
-  const topics = partners ? Object.keys(TOPICS).flatMap(listTopicLabels) : [];
+  const topics = partners ? Object.keys(TOPICS).filter(isAllowed) : [];
   showList('previewPlaces', [...OPEN_PLACES, ...THEMES.filter(isOpen).flatMap(({ places }) => places)]);
-  showList('previewTopics', topics);
+  showList(
+    'previewTopics',
+    topics.map((topic) => TOPICS[topic].title),
+  );
   getElement('previewPeople').textContent = partners
     ? `Talks with ${partners}, about:`
     : 'There is no chat. They can still play next to others.';

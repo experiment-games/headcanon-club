@@ -5,6 +5,7 @@ import { getContext } from '../src/drawing/canvas';
 import type { IconName } from '../src/drawing/icons';
 import type { Look } from '../src/types';
 import { createIcon } from '../src/ui/elements';
+import { sharpenPictures } from './sharpen';
 
 // Draws the people and icons on the pages with the code of the game itself, so that they always look the same.
 
@@ -88,6 +89,8 @@ export function decorate(parent: ParentNode): void {
   for (const place of parent.querySelectorAll<HTMLElement>('[data-icon]')) {
     place.replaceChildren(createIcon(place.dataset.icon as IconName));
   }
+
+  sharpenPictures(parent);
 }
 
 decorate(document);
