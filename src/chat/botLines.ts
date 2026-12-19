@@ -117,6 +117,8 @@ export const BOT_LINES = {
     'it is always summer here. nobody knows why',
     'the parrot rows better than I do',
     'a raft race? I am always ready',
+    'the little turtles think you are their boat. just walk',
+    'the big turtle was here long before the ship',
     'I know every rock out there. I bumped into all of them',
     'I buried my sandwich here somewhere',
   ],
@@ -146,6 +148,7 @@ export const BOT_LINES = {
   vacuum: ['bzzt', '*whirr*', 'beep boop'],
   cat: ['meow', 'prrrr', 'mrrp?'],
   dog: ['woof!', '*wags tail*', 'arf!'],
+  turtle: ['*wiggles flippers*', '*tiny wave*', '*blinks slowly*'],
   dragon: ['*hic*', 'rawr?', '*tiny roar*', '*happy puff*'],
   rabbit: ['*wiggles nose*', '*happy hop*', '*sniff sniff*'],
 };

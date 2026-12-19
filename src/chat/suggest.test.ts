@@ -70,6 +70,7 @@ describe('suggestPhrases', () => {
     ['rowing boat', 'I love the little boat!'],
     ['campfire', 'I love the campfire!'],
     ['raft race', 'Want to do a raft race?'],
+    ['baby turtles', "Let's help the baby turtles!"],
     ['eye patch', 'Who turned off the light?'],
     ['potion', "Let's use the cauldron!"],
     ['ribbit', 'Ribbit! I am a frog.'],

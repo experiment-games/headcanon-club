@@ -1,8 +1,9 @@
 import { shadeColour } from '../drawing/colour';
 import type { BallCut, BallForm, FloorLimits, Sculptor } from '../drawing/solids';
 import type { AnimalLook, Point3D, Vector } from '../types';
+import { buildTurtle } from './turtle';
 
-export type AnimalPose = 'sit' | 'stand' | 'walk';
+export type AnimalPose = 'sit' | 'stand' | 'walk' | 'swim';
 
 /** How many frames each pose takes before it repeats. */
 export const ANIMAL_FRAME_COUNTS: Record<AnimalPose, number> = {
@@ -11,6 +12,8 @@ export const ANIMAL_FRAME_COUNTS: Record<AnimalPose, number> = {
   stand: 2,
   // Two steps
   walk: 4,
+  // A stroke of both flippers
+  swim: 2,
 };
 
 /** Every combination is a sprite of its own. */
@@ -20,7 +23,16 @@ export interface AnimalStance {
   isBlinking: boolean;
 }
 
-type Species = AnimalLook['species'];
+/** The animals that stand on legs. A turtle is so different that it has its own file. */
+type Species = Exclude<AnimalLook['species'], 'turtle'>;
+
+interface LeggedLook extends AnimalLook {
+  species: Species;
+}
+
+function hasLegs(look: AnimalLook): look is LeggedLook {
+  return look.species !== 'turtle';
+}
 
 /** Compared to the measures below, which are those of a medium animal. */
 const SIZES: Record<Species, number> = { cat: 0.98, dog: 1.16, rabbit: 0.86, dragon: 1.08 };
@@ -105,7 +117,7 @@ export function scaleSculptor(sculptor: Sculptor, size: number): AnimalSculptor 
 
 function addEars(
   { startShape, addBox, addBall, addMark, turnParts }: AnimalSculptor,
-  look: AnimalLook,
+  look: LeggedLook,
   head: Point3D,
 ): void {
   for (const side of [-1, 1]) {
@@ -137,7 +149,7 @@ function addEars(
 }
 
 /** A dragon has a wide head with large eyes, and a snout in the colour of its scales. */
-function addDragonHead(sculptor: AnimalSculptor, look: AnimalLook, head: Point3D, isBlinking: boolean): void {
+function addDragonHead(sculptor: AnimalSculptor, look: LeggedLook, head: Point3D, isBlinking: boolean): void {
   const { startShape, addBall, addMark } = sculptor;
   const snout = { x: head.x + 0.17, y: head.y, z: head.z - 1.8 };
   addEars(sculptor, look, head);
@@ -163,7 +175,7 @@ function addDragonHead(sculptor: AnimalSculptor, look: AnimalLook, head: Point3D
   }
 }
 
-function addHead(sculptor: AnimalSculptor, look: AnimalLook, head: Point3D, isBlinking: boolean): void {
+function addHead(sculptor: AnimalSculptor, look: LeggedLook, head: Point3D, isBlinking: boolean): void {
   const { startShape, addBall, addMark } = sculptor;
   const isDog = look.species === 'dog';
   const noseX = head.x + (isDog ? 0.28 : 0.22);
@@ -196,7 +208,7 @@ function addHead(sculptor: AnimalSculptor, look: AnimalLook, head: Point3D, isBl
 /** Adds a tail that stands up from its root, and leans to one side. */
 function addTail(
   { startShape, addBox, addBall, turnParts }: AnimalSculptor,
-  look: AnimalLook,
+  look: LeggedLook,
   root: Point3D,
   side: number,
 ): void {
@@ -226,7 +238,7 @@ function addTail(
   });
 }
 
-function addCollar({ startShape, addCylinder, addMark }: AnimalSculptor, look: AnimalLook, neck: Point3D): void {
+function addCollar({ startShape, addCylinder, addMark }: AnimalSculptor, look: LeggedLook, neck: Point3D): void {
   startShape();
   addCylinder(neck.x, neck.y, 0.135, neck.z, neck.z + 1.6, look.collar);
   addMark({ x: neck.x + 0.13, y: neck.y, z: neck.z + 0.5 }, 1, 2, '#ffc94d');
@@ -255,7 +267,7 @@ function addWingBone(
 }
 
 /** Adds a small wing that stands up: a bone to the wrist and on to the first tip, and skin with a scalloped edge. */
-function addWing(sculptor: AnimalSculptor, look: AnimalLook, root: Point3D, side: number, sweep: number): void {
+function addWing(sculptor: AnimalSculptor, look: LeggedLook, root: Point3D, side: number, sweep: number): void {
   const { startShape, addPrism, turnParts } = sculptor;
   const toFloor = ([out, up]: Vector): Vector => [root.x - up, root.y + side * out];
   const pull = (edge: number, wrist: number) => edge + (wrist - edge) * WING_SCALLOP;
@@ -285,7 +297,7 @@ function addWing(sculptor: AnimalSculptor, look: AnimalLook, root: Point3D, side
 }
 
 /** Adds two wings that stand up from the back, and spikes between them. They flap when it wags its tail. */
-function addWings(sculptor: AnimalSculptor, look: AnimalLook, back: Point3D, frame: number): void {
+function addWings(sculptor: AnimalSculptor, look: LeggedLook, back: Point3D, frame: number): void {
   const { startShape, addBox } = sculptor;
   const { x, y, z } = back;
 
@@ -308,7 +320,7 @@ function addWings(sculptor: AnimalSculptor, look: AnimalLook, back: Point3D, fra
 /** Adds a light belly with the lines of its plates, at the front of a body. */
 function addBelly(
   { startShape, addBall, addMark }: AnimalSculptor,
-  look: AnimalLook,
+  look: LeggedLook,
   centre: Point3D,
   radii: Point3D,
 ): void {
@@ -325,7 +337,7 @@ function addBelly(
   }
 }
 
-function addLegs({ startShape, addBox }: AnimalSculptor, look: AnimalLook, { pose, frame }: AnimalStance): void {
+function addLegs({ startShape, addBox }: AnimalSculptor, look: LeggedLook, { pose, frame }: AnimalStance): void {
   const legHeight = LEG_HEIGHTS[look.species];
   const radius = LEG_RADII[look.species];
 
@@ -344,7 +356,7 @@ function addLegs({ startShape, addBox }: AnimalSculptor, look: AnimalLook, { pos
 }
 
 /** A young dragon is round, with short legs and a thick neck and tail. */
-function addStandingDragonBody(sculptor: AnimalSculptor, look: AnimalLook, stance: AnimalStance): Point3D {
+function addStandingDragonBody(sculptor: AnimalSculptor, look: LeggedLook, stance: AnimalStance): Point3D {
   const { startShape, addBall } = sculptor;
   const legHeight = LEG_HEIGHTS.dragon;
   addLegs(sculptor, look, stance);
@@ -361,7 +373,7 @@ function addStandingDragonBody(sculptor: AnimalSculptor, look: AnimalLook, stanc
   return { x: 0.72, y: 0.5, z: legHeight + 13 };
 }
 
-function addSittingDragonBody(sculptor: AnimalSculptor, look: AnimalLook, { frame }: AnimalStance): Point3D {
+function addSittingDragonBody(sculptor: AnimalSculptor, look: LeggedLook, { frame }: AnimalStance): Point3D {
   const { startShape, addBall, addMark } = sculptor;
   addTail(sculptor, look, { x: 0.3, y: 0.5, z: 3 }, frame % 2 ? 1 : -1);
   startShape();
@@ -384,7 +396,7 @@ function addSittingDragonBody(sculptor: AnimalSculptor, look: AnimalLook, { fram
   return { x: 0.52, y: 0.5, z: 18.5 };
 }
 
-function addStandingBody(sculptor: AnimalSculptor, look: AnimalLook, stance: AnimalStance): Point3D {
+function addStandingBody(sculptor: AnimalSculptor, look: LeggedLook, stance: AnimalStance): Point3D {
   const { startShape, addBall } = sculptor;
   const { frame } = stance;
   const legHeight = LEG_HEIGHTS[look.species];
@@ -401,7 +413,7 @@ function addStandingBody(sculptor: AnimalSculptor, look: AnimalLook, stance: Ani
   return { x: 0.72, y: 0.5, z: legHeight + 11 };
 }
 
-function addSittingBody(sculptor: AnimalSculptor, look: AnimalLook, { frame }: AnimalStance): Point3D {
+function addSittingBody(sculptor: AnimalSculptor, look: LeggedLook, { frame }: AnimalStance): Point3D {
   const { startShape, addBox, addBall } = sculptor;
   addTail(sculptor, look, { x: 0.31, y: 0.5, z: 3 }, frame % 2 ? 1 : -1);
   startShape();
@@ -430,6 +442,12 @@ function addSittingBody(sculptor: AnimalSculptor, look: AnimalLook, { frame }: A
 
 /** Builds an animal that looks towards +x. */
 export function buildAnimal(sculptor: Sculptor, look: AnimalLook, stance: AnimalStance): void {
+  if (!hasLegs(look)) {
+    buildTurtle(sculptor, look, stance);
+
+    return;
+  }
+
   const scaledSculptor = scaleSculptor(sculptor, SIZES[look.species]);
   const isSitting = stance.pose === 'sit';
 

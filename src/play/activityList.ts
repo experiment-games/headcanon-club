@@ -12,6 +12,7 @@ import { RAFT_RACE } from './raftRace/raftRace';
 import { RUNAWAY_BOOKS } from './runawayBooks';
 import { SPACE_VISITORS } from './spaceVisitors/spaceVisitors';
 import { TREASURE_MAPS } from './treasureMaps';
+import { TURTLE_BEACH } from './turtleBeach';
 import { TABLE_FOOTBALL } from './tableFootball/tableFootball';
 
 /** Everything in the Play menu, in the order in which it is offered within each group. */
@@ -30,4 +31,5 @@ export const ACTIVITIES: Activity[] = [
   GARDEN,
   ANIMAL_SHELTER,
   DRAGON_NURSERY,
+  TURTLE_BEACH,
 ];

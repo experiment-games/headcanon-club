@@ -134,7 +134,7 @@ interface BaseDefinition {
   givesThing?: ThingId;
   /** Key in the wardrobe, for a stand where everyone can try on that piece of clothing. */
   givesGarment?: string;
-  /** Next to the item, for something large that can only be used from there. Without this, it is any side. */
+  /** Next to the item, for something that can only be used from there. Without this, it is any side. */
   useTile?: Vector;
   /** For a building or a wall without an `entrance`, so that nobody can cast a spell on it. */
   isBuilding?: true;

@@ -666,7 +666,16 @@ const PIRATE_COVE_FURNITURE: Placement[] = [
   ['raft', 31, 13, 0],
   ['hammock', 26, 8, 0],
   ['telescope', 34, 12, 0],
-  ['sandcastle', 7, 20, 0],
+  ['sandcastle', 13, 22, 0],
+
+  // Turtle beach
+  ['bigTurtle', 8, 21, 0],
+  ...placeAll('turtleNest', [
+    [13, 17],
+    [4, 15],
+    [19, 12],
+    [15, 21],
+  ]),
 
   ...placeAll('coconutPalm', [
     [5, 7],
@@ -692,8 +701,8 @@ const PIRATE_COVE_FURNITURE: Placement[] = [
   ]),
   ...placeAll('seashells', [
     [5, 19],
-    [10, 22],
-    [14, 22],
+    [11, 22],
+    [14, 23],
     [24, 11],
     [30, 12],
     [17, 13],

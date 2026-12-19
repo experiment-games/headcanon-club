@@ -2,6 +2,8 @@ import { ANIMAL_FRAME_COUNTS, type AnimalStance } from '../avatar/animals';
 import { BLEND_STEPS, POSE_FRAME_COUNTS, type Stance, STANDING_STILL } from '../avatar/posture';
 import type { Character } from '../types';
 import { getPoseProgress } from '../world/animation';
+import { getGround, isWater } from '../world/roomShapes';
+import { room } from '../world/state';
 
 const BLINK_CYCLE_SECONDS = 3.7;
 const BLINK_SECONDS = 0.13;
@@ -9,6 +11,7 @@ const BREATH_SECONDS = 3.2;
 
 const WAGS_PER_SECOND = 0.9;
 const HAPPY_WAGS_PER_SECOND = 9;
+const STROKES_PER_SECOND = 3.5;
 const HOPS_PER_SECOND = 2.5;
 const HOP_HEIGHT = 5;
 
@@ -26,8 +29,20 @@ export function getHopHeight({ kind, gesture, animationTime }: Character): numbe
   return isJumping ? Math.abs(Math.sin(animationTime * HOPS_PER_SECOND * Math.PI)) * HOP_HEIGHT : 0;
 }
 
+function isInWater({ x, y, nextTile }: Character): boolean {
+  const isOnWater = isWater(getGround(room.shape, x, y));
+
+  return isOnWater && (!nextTile || isWater(getGround(room.shape, nextTile.x, nextTile.y)));
+}
+
 /** Animals sit down as soon as they have nowhere to go, and wag their tail faster when they are happy. */
 export function getAnimalStance(animal: Character): AnimalStance {
+  if (isInWater(animal)) {
+    const frame = Math.floor(animal.animationTime * STROKES_PER_SECOND) % ANIMAL_FRAME_COUNTS.swim;
+
+    return { pose: 'swim', frame, isBlinking: false };
+  }
+
   if (animal.nextTile) {
     const frame = Math.floor(getPoseProgress(animal) * ANIMAL_STEPS_PER_POSE) % ANIMAL_FRAME_COUNTS.walk;
 
