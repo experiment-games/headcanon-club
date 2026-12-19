@@ -6,7 +6,7 @@ import { clock } from '../world/state';
 import { createIcon, getElement } from './elements';
 import { enterRoom } from './enterRoom';
 import { goPlay, showLevels } from './playPanel';
-import { celebrate, updateCelebration } from './questCelebration';
+import { celebrate } from './questCelebration';
 import { setMode } from './sidePanel';
 
 // The story of a quest with its next step, and the note that shows this for a moment when something happens.
@@ -120,7 +120,6 @@ export function updateQuestNews(): void {
   const { quest, at } = news;
   const isShown = quest !== null && clock.now - at < NOTE_SECONDS;
   questNote.hidden = !isShown || isFinished(quest);
-  updateCelebration();
 
   if (!isShown) {
     return;

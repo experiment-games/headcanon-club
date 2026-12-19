@@ -60,7 +60,7 @@ Names are in `src/chat/names.ts`. Every first word can be combined with every se
 The game only has to cover its costs. It must never push players to spend money or to gain wealth.
 
 - No purchases, trading, gifts, loot boxes, rarity, limited offers or daily rewards, and nothing that is lost by staying away, such as a streak.
-- All furniture without an `unlockPrice` is free, and so is most clothing. In production, never put a price on something that is free.
+- All furniture without an `unlockPrice` is free, and so is most clothing. Furniture with `hasToBeFound` is free too, and comes from the treasure hunt. In production, never put a price on something that is free.
 
 ### Coins
 
@@ -113,6 +113,16 @@ A quest is a small story in a few steps, in `src/quests/questList.ts`. A guest a
 - The Play menu only has quests with something left to do. Those that are done are in Your stories, behind the button next to the heading.
 - The end of a quest is a small party, so that nobody misses it.
 - What a quest does to a room, such as a stray spell, is only there for that player.
+
+### Treasure
+
+Treasure maps are made up by the game in `src/treasure/treasureMap.ts`, from what really stands in a place. Nobody has to draw them, and they work in every place outside.
+
+- A map always leads to a spot where anyone can go, dig and be seen, and never fits two spots.
+- Treasure is never a gamble. The map shows what is buried, and everyone finds the same furniture in the same order. Nothing is random, rare or found twice.
+- Nobody can bury anything for someone else, because that could be a gift or a message.
+- Holes close by themselves, and what someone digs up without a map is only a joke.
+- Pirates are friendly: no swords, guns, rum or skulls.
 
 ### Sport and games
 

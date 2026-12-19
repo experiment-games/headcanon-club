@@ -38,6 +38,7 @@ The time of day in the game is the local time. To see another one while developi
 | `src/world/`     | The grounds, rooms and their shapes, doors, teleporters, characters, pathfinding and bots. `state.ts` holds everything that changes |
 | `src/play/`      | Everything that earns coins, listed in `activityList.ts`. The jobs are in `jobs/`                                                   |
 | `src/quests/`    | Small stories that take the player through the club, listed in `questList.ts`                                                       |
+| `src/treasure/`  | Digging, and the treasure maps that the game makes up                                                                               |
 | `src/furniture/` | The furniture catalogue, with a file for each item in `items/`. Shapes become cached sprites                                        |
 | `src/avatar/`    | Avatars, animals, the vacuum and what avatars carry                                                                                 |
 | `src/clothing/`  | Everything that avatars can wear, with a file for each slot                                                                         |

@@ -33,6 +33,7 @@ import { getPlacementHandle, isPlacementAt, movePlacementTo } from './placementI
 import { goPlay, showLevels } from './playPanel';
 import { setMode, toggleMode } from './sidePanel';
 import { goThroughDoor, goThroughFurniture } from './goThrough';
+import { digHere } from './treasure';
 import { tryOnAt } from './tryOn';
 import { uiState } from './uiState';
 import { cancelLine, drawWith, enchant, findEnchantableAt, finishLine } from './wand';
@@ -477,6 +478,11 @@ function handleKey(event: KeyboardEvent): void {
     case 'r':
     case 'R':
       rotate();
+      break;
+
+    case 'd':
+    case 'D':
+      digHere();
       break;
 
     case 'b':

@@ -20,6 +20,17 @@ function createFlyingBook(angle: number): BuildProp {
   };
 }
 
+/** A shovel that stands on its blade. The angle is how far it leans to the side, in degrees. */
+function createShovel(angle: number): BuildProp {
+  return ({ addBox, turnParts }, { x, y, z }) =>
+    turnParts({ x, y, z }, { sideways: angle }, () => {
+      addBox(x - 0.03, y - 0.03, z - 5, x + 0.03, y + 0.03, z + 8, '#b9733f');
+      addBox(x - 0.03, y - 0.1, z + 8, x + 0.03, y + 0.1, z + 10, '#ee6a5b');
+      addBox(x - 0.035, y - 0.13, z - 10, x + 0.035, y + 0.13, z - 4, '#b4bdd4');
+      addBox(x - 0.035, y - 0.07, z - 13, x + 0.035, y + 0.07, z - 10, '#b4bdd4');
+    });
+}
+
 /** Things to carry. Their parts are one shape, because lines would hide most of something this small. */
 export const PROPS = {
   coffee({ addCylinder }, { x, y, z }) {
@@ -134,6 +145,15 @@ export const PROPS = {
     addBox(x - 0.03, y - 0.03, z - 9, x + 0.03, y + 0.03, z + 14, '#b9733f');
     addCylinder(x, y, 0.07, z + 13, z + 15, '#ffc94d');
     addCylinder(x, y, 0.08, z + 15, z + 22, '#e0b050', { taper: -0.06 });
+  },
+
+  shovel: createShovel(0),
+  shovelTilted: createShovel(16),
+
+  chest({ addBox, addMark }, { x, y, z }) {
+    addBox(x - 0.13, y - 0.22, z, x + 0.13, y + 0.22, z + 6, '#a5683a');
+    addBox(x - 0.13, y - 0.22, z + 6, x + 0.13, y + 0.22, z + 10, '#b9794a', { taper: [0.06, 0] });
+    addMark({ x: x + 0.13, y, z: z + 6 }, 2, 3, '#ffc94d');
   },
 
   starWand({ addBox, addBall }, { x, y, z }) {

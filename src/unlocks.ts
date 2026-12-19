@@ -35,7 +35,19 @@ export function earnCoin(): void {
 }
 
 function hasToBeFound(item: Item): boolean {
-  return isGarment(item) && item.hasToBeFound === true;
+  return item.hasToBeFound === true;
+}
+
+function listFindable(): Item[] {
+  return [...Object.values(CATALOGUE), ...Object.values(WARDROBE)].filter(hasToBeFound);
+}
+
+/**
+ * The piece that the next treasure map leads to. Everyone finds the same ones in the same order, so nobody can be lucky
+ * or unlucky. Null if the player has all of them.
+ */
+export function findNextTreasure(): FurnitureDefinition | null {
+  return Object.values(CATALOGUE).find((definition) => hasToBeFound(definition) && !isUnlocked(definition)) ?? null;
 }
 
 /** Whether the player can place or wear this item, as often as they like. */
@@ -64,10 +76,10 @@ export function unlock(item: Item): boolean {
   return true;
 }
 
-/** Lets the player wear something that hangs somewhere in the club from now on. */
-export function pickUp(garment: Garment): void {
-  if (hasToBeFound(garment)) {
-    wallet.unlocked.add(garment.id);
+/** Lets the player use something from now on that they found somewhere in the club, to wear or to place. */
+export function pickUp(item: Item): void {
+  if (hasToBeFound(item)) {
+    wallet.unlocked.add(item.id);
   }
 }
 
@@ -90,7 +102,7 @@ export function isUsableWallet(saved: WalletSave | undefined): saved is WalletSa
 
 /** Restores the coins and unlocked items, or starts without any. */
 export function restoreWallet(saved?: WalletSave): void {
-  const items = [...listUnlockables(), ...Object.values(WARDROBE).filter(hasToBeFound)];
+  const items = [...listUnlockables(), ...listFindable()];
   const knownIds: string[] = [...items.map(({ id }) => id), ...THING_IDS];
   wallet.coins = saved?.coins ?? 0;
   wallet.unlocked = new Set(saved?.unlocked.filter((id) => knownIds.includes(id)));

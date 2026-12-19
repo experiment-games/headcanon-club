@@ -5,6 +5,7 @@ import { showEffect } from '../play/effects';
 import { isPlaying } from '../play/playState';
 import { saveGame } from '../save';
 import { playSlide, unlockAudio } from '../sound';
+import type { PropName } from '../avatar/props';
 import { type ThingId, THINGS } from '../things';
 import type { Furniture } from '../types';
 import { pickUpThing } from '../unlocks';
@@ -21,6 +22,8 @@ import { updateWand } from './wand';
 const handBar = getElement('handBar');
 const flyButton = getElement('flyButton');
 const flyLabel = getElement('flyLabel');
+const digButton = getElement('digButton');
+const mapsButton = getElement('mapsButton');
 const putAwayButton = getElement('putAwayButton');
 const youButton = getElement('youButton');
 
@@ -102,36 +105,55 @@ export function takeThingAt(source: Furniture): boolean {
   return true;
 }
 
+/** What is in the hand of the player now because of this. The wand takes care of itself. */
+let shownProp: PropName | null = null;
+
 /** Shows the thing in the hand of the player. On a broom, it is under them instead. */
 function updateProp(isFree: boolean): void {
-  const broom = THINGS.broom.prop;
+  const isShown = isFree && heldThing !== null && heldThing !== 'wand' && !player.isFlying;
+  const prop = isShown ? THINGS[heldThing!].prop : null;
 
-  if (isFree && heldThing === 'broom' && !player.isFlying) {
-    player.heldProp = broom;
-  } else if (player.heldProp === broom) {
+  if (shownProp !== prop && player.heldProp === shownProp) {
     player.heldProp = null;
   }
+
+  shownProp = prop;
+  player.heldProp = prop ?? player.heldProp;
 }
 
 /** Shows the controls of what the player holds, and lets a game or build mode go first. Called every frame. */
 export function updateHand(): void {
   const isFree = !isPlaying() && uiState.mode !== 'build';
   const hasWand = isFree && heldThing === 'wand';
-  const canFly = isFree && heldThing === 'broom' && room.shape.isOutdoors === true;
+  const isOutside = isFree && room.shape.isOutdoors === true;
+  const canFly = isOutside && heldThing === 'broom';
+  const canDig = isOutside && heldThing === 'shovel';
   updateWand(hasWand);
   updateProp(isFree);
 
   flyButton.hidden = !canFly;
   flyLabel.textContent = player.isFlying ? 'Land' : 'Fly';
-  putAwayButton.hidden = !hasWand && !canFly;
+  digButton.hidden = !canDig;
+  mapsButton.hidden = !canDig;
+  putAwayButton.hidden = !hasWand && !canFly && !canDig;
 
   // Whoever is under a spell can always end it.
   handBar.hidden = putAwayButton.hidden && !(isFree && getCharm(player));
 }
 
-/** The function shows in a menu what the player holds, and runs every time that changes. */
-export function setUpHand(show: () => void): void {
+interface HandActions {
+  /** Shows in a menu what the player holds, every time that changes. */
+  show: () => void;
+  dig: () => void;
+  openMaps: () => void;
+}
+
+export function setUpHand({ show, dig, openMaps }: HandActions): void {
   showHeldThing = show;
+  digButton.prepend(createIcon('shovel'));
+  digButton.onclick = dig;
+  mapsButton.prepend(createIcon('treasureMap'));
+  mapsButton.onclick = openMaps;
   flyButton.prepend(createIcon('broom'));
   putAwayButton.append(createIcon('cross'));
   putAwayButton.onclick = putAway;

@@ -412,6 +412,20 @@ export const TOPICS: Record<string, Topic> = {
     ],
   },
 
+  treasure: {
+    title: 'Treasure',
+    phrases: [
+      { id: 'treasure_hunt', text: "Let's hunt for treasure!", search: 'pirate map dig shovel play' },
+      { id: 'treasure_x', text: 'X marks the spot!', search: 'treasure map cross pirate' },
+      { id: 'treasure_found', text: 'I found a treasure!', search: 'chest dig map pirate' },
+      { id: 'treasure_warm', text: 'We are getting closer!', search: 'treasure warm warmer near map' },
+      { id: 'treasure_wiggle', text: 'My shovel is wiggling!', search: 'treasure dig close map' },
+      { id: 'treasure_empty', text: 'Nothing here. Keep digging!', search: 'treasure hole empty dig' },
+      { id: 'treasure_shovels', text: 'The shovels are by the pier!', search: 'treasure barrel dig get find' },
+      { id: 'ahoy', text: 'Ahoy!', search: 'pirate hello arr ship' },
+    ],
+  },
+
   quests: {
     title: 'Quests',
     phrases: [

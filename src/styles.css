@@ -1149,8 +1149,8 @@ button {
     transform: translateY(-7px) scale(1.5);
   }
 }
-/* The end of a quest, in the middle of the sky above everyone. */
-#questDone {
+/* The end of a quest or a found treasure, in the middle of the sky above everyone. */
+#bigCard {
   position: absolute;
   left: 50%;
   top: 14%;
@@ -1158,10 +1158,10 @@ button {
   width: max-content;
   max-width: calc(100% - 32px);
 }
-#questDone[hidden] {
+#bigCard[hidden] {
   display: none;
 }
-#questDone .card {
+#bigCard .card {
   display: grid;
   justify-items: center;
   gap: 10px;
@@ -1172,11 +1172,11 @@ button {
     0 0 0 6px rgba(255, 201, 77, 0.25);
   animation: pop-up 0.5s cubic-bezier(0.2, 1.6, 0.4, 1);
 }
-#questDone b {
+#bigCard b {
   font: 400 38px/1 var(--display);
   color: var(--sun);
 }
-#questDone .icon {
+#bigCard .icon {
   width: 72px;
   height: 72px;
   animation: hop 0.5s ease-out 0.4s 3;
@@ -1194,17 +1194,17 @@ button {
 }
 /* High enough to leave the player in view. */
 @media (max-width: 760px) {
-  #questDone {
+  #bigCard {
     top: 70px;
   }
-  #questDone .card {
+  #bigCard .card {
     gap: 7px;
     padding: 16px 26px 18px;
   }
-  #questDone b {
+  #bigCard b {
     font-size: 32px;
   }
-  #questDone .icon {
+  #bigCard .icon {
     width: 54px;
     height: 54px;
   }
@@ -1259,6 +1259,92 @@ button {
 @media (max-width: 760px) {
   :is(#handBar:not([hidden]), #playBar.visible) ~ #questNote {
     top: 140px;
+  }
+}
+/* The map that the player follows, at the bottom so that a thumb can reach the button. */
+#digBar {
+  position: absolute;
+  left: 16px;
+  bottom: 92px;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 10px;
+}
+#digBar[hidden] {
+  display: none;
+}
+#treasureMap {
+  padding: 0;
+  background: none;
+  border: 0;
+  line-height: 0;
+  cursor: pointer;
+}
+#treasureMap canvas {
+  width: 312px;
+  height: 204px;
+  image-rendering: pixelated;
+}
+#treasureMap[aria-pressed='true'] canvas {
+  width: 156px;
+  height: 102px;
+}
+#digSide {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+#treasurePrize {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 62px;
+  background: var(--ink-2);
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+#treasurePrize .icon {
+  width: 36px;
+  height: 36px;
+}
+#treasurePrize canvas {
+  image-rendering: pixelated;
+}
+#digHereButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 76px;
+  height: 48px;
+}
+#digHereButton:enabled {
+  background: var(--sun);
+  color: #1b1730;
+}
+#bigCard canvas {
+  image-rendering: pixelated;
+}
+@media (max-width: 760px) {
+  #digBar {
+    left: 8px;
+    bottom: 80px;
+    gap: 8px;
+    padding: 8px;
+  }
+  #treasureMap canvas {
+    width: 234px;
+    height: 153px;
+  }
+}
+@media (max-height: 500px) {
+  #digBar {
+    bottom: 70px;
+  }
+  #treasureMap canvas {
+    width: 156px;
+    height: 102px;
   }
 }
 /* Right above the toolbar, where a thumb can reach it. */

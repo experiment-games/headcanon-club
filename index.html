@@ -35,10 +35,19 @@
           <div id="spells" role="group" aria-label="Spells" hidden></div>
           <span id="wandHint" hidden>Draw on something!</span>
           <button class="button" id="flyButton" hidden><span id="flyLabel">Fly</span></button>
+          <button class="button" id="digButton" title="Dig (D)" hidden>Dig</button>
+          <button class="button" id="mapsButton" hidden>Treasure map</button>
           <button class="button" id="turnBackButton" hidden>Turn back</button>
           <button class="button" id="putAwayButton" title="Put away" aria-label="Put away" hidden></button>
         </div>
         <div class="card" id="cauldronBar" role="group" aria-label="Cauldron" hidden></div>
+        <div class="card" id="digBar" hidden>
+          <button id="treasureMap" title="Treasure map" aria-label="Treasure map"></button>
+          <div id="digSide">
+            <span id="treasurePrize"></span>
+            <button class="button" id="digHereButton" title="Dig (D)">Dig</button>
+          </div>
+        </div>
         <div class="card" id="shapeBar" role="group" aria-label="Shapes"></div>
         <div class="card" id="playBar">
           <span id="playStatus"></span>
@@ -175,7 +184,7 @@
             <div id="mapScreen"></div>
           </section>
         </aside>
-        <div id="questDone" role="status" hidden></div>
+        <div id="bigCard" role="status" hidden></div>
       </main>
     </div>
     <script type="module" src="/src/main.ts"></script>

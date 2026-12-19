@@ -89,6 +89,8 @@ interface BaseDefinition {
   searchWords?: string;
   /** In coins. Without a price, the item is free. */
   unlockPrice?: number;
+  /** Free, but only from the treasure hunt. See "Treasure" in CONVENTIONS.md. */
+  hasToBeFound?: true;
   /** Size in tiles, before rotation. */
   width: number;
   depth: number;

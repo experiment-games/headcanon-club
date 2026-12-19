@@ -22,7 +22,14 @@ function canBeLook(definition: FurnitureDefinition): boolean {
   const isSpecial = isAlive || isBuilding || isCauldron || isTeleporter || entrance || givesThing || givesGarment;
   const isTooTall = isScenery(definition) && !isFlat && !isOnWall && definition.height !== undefined;
 
-  return stands && !isSpecial && !isTooTall && definition.unlockPrice === undefined && definition.category !== 'work';
+  return (
+    stands &&
+    !isSpecial &&
+    !isTooTall &&
+    definition.unlockPrice === undefined &&
+    !definition.hasToBeFound &&
+    definition.category !== 'work'
+  );
 }
 
 /** Whether someone who sits on a piece still has a seat under them if it looks like this. */

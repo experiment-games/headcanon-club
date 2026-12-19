@@ -154,7 +154,7 @@ export interface Character {
   seat: Seat | null;
   /** Whether the character is on a broom, which is only possible outside. */
   isFlying: boolean;
-  gesture: 'wave' | 'throw' | 'cast' | 'dance' | null;
+  gesture: 'wave' | 'throw' | 'cast' | 'dig' | 'dance' | null;
   /** When any gesture but a dance ends. */
   gestureUntil: number;
   /** What the character carries in its hand. */

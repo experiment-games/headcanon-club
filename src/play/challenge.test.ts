@@ -41,6 +41,7 @@ describe('levels', () => {
       'broomFlight',
       'spaceVisitors',
       'runawayBooks',
+      'treasureMaps',
     ]);
   });
 

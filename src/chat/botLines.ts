@@ -24,6 +24,8 @@ export const BOT_LINES = {
     'the bus brought me here ages ago and I stayed',
     'I like how the windows light up in the evening',
     'there is a wand for everyone in the castle. I have mine',
+    'somebody dug a hole here. it closed again, good as new',
+    'there are shovels in the barrel by the pier',
   ],
   greenhouse: [
     'it smells so good in here',

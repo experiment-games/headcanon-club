@@ -10,6 +10,7 @@ import { HURDLES } from './hurdles';
 import { JOBS } from './jobs/jobList';
 import { RUNAWAY_BOOKS } from './runawayBooks';
 import { SPACE_VISITORS } from './spaceVisitors/spaceVisitors';
+import { TREASURE_MAPS } from './treasureMaps';
 import { TABLE_FOOTBALL } from './tableFootball/tableFootball';
 
 /** Everything in the Play menu, in the order in which it is offered within each group. */
@@ -23,6 +24,7 @@ export const ACTIVITIES: Activity[] = [
   BROOM_FLIGHT,
   SPACE_VISITORS,
   RUNAWAY_BOOKS,
+  TREASURE_MAPS,
   GARDEN,
   ANIMAL_SHELTER,
   DRAGON_NURSERY,

@@ -79,6 +79,7 @@ const GROUNDS_FURNITURE: Placement[] = [
 
   // Lake
   ['fishingSpot', 25, 24, 0],
+  ['shovelBarrel', 20, 18, 0],
   ['gardenBench', 24, 10, 1],
   ['gardenBench', 34, 10, 1],
   ['gardenBench', 12, 27, 0],

@@ -23,6 +23,7 @@ const BLEND_SECONDS: Record<Pose, number> = {
   jump: 0.08,
   fish: 0.2,
   cast: 0.12,
+  dig: 0.12,
   fly: 0.25,
 };
 
@@ -59,6 +60,8 @@ const BEATS_PER_SECOND_WITHOUT_MUSIC = 2;
 export function createAnimation(facing: number): Animation {
   return { facing, pose: 'stand', blend: 0, walkedDistance: 0, lift: 0, isSeated: false };
 }
+
+const DIGS_PER_SECOND = 2.1;
 
 function moveTowards(value: number, target: number, distance: number): number {
   return value < target ? Math.min(target, value + distance) : Math.max(target, value - distance);
@@ -219,6 +222,8 @@ export function getPoseProgress(character: Character): number {
       return getDanceBeat(character) / 2;
     case 'wave':
       return animationTime * 2;
+    case 'dig':
+      return animationTime * DIGS_PER_SECOND;
     case 'fly':
       return character.nextTile ? 0.5 : 0;
     default:

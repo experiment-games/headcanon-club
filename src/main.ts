@@ -4,10 +4,12 @@ import { setUpChatBox } from './chat/chatBox';
 import { setUpDebugCommands } from './debug';
 import { play } from './play/playState';
 import { updateActivities } from './play/runActivity';
+import { TREASURE_MAPS } from './play/treasureMaps';
 import { updateQuests } from './quests/questProgress';
 import { renderRoom, resizeRoom } from './rendering/renderRoom';
 import { createSaveData, readSavedGame, restoreGame, type SaveData } from './save';
 import { getBeat } from './sound';
+import { updateBigCard } from './ui/bigCard';
 import { setUpBuildPanel } from './ui/buildPanel';
 import { setUpCauldron, updateCauldron } from './ui/cauldron';
 import { isRoomCovered, setUpCloseUp, updateCloseUp } from './ui/closeUp';
@@ -16,12 +18,13 @@ import { setUpFurnitureTools, updateFurnitureTools } from './ui/furnitureTools';
 import { uiState } from './ui/uiState';
 import { setUpHand, updateHand } from './ui/hand';
 import { setUpUnlockShop, updateUnlockShop } from './ui/unlockShop';
-import { setUpPlayPanel, showQuest, updatePlayPanel } from './ui/playPanel';
+import { setUpPlayPanel, showLevels, showQuest, updatePlayPanel } from './ui/playPanel';
 import { setUpQuestNews, updateQuestNews } from './ui/questScreen';
 import { setUpRoomInput, updateHover } from './ui/roomInput';
 import { setUpRoomPanel } from './ui/roomPanel';
 import { setMode, setUpSidePanel } from './ui/sidePanel';
 import { updateStatusBar } from './ui/statusBar';
+import { digHere, setUpTreasure, updateTreasure } from './ui/treasure';
 import { setUpWand } from './ui/wand';
 import { setUpYouPanel, updateLook } from './ui/youPanel';
 import { chooseBotAction } from './world/bots';
@@ -62,6 +65,8 @@ function runFrame(timestamp: number): void {
   updateQuests();
   updateCauldron();
   updateHand();
+  updateTreasure();
+  updateBigCard();
 
   // Workstations can be removed in build mode.
   if (uiState.mode !== 'build') {
@@ -122,7 +127,15 @@ function startGame(hotData?: SaveData): void {
   setUpUnlockShop();
   setUpRoomInput();
   setUpWand();
-  setUpHand(updateLook);
+  setUpHand({
+    show: updateLook,
+    dig: digHere,
+    openMaps() {
+      setMode('play');
+      showLevels(TREASURE_MAPS);
+    },
+  });
+  setUpTreasure();
   setUpCauldron();
   setUpCloseUp();
   setUpChatBox();

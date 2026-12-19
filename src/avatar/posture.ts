@@ -1,7 +1,7 @@
 import type { PropName } from './props';
 
 export type Pose =
-  'stand' | 'walk' | 'dance' | 'danceArmsUp' | 'wave' | 'throw' | 'run' | 'jump' | 'fish' | 'cast' | 'fly';
+  'stand' | 'walk' | 'dance' | 'danceArmsUp' | 'wave' | 'throw' | 'run' | 'jump' | 'fish' | 'cast' | 'dig' | 'fly';
 
 /** How many frames each pose takes before it repeats. */
 export const POSE_FRAME_COUNTS: Record<Pose, number> = {
@@ -20,6 +20,8 @@ export const POSE_FRAME_COUNTS: Record<Pose, number> = {
   // From sitting still to leaning back
   fish: 4,
   cast: 1,
+  // Into the ground, and up with the earth
+  dig: 6,
   // Hanging still, and going somewhere
   fly: 2,
 };
@@ -201,6 +203,27 @@ function createFishingPosture(lean: number): Posture {
   };
 }
 
+/** Pushes a shovel into the ground with both hands, bent over it, and throws the earth to the side. */
+function createDiggingPosture(phase: number): Posture {
+  const depth = (1 + Math.cos(phase)) / 2;
+  const throwing = Math.max(0, -Math.sin(phase));
+
+  return {
+    ...STRAIGHT,
+    hipLift: -Math.round(depth * 2),
+    lean: 10 + 24 * depth,
+    twist: 18 * throwing,
+    arms: [createDiggingArm(depth, -12), createDiggingArm(depth, -4)],
+  };
+}
+
+function createDiggingArm(depth: number, outward: number): Arm {
+  return {
+    upper: { forward: 46 - 22 * depth, outward },
+    fore: { forward: 88 - 46 * depth, outward: outward * 2 },
+  };
+}
+
 /** Steps from side to side, with the hips furthest out and lowest on the beat. */
 function createDancingPosture(phase: number): Posture {
   const sway = Math.cos(phase);
@@ -272,6 +295,8 @@ function createPosture(pose: Pose, frame: number): Posture {
       return JUMPING_POSTURE;
     case 'fish':
       return createFishingPosture(frame / (POSE_FRAME_COUNTS.fish - 1));
+    case 'dig':
+      return createDiggingPosture(phase);
     case 'fly':
       return createFlyingPosture(frame > 0);
     case 'throw':
@@ -370,6 +395,16 @@ export function getPosture({ pose, frame, blend, reach }: Stance, facing: number
   if (reach) {
     const holdingArm = getHoldingArm(facing);
     posture.arms[holdingArm] = mixArms(posture.arms[holdingArm], HOLDING_ARM, ease(reach));
+  }
+
+  // Whoever digs holds the shovel with both hands.
+  if (pose === 'dig') {
+    const diggingArm = getHoldingArm(facing);
+    posture.arms[diggingArm] = mixArms(
+      posture.arms[diggingArm],
+      createPosture(pose, frame).arms[diggingArm],
+      ease(blend),
+    );
   }
 
   if (pose === 'cast') {

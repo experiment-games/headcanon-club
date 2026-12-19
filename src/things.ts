@@ -15,6 +15,7 @@ export interface Thing {
 export const THINGS = {
   wand: { name: 'Wand', icon: 'wand', prop: 'wand' },
   broom: { name: 'Broom', icon: 'broom', prop: 'broom' },
+  shovel: { name: 'Shovel', icon: 'shovel', prop: 'shovel' },
 } satisfies Record<string, Thing>;
 
 export type ThingId = keyof typeof THINGS;
