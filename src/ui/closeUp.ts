@@ -3,7 +3,7 @@ import type { CloseUp } from '../play/activity';
 import { play } from '../play/playState';
 import { getFreeSize } from '../rendering/renderRoom';
 import { unlockAudio } from '../sound';
-import type { Point } from '../types';
+import type { Point, Vector } from '../types';
 import { getElement } from './elements';
 
 // Shows the close-up of an activity over the room, and passes the mouse, fingers and keys on to it.
@@ -11,7 +11,16 @@ import { getElement } from './elements';
 /** Space to keep free around the picture, in CSS pixels. */
 const MARGIN = 8;
 
-const STEER_KEYS: Record<string, -1 | 1> = { ArrowUp: -1, KeyW: -1, ArrowDown: 1, KeyS: 1 };
+const STEER_KEYS: Record<string, Vector> = {
+  ArrowUp: [0, -1],
+  KeyW: [0, -1],
+  ArrowDown: [0, 1],
+  KeyS: [0, 1],
+  ArrowLeft: [-1, 0],
+  KeyA: [-1, 0],
+  ArrowRight: [1, 0],
+  KeyD: [1, 0],
+};
 
 const overlay = getElement('closeUp');
 const canvas = getElement<HTMLCanvasElement>('closeUpCanvas');

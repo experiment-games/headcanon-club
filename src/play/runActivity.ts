@@ -1,5 +1,5 @@
 import type { Furniture } from '../types';
-import { room } from '../world/state';
+import { ownRooms, room } from '../world/state';
 import type { Activity } from './activity';
 import { ACTIVITIES } from './activityList';
 import { putEverythingDown, updateCarrying } from './carrying';
@@ -33,9 +33,20 @@ export function startActivity(activity: Activity): void {
   activity.start();
 }
 
-/** The activity that a click on this piece starts. Only the home of an activity has everything that it needs. */
+/** Whether the current room has everything for an activity, or the activity adds it. */
+export function canPlayHere({ home, isForOwnRooms, hasFurnitureFor, prepareRoom }: Activity): boolean {
+  if (home === room) {
+    return true;
+  }
+
+  const isAllowed = isForOwnRooms === true && ownRooms.includes(room);
+
+  return isAllowed && (prepareRoom !== undefined || hasFurnitureFor?.(room) === true);
+}
+
+/** The activity that a click on this piece starts. */
 export function findActivityAt({ type }: Furniture): Activity | undefined {
-  return ACTIVITIES.find(({ home, startsAt }) => home === room && startsAt === type);
+  return ACTIVITIES.find((activity) => activity.startsAt === type && canPlayHere(activity));
 }
 
 export function updateActivities(seconds: number): void {

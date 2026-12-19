@@ -1,11 +1,9 @@
 import { type Activity, ACTIVITY_GROUPS, type ActivityGroup } from '../play/activity';
 import { ACTIVITIES } from '../play/activityList';
 import { getDoneCount, isNewTo, play } from '../play/playState';
-import { startActivity, stopActivity } from '../play/runActivity';
+import { canPlayHere, startActivity, stopActivity } from '../play/runActivity';
 import { saveGame } from '../save';
 import { getCoins } from '../unlocks';
-import { isOwnRoom } from '../world/rooms';
-import { room } from '../world/state';
 import { createIcon, getElement, setPressed } from './elements';
 import { enterRoom } from './enterRoom';
 import { createCoins } from './unlockShop';
@@ -29,9 +27,7 @@ function createCount(activity: Activity): HTMLElement {
 
 /** Starts an activity here if that is possible, or else in the room that is made for it. */
 export function goPlay(activity: Activity): void {
-  const canStay = activity.home === room || (activity.isForOwnRooms && isOwnRoom(room));
-
-  if (!canStay) {
+  if (!canPlayHere(activity)) {
     enterRoom(activity.home);
   }
 

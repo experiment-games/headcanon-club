@@ -316,6 +316,17 @@ const ICONS = {
     '.wkkwkkw.',
     '..wwwww..',
   ],
+  visitor: [
+    '....t....',
+    '...ttt...',
+    '.ttttttt.',
+    'ttwkttwkt',
+    'ttwwttwwt',
+    'ttttttttt',
+    '.ttttttt.',
+    '.t.ttt.t.',
+    't..t.t..t',
+  ],
   flower: [
     '...pp....',
     '.pppppp..',

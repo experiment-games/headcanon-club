@@ -1,4 +1,6 @@
 import type { IconName } from '../drawing/icons';
+import { play } from '../play/playState';
+import { stopActivity } from '../play/runActivity';
 import { roomCanvas } from '../rendering/canvases';
 import { isOwnRoom } from '../world/rooms';
 import { room } from '../world/state';
@@ -27,6 +29,11 @@ function getModeButton(mode: NonNullable<Mode>): HTMLElement {
 export function setMode(mode: Mode): void {
   if (uiState.mode === 'build') {
     deselect();
+  }
+
+  // Nobody can build in a room that is covered.
+  if (mode === 'build' && play.activity?.getCloseUp?.()) {
+    stopActivity();
   }
 
   uiState.mode = mode;

@@ -90,6 +90,9 @@ function clickFurniture(furniture: Furniture): boolean {
   if (activity) {
     goPlay(activity);
 
+    // There can be more of them in the room.
+    activity.clickFurniture?.(furniture);
+
     return true;
   }
 

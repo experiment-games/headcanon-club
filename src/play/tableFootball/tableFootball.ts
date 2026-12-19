@@ -8,10 +8,11 @@ import { isInsideRoom } from '../../world/room';
 import { gym, room, tileMaps } from '../../world/state';
 import type { Activity, CloseUp } from '../activity';
 import { completeTask } from '../completeTask';
+import { makeEasier, makeHarder, START_EASE } from '../ease';
 import { play } from '../playState';
 import { drawTable, FIELD_TOP, PICTURE } from './drawTable';
 import { aimAt, createMatch, FIELD, GOALS_TO_WIN, type Match, OPPONENT, PLAYER, press, updateMatch } from './match';
-import { MAXIMUM_EASE, updateOpponent } from './opponent';
+import { updateOpponent } from './opponent';
 
 // The player and a guest walk to both sides of the table, and then play on it from up close. Every goal of the player is
 // a finished task. The first with enough goals wins, but that only decides when the score starts again.
@@ -38,7 +39,6 @@ interface Game {
   colours: [player: string, opponent: string];
   /** Null until both are at the table. */
   match: Match | null;
-  /** How easy the opponent is, from 0 up to MAXIMUM_EASE. */
   ease: number;
   /** The height on the field that the player points at. */
   pointedY: number;
@@ -95,7 +95,7 @@ function createGame(): Game | null {
     places: isFirstNearest ? [firstPlace, secondPlace] : [secondPlace, firstPlace],
     colours: isFirstNearest ? [firstColour, secondColour] : [secondColour, firstColour],
     match: null,
-    ease: MAXIMUM_EASE / 2,
+    ease: START_EASE,
     pointedY: FIELD.depth / 2,
   };
 }
@@ -124,7 +124,7 @@ function gather(currentGame: Game): void {
 /** A goal against the player makes the opponent easier, until the player scores again. */
 function countGoal(currentGame: Game, match: Match, scorer: typeof PLAYER | typeof OPPONENT): void {
   const isPlayerGoal = scorer === PLAYER;
-  currentGame.ease = Math.max(0, Math.min(MAXIMUM_EASE, currentGame.ease + (isPlayerGoal ? -1 : 1)));
+  currentGame.ease = isPlayerGoal ? makeHarder(currentGame.ease) : makeEasier(currentGame.ease);
 
   if (isPlayerGoal) {
     completeTask();
@@ -152,7 +152,7 @@ const CLOSE_UP: CloseUp = {
     }
   },
   pointAt: ({ y }) => movePointer(y - FIELD_TOP),
-  steer: (direction, seconds) => movePointer((game?.pointedY ?? 0) + direction * KEY_SPEED * seconds),
+  steer: ([, directionY], seconds) => movePointer((game?.pointedY ?? 0) + directionY * KEY_SPEED * seconds),
   press() {
     if (game?.match) {
       press(game.match);

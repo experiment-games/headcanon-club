@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRandom } from '../../random';
+import { MAXIMUM_EASE } from '../ease';
 import {
   aimAt,
   canReach,
@@ -15,7 +16,7 @@ import {
   type TeamIndex,
   updateMatch,
 } from './match';
-import { MAXIMUM_EASE, updateOpponent } from './opponent';
+import { updateOpponent } from './opponent';
 
 const FRAME_SECONDS = 1 / 60;
 

@@ -51,17 +51,17 @@ Coins give players something to save up for. They must never become a way to pre
 
 ### Activities
 
-The Play menu has everything that earns coins: work, sport and helping. Players try things out there, without anything to lose.
+The Play menu has everything that earns coins: work, sport, games and helping. Players try things out there, without anything to lose.
 
 - Nothing has a time limit. Customers, plants and animals wait as long as needed, and a player can stop at any time.
 - No stock or other things to manage. It gets busier only because the player does more.
-- Sport can be a competition in which only the winner earns a coin. In a longer one, every goal is a task instead. Losing never takes anything away, the player can try again right away, and it gets easier after every miss or loss. That wears off once the player does well again, so that failing on purpose never pays off.
+- Sport and games can be a competition in which only the winner earns a coin. In a longer one, every goal is a task instead. Losing never takes anything away, the player can try again right away, and it gets easier after every miss or loss. That wears off once the player does well again, so that failing on purpose never pays off.
 - No records or rankings. Places are only shown until the next game. Only the number of times that the player has won is saved, for the player alone. Never comment on someone's body or fitness.
 - Helping never makes anyone feel guilty. Nothing wilts, gets sad or suffers while the player is away. No real charities, and never ask for donations.
 - Add an activity to `src/play/activityList.ts`, and a job to `src/play/jobs/jobList.ts`. Other code has to work for every activity, so extend `Activity` when one needs something special.
 - What is too small to play in the room gets a close-up that covers it, with `getCloseUp`. It opens once the player is there, starts after their first click, and leaves the chat and the Stop button free.
 - Call `completeTask()` for every finished task, and nothing else that gives coins.
-- The home of an activity needs all furniture for it, in `src/world/publicRooms.ts`. Jobs can also be done in a player's own room, where missing workstations are added.
+- The home of an activity needs all furniture for it, in `src/world/publicRooms.ts`. Jobs can also be done in a player's own room, where missing workstations are added. So can a game for one player, on a machine that is already there.
 
 ## Furniture
 

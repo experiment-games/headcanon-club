@@ -1,9 +1,10 @@
 import type { PropName } from '../avatar/props';
 import type { IconName } from '../drawing/icons';
-import type { Character, Context2D, Furniture, Point, Point3D, Room } from '../types';
+import type { Character, Context2D, Furniture, Point, Point3D, Room, Vector } from '../types';
 
 /** The parts of the Play menu, in alphabetical order, which is how they are shown. */
 export const ACTIVITY_GROUPS = {
+  game: 'Games',
   help: 'Help',
   sport: 'Sport',
   work: 'Work',
@@ -61,8 +62,8 @@ export interface CloseUp {
   draw: (context: Context2D) => void;
   /** Follows the mouse or a finger, also outside of the picture. */
   pointAt: (point: Point) => void;
-  /** Goes up (-1) or down (1), for as long as a key is held. */
-  steer: (direction: -1 | 1, seconds: number) => void;
+  /** Goes left or up (-1), or right or down (1), for as long as a key is held. */
+  steer: (direction: Vector, seconds: number) => void;
   /** A click, a tap or the space bar. */
   press: () => void;
 }
@@ -88,7 +89,7 @@ export interface Activity {
   isForOwnRooms?: boolean;
   /** Whether a room already has all furniture for this. Only for what can be done in a player's own room. */
   hasFurnitureFor?: (room: Room) => boolean;
-  /** Key in the furniture catalogue. In its home, a click on this piece starts the activity. */
+  /** Key in the furniture catalogue. A click on this piece starts the activity, in every room where that is possible. */
   startsAt?: string;
   /** Whether bots have to stay off the dance floor. */
   needsDanceFloor?: boolean;

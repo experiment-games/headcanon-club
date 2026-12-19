@@ -5,6 +5,7 @@ import { DANCE_STEPS } from './danceSteps';
 import { GARDEN } from './garden';
 import { HURDLES } from './hurdles';
 import { JOBS } from './jobs/jobList';
+import { SPACE_VISITORS } from './spaceVisitors/spaceVisitors';
 import { TABLE_FOOTBALL } from './tableFootball/tableFootball';
 
 /** Everything in the Play menu, in the order in which it is offered within each group. */
@@ -14,6 +15,7 @@ export const ACTIVITIES: Activity[] = [
   BASKETBALL,
   HURDLES,
   TABLE_FOOTBALL,
+  SPACE_VISITORS,
   GARDEN,
   ANIMAL_SHELTER,
 ];
