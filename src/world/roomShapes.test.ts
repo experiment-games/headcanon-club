@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { findPath } from './pathfinding';
 import { isInsideRoom, switchRoom } from './room';
-import { getWallColumns, ROOM_SHAPES } from './roomShapes';
+import { CASTLE_SHAPE, getWallColumns, ROOM_SHAPES } from './roomShapes';
 import { createRoom } from './state';
 
-describe.each(Object.values(ROOM_SHAPES))('the shape $name', (shape) => {
+describe.each([...Object.values(ROOM_SHAPES), CASTLE_SHAPE])('the shape $name', (shape) => {
   it('has rows of the same length', () => {
     expect(new Set(shape.tiles.map((row) => row.length)).size).toBe(1);
   });

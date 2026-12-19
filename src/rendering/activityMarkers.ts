@@ -1,5 +1,5 @@
 import { withAlpha } from '../drawing/colour';
-import { drawIcon } from '../drawing/icons';
+import { drawIcon, type IconName } from '../drawing/icons';
 import type { Aim, Marker } from '../play/activity';
 import { EFFECT_SECONDS, effects } from '../play/effects';
 import { play } from '../play/playState';
@@ -26,6 +26,14 @@ const EMPTY = '#3d3870';
 const TARGET = '#4fd1b8';
 const BALLOON_SIZE = 15;
 const TAG_SIZE = 13;
+const ICON_ROW_HEIGHT = 14;
+
+/** From one icon in a row to the next. */
+const ICON_STEP = 11;
+
+/** How high the icons of something that flies are above its bottom. */
+const FLYING_ICONS_HEIGHT = 13;
+
 const AIM_BAR_WIDTH = 61;
 const AIM_BAR_HEIGHT = 7;
 
@@ -181,10 +189,71 @@ export function drawLitTiles(context: Context2D): void {
   }
 }
 
+function isOverlapping(first: Box, second: Box): boolean {
+  return (
+    first.left < second.left + second.width &&
+    second.left < first.left + first.width &&
+    first.top < second.top + second.height &&
+    second.top < first.top + first.height
+  );
+}
+
+/** Where the icons above flying things go: inside the clear part of the view, and never on top of each other. */
+function placeIconRows(): { icons: IconName[]; box: Box }[] {
+  const area = getClearArea();
+  const placed: { icons: IconName[]; box: Box }[] = [];
+
+  for (const { x, y, z, icons = [] } of play.activity?.listFlyingProps?.() ?? []) {
+    if (!icons.length) {
+      continue;
+    }
+
+    const [screenX, screenY] = toScreen(x, y, z + FLYING_ICONS_HEIGHT);
+    const width = icons.length * ICON_STEP + 3;
+    const lastLeft = area.left + area.width - width - EDGE_MARGIN;
+    const lastTop = area.top + area.height - ICON_ROW_HEIGHT - EDGE_MARGIN;
+    const box: Box = {
+      left: Math.round(clamp(screenX - width / 2, area.left + EDGE_MARGIN, lastLeft)),
+      top: Math.round(clamp(screenY - ICON_ROW_HEIGHT, area.top + EDGE_MARGIN, lastTop)),
+      width,
+      height: ICON_ROW_HEIGHT,
+    };
+    const blockingBoxes = placed.map((other) => other.box).sort((first, second) => first.top - second.top);
+
+    for (const other of blockingBoxes) {
+      box.top = isOverlapping(box, other) ? other.top + other.height + 1 : box.top;
+    }
+
+    placed.push({ icons, box });
+  }
+
+  return placed;
+}
+
+/** Draws a row of icons, with light behind the first one because that is what the player needs now. */
+function drawIconRow(context: Context2D, icons: IconName[], { left, top, width, height }: Box): void {
+  context.fillStyle = INK;
+  context.fillRect(left - 1, top, width + 2, height);
+  context.fillRect(left, top - 1, width, height + 2);
+  context.fillStyle = EMPTY;
+  context.fillRect(left, top, width, height);
+  context.fillStyle = INK;
+  context.fillRect(left + 1, top + 1, ICON_STEP, height - 2);
+  context.fillStyle = HIGHLIGHT;
+  context.fillRect(left + 1, top + height - 2, ICON_STEP, 1);
+
+  icons.forEach((icon, i) => {
+    context.globalAlpha = i ? 0.6 : 1;
+    drawIcon(context, icon, left + 2 + i * ICON_STEP, top + 2);
+  });
+  context.globalAlpha = 1;
+}
+
 export function drawActivityMarkers(context: Context2D): void {
   const markers = listMarkers();
   const aim = play.activity?.getAim?.();
   drawEffects(context);
+  placeIconRows().forEach(({ icons, box }) => drawIconRow(context, icons, box));
   markers.filter(({ kind }) => kind === 'source').forEach((marker) => drawSource(context, marker));
   markers.filter(({ kind }) => kind !== 'source').forEach((marker) => drawBalloon(context, marker));
   markers.filter(({ hasArrow }) => hasArrow).forEach((marker) => drawArrow(context, getBox(marker)));

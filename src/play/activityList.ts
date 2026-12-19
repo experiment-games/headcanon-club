@@ -6,6 +6,7 @@ import { FISHING } from './fishing/fishing';
 import { GARDEN } from './garden';
 import { HURDLES } from './hurdles';
 import { JOBS } from './jobs/jobList';
+import { RUNAWAY_BOOKS } from './runawayBooks';
 import { SPACE_VISITORS } from './spaceVisitors/spaceVisitors';
 import { TABLE_FOOTBALL } from './tableFootball/tableFootball';
 
@@ -18,6 +19,7 @@ export const ACTIVITIES: Activity[] = [
   TABLE_FOOTBALL,
   FISHING,
   SPACE_VISITORS,
+  RUNAWAY_BOOKS,
   GARDEN,
   ANIMAL_SHELTER,
 ];

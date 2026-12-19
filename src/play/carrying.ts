@@ -67,7 +67,7 @@ export function facePoint({ x, y }: Point): void {
 }
 
 /** Has the player walk next to someone or something, turn to it, and then do something. */
-function walkUpTo(target: Point, onArrive: () => void): void {
+export function walkUpTo(target: Point, onArrive: () => void): void {
   walkTo(player, target.x, target.y, {
     onArrive: () => {
       if (Math.hypot(target.x - player.x, target.y - player.y) < REACH) {

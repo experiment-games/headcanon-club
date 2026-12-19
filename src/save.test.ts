@@ -53,7 +53,7 @@ describe('restoreGame', () => {
     expect(createSaveData().currentRoom).toBe('gym');
   });
 
-  it.each(['castle', 7])('starts on the grounds when the current room is %s', (currentRoom) => {
+  it.each(['volcano', 7])('starts on the grounds when the current room is %s', (currentRoom) => {
     restoreGame({ ...saveData, currentRoom });
 
     expect(room).toBe(grounds);

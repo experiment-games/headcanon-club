@@ -1,6 +1,7 @@
 import type { PropName } from '../avatar/props';
 import type { IconName } from '../drawing/icons';
 import type { Area } from '../drawing/paint';
+import type { MagicShape } from '../magic/shapes';
 import type { Character, Context2D, Furniture, Point, Point3D, Room } from '../types';
 
 /** The parts of the Play menu, in alphabetical order, which is how they are shown. */
@@ -44,6 +45,8 @@ export interface LitTile {
 /** Something in the air. The position is that of its bottom: x and y in tiles, z in pixels. */
 export interface FlyingProp extends Point3D {
   prop: PropName;
+  /** What floats above it, in a row. Only the first one matters now, so that stands out. */
+  icons?: IconName[];
 }
 
 /** A bar with a marker that goes back and forth. Everything is between 0 and 1. */
@@ -118,6 +121,13 @@ export interface Activity {
   listLitTiles?: () => LitTile[];
   listFlyingProps?: () => FlyingProp[];
   getAim?: () => Aim | null;
+  /**
+   * For what is played with the wand, which the player then holds all the time. Gets what they drew, or null if that was
+   * nothing in particular, and returns whether it did something.
+   */
+  drawShape?: (shape: MagicShape | null) => boolean;
+  /** Everything that can be drawn now. With help, the player can pick from this instead of drawing. */
+  listShapes?: () => MagicShape[];
   /**
    * What the player has to see right now, in a room that doesn't fit on the screen. The view also shows the player if
    * there is space for that. Not needed for what has a marker, because those wait at the edge of the screen.

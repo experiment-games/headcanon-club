@@ -89,6 +89,8 @@ export interface WornGarment {
   /** Key in WARDROBE. */
   id: string;
   colour: string;
+  /** The colour of its edges. Only for clothing that has those. */
+  trim?: string;
 }
 
 /** What someone wears. Nobody goes without the first three. */
@@ -205,4 +207,6 @@ export interface Room {
   /** Everyone who is inside. Nobody moves while the player is in another room. */
   characters: Character[];
   musicOn: boolean;
+  /** The time of day in here, if it is always the same. Null to follow the clock. */
+  fixedHour: number | null;
 }

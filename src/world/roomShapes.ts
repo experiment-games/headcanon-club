@@ -157,3 +157,24 @@ export function createShape(id: string, { name, door, tiles, isOutdoors = false 
 export const ROOM_SHAPES: Record<string, RoomShape> = Object.fromEntries(
   Object.entries(SHAPE_DEFINITIONS).map(([id, definition]) => [id, createShape(id, definition)]),
 );
+
+/** The hall of the castle, which players can't choose: a library at the back, and round at the front like a tower. */
+export const CASTLE_SHAPE = createShape('castle', {
+  name: 'Castle',
+  door: { x: 0, y: 7 },
+  tiles: [
+    '....############',
+    '....############',
+    '....############',
+    '################',
+    '################',
+    '################',
+    '################',
+    '################',
+    '################',
+    '################',
+    '###############.',
+    '##############..',
+    '#############...',
+  ],
+});

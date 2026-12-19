@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Vector } from '../types';
-import { recogniseShape } from './shapes';
+import { type MagicShape, recogniseShape } from './shapes';
 
 /** Draws a line through corners with many points, and a hand that shakes by at most this many pixels. */
 function drawThrough(corners: Vector[], shake = 0): Vector[] {
@@ -35,6 +35,10 @@ function drawCircle(radius: number): Vector[] {
     return [Math.cos(angle) * radius, Math.sin(angle) * radius];
   });
 }
+
+const LEFT: Vector = [0, 0];
+const RIGHT: Vector = [70, 4];
+const BELOW: Vector = [3, 60];
 
 const BOLT: Vector[] = [
   [20, 0],
@@ -80,29 +84,44 @@ describe('recogniseShape', () => {
     expect(recogniseShape(points)).toBe('bolt');
   });
 
+  it.each<[string, MagicShape, Vector[]]>([
+    ['a straight line', 'across', [LEFT, RIGHT]],
+    ['one from right to left', 'across', [RIGHT, LEFT]],
+    ['a line down', 'down', [LEFT, BELOW]],
+    ['a line up', 'down', [BELOW, LEFT]],
+    ['a hill', 'hill', [LEFT, [35, -40], RIGHT]],
+    ['a steep hill', 'hill', [LEFT, [10, -45], [22, 2]]],
+    ['a hill with one short side', 'hill', [LEFT, [35, -40], [55, -18]]],
+    ['a valley', 'valley', [LEFT, [35, 40], RIGHT]],
+    ['a valley from right to left', 'valley', [RIGHT, [35, 40], LEFT]],
+  ])('finds the shape of %s', (_name, shape, corners) => {
+    expect(recogniseShape(drawThrough(corners))).toBe(shape);
+    expect(recogniseShape(drawThrough(corners, 1))).toBe(shape);
+  });
+
+  it.each<[string, Vector[]]>([
+    ['a perfect one', drawCircle(25)],
+    ['one in the other direction', drawCircle(25).toReversed()],
+    ['one that is not closed', drawCircle(25).slice(0, 35)],
+    ['one that goes on too far', [...drawCircle(25), ...drawCircle(27).slice(0, 12)]],
+    ['a flat one', drawCircle(25).map(([x, y]) => [x, y * 0.6])],
+  ])('finds a circle in %s', (_name, points) => {
+    expect(recogniseShape(points)).toBe('circle');
+  });
+
   it.each<[string, Vector[]]>([
     ['nothing', []],
     ['a dot', [[5, 5]]],
     ['a tiny scribble', drawWave(8, 4, 3)],
     [
-      'a straight line',
-      drawThrough(
-        [
-          [0, 0],
-          [80, 6],
-        ],
-        1,
-      ),
-    ],
-    [
-      'an arch',
+      'a slanted line',
       drawThrough([
-        [0, 30],
-        [20, 0],
-        [40, 30],
+        [0, 0],
+        [40, 40],
       ]),
     ],
-    ['a circle', drawCircle(25)],
+    ['half a circle that is open at the side', drawCircle(25).slice(10, 31)],
+    ['a line that goes around many times', [...drawCircle(25), ...drawCircle(22), ...drawCircle(20)]],
   ])('finds no shape in %s', (_name, points) => {
     expect(recogniseShape(points)).toBeNull();
   });

@@ -3,16 +3,29 @@ import { buildAvatar } from '../avatar/avatarParts';
 import { BODY_SHAPES } from '../avatar/bodyShapes';
 import { BLEND_STEPS, POSE_FRAME_COUNTS, type Pose, STANDING_STILL, type Stance } from '../avatar/posture';
 import { createSculptor, type Solid } from '../drawing/solids';
-import type { Line3D, Point3D, Vector } from '../types';
+import type { Clothes, Line3D, Point3D, Vector } from '../types';
 import { BOTTOMS } from './bottoms';
 import { drapeCloth, type RestingCloth } from './drape';
 import { wear } from './wardrobe';
 
-const SKIRT_COLOUR = '#ee5a5a';
-const LEG_COLOUR = BOTTOMS.skirt.getLegColours(SKIRT_COLOUR).thigh;
+const CLOTH_COLOUR = '#ee5a5a';
+const TROUSER_COLOUR = '#3f7fe0';
+
+/** What hangs around the legs, and the colour of the legs under it. */
+const DRAPED_CLOTHES = [
+  {
+    name: 'a skirt',
+    clothes: wear({ skirt: CLOTH_COLOUR }),
+    legColour: BOTTOMS.skirt.getLegColours(CLOTH_COLOUR).thigh,
+  },
+  { name: 'a robe', clothes: wear({ robe: CLOTH_COLOUR, trousers: TROUSER_COLOUR }), legColour: TROUSER_COLOUR },
+];
 
 /** How far a leg may be outside the cloth, in tiles. Less than this is never visible. */
 const TOLERANCE = 0.005;
+
+/** What is above this belongs to the upper body, which the cloth isn't around. */
+const HIP_HEIGHT = 12;
 
 const CLOTH: RestingCloth = {
   x: 0.5,
@@ -50,27 +63,27 @@ function getOutlineAt(slices: Pick<Solid, 'bottom' | 'top' | 'minZ' | 'maxZ'>[],
   return slice.bottom.map(([x, y], i): Vector => [mix(x, slice.top[i][0], amount), mix(y, slice.top[i][1], amount)]);
 }
 
-/** How far the legs of someone in a skirt stick out of it at most, in tiles. */
-function getLegDistanceOutside(body: number, stance: Stance): number {
+/** How far the legs of someone stick out of the cloth around them at most, in tiles. */
+function getLegDistanceOutside(clothes: Clothes, legColour: string, body: number, stance: Stance): number {
   const { model, sculptor } = createSculptor();
-  const look = { body, skin: '#c98d63', hair: '#2b2238', style: 3, clothes: wear({ skirt: SKIRT_COLOUR }) };
+  const look = { body, skin: '#c98d63', hair: '#2b2238', style: 3, clothes };
   buildAvatar(sculptor, look, 1, stance);
 
-  // The trousers under it have the same colour, but come later.
-  const skirtGroup = model.solids.find(({ colour }) => colour === SKIRT_COLOUR)?.group;
+  // Other parts with the same colour come later.
+  const skirtGroup = model.solids.find(({ colour }) => colour === CLOTH_COLOUR)?.group;
   const skirt = model.solids.filter(({ group }) => group === skirtGroup);
   expect(skirt.length).toBeGreaterThan(1);
 
   const edges = [
     ...model.hulls
-      .filter(({ colour }) => colour === LEG_COLOUR)
+      .filter(({ colour }) => colour === legColour)
       .flatMap(({ panels }) =>
         panels.flatMap(({ corners }) =>
           corners.map((corner, i): Line3D => [corner, corners[(i + 1) % corners.length]]),
         ),
       ),
     ...model.solids
-      .filter(({ colour }) => colour === LEG_COLOUR)
+      .filter(({ colour, maxZ }) => colour === legColour && maxZ < HIP_HEIGHT)
       .flatMap(({ bottom, top, minZ, maxZ }) =>
         bottom.map(([x, y], i): Line3D => [
           { x, y, z: minZ },
@@ -129,14 +142,14 @@ describe('draped cloth', () => {
   });
 });
 
-describe('a skirt', () => {
+describe.each(DRAPED_CLOTHES)('$name', ({ clothes, legColour }) => {
   const poses = Object.keys(POSE_FRAME_COUNTS) as Pose[];
 
   it.each(poses)('has the legs inside it in every frame of the pose %s', (pose) => {
     for (const body of BODY_SHAPES.keys()) {
       for (let frame = 0; frame < POSE_FRAME_COUNTS[pose]; frame++) {
         for (let blend = 1; blend <= BLEND_STEPS; blend++) {
-          const distance = getLegDistanceOutside(body, { ...STANDING_STILL, pose, frame, blend });
+          const distance = getLegDistanceOutside(clothes, legColour, body, { ...STANDING_STILL, pose, frame, blend });
 
           expect(distance, `body ${body}, frame ${frame}, blend ${blend}`).toBeLessThanOrEqual(TOLERANCE);
         }

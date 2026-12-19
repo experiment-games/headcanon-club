@@ -7,6 +7,19 @@ type BuildProp = (sculptor: Sculptor, hand: Point3D) => void;
 
 const PAPER = '#fffdf6';
 
+/** An open book that flaps its covers like wings. The angle is how far those are up, in degrees. */
+function createFlyingBook(angle: number): BuildProp {
+  return ({ addBox, turnParts }, { x, y, z }) => {
+    for (const side of [-1, 1]) {
+      const [start, end] = [y, y + side * 0.34].sort((first, second) => first - second);
+      turnParts({ x, y, z: z + 3 }, { sideways: side * angle }, () => {
+        addBox(x - 0.22, start, z + 2, x + 0.22, end, z + 3, '#7b4fc9');
+        addBox(x - 0.18, start, z + 3, x + 0.18, end, z + 5, PAPER);
+      });
+    }
+  };
+}
+
 /** Things to carry. Their parts are one shape, because lines would hide most of something this small. */
 export const PROPS = {
   coffee({ addCylinder }, { x, y, z }) {
@@ -88,6 +101,9 @@ export const PROPS = {
     addBall({ x, y, z: z + 3.2 }, { x: 0.14, y: 0.14, z: 3.2 }, '#cfe34a');
     addMark({ x: x + 0.13, y, z: z + 3.5 }, 4, 1, PAPER);
   },
+
+  bookWingsUp: createFlyingBook(38),
+  bookWingsDown: createFlyingBook(-14),
 
   wand({ addBox }, { x, y, z }) {
     addBox(x - 0.025, y - 0.025, z - 4, x + 0.025, y + 0.025, z + 11, '#8a5a3c');

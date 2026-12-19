@@ -37,6 +37,10 @@ const OFF_TOPIC_PATTERNS = [
   // Spells are for things, and never for a person
   '(spell|magic) (on|for) (me|u|you)',
   '(wake|woke|float|enchant) (me|u|you)',
+
+  // A runaway is always a book
+  '(run|ran|running|fly|lets) away|runaway (with|from|to|and)|(a|am|im|you|u) runaway|draw (me|u|you)',
+  '(under|open|off|inside) (my|your|ur|the) robe',
 ];
 
 export const OFF_TOPIC_COMBINATIONS = new RegExp(`\\b(${OFF_TOPIC_PATTERNS.join('|')})\\b`);

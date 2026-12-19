@@ -29,6 +29,7 @@ import { getPlacementHandle, isPlacementAt, movePlacementTo } from './placementI
 import { goPlay, showLevels } from './playPanel';
 import { setMode, toggleMode } from './sidePanel';
 import { goThroughDoor, goThroughFurniture } from './goThrough';
+import { tryOnAt } from './tryOn';
 import { uiState } from './uiState';
 import { cancelLine, drawWith, enchant, findEnchantableAt, finishLine, putWandAway } from './wand';
 
@@ -149,7 +150,7 @@ function clickFurniture(furniture: Furniture): boolean {
     return true;
   }
 
-  if (goThroughFurniture(furniture)) {
+  if (tryOnAt(furniture) || goThroughFurniture(furniture)) {
     return true;
   }
 

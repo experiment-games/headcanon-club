@@ -70,6 +70,25 @@ describe('the parts of a look', () => {
   });
 });
 
+describe('edges', () => {
+  const top = getPart('top');
+
+  it('have a colour of their own, for clothing that has them', () => {
+    const inRobe = putOn(look, WARDROBE.robe);
+
+    expect(top.getTrim!(inRobe)).toBe(WARDROBE.robe.firstTrim);
+    expect(top.getTrim!(top.setTrim!(inRobe, '#4fd1b8'))).toBe('#4fd1b8');
+    expect(top.getColour(top.setTrim!(inRobe, '#4fd1b8'))).toBe(top.getColour(inRobe));
+  });
+
+  it('are gone with the clothing that had them', () => {
+    const { clothes } = putOn(putOn(look, WARDROBE.robe), WARDROBE.hoodie);
+
+    expect(clothes.top).toEqual({ id: 'hoodie', colour: look.clothes.top.colour });
+    expect(top.setTrim!(look, '#4fd1b8')).toEqual(look);
+  });
+});
+
 describe('putOn', () => {
   it('keeps the colour of what it replaces', () => {
     const { clothes } = putOn({ ...look, clothes: wear({ cap: '#6cc873' }) }, WARDROBE.beanie);

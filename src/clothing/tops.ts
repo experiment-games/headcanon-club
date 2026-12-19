@@ -1,9 +1,14 @@
 import { COLOURS } from '../drawing/palette';
 import { mixColours } from '../drawing/colour';
 import type { TopDefinition } from './definition';
+import { drapeCloth } from './drape';
 import { addChestPicture, addHood, BODY_LAYER, getContrast, WHITE } from './patterns';
 
 const RAINBOW = ['#7b6cf6', '#3fa7e0', '#5cc46c', '#ffc94d', '#ee5a5a'];
+
+/** How far a robe hangs below the hips, and how high the edge along its bottom is, in pixels. */
+const ROBE_LENGTH = 9;
+const ROBE_EDGE_HEIGHT = 2;
 
 const STAR = ['..#..', '#####', '.###.', '.#.#.'];
 
@@ -94,6 +99,43 @@ export const TOPS = {
       addMark({ x: front + 0.03, y: y + 0.07, z: bottom + 5 }, 1, 2, '#4fd1b8');
       startShape(BODY_LAYER);
       addCylinder(x, y, 0.22, top - 1, top + 1, getContrast(colour));
+    },
+  },
+
+  robe: {
+    name: 'Robe',
+    searchWords: 'wizard witch magic gown',
+    firstColour: '#2f376b',
+    firstTrim: '#ffc94d',
+    hasToBeFound: true,
+    hasLongSleeves: true,
+
+    addDetails({ startShape, addBox, addCylinder }, { x, y, front, bottom, top }, _colour, trim) {
+      addBox(x, y - 0.035, bottom, front + 0.02, y + 0.035, top - 1, trim);
+      startShape(BODY_LAYER);
+      addCylinder(x, y, 0.21, top - 1, top + 1, trim);
+    },
+
+    addSkirt({ startShape, addBox, addPrism }, space, colour, trim) {
+      const { x, y, z, width, depth, legEdges, highestAnkle, isSeated } = space;
+      startShape(BODY_LAYER);
+
+      if (isSeated) {
+        const front = x + 0.4;
+        addBox(x - depth, y - width - 0.04, z, front, y + width + 0.04, z + 5, colour, { chamfer: 0.05, bevel: 0.03 });
+        addBox(front - 0.07, y - width - 0.05, z - 1, front + 0.01, y + width + 0.05, z + 1, trim);
+
+        return;
+      }
+
+      // Like a skirt, but down to the ankles.
+      const hem = { z: Math.max(z - ROBE_LENGTH, Math.ceil(highestAnkle)), width: width + 0.1, depth: depth + 0.1 };
+      const waist = { z: z + 3, width: width + 0.01, depth: depth + 0.01 };
+
+      for (const slice of drapeCloth({ x, y, hem, waist, chamfer: 0.08 }, legEdges)) {
+        const isEdge = slice.minZ < hem.z + ROBE_EDGE_HEIGHT;
+        addPrism(slice.bottom, slice.top, slice.minZ, slice.maxZ, isEdge ? trim : colour);
+      }
     },
   },
 } satisfies Record<string, TopDefinition>;

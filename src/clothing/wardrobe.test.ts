@@ -50,6 +50,7 @@ describe('the wardrobe', () => {
     const colours = CLOTHING_COLOURS.map(({ colour }) => colour);
 
     expect(garments.filter(({ firstColour }) => !colours.includes(firstColour))).toEqual([]);
+    expect(garments.filter(({ firstTrim }) => firstTrim && !colours.includes(firstTrim))).toEqual([]);
   });
 
   it('gives every colour another name', () => {
@@ -101,6 +102,12 @@ describe('restoreClothes', () => {
     expect(restoreClothes(clothes, () => true)).toEqual(clothes);
   });
 
+  it('keeps the colour of the edges', () => {
+    const robe = wear({ robe: [RED, '#ffc94d'] });
+
+    expect(restoreClothes(robe, () => true).top).toEqual({ id: 'robe', colour: RED, trim: '#ffc94d' });
+  });
+
   it('replaces what is not available', () => {
     expect(restoreClothes(clothes, isFree)).toEqual(wear({ hoodie: RED }));
   });
@@ -109,6 +116,8 @@ describe('restoreClothes', () => {
     { id: 'crown', colour: RED },
     { id: 'trousers', colour: RED },
     { id: 'hoodie', colour: '#061234' },
+    { id: 'robe', colour: RED, trim: '#061234' },
+    { id: 'robe', colour: RED },
     { id: 'toString', colour: RED },
     null,
     undefined,

@@ -2,7 +2,7 @@ import type { BotLineKind } from '../chat/botLines';
 import type { IconName } from '../drawing/icons';
 import type { Room } from '../types';
 import { addFurniture, switchRoom } from './room';
-import { clubhouse, greenhouse, grounds, gym, room as currentRoom, shelter, sportsGrounds } from './state';
+import { castle, clubhouse, greenhouse, grounds, gym, room as currentRoom, shelter, sportsGrounds } from './state';
 
 type Placement = [type: string, x: number, y: number, rotation: number];
 
@@ -35,6 +35,7 @@ function placeAll(type: string, places: [x: number, y: number][]): Placement[] {
 /** Tall things stand at the back, because they hide what is behind them. */
 const GROUNDS_FURNITURE: Placement[] = [
   ['clubhouse', 3, 3, 0],
+  ['crookedTower', 2, 10, 0],
   ['animalHouse', 1, 13, 0],
   ['guesthouse', 1, 21, 0],
   ['glasshouse', 12, 1, 1],
@@ -59,7 +60,6 @@ const GROUNDS_FURNITURE: Placement[] = [
     [1, 1],
     [0, 4],
     [0, 7],
-    [1, 10],
     [4, 0],
     [7, 0],
     [9, 1],
@@ -76,11 +76,11 @@ const GROUNDS_FURNITURE: Placement[] = [
   ...placeAll('pine', [
     [0, 10],
     [0, 12],
+    [1, 11],
     [0, 13],
     [0, 17],
     [0, 20],
     [0, 23],
-    [3, 11],
     [4, 19],
     [4, 28],
     [10, 0],
@@ -96,7 +96,6 @@ const GROUNDS_FURNITURE: Placement[] = [
     [30, 16],
   ]),
   ...placeAll('birch', [
-    [6, 12],
     [10, 26],
     [28, 17],
     [32, 18],
@@ -298,6 +297,56 @@ const SHELTER_FURNITURE: Placement[] = [
   ['bunting', 0, 8, 0],
 ];
 
+const CASTLE_FURNITURE: Placement[] = [
+  // Library, along the back walls
+  ['shelf', 4, 1, 0],
+  ['candleStand', 4, 0, 0],
+  ['shelf', 5, 0, 1],
+  ['shelf', 6, 0, 1],
+  ['shelf', 7, 0, 1],
+  ['fireplace', 8, 0, 1],
+  ['shelf', 10, 0, 1],
+  ['shelf', 11, 0, 1],
+  ['shelf', 12, 0, 1],
+  ['plant', 13, 0, 0],
+  ['candleStand', 15, 0, 0],
+  ['armchair', 7, 2, 0],
+  ['armchair', 10, 2, 2],
+  ['shelf', 1, 3, 1],
+  ['shelf', 2, 3, 1],
+  ['candleStand', 0, 3, 0],
+
+  // The middle of the hall
+  ['starRug', 6, 5, 0],
+  ['candleStand', 5, 4, 0],
+  ['candleStand', 10, 4, 0],
+  ['candleStand', 5, 9, 0],
+  ['candleStand', 7, 11, 0],
+  ['candleStand', 13, 10, 0],
+
+  // Next to the door
+  ['robeStand', 0, 8, 0],
+
+  // Corners to sit in
+  ['table', 3, 11, 0],
+  ['chair', 2, 11, 0],
+  ['chair', 4, 11, 2],
+  ['candleStand', 0, 10, 0],
+  ['table', 13, 6, 0],
+  ['chair', 13, 5, 1],
+  ['chair', 13, 7, 3],
+  ['crystalBall', 14, 3, 0],
+  ['sofa', 9, 11, 3],
+
+  // Walls
+  ['castleWindow', 0, 4.5, 0],
+  ['pennants', 0, 9.5, 0],
+  ['pennants', 4.5, 0, 1],
+  ['castleWindow', 8, 0, 1],
+  ['pennants', 10, 0, 1],
+  ['castleWindow', 13.5, 0, 1],
+];
+
 const TRACK_LEFT = 4;
 const TRACK_RIGHT = 51;
 const TRACK_LANES = [3, 4, 5];
@@ -403,6 +452,15 @@ export const PUBLIC_ROOMS: PublicRoom[] = [
     room: shelter,
     smallTalk: 'shelter',
     furniture: SHELTER_FURNITURE,
+  },
+  {
+    id: 'castle',
+    name: 'The Castle',
+    icon: 'castle',
+    building: 'crookedTower',
+    room: castle,
+    smallTalk: 'castle',
+    furniture: CASTLE_FURNITURE,
   },
   {
     id: 'sportsGrounds',

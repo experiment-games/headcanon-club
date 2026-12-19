@@ -81,6 +81,7 @@ Others see what someone wears, so clothing must never show who has more coins or
 - What costs coins is playful, such as a dinosaur hoodie. It never looks richer, rarer or more important than what is free: no gold, jewels, crowns or medals. All of it has the same low price, `GARMENT_PRICE`.
 - Body shapes, skin, hair and colours are always free. All clothing comes in the same colours.
 - Never show others what something costs, or that it had to be unlocked. Guests wear free and unlockable clothing alike.
+- Some free clothing hangs on a stand somewhere in the club, such as the robes in the castle (`hasToBeFound`). Everyone can walk up to it at any time and wear it from then on. Finding it may never take a quest, a coin or luck, because then it would show who did more.
 
 ### Activities
 
@@ -154,6 +155,7 @@ Players draw the shape of a spell with the wand, over a piece of furniture. Ever
 - A spell works on every piece that stands on the floor, without code in the item. Only buildings and gates stay as they are, because it feels wrong if a player can lift a whole house.
 - Shapes have to be so different that a small child never gets the wrong one. A wave goes sideways and a bolt goes down, and nothing depends on how neat they are. Use plain shapes, no letters, runes or symbols.
 - Who can't draw picks the spell first, and then the piece. Every spell needs both ways.
+- A game that is played with the wand uses `drawShape`. It never matters where the player draws, and a wrong shape is not a mistake. Extra help has a button for every shape, for who can't draw them.
 
 ## Body shapes
 
@@ -173,6 +175,7 @@ Every slot has its own file in `src/clothing/`, such as `hats.ts`, with everythi
 - Nothing revealing, such as swimwear or bare bellies.
 - No text, brands, flags or symbols of a religion, party or sports club. No uniforms of people that others would trust or obey, such as the police, and no characters that belong to someone.
 - Use the measurements that a garment receives, such as `front` and `hipWidth`, so that it fits every body shape.
+- Use `firstTrim` for clothing with edges that get a colour of their own. Players can pick any two colours, so that no pair of them ever stands for a team or a house.
 - Use `drapeCloth` for cloth that hangs around both legs, such as a skirt. It moves along with the legs, so that they never stick through it.
 - Look at it on every body shape and from all sides, while walking and running, and on a seat. A hat needs a `hairLimit` if hair would stick through it.
 - With the highest hat on, an avatar can be at most 50 pixels high, because its sprite has a fixed size.
@@ -204,7 +207,8 @@ Everything that players read or hear is part of the world, also hints, labels an
 
 The grounds of a holiday club connect everything. Everyone is welcome there, so nothing is only for members or more exclusive than something else.
 
-- Every public room has a building or gate on the grounds, and its door leads back to there. The player's own rooms are all in the guesthouse.
+- Every public room has a building or gate on the grounds, and its door leads back to there. A room where it is always the same time of day has a `fixedHour`. The player's own rooms are all in the guesthouse.
+- A place that needs a lot of space can be behind a small door, like the castle in its crooked tower. Then the grounds don't have to grow.
 - The Map and the Play menu go everywhere right away. Never make walking the only way to get somewhere.
 - The Map keeps the guesthouse, where players make rooms, apart from the places that everyone shares.
 - What a room is for, such as a café, shows from what can be played with its furniture, never from text of a player. An activity tells this with `hasFurnitureFor`.

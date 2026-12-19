@@ -10,7 +10,7 @@ import { getPlacementSpot } from '../ui/placementSpot';
 import { isDoorHovered, uiState } from '../ui/uiState';
 import { player } from '../world/characters';
 import { canPlace, getDoorSpan, isInsideRoom } from '../world/room';
-import { clock, room } from '../world/state';
+import { clock, getHourHere, room } from '../world/state';
 import { getNewState } from '../world/teleporters';
 import { drawActivityMarkers, drawLitTiles } from './activityMarkers';
 import { type Bounds, drawBackground, drawForeground, getRoomBounds, paintBackground } from './background';
@@ -151,7 +151,7 @@ function getViewBounds(): Bounds {
 export function renderRoom(): void {
   updateCamera();
   const context = roomContext;
-  const darkness = getDarkness(clock.hour);
+  const darkness = getDarkness(getHourHere());
 
   context.clearRect(0, 0, view.width, view.height);
   drawBackground(context);

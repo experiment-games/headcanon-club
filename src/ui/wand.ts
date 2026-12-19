@@ -2,11 +2,11 @@ import { showBotLine } from '../chat/bubbles';
 import { CATALOGUE } from '../furniture/catalogue';
 import { getFootprint } from '../furniture/geometry';
 import { canEnchant, castSpell, removeAllEnchantments, removeOldEnchantments } from '../magic/enchantments';
-import { recogniseShape } from '../magic/shapes';
+import { type MagicShape, recogniseShape, SHAPES } from '../magic/shapes';
 import { findSpell, SPELL_IDS, type SpellId, SPELLS } from '../magic/spells';
 import { wand } from '../magic/wandState';
 import { showEffect } from '../play/effects';
-import { isPlaying } from '../play/playState';
+import { isPlaying, play } from '../play/playState';
 import { findItemAt } from '../rendering/drawList';
 import { toScreen } from '../rendering/view';
 import { playErrorBlip, playSlide, unlockAudio } from '../sound';
@@ -27,18 +27,27 @@ const NOTICE_DISTANCE = 6;
 const NOTICE_CHANCE = 0.6;
 const NOTICE_DELAY = 700;
 
+const GAME_COLOUR = '#ffc94d';
+
 /** How long guests stay quiet after that, or they would never stop when someone enchants a whole room. */
 const QUIET_SECONDS = 5;
 
 const wandBar = getElement('wandBar');
 const wandButton = getElement('wandButton');
 const wandHint = getElement('wandHint');
+const shapeBar = getElement('shapeBar');
 const spellButtons = new Map<SpellId, HTMLElement>();
 
 /** How many points of the line that is being drawn are on each piece. */
 const pointCounts = new Map<Furniture, number>();
 
 let quietUntil = 0;
+
+/** Whether the player holds the wand because of what they play. */
+let isForGame = false;
+
+/** The shapes that have a button now. */
+let shownShapes = '';
 
 /** The middle of a piece, as the position of a tile. It can be halfway two of them. */
 function getCentre({ type, x, y, rotation }: Furniture): Point {
@@ -134,17 +143,36 @@ export function enchant(spell: SpellId, furniture: Furniture): void {
 /** Starts a line at a position on the screen, or makes it longer. */
 export function drawWith(position: Vector): void {
   const line = wand.line ?? [];
-  const furniture = findEnchantableAt(position);
   line.push(position);
+  wand.line = line;
+
+  // In a game, it doesn't matter where the player draws.
+  if (isForGame) {
+    return;
+  }
+
+  const furniture = findEnchantableAt(position);
 
   if (furniture) {
     pointCounts.set(furniture, (pointCounts.get(furniture) ?? 0) + 1);
   }
 
-  Object.assign(wand, { line, target: findTarget(line) });
+  wand.target = findTarget(line);
 }
 
-/** Casts the spell that was drawn, if it was one. */
+/** Uses a shape in a game. */
+function useShape(shape: MagicShape | null): boolean {
+  const isUseful = play.activity?.drawShape?.(shape) ?? false;
+
+  if (!isUseful) {
+    showEffect(player, 'puff');
+    playErrorBlip();
+  }
+
+  return isUseful;
+}
+
+/** Casts the spell that was drawn, if it was one, or uses the shape in a game. */
 export function finishLine(): void {
   const { line, target } = wand;
 
@@ -152,9 +180,17 @@ export function finishLine(): void {
     return;
   }
 
-  const spell = target && findSpell(recogniseShape(line));
-  wand.trail = { points: line, spell, releasedAt: clock.now };
+  const shape = recogniseShape(line);
   cancelLine();
+
+  if (isForGame) {
+    wand.trail = { points: line, colour: useShape(shape) ? GAME_COLOUR : null, releasedAt: clock.now };
+
+    return;
+  }
+
+  const spell = target && findSpell(shape);
+  wand.trail = { points: line, colour: spell && SPELLS[spell].colour, releasedAt: clock.now };
 
   if (spell && target) {
     enchant(spell, target);
@@ -192,20 +228,65 @@ export function stopMagic(): void {
   removeAllEnchantments();
 }
 
+function takeWandOut(): void {
+  wand.isOut = true;
+  showWand();
+}
+
 function toggleWand(): void {
   unlockAudio();
 
   if (wand.isOut) {
     putWandAway();
   } else {
-    wand.isOut = true;
-    showWand();
+    takeWandOut();
+  }
+}
+
+/** Takes the wand out for a game that needs it, and puts it away for everything else that the player does. */
+function prepareForGame(): void {
+  const needsWand = play.activity?.drawShape !== undefined;
+
+  if (needsWand !== isForGame) {
+    putWandAway();
+    isForGame = needsWand;
+
+    if (needsWand) {
+      takeWandOut();
+    }
+  } else if (isPlaying() && !needsWand && wand.isOut) {
+    putWandAway();
+  }
+}
+
+function createShapeButton(shape: MagicShape): HTMLElement {
+  const { name, icon } = SHAPES[shape];
+  const button = document.createElement('button');
+  button.className = 'button';
+  button.title = name;
+  button.setAttribute('aria-label', name);
+  button.append(createIcon(icon));
+  button.onclick = () => useShape(shape);
+
+  return button;
+}
+
+/** Shows a button for every shape to a player who asked for help, for who can't draw them. */
+function updateShapeBar(): void {
+  const shapes = (play.hasHelp && play.activity?.listShapes?.()) || [];
+  const newShapes = shapes.join();
+
+  if (newShapes !== shownShapes) {
+    shownShapes = newShapes;
+    shapeBar.replaceChildren(...shapes.map(createShapeButton));
   }
 }
 
 /** Keeps the wand in the hand of the player, who can't do anything else with it. Called every frame. */
 export function updateWand(): void {
   removeOldEnchantments();
+  prepareForGame();
+  updateShapeBar();
   wandBar.hidden = isPlaying() || uiState.mode === 'build';
   wandHint.hidden = wand.hasCast;
 
@@ -213,16 +294,10 @@ export function updateWand(): void {
     return;
   }
 
-  if (isPlaying()) {
-    putWandAway();
-
-    return;
-  }
-
   player.heldProp = 'wand';
 
-  if (wand.target) {
-    pointWandAt(player, getCentre(wand.target));
+  if (wand.line) {
+    pointWandAt(player, wand.target ? getCentre(wand.target) : player);
   }
 }
 
@@ -231,10 +306,10 @@ export function setUpWand(): void {
   wandButton.onclick = toggleWand;
 
   for (const id of SPELL_IDS) {
-    const { icon, name } = SPELLS[id];
+    const { name, shape } = SPELLS[id];
     const button = document.createElement('button');
     button.className = 'button';
-    button.append(createIcon(icon), name);
+    button.append(createIcon(SHAPES[shape].icon), name);
     button.onclick = () => pickSpell(wand.pickedSpell === id ? null : id);
     setPressed(button, false);
     spellButtons.set(id, button);

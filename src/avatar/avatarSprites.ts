@@ -41,7 +41,9 @@ function removeOldestSprites(): void {
 export function getAvatarSprites(look: Look, facing: number, stance: Stance): AvatarSprites {
   const { body, skin, hair, style, clothes } = look;
   const { pose, frame, blend, reach, heldProp, isSeated, isBlinking, isBreathingIn } = stance;
-  const clothesKey = CLOTHING_SLOTS.map((slot) => `${clothes[slot]?.id} ${clothes[slot]?.colour}`).join('|');
+  const clothesKey = CLOTHING_SLOTS.map(
+    (slot) => `${clothes[slot]?.id} ${clothes[slot]?.colour} ${clothes[slot]?.trim}`,
+  ).join('|');
   const lookKey = [body, skin, hair, style, clothesKey, facing].join('|');
   const stanceKey = [pose, frame, blend, reach, heldProp, isSeated, isBlinking, isBreathingIn].join('|');
   const key = `${lookKey}|${stanceKey}`;

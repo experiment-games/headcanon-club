@@ -58,6 +58,15 @@ export const BOT_LINES = {
     'green means go. yellow means oops',
     'good run! same time tomorrow? or now?',
   ],
+  castle: [
+    'it is so much bigger on the inside',
+    'the robes next to the door are for everyone',
+    'one of these books nipped my sleeve. I think it was a hug',
+    'I only came in to have a look, and now it is my favourite spot',
+    'it is always evening in here. the candles like that',
+    'the tower is not crooked. the hill is',
+    'I asked the crystal ball. it said hi',
+  ],
   music: ['THIS SONG', 'dance floor, now', 'ok this one slaps', 'turn it up!'],
   bar: [
     'One sparkling lemonade, coming up.',

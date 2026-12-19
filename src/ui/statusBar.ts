@@ -1,3 +1,4 @@
+import { WARDROBE } from '../clothing/wardrobe';
 import { DOOR_HEIGHT } from '../config';
 import { mixColours } from '../drawing/colour';
 import { findActivityAt } from '../play/runActivity';
@@ -10,7 +11,7 @@ import { getHeight, player } from '../world/characters';
 import { EXIT_NAME, getEntranceName, getEntranceTile } from '../world/doors';
 import { findOnFloor } from '../world/room';
 import { getRoomName } from '../world/rooms';
-import { clock, room } from '../world/state';
+import { clock, getHourHere, room } from '../world/state';
 import { formatHour } from '../world/timeOfDay';
 import { getElement, setPressed } from './elements';
 import { isDoorHovered, uiState } from './uiState';
@@ -23,7 +24,7 @@ const nameTag = getElement('nameTag');
 let framesUntilUpdate = 0;
 
 function updateClock(): void {
-  const sky = getSky(clock.hour);
+  const sky = getSky(getHourHere());
   const topColour = mixColours(sky.top, '#0b091c', 0.7);
   const bottomColour = mixColours(sky.bottom, '#0b091c', 0.72);
   getElement('stage').style.background = `linear-gradient(${topColour},${bottomColour})`;
@@ -75,6 +76,12 @@ function findTag(): Tag | null {
 
   if (entranceTile) {
     return createEntranceTag(getEntranceName(furniture), entranceTile);
+  }
+
+  const garmentId = furniture && CATALOGUE[furniture.type].givesGarment;
+
+  if (garmentId) {
+    return createPlayTag(WARDROBE[garmentId].name, furniture);
   }
 
   const activity = furniture && findActivityAt(furniture);

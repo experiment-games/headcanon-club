@@ -121,7 +121,7 @@ function drawTrail(context: Context2D): void {
 
   if (trail && progress < 1) {
     context.globalAlpha = 1 - progress;
-    drawMagicLine(context, trail.points, trail.spell ? SPELLS[trail.spell].colour : FAILED_COLOUR);
+    drawMagicLine(context, trail.points, trail.colour ?? FAILED_COLOUR);
     context.globalAlpha = 1;
   }
 }

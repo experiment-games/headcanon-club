@@ -1,7 +1,7 @@
 import { getAvatarSprites } from '../avatar/avatarSprites';
 import { BODY_SHAPES } from '../avatar/bodyShapes';
 import { HAIR_STYLES, LOOK_COLOURS } from '../avatar/looks';
-import { LOOK_PARTS, type LookOption, type LookPart } from '../avatar/lookParts';
+import { type ColourOption, LOOK_PARTS, type LookOption, type LookPart, type LookPartId } from '../avatar/lookParts';
 import { STANDING_STILL } from '../avatar/posture';
 import { createRandomName, FIRST_NAMES, LAST_NAMES } from '../chat/names';
 import { createRandomClothes } from '../clothing/wardrobe';
@@ -20,6 +20,7 @@ const lastNameSelect = getElement<HTMLSelectElement>('lastNameSelect');
 const lookParts = getElement('lookParts');
 const lookOptions = getElement('lookOptions');
 const lookColours = getElement('lookColours');
+const lookTrims = getElement('lookTrims');
 
 let previewFacing = 0;
 let chosenPart: LookPart = LOOK_PARTS[0];
@@ -40,11 +41,13 @@ function updateLook(): void {
 }
 
 function changeLook(look: Look): void {
-  const hadColour = chosenPart.getColour(player.look) !== undefined;
+  const { getColour, getTrim } = chosenPart;
+  const listColoured = () => [getColour(player.look), getTrim?.(player.look)].map(Boolean).join();
+  const before = listColoured();
   Object.assign(player.look, look);
 
   // There is nothing to colour without a hat, for example.
-  if (hadColour !== (chosenPart.getColour(look) !== undefined)) {
+  if (before !== listColoured()) {
     showChoices();
   }
 
@@ -108,8 +111,11 @@ function createOptionButton({ name, apply, isChosen, pictureFacing }: LookOption
   return button;
 }
 
-function createColourButton({ name, colour }: { name: string; colour: string }): HTMLElement {
-  const { getColour, setColour } = chosenPart;
+function createColourButton(
+  { name, colour }: ColourOption,
+  getColour: (look: Look) => string | undefined,
+  setColour: (look: Look, colour: string) => Look,
+): HTMLElement {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'swatch';
@@ -122,13 +128,29 @@ function createColourButton({ name, colour }: { name: string; colour: string }):
   return button;
 }
 
+/** Tells both rows of colours apart. */
+function createTrimLabel(): HTMLElement {
+  const label = document.createElement('b');
+  label.textContent = 'Edges';
+
+  return label;
+}
+
 /** Fills the panel with everything that the player can pick for the chosen part. */
 function showChoices(): void {
-  const { listOptions, colours, getColour } = chosenPart;
-  const hasColour = getColour(player.look) !== undefined;
+  const { listOptions, colours, getColour, setColour, getTrim, setTrim } = chosenPart;
+  const createButtons = (getter: typeof getColour, setter: typeof setColour) =>
+    getter(player.look) ? colours.map((colour) => createColourButton(colour, getter, setter)) : [];
   updateChoiceButtons = [];
   lookOptions.replaceChildren(...listOptions().map(createOptionButton));
-  lookColours.replaceChildren(...(hasColour ? colours.map(createColourButton) : []));
+  lookColours.replaceChildren(...createButtons(getColour, setColour));
+  const trimButtons = getTrim && setTrim ? createButtons(getTrim, setTrim) : [];
+  lookTrims.replaceChildren(...(trimButtons.length ? [createTrimLabel(), ...trimButtons] : []));
+}
+
+/** Chooses what the panel is about, for when it opens next. */
+export function choosePart(id: LookPartId): void {
+  chosenPart = LOOK_PARTS.find((part) => part.id === id) ?? chosenPart;
 }
 
 /** Shows how the player looks, with everything that is unlocked by now. */

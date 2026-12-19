@@ -30,6 +30,8 @@ export interface WallStyle {
   colour: string;
   panelling: string;
   trim: string;
+  /** Has blocks of stone instead of wallpaper and panelling. */
+  isStone?: true;
 }
 
 export const FLOORS: FloorStyle[] = [
@@ -41,6 +43,7 @@ export const FLOORS: FloorStyle[] = [
   { name: 'Rose', oddTile: '#f0bcc4', evenTile: '#e8adb7', line: '#cb8a97' },
   { name: 'Sky', oddTile: '#a9d3ee', evenTile: '#99c7e6', line: '#78a8ca' },
   { name: 'Sand', oddTile: '#ecd9ae', evenTile: '#e3cd9d', line: '#c6ac78' },
+  { name: 'Stone', oddTile: '#8e8aa8', evenTile: '#85819f', line: '#6c6887' },
 ];
 
 export const WALLS: WallStyle[] = [
@@ -52,6 +55,7 @@ export const WALLS: WallStyle[] = [
   { name: 'Sky', colour: '#7db8dd', panelling: '#f2f5fb', trim: '#ffffff' },
   { name: 'Moss', colour: '#7c9c63', panelling: '#f0e7cf', trim: '#fffbee' },
   { name: 'Cloud', colour: '#cfcde0', panelling: '#f7f5fb', trim: '#ffffff' },
+  { name: 'Stone', colour: '#9d97b5', panelling: '#9d97b5', trim: '#c3bed6', isStone: true },
 ];
 
 export const DANCE_COLOURS = ['#ff5fa2', '#ffc94d', '#4fd1b8', '#7b6cf6', '#5ec8ff'];

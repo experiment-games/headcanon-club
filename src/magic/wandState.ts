@@ -4,8 +4,8 @@ import type { SpellId } from './spells';
 /** A line that was drawn with the wand, while it fades. */
 export interface Trail {
   points: Vector[];
-  /** The spell that it became, or null if it was nothing. */
-  spell: SpellId | null;
+  /** The colour of what it became, or null if it was nothing. */
+  colour: string | null;
   releasedAt: number;
 }
 

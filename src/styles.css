@@ -515,7 +515,7 @@ button {
 .swatches {
   flex: none;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 10px;
 }
 .swatches .swatch {
@@ -561,7 +561,8 @@ button {
     'parts parts' auto
     'stage options' minmax(0, 1fr)
     'surprise options' auto
-    'colours colours' auto / 96px minmax(0, 1fr);
+    'colours colours' auto
+    'trims trims' auto / 96px minmax(0, 1fr);
   gap: 14px 12px;
 }
 #youPanel .panel-header {
@@ -607,7 +608,16 @@ button {
 #lookColours {
   grid-area: colours;
 }
-#lookColours:empty {
+#lookTrims {
+  grid-area: trims;
+}
+#lookTrims b {
+  flex: none;
+  width: 100%;
+  font: 400 var(--display-size) / 1 var(--display);
+  color: var(--muted);
+}
+:is(#lookColours, #lookTrims):empty {
   display: none;
 }
 /* Below the title, like a search. */
@@ -651,7 +661,7 @@ button {
     flex: 1;
   }
   #sidePanel .categories,
-  #lookColours {
+  :is(#lookColours, #lookTrims) {
     display: flex;
     flex-wrap: nowrap;
     margin: 0 -16px;
@@ -664,11 +674,14 @@ button {
     height: 120px;
   }
   /* Leaves space for the line around the chosen one. */
-  #lookColours {
+  :is(#lookColours, #lookTrims) {
     margin-block: -4px;
     padding-block: 4px;
   }
-  #lookColours .swatch {
+  #lookTrims b {
+    width: auto;
+  }
+  :is(#lookColours, #lookTrims) .swatch {
     flex: none;
     width: 32px;
     height: 32px;
@@ -705,8 +718,8 @@ button {
 }
 @media (max-width: 960px) and (orientation: portrait) {
   #roomPanel .swatches {
-    grid-template-columns: repeat(8, 1fr);
-    gap: 8px;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 6px;
   }
   #sidePanel,
   #panelSpace {
@@ -925,10 +938,6 @@ button {
   width: 18px;
   height: 18px;
 }
-/* Nobody's shape should be on a row of its own. */
-#lookColours:empty {
-  display: none;
-}
 #unlockItems button {
   position: relative;
   height: 100px;
@@ -995,6 +1004,30 @@ button {
 #wandHint {
   padding: 0 8px 0 4px;
   font-size: 13px;
+}
+/* Right above the toolbar, where a thumb can reach it. */
+#shapeBar {
+  position: absolute;
+  left: 50%;
+  bottom: 92px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 5px;
+  padding: 6px;
+}
+#shapeBar:empty {
+  display: none;
+}
+#shapeBar .button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+#shapeBar .icon {
+  width: 27px;
+  height: 27px;
 }
 #playBar {
   position: absolute;

@@ -317,8 +317,11 @@ function addTorso(sculptor: Sculptor, look: Look, { hips, turn, shoulderZ }: Upp
 
     const neck: BodySize = { width: body.shoulders.width - 0.04, depth: body.shoulders.depth - 0.04 };
     addTorsoPart(sculptor, { x, y, z: shoulderZ - 2 }, 2, body.shoulders, neck, shoulderColour);
-    topDefinition?.addDetails?.(sculptor, torso, top.colour);
-    getWornDefinition(clothes, 'bottoms')?.addBib?.(sculptor, torso, bottoms.colour);
+    topDefinition?.addDetails?.(sculptor, torso, top.colour, top.trim ?? top.colour);
+
+    if (!topDefinition?.addSkirt) {
+      getWornDefinition(clothes, 'bottoms')?.addBib?.(sculptor, torso, bottoms.colour);
+    }
 
     if (extra) {
       getWornDefinition(clothes, 'extra')?.build(sculptor, torso, extra.colour);
@@ -406,7 +409,8 @@ function addHairAndHat(sculptor: Sculptor, look: Look, head: Point3D): void {
 
 /** Someone seated has no bent legs, because a skirt lies on the thighs then. */
 function addSkirt(sculptor: Sculptor, look: Look, hips: Point3D, bentLegs: BentLeg[] = []): void {
-  const { colour } = look.clothes.bottoms;
+  const { top, bottoms } = look.clothes;
+  const topDefinition = getWornDefinition(look.clothes, 'top');
   const space: SkirtSpace = {
     ...hips,
     ...getBody(look).hips,
@@ -414,7 +418,12 @@ function addSkirt(sculptor: Sculptor, look: Look, hips: Point3D, bentLegs: BentL
     highestAnkle: Math.max(0, ...bentLegs.map(({ ankle }) => ankle.z)),
     isSeated: bentLegs.length === 0,
   };
-  getWornDefinition(look.clothes, 'bottoms')?.addSkirt?.(sculptor, space, colour);
+
+  if (topDefinition?.addSkirt) {
+    topDefinition.addSkirt(sculptor, space, top.colour, top.trim ?? top.colour);
+  } else {
+    getWornDefinition(look.clothes, 'bottoms')?.addSkirt?.(sculptor, space, bottoms.colour);
+  }
 }
 
 /** Builds an avatar that looks towards +x. The facing only decides how the face is drawn, and which arm does things. */

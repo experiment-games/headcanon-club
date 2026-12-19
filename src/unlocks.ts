@@ -33,10 +33,14 @@ export function earnCoin(): void {
   wallet.coins++;
 }
 
+function hasToBeFound(item: Item): boolean {
+  return isGarment(item) && item.hasToBeFound === true;
+}
+
 /** Whether the player can place or wear this item, as often as they like. */
 export function isUnlocked(item: Item): boolean {
   const isForPlayers = isGarment(item) || !isScenery(item);
-  const isFree = item.unlockPrice === undefined && isForPlayers;
+  const isFree = item.unlockPrice === undefined && isForPlayers && !hasToBeFound(item);
 
   return isFree || wallet.unlocked.has(item.id);
 }
@@ -59,6 +63,13 @@ export function unlock(item: Item): boolean {
   return true;
 }
 
+/** Lets the player wear something that hangs somewhere in the club from now on. */
+export function pickUp(garment: Garment): void {
+  if (hasToBeFound(garment)) {
+    wallet.unlocked.add(garment.id);
+  }
+}
+
 export function createWalletSave(): WalletSave {
   return { coins: wallet.coins, unlocked: [...wallet.unlocked] };
 }
@@ -69,7 +80,7 @@ export function isUsableWallet(saved: WalletSave | undefined): saved is WalletSa
 
 /** Restores the coins and unlocked items, or starts without any. */
 export function restoreWallet(saved?: WalletSave): void {
-  const unlockableIds = listUnlockables().map(({ id }) => id);
+  const knownIds = [...listUnlockables(), ...Object.values(WARDROBE).filter(hasToBeFound)].map(({ id }) => id);
   wallet.coins = saved?.coins ?? 0;
-  wallet.unlocked = new Set(saved?.unlocked.filter((id) => unlockableIds.includes(id)));
+  wallet.unlocked = new Set(saved?.unlocked.filter((id) => knownIds.includes(id)));
 }

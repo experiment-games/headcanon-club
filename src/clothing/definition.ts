@@ -27,6 +27,8 @@ interface BaseGarment {
   firstColour?: string;
   /** The facing (0-7) that shows it best on a picture. Without this, it is the front. */
   pictureFacing?: number;
+  /** Is free, but hangs somewhere in the club. Players can pick it once they have tried it on there. */
+  hasToBeFound?: true;
 }
 
 export interface HatDefinition extends BaseGarment {
@@ -47,8 +49,12 @@ export interface TopDefinition extends BaseGarment {
   hasLongSleeves?: boolean;
   /** The colours of the body from bottom to top, instead of a single one. */
   getStripes?: (colour: string) => string[];
+  /** The colour that its edges have at first, out of CLOTHING_COLOURS. Without this, it has no edges to colour. */
+  firstTrim?: string;
   /** Adds parts that move along with the upper body. They belong to the same shape until a new one is started. */
-  addDetails?: (sculptor: Sculptor, torso: Torso, colour: string) => void;
+  addDetails?: (sculptor: Sculptor, torso: Torso, colour: string, trim: string) => void;
+  /** Adds what hangs around both legs, over the bottoms. A skirt or bib of those is hidden under it. */
+  addSkirt?: (sculptor: Sculptor, space: SkirtSpace, colour: string, trim: string) => void;
 }
 
 export interface LegColours {

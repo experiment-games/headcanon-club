@@ -1,4 +1,4 @@
-import { CLOTHING_COLOURS, type Garment, isRequiredSlot, listGarments } from '../clothing/wardrobe';
+import { CLOTHING_COLOURS, createWorn, type Garment, isRequiredSlot, listGarments } from '../clothing/wardrobe';
 import type { ClothingSlot, Look } from '../types';
 import { isUnlocked } from '../unlocks';
 import { BODY_SHAPES } from './bodyShapes';
@@ -32,15 +32,19 @@ export interface LookPart {
   /** Undefined if there is nothing to colour. */
   getColour: (look: Look) => string | undefined;
   setColour: (look: Look, colour: string) => Look;
+  /** The colour of the edges. Undefined if there are none. */
+  getTrim?: (look: Look) => string | undefined;
+  setTrim?: (look: Look, trim: string) => Look;
 }
 
 const FRONT = 1;
 
-/** Dresses someone in a garment, in the colour of what it replaces if there is something. */
-export function putOn(look: Look, { id, slot, firstColour }: Garment): Look {
-  const colour = look.clothes[slot]?.colour ?? firstColour;
+/** Dresses someone in a garment, in the colours of what it replaces if there is something. */
+export function putOn(look: Look, garment: Garment): Look {
+  const { slot, firstColour } = garment;
+  const { colour = firstColour, trim } = look.clothes[slot] ?? {};
 
-  return { ...look, clothes: { ...look.clothes, [slot]: { id, colour } } };
+  return { ...look, clothes: { ...look.clothes, [slot]: createWorn(garment, colour, trim) } };
 }
 
 function createGarmentOption(garment: Garment): LookOption {
@@ -78,6 +82,14 @@ function createClothingPart(slot: ClothingSlot, name: string): LookPart {
       const worn = look.clothes[slot];
 
       return worn ? { ...look, clothes: { ...look.clothes, [slot]: { ...worn, colour } } } : look;
+    },
+
+    getTrim: ({ clothes }) => clothes[slot]?.trim,
+
+    setTrim(look, trim) {
+      const worn = look.clothes[slot];
+
+      return worn?.trim ? { ...look, clothes: { ...look.clothes, [slot]: { ...worn, trim } } } : look;
     },
   };
 }

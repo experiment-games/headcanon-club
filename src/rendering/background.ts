@@ -6,6 +6,7 @@ import { type FloorStyle, FLOORS, WALLS, type WallStyle } from '../drawing/palet
 import { drawLine, fillPolygon, projectPoint } from '../drawing/pixels';
 import { getGroundStyles } from '../drawing/snowyGround';
 import { createWallSurface, shadeWall, type WallSurface } from '../drawing/walls';
+import { getTileNumber } from '../random';
 import type { Context2D, Room, RoomShape, Vector, WallSpan } from '../types';
 import { getGround, hasTile } from '../world/roomShapes';
 import { room } from '../world/state';
@@ -21,6 +22,12 @@ import { isSnowy } from './surroundings';
 import { view } from './view';
 
 const PANELLING_HEIGHT = 22;
+
+/** The size of a stone in a wall. The width and the gap next to it are in tiles. */
+const STONE_HEIGHT = 9;
+const STONE_WIDTH = 0.75;
+const STONE_GAP = 0.06;
+
 const FLOOR_THICKNESS = 6;
 
 /** How far water is below the land next to it, in pixels. */
@@ -38,10 +45,41 @@ export interface Bounds {
   bottom: number;
 }
 
+/** Draws rows of stones, where each row starts halfway a stone of the one below. */
+function drawStones({ side, start, end, fill }: WallSurface, style: WallStyle): void {
+  const length = end - start;
+  const colour = shadeWall(side, style.colour);
+  fill(0, length, 0, WALL_HEIGHT, shadeColour(colour, -0.28));
+
+  for (let row = 0; row * STONE_HEIGHT < WALL_HEIGHT; row++) {
+    const bottom = row * STONE_HEIGHT;
+    const top = Math.min(WALL_HEIGHT, bottom + STONE_HEIGHT) - 1;
+
+    for (let i = -1; i < length / STONE_WIDTH; i++) {
+      const left = (i + (row % 2) / 2) * STONE_WIDTH;
+      const shade = getTileNumber(i + start * 7, row, side === 'left' ? 5 : 6) * 0.2 - 0.12;
+      const right = Math.min(length, left + STONE_WIDTH - STONE_GAP);
+
+      if (right > 0) {
+        fill(Math.max(0, left), right, bottom, top, shadeColour(colour, shade));
+      }
+    }
+  }
+
+  fill(0, length, WALL_HEIGHT - 3, WALL_HEIGHT, shadeWall(side, style.trim));
+}
+
 function drawWall(context: Context2D, origin: Vector, wall: WallSpan, style: WallStyle): void {
   const { side, start, end } = wall;
   const surface = createWallSurface(context, origin, wall);
   const length = end - start;
+
+  if (style.isStone) {
+    drawStones(surface, style);
+
+    return;
+  }
+
   const colour = shadeWall(side, style.colour);
   const panellingGap = shadeColour(style.panelling, side === 'left' ? -0.22 : -0.1);
   const skirtingBoard = shadeColour(style.panelling, side === 'left' ? -0.4 : -0.3);

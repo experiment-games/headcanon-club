@@ -112,6 +112,8 @@ interface BaseDefinition {
    * room, and through all rooms of a player.
    */
   isTeleporter?: boolean;
+  /** Key in the wardrobe, for a stand where everyone can try on that piece of clothing. */
+  givesGarment?: string;
   /** Whether guests come here to dance. */
   isDanceFloor?: boolean;
   /** Whether animals like to sit here. */

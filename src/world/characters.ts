@@ -3,7 +3,7 @@ import { wear } from '../clothing/wardrobe';
 import { createAnimation, updateAnimation } from './animation';
 import { findPath, getFacing } from './pathfinding';
 import { getSeatTiles, switchRoom } from './room';
-import { clock, clubhouse, greenhouse, grounds, gym, room, shelter, sportsGrounds, tileMaps } from './state';
+import { castle, clock, clubhouse, greenhouse, grounds, gym, room, shelter, sportsGrounds, tileMaps } from './state';
 
 const WAVE_SECONDS = 1.6;
 const THROW_SECONDS = 0.5;
@@ -400,6 +400,57 @@ addCharacter(
     },
   },
   sportsGrounds,
+);
+
+addCharacter(
+  {
+    name: 'Quill',
+    x: 9,
+    y: 3,
+    facing: 2,
+    look: {
+      body: 0,
+      skin: '#8a5a3c',
+      hair: '#d9d4e8',
+      style: 2,
+      clothes: wear({ glasses: '#2a2740', wizardHat: '#2f376b', robe: ['#2f376b', '#ffc94d'] }),
+    },
+  },
+  castle,
+);
+
+addCharacter(
+  {
+    name: 'Hazel',
+    x: 12,
+    y: 6,
+    facing: 4,
+    look: {
+      body: 3,
+      skin: '#f6d7c0',
+      hair: '#c9622f',
+      style: 3,
+      clothes: wear({ robe: ['#1f5c57', '#ff7a6b'], boots: '#6b4a2f' }),
+    },
+  },
+  castle,
+);
+
+addCharacter(
+  {
+    name: 'Tuck',
+    x: 4,
+    y: 8,
+    facing: 0,
+    look: {
+      body: 1,
+      skin: '#c98d63',
+      hair: '#2b2238',
+      style: 4,
+      clothes: wear({ catEars: '#2a2740', cape: '#7b6cf6', longSleeves: '#e2559a', trousers: '#2a2740' }),
+    },
+  },
+  castle,
 );
 
 const ANIMALS: { name: string; x: number; y: number; animal: AnimalLook }[] = [

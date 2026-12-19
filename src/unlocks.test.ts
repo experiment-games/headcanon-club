@@ -11,6 +11,7 @@ import {
   isUnlocked,
   isUsableWallet,
   listUnlockables,
+  pickUp,
   restoreWallet,
   unlock,
 } from './unlocks';
@@ -51,7 +52,7 @@ describe('what can be unlocked', () => {
     const furniture = Object.values(CATALOGUE).filter((definition) => !isScenery(definition));
     const garments = Object.values(WARDROBE);
     const lockedFurniture = furniture.filter((definition) => !isUnlocked(definition));
-    const lockedGarments = garments.filter((garment) => !isUnlocked(garment));
+    const lockedGarments = garments.filter((garment) => !garment.hasToBeFound && !isUnlocked(garment));
 
     expect(lockedFurniture.length + lockedGarments.length).toBe(unlockables.length);
     expect(furniture.length).toBeGreaterThan(lockedFurniture.length * 2);
@@ -82,6 +83,28 @@ describe('unlock', () => {
     expect(unlock(cheapest)).toBe(false);
     expect(getCoins()).toBe(1);
     expect(isUnlocked(nextCheapest)).toBe(false);
+  });
+});
+
+describe('what hangs in the club', () => {
+  const { robe } = WARDROBE;
+
+  it('is free once it is picked up, and lasts', () => {
+    expect(isUnlocked(robe)).toBe(false);
+    expect(unlockables).not.toContain(robe);
+
+    pickUp(robe);
+    expect(isUnlocked(robe)).toBe(true);
+    expect(getCoins()).toBe(0);
+
+    restoreWallet(createWalletSave());
+    expect(isUnlocked(robe)).toBe(true);
+  });
+
+  it('is no way around the price of something else', () => {
+    pickUp(WARDROBE.wizardHat);
+
+    expect(isUnlocked(WARDROBE.wizardHat)).toBe(false);
   });
 });
 

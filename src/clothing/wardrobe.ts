@@ -58,7 +58,11 @@ export interface Garment {
   /** In coins. Without a price, it is free. */
   unlockPrice?: number;
   firstColour: string;
+  /** The colour that its edges have at first. Without this, it has no edges to colour. */
+  firstTrim?: string;
   pictureFacing: number;
+  /** Is free, but has to be tried on somewhere in the club first. */
+  hasToBeFound?: true;
 }
 
 export const CLOTHING_SLOTS = Object.keys(DEFINITIONS) as ClothingSlot[];
@@ -70,9 +74,19 @@ export const REQUIRED_SLOTS = ['top', 'bottoms', 'shoes'] as const satisfies Clo
 export const WARDROBE: Record<string, Garment> = Object.fromEntries(
   CLOTHING_SLOTS.flatMap((slot) =>
     Object.entries(DEFINITIONS[slot]).map(
-      ([id, { name, searchWords, isUnlockable, firstColour = RED, pictureFacing = 1 }]) => [
+      ([id, { isUnlockable, firstColour = RED, pictureFacing = 1, ...definition }]): [string, Garment] => [
         id,
-        { id, slot, name, searchWords, unlockPrice: isUnlockable && GARMENT_PRICE, firstColour, pictureFacing },
+        {
+          id,
+          slot,
+          name: definition.name,
+          searchWords: definition.searchWords,
+          unlockPrice: isUnlockable && GARMENT_PRICE,
+          firstColour,
+          firstTrim: 'firstTrim' in definition ? definition.firstTrim : undefined,
+          pictureFacing,
+          hasToBeFound: definition.hasToBeFound,
+        },
       ],
     ),
   ),
@@ -120,10 +134,19 @@ export function getWornDefinition<Slot extends ClothingSlot>(
   return worn && DEFINITIONS[slot][worn.id];
 }
 
-/** Creates clothes from the colour of each piece. */
-export function wear(colours: Partial<Record<GarmentId, string>>): Clothes {
+/** Creates a piece of clothing to wear. Edges have the colour that they have at first, unless another one is given. */
+export function createWorn({ id, firstTrim }: Garment, colour: string, trim = firstTrim): WornGarment {
+  return firstTrim ? { id, colour, trim } : { id, colour };
+}
+
+/** Creates clothes from the colour of each piece, or from its colour and that of its edges. */
+export function wear(colours: Partial<Record<GarmentId, string | [colour: string, trim: string]>>): Clothes {
   const clothes = Object.fromEntries(
-    Object.entries(colours).map(([id, colour]) => [WARDROBE[id].slot, { id, colour }]),
+    Object.entries(colours).map(([id, pieceColours]) => {
+      const [colour, trim] = [pieceColours].flat();
+
+      return [WARDROBE[id].slot, createWorn(WARDROBE[id], colour, trim)];
+    }),
   ) as Partial<Clothes>;
 
   return {
@@ -134,8 +157,16 @@ export function wear(colours: Partial<Record<GarmentId, string>>): Clothes {
   };
 }
 
+function isClothingColour(candidate: string | undefined): boolean {
+  return CLOTHING_COLOURS.some(({ colour }) => colour === candidate);
+}
+
 function isUsable(slot: ClothingSlot, worn: WornGarment | undefined): worn is WornGarment {
-  return WARDROBE[worn?.id ?? '']?.slot === slot && CLOTHING_COLOURS.some(({ colour }) => colour === worn?.colour);
+  const garment: Garment | undefined = WARDROBE[worn?.id ?? ''];
+
+  return (
+    garment?.slot === slot && isClothingColour(worn?.colour) && (!garment.firstTrim || isClothingColour(worn?.trim))
+  );
 }
 
 /** Restores saved clothes, without what doesn't exist or isn't available. */
@@ -146,7 +177,7 @@ export function restoreClothes(saved: Clothes, isAvailable: (garment: Garment) =
     const worn = saved[slot];
 
     if (isUsable(slot, worn) && isAvailable(WARDROBE[worn.id])) {
-      clothes[slot] = { id: worn.id, colour: worn.colour };
+      clothes[slot] = createWorn(WARDROBE[worn.id], worn.colour, worn.trim);
     }
   }
 
@@ -159,8 +190,9 @@ export function createRandomClothes(isAvailable: (garment: Garment) => boolean =
 
   for (const slot of CLOTHING_SLOTS) {
     if (isRequiredSlot(slot) || Math.random() < OPTIONAL_GARMENT_CHANCE) {
-      const { id } = pickRandom(listGarments(slot).filter(isAvailable));
-      clothes[slot] = { id, colour: pickRandom(CLOTHING_COLOURS).colour };
+      const garment = pickRandom(listGarments(slot).filter(isAvailable));
+      const trim = garment.firstTrim && pickRandom(CLOTHING_COLOURS).colour;
+      clothes[slot] = createWorn(garment, pickRandom(CLOTHING_COLOURS).colour, trim);
     }
   }
 

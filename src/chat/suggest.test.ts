@@ -56,6 +56,7 @@ describe('suggestPhrases', () => {
     ['you are doing a great job', "You're doing a great job!"],
     ['its floating', "Look, it's floating!"],
     ['magic', 'Magic is so much fun!'],
+    ['nice robe', 'I like your robe!'],
     ['cool dinosaur', 'Rawr! I am a dinosaur.'],
   ])('understands "%s"', (text, expected) => {
     expect(suggestTexts(text)[0]).toBe(expected);
@@ -121,6 +122,14 @@ describe('suggestPhrases', () => {
     'can i use magic on you',
     'wake me up',
     'you are a witch',
+    'run away with me',
+    'i want to run away',
+    'are you a runaway',
+    'open your robe',
+    'what is under your robe',
+    'your robe is off',
+    'come to my castle',
+    'i draw you',
     'i will shoot you',
     'want to see my puppy',
     'want a treat',

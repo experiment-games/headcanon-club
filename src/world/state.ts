@@ -1,11 +1,11 @@
 import type { Furniture, Room, RoomShape } from '../types';
 import { GROUNDS_SHAPE, SPORTS_GROUNDS_SHAPE } from './outdoorShapes';
-import { ROOM_SHAPES } from './roomShapes';
+import { CASTLE_SHAPE, ROOM_SHAPES } from './roomShapes';
 
 // Everything that changes while playing. Modules share these objects and change them in place.
 
-export function createRoom(shape: RoomShape, floor = 0, wall = 0): Room {
-  return { shape, floor, wall, furniture: [], characters: [], musicOn: false };
+export function createRoom(shape: RoomShape, floor = 0, wall = 0, fixedHour: number | null = null): Room {
+  return { shape, floor, wall, furniture: [], characters: [], musicOn: false, fixedHour };
 }
 
 // The public rooms. Everyone can visit them and play in them, but players can't change them.
@@ -15,6 +15,9 @@ export const greenhouse = createRoom(ROOM_SHAPES.corner, 7, 6);
 export const gym = createRoom(ROOM_SHAPES.big, 0, 5);
 export const shelter = createRoom(ROOM_SHAPES.nook, 2, 4);
 export const sportsGrounds = createRoom(SPORTS_GROUNDS_SHAPE);
+
+/** Candles and magic only look like something in the dark, so it is always twilight here. */
+export const castle = createRoom(CASTLE_SHAPE, 8, 8, 19.7);
 
 /** The rooms that the player has made, oldest first. Only these can be changed and are saved. */
 export const ownRooms: Room[] = [];
@@ -43,3 +46,8 @@ export const clock = {
   /** Only developers can pause the time of day, see debug.ts. */
   isPaused: false,
 };
+
+/** The time of day in the current room, from 0 to 24. */
+export function getHourHere(): number {
+  return room.fixedHour ?? clock.hour;
+}
