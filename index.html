@@ -83,6 +83,7 @@
             ><button class="button" id="mapButton" aria-pressed="false">Map</button>
           </div>
         </div>
+        <div id="panelSpace"></div>
         <aside class="card" id="sidePanel" aria-label="Tools">
           <section id="buildPanel">
             <div class="panel-header">
@@ -115,17 +116,13 @@
           <section id="youPanel">
             <div class="panel-header">
               <h2>You</h2>
+              <select id="firstNameSelect" class="name-select" aria-label="First part of your name"></select>
+              <select id="lastNameSelect" class="name-select" aria-label="Second part of your name"></select>
               <button class="button" id="closeYouButton">Done</button>
             </div>
-            <div id="lookOverview">
-              <canvas id="lookPreview" width="40" height="60" title="Turn around"></canvas>
-              <div style="flex: 1; display: flex; flex-direction: column; gap: 8px">
-                <select id="firstNameSelect" class="name-select" aria-label="First part of your name"></select
-                ><select id="lastNameSelect" class="name-select" aria-label="Second part of your name"></select
-                ><button class="button" id="randomiseButton">Surprise me</button>
-              </div>
-            </div>
             <div class="categories" id="lookParts" role="group" aria-label="What to change"></div>
+            <div id="lookStage"><canvas id="lookPreview" width="40" height="60" title="Turn around"></canvas></div>
+            <button class="button" id="randomiseButton">Surprise me</button>
             <div class="catalogue" id="lookOptions" role="group" aria-label="Styles"></div>
             <div class="row" id="lookColours" role="group" aria-label="Colours"></div>
           </section>

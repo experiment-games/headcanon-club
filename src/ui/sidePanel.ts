@@ -55,7 +55,7 @@ export function setMode(newMode: Mode): void {
   getElement('sidePanel').classList.toggle('open', mode !== null);
 
   for (const panelMode of MODES) {
-    getElement(`${panelMode}Panel`).style.display = panelMode === mode ? 'contents' : 'none';
+    getElement(`${panelMode}Panel`).hidden = panelMode !== mode;
     setPressed(getModeButton(panelMode), panelMode === mode);
     getModeButton(panelMode).style.display = isAvailable(panelMode) ? '' : 'none';
   }

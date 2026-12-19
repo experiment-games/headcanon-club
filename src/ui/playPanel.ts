@@ -110,13 +110,16 @@ function createGrid(cards: HTMLElement[]): HTMLElement {
   return grid;
 }
 
-function createGroup(group: ActivityGroup, close: () => void): HTMLElement[] {
+function createGroup(activityGroup: ActivityGroup, close: () => void): HTMLElement {
   const heading = document.createElement('h3');
-  heading.textContent = ACTIVITY_GROUPS[group];
+  heading.textContent = ACTIVITY_GROUPS[activityGroup];
 
-  const activities = ACTIVITIES.filter((activity) => activity.group === group);
+  const activities = ACTIVITIES.filter((activity) => activity.group === activityGroup);
+  const group = document.createElement('div');
+  group.className = 'play-group';
+  group.append(heading, createGrid(activities.map((activity) => createActivityCard(activity, close))));
 
-  return [heading, createGrid(activities.map((activity) => createActivityCard(activity, close)))];
+  return group;
 }
 
 function updateScreen(close: () => void): void {
@@ -128,7 +131,7 @@ function updateScreen(close: () => void): void {
     playScreen.replaceChildren(createGrid(LEVEL_NAMES.map((level) => createLevelCard(level, close))));
   } else {
     const groups = Object.keys(ACTIVITY_GROUPS) as ActivityGroup[];
-    playScreen.replaceChildren(...groups.flatMap((group) => createGroup(group, close)));
+    playScreen.replaceChildren(...groups.map((group) => createGroup(group, close)));
   }
 }
 

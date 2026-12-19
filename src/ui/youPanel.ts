@@ -83,6 +83,8 @@ function createPartButton(part: LookPart): HTMLElement {
     chosenPart = part;
     showChoices();
     updateLook();
+    lookOptions.scrollTop = 0;
+    button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   };
 
   updatePartButtons.push(() => {
@@ -122,10 +124,9 @@ function createColourButton({ name, colour }: { name: string; colour: string }):
 
 /** Fills the panel with everything that the player can pick for the chosen part. */
 function showChoices(): void {
-  const { listOptions, colours, getColour, showsWholePerson = false } = chosenPart;
+  const { listOptions, colours, getColour } = chosenPart;
   const hasColour = getColour(player.look) !== undefined;
   updateChoiceButtons = [];
-  lookOptions.classList.toggle('in-one-row', showsWholePerson);
   lookOptions.replaceChildren(...listOptions().map(createOptionButton));
   lookColours.replaceChildren(...(hasColour ? colours.map(createColourButton) : []));
 }

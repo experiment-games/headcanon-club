@@ -39,6 +39,7 @@ function showScreen(title: string, buttonText: string, onButtonClick: Action, ..
   mapPanelButton.textContent = buttonText;
   mapPanelButton.onclick = onButtonClick;
   mapScreen.replaceChildren(...content);
+  mapScreen.scrollTop = 0;
 }
 
 function createCard(picture: HTMLElement, name: string, onClick: Action): HTMLElement {
@@ -64,7 +65,7 @@ function createCardGrid(cards: HTMLElement[]): HTMLElement {
 
 function showStyles(title: string, surface: Surface, buttonText: string, onButtonClick: Action): void {
   const picker = document.createElement('div');
-  picker.className = 'row large-swatches';
+  picker.className = 'swatches';
   fillStylePicker(picker, surface);
   showScreen(title, buttonText, onButtonClick, picker);
 }
@@ -209,5 +210,8 @@ export function showMap(close: Action): void {
   const grid = createCardGrid(publicPlaces.map(createPlaceCard));
   grid.classList.add('places');
   const ownRoomsCard = createOwnRoomsCard(ownRoomsPlace);
-  showScreen('Map', 'Done', close, map, createHeading('Guesthouse'), ownRoomsCard, createHeading('Club'), grid);
+  const places = document.createElement('div');
+  places.className = 'map-places';
+  places.append(map, createHeading('Guesthouse'), ownRoomsCard, createHeading('Club'), grid);
+  showScreen('Map', 'Done', close, places);
 }
