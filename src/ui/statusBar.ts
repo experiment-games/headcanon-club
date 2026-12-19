@@ -6,6 +6,7 @@ import { CATALOGUE } from '../furniture/catalogue';
 import { getFootprint } from '../furniture/geometry';
 import { getDarkness, getSky } from '../rendering/sky';
 import { getCharacterPosition, toScreen, view } from '../rendering/view';
+import { THINGS } from '../things';
 import type { Character, Furniture, Point, Vector } from '../types';
 import { getFlyingHeight } from '../world/animation';
 import { getHeight, player } from '../world/characters';
@@ -83,8 +84,10 @@ function findTag(): Tag | null {
     return createPlayTag('Cauldron', furniture);
   }
 
-  if (furniture && CATALOGUE[furniture.type].hasBrooms) {
-    return createPlayTag('Broom', furniture);
+  const thing = furniture && CATALOGUE[furniture.type].givesThing;
+
+  if (thing) {
+    return createPlayTag(THINGS[thing].name, furniture);
   }
 
   const garmentId = furniture && CATALOGUE[furniture.type].givesGarment;

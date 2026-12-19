@@ -1,18 +1,16 @@
 import { type Garment, isGarment, WARDROBE } from './clothing/wardrobe';
 import { CATALOGUE, isScenery } from './furniture/catalogue';
 import type { FurnitureDefinition } from './furniture/definition';
+import { THING_IDS, type ThingId } from './things';
 
 export interface WalletSave {
   coins: number;
-  /** Keys in the furniture catalogue and the wardrobe, and the broom. */
+  /** Keys in the furniture catalogue and the wardrobe, and the things that were picked up. */
   unlocked: string[];
 }
 
 /** What players can have: furniture to place, or clothing to wear. */
 export type Item = FurnitureDefinition | Garment;
-
-/** Saved along with what is unlocked. It is free, and everyone can take one at the shed at any time. */
-const BROOM = 'broom';
 
 // Read the rules on coins in CONVENTIONS.md before adding a way to earn or spend them.
 const wallet = { coins: 0, unlocked: new Set<string>() };
@@ -73,13 +71,13 @@ export function pickUp(garment: Garment): void {
   }
 }
 
-export function hasBroom(): boolean {
-  return wallet.unlocked.has(BROOM);
+export function hasThing(thing: ThingId): boolean {
+  return wallet.unlocked.has(thing);
 }
 
-/** Lets the player fly from now on. */
-export function pickUpBroom(): void {
-  wallet.unlocked.add(BROOM);
+/** Lets the player use a thing from now on. All of them are free, and everyone can take one at any time. */
+export function pickUpThing(thing: ThingId): void {
+  wallet.unlocked.add(thing);
 }
 
 export function createWalletSave(): WalletSave {
@@ -92,7 +90,8 @@ export function isUsableWallet(saved: WalletSave | undefined): saved is WalletSa
 
 /** Restores the coins and unlocked items, or starts without any. */
 export function restoreWallet(saved?: WalletSave): void {
-  const knownIds = [...listUnlockables(), ...Object.values(WARDROBE).filter(hasToBeFound)].map(({ id }) => id);
+  const items = [...listUnlockables(), ...Object.values(WARDROBE).filter(hasToBeFound)];
+  const knownIds: string[] = [...items.map(({ id }) => id), ...THING_IDS];
   wallet.coins = saved?.coins ?? 0;
-  wallet.unlocked = new Set(saved?.unlocked.filter((id) => id === BROOM || knownIds.includes(id)));
+  wallet.unlocked = new Set(saved?.unlocked.filter((id) => knownIds.includes(id)));
 }

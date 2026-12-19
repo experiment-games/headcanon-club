@@ -202,6 +202,9 @@ Players may not read well yet.
 
 - Ask for one decision per screen.
 - Show amounts and effects with icons. Use words only for names and buttons, never to explain how something works. If a menu needs an explanation, improve the menu.
+- The screen only shows what a player can use right now. Don't give a feature a button that is always there.
+- What players can use in many places, such as a wand, goes in `src/things.ts`. They pick it up somewhere, and then find it at the top of You, because they need it more often than anything else there. They hold one thing at a time, and only that has controls, in `#handBar`.
+- What ends something that was done to a player, such as a spell, is always on the screen.
 - Give icons and buttons a label, for tooltips and screen readers.
 - Show what happens in the room itself, not in a panel.
 - A finger can't point at something without touching it. What follows the mouse has to be visible without one too, and a finger drags it from where it is.

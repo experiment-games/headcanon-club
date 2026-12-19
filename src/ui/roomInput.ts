@@ -25,16 +25,16 @@ import { findOnFloor, findOnWall, isInsideRoom } from '../world/room';
 import { hasTile } from '../world/roomShapes';
 import { room, tileMaps } from '../world/state';
 import { cancelPlacement, deselect, putDown, rotate, selectAt, updateBuildPanel } from './buildPanel';
-import { takeBroomAt } from './broom';
 import { goToCauldron } from './cauldron';
 import { createIcon, getElement } from './elements';
+import { putAway, takeThingAt } from './hand';
 import { getPlacementHandle, isPlacementAt, movePlacementTo } from './placementInput';
 import { goPlay, showLevels } from './playPanel';
 import { setMode, toggleMode } from './sidePanel';
 import { goThroughDoor, goThroughFurniture } from './goThrough';
 import { tryOnAt } from './tryOn';
 import { uiState } from './uiState';
-import { cancelLine, drawWith, enchant, findEnchantableAt, finishLine, putWandAway } from './wand';
+import { cancelLine, drawWith, enchant, findEnchantableAt, finishLine } from './wand';
 
 const LEFT_BUTTON = 0;
 const RIGHT_BUTTON = 2;
@@ -153,7 +153,7 @@ function clickFurniture(furniture: Furniture): boolean {
     return true;
   }
 
-  if (goToCauldron(furniture) || tryOnAt(furniture) || takeBroomAt(furniture) || goThroughFurniture(furniture)) {
+  if (goToCauldron(furniture) || tryOnAt(furniture) || takeThingAt(furniture) || goThroughFurniture(furniture)) {
     return true;
   }
 
@@ -436,8 +436,8 @@ function handleEscape(): void {
     setMode(null);
   } else if (play.activity?.getCloseUp?.()) {
     stopActivity();
-  } else if (wand.isOut) {
-    putWandAway();
+  } else if (!play.activity) {
+    putAway();
   }
 }
 

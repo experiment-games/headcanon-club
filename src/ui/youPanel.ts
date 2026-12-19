@@ -9,14 +9,17 @@ import { getContext } from '../drawing/canvas';
 import { pickRandom, randomBelow } from '../random';
 import { saveGame } from '../save';
 import type { Look } from '../types';
-import { isUnlocked } from '../unlocks';
+import { THING_IDS, type ThingId, THINGS } from '../things';
+import { hasThing, isUnlocked } from '../unlocks';
 import { player } from '../world/characters';
-import { getElement, setPressed } from './elements';
+import { createIcon, getElement, setPressed } from './elements';
+import { getHeldThing, holdThing } from './hand';
 import { createLookPicture, drawLookPicture, type PictureSize } from './lookPicture';
 
 const lookPreview = getElement<HTMLCanvasElement>('lookPreview');
 const firstNameSelect = getElement<HTMLSelectElement>('firstNameSelect');
 const lastNameSelect = getElement<HTMLSelectElement>('lastNameSelect');
+const thingButtons = getElement('thingButtons');
 const lookParts = getElement('lookParts');
 const lookOptions = getElement('lookOptions');
 const lookColours = getElement('lookColours');
@@ -26,16 +29,21 @@ let previewFacing = 0;
 let chosenPart: LookPart = LOOK_PARTS[0];
 
 /** Update what the buttons show. Buttons stay the same elements, so that the keyboard focus isn't lost. */
+const updateThingButtons: (() => void)[] = [];
 const updatePartButtons: (() => void)[] = [];
 let updateChoiceButtons: (() => void)[] = [];
 
-/** Shows the player's look, and which options are in use. */
-function updateLook(): void {
+/** Shows the player's look and what they hold, and which options are in use. */
+export function updateLook(): void {
   const context = getContext(lookPreview);
   context.clearRect(0, 0, lookPreview.width, lookPreview.height);
-  context.drawImage(getAvatarSprites(player.look, previewFacing, STANDING_STILL).body.canvas, 0, -4);
+  const thing = getHeldThing();
+  const stance = thing ? { ...STANDING_STILL, heldProp: THINGS[thing].prop, reach: 1 } : STANDING_STILL;
+  context.drawImage(getAvatarSprites(player.look, previewFacing, stance).body.canvas, 0, -4);
 
-  for (const updateButton of [...updatePartButtons, ...updateChoiceButtons]) {
+  thingButtons.hidden = !THING_IDS.some(hasThing);
+
+  for (const updateButton of [...updateThingButtons, ...updatePartButtons, ...updateChoiceButtons]) {
     updateButton();
   }
 }
@@ -128,6 +136,32 @@ function createColourButton(
   return button;
 }
 
+/** A button that takes a thing in the hand, or puts it away again. It is only there once the player has the thing. */
+function createThingButton(thing: ThingId, close: () => void): HTMLElement {
+  const { name, icon } = THINGS[thing];
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'button';
+  button.append(createIcon(icon), name);
+
+  button.onclick = () => {
+    if (getHeldThing() === thing) {
+      holdThing(null);
+    } else {
+      // Whoever takes something wants to use it, and for that they have to see the room.
+      holdThing(thing);
+      close();
+    }
+  };
+
+  updateThingButtons.push(() => {
+    button.hidden = !hasThing(thing);
+    setPressed(button, getHeldThing() === thing);
+  });
+
+  return button;
+}
+
 /** Tells both rows of colours apart. */
 function createTrimLabel(): HTMLElement {
   const label = document.createElement('b');
@@ -187,7 +221,8 @@ function setUpNameSelect(select: HTMLSelectElement, names: string[]): void {
   };
 }
 
-export function setUpYouPanel(): void {
+export function setUpYouPanel(close: () => void): void {
+  thingButtons.append(...THING_IDS.map((thing) => createThingButton(thing, close)));
   lookParts.append(...LOOK_PARTS.map(createPartButton));
   setUpNameSelect(firstNameSelect, FIRST_NAMES);
   setUpNameSelect(lastNameSelect, LAST_NAMES);

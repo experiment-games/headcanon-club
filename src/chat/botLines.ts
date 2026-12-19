@@ -23,6 +23,7 @@ export const BOT_LINES = {
     'have you seen the animals yet? the door with the paw',
     'the bus brought me here ages ago and I stayed',
     'I like how the windows light up in the evening',
+    'there is a wand for everyone in the castle. I have mine',
   ],
   greenhouse: [
     'it smells so good in here',
@@ -94,6 +95,7 @@ export const BOT_LINES = {
     'they can fly a little. mostly down',
   ],
   wandShop: [
+    'take a wand from the rack. we never run out',
     'the tree grew a new one this morning',
     'they all do the same magic. I just like pink',
     'somebody tried one out, and now the sofa can hop',

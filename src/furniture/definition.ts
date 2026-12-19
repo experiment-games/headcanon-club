@@ -2,6 +2,7 @@ import type { FloorSurface } from '../drawing/floors';
 import type { Sculptor } from '../drawing/solids';
 import type { WallSurface } from '../drawing/walls';
 import type { Sky } from '../rendering/sky';
+import type { ThingId } from '../things';
 import type { Character, Furniture, Room, Vector } from '../types';
 import type { Category } from './categories';
 
@@ -116,8 +117,8 @@ interface BaseDefinition {
   isCauldron?: true;
   /** Whether the spell of a cauldron inside it goes to everyone who stands on it. */
   isMagicCircle?: true;
-  /** Whether players can take a broom here, from the `useTile`. */
-  hasBrooms?: true;
+  /** What everyone can pick up here, to use it in other places too. */
+  givesThing?: ThingId;
   /** Key in the wardrobe, for a stand where everyone can try on that piece of clothing. */
   givesGarment?: string;
   /** Next to the item, for something large that can only be used from there. Without this, it is any side. */

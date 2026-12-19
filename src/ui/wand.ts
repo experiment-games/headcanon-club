@@ -5,15 +5,14 @@ import { type MagicShape, recogniseShape, SHAPES } from '../magic/shapes';
 import { findSpell, SPELL_IDS, type SpellId, SPELLS } from '../magic/spells';
 import { wand } from '../magic/wandState';
 import { showEffect } from '../play/effects';
-import { isPlaying, play } from '../play/playState';
+import { play } from '../play/playState';
 import { findItemAt } from '../rendering/drawList';
 import { toScreen } from '../rendering/view';
-import { playErrorBlip, playSlide, unlockAudio } from '../sound';
+import { playErrorBlip, playSlide } from '../sound';
 import type { Character, Furniture, Vector } from '../types';
 import { player, pointWandAt } from '../world/characters';
 import { clock, room } from '../world/state';
 import { createIcon, getElement, setPressed } from './elements';
-import { uiState } from './uiState';
 
 // The wand of the player. They draw the shape of a spell over a piece of furniture. Who can't draw it picks the spell
 // first, and then the piece. Spells only go to things: nobody should have something done to them by someone else.
@@ -31,8 +30,7 @@ const GAME_COLOUR = '#ffc94d';
 /** How long guests stay quiet after that, or they would never stop when someone enchants a whole room. */
 const QUIET_SECONDS = 5;
 
-const wandBar = getElement('wandBar');
-const wandButton = getElement('wandButton');
+const spellBar = getElement('spells');
 const wandHint = getElement('wandHint');
 const shapeBar = getElement('shapeBar');
 const spellButtons = new Map<SpellId, HTMLElement>();
@@ -197,58 +195,22 @@ function pickSpell(spell: SpellId | null): void {
   spellButtons.forEach((button, id) => setPressed(button, id === spell));
 }
 
-function showWand(): void {
-  wandBar.classList.toggle('open', wand.isOut);
-  setPressed(wandButton, wand.isOut);
-  getElement('roomCanvas').classList.toggle('wand', wand.isOut);
-}
-
-export function putWandAway(): void {
-  wand.isOut = false;
+/** Takes the wand out, or lowers it. */
+function setOut(isOut: boolean): void {
+  wand.isOut = isOut;
   cancelLine();
   pickSpell(null);
-  showWand();
+  getElement('roomCanvas').classList.toggle('wand', isOut);
 
-  if (player.heldProp === 'wand') {
+  if (!isOut && player.heldProp === 'wand') {
     player.heldProp = null;
   }
 }
 
-/** Puts the wand away and everything back on the floor, because building needs to show where things really are. */
+/** Puts everything back on the floor, because building needs to show where things really are. */
 export function stopMagic(): void {
-  putWandAway();
+  setOut(false);
   removeAllEnchantments();
-}
-
-function takeWandOut(): void {
-  wand.isOut = true;
-  showWand();
-}
-
-function toggleWand(): void {
-  unlockAudio();
-
-  if (wand.isOut) {
-    putWandAway();
-  } else {
-    takeWandOut();
-  }
-}
-
-/** Takes the wand out for a game that needs it, and puts it away for everything else that the player does. */
-function prepareForGame(): void {
-  const needsWand = play.activity?.drawShape !== undefined;
-
-  if (needsWand !== isForGame) {
-    putWandAway();
-    isForGame = needsWand;
-
-    if (needsWand) {
-      takeWandOut();
-    }
-  } else if (isPlaying() && !needsWand && wand.isOut) {
-    putWandAway();
-  }
 }
 
 function createShapeButton(shape: MagicShape): HTMLElement {
@@ -274,13 +236,19 @@ function updateShapeBar(): void {
   }
 }
 
-/** Keeps the wand in the hand of the player, who can't do anything else with it. Called every frame. */
-export function updateWand(): void {
+/** Keeps the wand in the hand of the player, if they hold it or if a game needs it. Called every frame. */
+export function updateWand(isHeld: boolean): void {
+  const needsWand = play.activity?.drawShape !== undefined;
   removeOldEnchantments();
-  prepareForGame();
+
+  if (needsWand !== isForGame || (isHeld || needsWand) !== wand.isOut) {
+    isForGame = needsWand;
+    setOut(isHeld || needsWand);
+  }
+
   updateShapeBar();
-  wandBar.hidden = isPlaying() || uiState.mode === 'build';
-  wandHint.hidden = wand.hasCast;
+  spellBar.hidden = !isHeld;
+  wandHint.hidden = !isHeld || wand.hasCast;
 
   if (!wand.isOut) {
     return;
@@ -294,9 +262,6 @@ export function updateWand(): void {
 }
 
 export function setUpWand(): void {
-  wandButton.prepend(createIcon('wand'));
-  wandButton.onclick = toggleWand;
-
   for (const id of SPELL_IDS) {
     const { name, shape } = SPELLS[id];
     const button = document.createElement('button');
@@ -305,6 +270,6 @@ export function setUpWand(): void {
     button.onclick = () => pickSpell(wand.pickedSpell === id ? null : id);
     setPressed(button, false);
     spellButtons.set(id, button);
-    getElement('spells').append(button);
+    spellBar.append(button);
   }
 }

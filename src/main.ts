@@ -8,20 +8,20 @@ import { renderRoom, resizeRoom } from './rendering/renderRoom';
 import { createSaveData, readSavedGame, restoreGame, type SaveData } from './save';
 import { getBeat } from './sound';
 import { setUpBuildPanel } from './ui/buildPanel';
-import { setUpBroom, updateBroom } from './ui/broom';
 import { setUpCauldron, updateCauldron } from './ui/cauldron';
 import { isRoomCovered, setUpCloseUp, updateCloseUp } from './ui/closeUp';
 import { getElement } from './ui/elements';
 import { setUpFurnitureTools, updateFurnitureTools } from './ui/furnitureTools';
 import { uiState } from './ui/uiState';
+import { setUpHand, updateHand } from './ui/hand';
 import { setUpUnlockShop, updateUnlockShop } from './ui/unlockShop';
 import { setUpPlayPanel, updatePlayPanel } from './ui/playPanel';
 import { setUpRoomInput, updateHover } from './ui/roomInput';
 import { setUpRoomPanel } from './ui/roomPanel';
 import { setMode, setUpSidePanel } from './ui/sidePanel';
 import { updateStatusBar } from './ui/statusBar';
-import { setUpWand, updateWand } from './ui/wand';
-import { setUpYouPanel } from './ui/youPanel';
+import { setUpWand } from './ui/wand';
+import { setUpYouPanel, updateLook } from './ui/youPanel';
 import { chooseBotAction } from './world/bots';
 import { updateVisits } from './world/buildingVisits';
 import { poppy, updateCharacter } from './world/characters';
@@ -57,9 +57,8 @@ function runFrame(timestamp: number): void {
   }
 
   updateActivities(seconds);
-  updateWand();
-  updateBroom();
   updateCauldron();
+  updateHand();
 
   // Workstations can be removed in build mode.
   if (uiState.mode !== 'build') {
@@ -112,13 +111,13 @@ function startGame(hotData?: SaveData): void {
   setUpBuildPanel();
   setUpRoomPanel();
   setUpFurnitureTools();
-  setUpYouPanel();
+  setUpYouPanel(() => setMode(null));
   setUpSidePanel();
   setUpPlayPanel();
   setUpUnlockShop();
   setUpRoomInput();
   setUpWand();
-  setUpBroom();
+  setUpHand(updateLook);
   setUpCauldron();
   setUpCloseUp();
   setUpChatBox();

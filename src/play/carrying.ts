@@ -107,7 +107,7 @@ export function walkUpTo(target: Point, onArrive: () => void): void {
 }
 
 /** Has the player walk to where a station can be used. */
-function walkToStation(station: Furniture, onArrive: () => void): void {
+export function walkToStation(station: Furniture, onArrive: () => void): void {
   const definition = CATALOGUE[station.type];
 
   if (!definition.useTile) {

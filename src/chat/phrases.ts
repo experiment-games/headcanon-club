@@ -440,6 +440,8 @@ export const TOPICS: Record<string, Topic> = {
       { id: 'candles', text: 'I love all the candles!', search: 'castle light' },
       { id: 'crystal_ball', text: 'Look at the crystal ball!', search: 'castle glow magic' },
       { id: 'robes_where', text: 'The robes are in the crooked tower!', search: 'castle wizard outfit clothes' },
+      { id: 'wand_where', text: 'Take a wand from the rack!', search: 'castle magic shop get find where' },
+      { id: 'broom_where', text: 'The brooms are in the shed!', search: 'castle fly flying get find where' },
       { id: 'catch_books', text: "Let's catch the runaway books!", search: 'castle library game flying' },
       { id: 'book_gone', text: 'One of the books got away!', search: 'runaway flying escaped lost' },
       { id: 'book_home', text: 'Back to your shelf, book!', search: 'runaway flying' },

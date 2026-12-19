@@ -31,12 +31,12 @@
           <span><span id="roomInfo">The Club Grounds</span></span>
         </div>
         <div class="overlay card" id="clock"><span id="clockOrb"></span><span id="clockText"></span></div>
-        <div class="card" id="wandBar">
-          <button class="button" id="wandButton" aria-pressed="false">Wand</button>
-          <div id="spells" role="group" aria-label="Spells"></div>
-          <span id="wandHint">Draw on something!</span>
-          <button class="button" id="broomButton" aria-pressed="false">Broom</button>
+        <div class="card" id="handBar" hidden>
+          <div id="spells" role="group" aria-label="Spells" hidden></div>
+          <span id="wandHint" hidden>Draw on something!</span>
+          <button class="button" id="flyButton" hidden><span id="flyLabel">Fly</span></button>
           <button class="button" id="turnBackButton" hidden>Turn back</button>
+          <button class="button" id="putAwayButton" title="Put away" aria-label="Put away" hidden></button>
         </div>
         <div class="card" id="cauldronBar" role="group" aria-label="Cauldron" hidden></div>
         <div class="card" id="shapeBar" role="group" aria-label="Shapes"></div>
@@ -129,9 +129,14 @@
               <select id="lastNameSelect" class="name-select" aria-label="Second part of your name"></select>
               <button class="button" id="closeYouButton">Done</button>
             </div>
-            <div class="categories" id="lookParts" role="group" aria-label="What to change"></div>
-            <div id="lookStage"><canvas id="lookPreview" width="40" height="60" title="Turn around"></canvas></div>
-            <button class="button" id="randomiseButton">Surprise me</button>
+            <div id="youChoices">
+              <div id="thingButtons" role="group" aria-label="Your things"></div>
+              <div class="categories" id="lookParts" role="group" aria-label="What to change"></div>
+            </div>
+            <div id="lookPerson">
+              <div id="lookStage"><canvas id="lookPreview" width="40" height="60" title="Turn around"></canvas></div>
+              <button class="button" id="randomiseButton">Surprise me</button>
+            </div>
             <div class="catalogue" id="lookOptions" role="group" aria-label="Styles"></div>
             <div class="row" id="lookColours" role="group" aria-label="Colours"></div>
             <div class="row" id="lookTrims" role="group" aria-label="Colours of the edges"></div>

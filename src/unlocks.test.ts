@@ -8,15 +8,17 @@ import {
   earnCoin,
   getCoins,
   getUnlockPrice,
-  hasBroom,
+  hasThing,
   isUnlocked,
   isUsableWallet,
   listUnlockables,
   pickUp,
-  pickUpBroom,
+  pickUpThing,
   restoreWallet,
   unlock,
 } from './unlocks';
+import { THING_IDS } from './things';
+import { furnishPublicRooms, PUBLIC_ROOMS } from './world/publicRooms';
 
 const unlockables = listUnlockables();
 const [cheapest, nextCheapest] = unlockables;
@@ -103,14 +105,21 @@ describe('what hangs in the club', () => {
     expect(isUnlocked(robe)).toBe(true);
   });
 
-  it('includes a broom, which is also free and lasts', () => {
-    expect(hasBroom()).toBe(false);
-    pickUpBroom();
+  it.each(THING_IDS)('includes a %s, which is also free and lasts', (thing) => {
+    expect(hasThing(thing)).toBe(false);
+    pickUpThing(thing);
     restoreWallet(createWalletSave());
 
-    expect(hasBroom()).toBe(true);
+    expect(THING_IDS.filter(hasThing)).toEqual([thing]);
     expect(getCoins()).toBe(0);
-    expect('broom' in CATALOGUE || 'broom' in WARDROBE).toBe(false);
+    expect(thing in CATALOGUE || thing in WARDROBE).toBe(false);
+  });
+
+  it.each(THING_IDS)('has a %s in a place where everyone can go', (thing) => {
+    const isSource = ({ type }: { type: string }) => CATALOGUE[type].givesThing === thing;
+    furnishPublicRooms();
+
+    expect(PUBLIC_ROOMS.some(({ room }) => room.furniture.some(isSource))).toBe(true);
   });
 
   it('is no way around the price of something else', () => {

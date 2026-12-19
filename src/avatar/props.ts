@@ -130,6 +130,12 @@ export const PROPS = {
     addBox(x - 0.025, y - 0.025, z + 11, x + 0.025, y + 0.025, z + 14, PAPER, { isGlowing: true });
   },
 
+  broom({ addBox, addCylinder }, { x, y, z }) {
+    addBox(x - 0.03, y - 0.03, z - 9, x + 0.03, y + 0.03, z + 14, '#b9733f');
+    addCylinder(x, y, 0.07, z + 13, z + 15, '#ffc94d');
+    addCylinder(x, y, 0.08, z + 15, z + 22, '#e0b050', { taper: -0.06 });
+  },
+
   starWand({ addBox, addBall }, { x, y, z }) {
     const tip = z + 12;
     addBox(x - 0.025, y - 0.025, z - 4, x + 0.025, y + 0.025, tip, '#7b5fc0');

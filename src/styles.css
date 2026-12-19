@@ -558,9 +558,8 @@ button {
   display: grid;
   grid-template:
     'header header' auto
-    'parts parts' auto
-    'stage options' minmax(0, 1fr)
-    'surprise options' auto
+    'choices choices' auto
+    'person options' minmax(190px, 1fr)
     'colours colours' auto
     'trims trims' auto / 96px minmax(0, 1fr);
   gap: 14px 12px;
@@ -570,11 +569,41 @@ button {
   display: grid;
   grid-template-columns: 1fr 1fr;
 }
-#lookParts {
-  grid-area: parts;
+#youChoices {
+  grid-area: choices;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: inherit;
+}
+/* Above everything about how someone looks, because players switch between these far more often. */
+#thingButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#thingButtons .button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 92px;
+  height: 40px;
+}
+#thingButtons[hidden],
+#thingButtons .button[hidden] {
+  display: none;
+}
+#lookPerson {
+  grid-area: person;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
 }
 #lookStage {
-  grid-area: stage;
+  flex: 0 1 204px;
+  min-height: 0;
   display: grid;
   place-content: center;
   overflow: hidden;
@@ -589,7 +618,7 @@ button {
   cursor: pointer;
 }
 #randomiseButton {
-  grid-area: surprise;
+  flex: none;
   padding: 0 4px;
 }
 #lookOptions {
@@ -654,6 +683,7 @@ button {
     gap: 10px;
   }
   #sidePanel > #youPanel:not([hidden]) {
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
     row-gap: 10px;
   }
   .search-field {
@@ -668,6 +698,9 @@ button {
     padding: 0 16px;
     overflow-x: auto;
     overscroll-behavior: contain;
+  }
+  #lookStage {
+    flex-basis: 136px;
   }
   #lookPreview {
     width: 80px;
@@ -691,6 +724,37 @@ button {
     width: 62px;
     height: 55px;
     padding-block: 1px;
+  }
+  /* Next to the parts instead of above them, to leave more space for the list. They stay there while the parts scroll. */
+  #youChoices {
+    display: flex;
+    min-width: 0;
+  }
+  #thingButtons {
+    flex: none;
+    flex-wrap: nowrap;
+    gap: 6px;
+    max-width: 50%;
+    padding-right: 10px;
+    border-right: 2px solid var(--line);
+    overflow-x: auto;
+  }
+  #thingButtons .button {
+    flex: none;
+    flex-direction: column;
+    gap: 4px;
+    width: 56px;
+    min-width: 0;
+    height: 55px;
+    padding: 0;
+  }
+  #sidePanel #lookParts {
+    flex: 1;
+    min-width: 0;
+  }
+  #sidePanel #thingButtons:not([hidden]) + #lookParts {
+    margin-left: 0;
+    padding-left: 0;
   }
   /* Low enough to show everything at once. */
   #roomPanel h3 {
@@ -727,6 +791,11 @@ button {
     left: 0;
     width: auto;
     height: max(44%, 330px);
+  }
+  /* This can cover the player in the room, because it has a picture of them. */
+  #sidePanel:has(> #youPanel:not([hidden])) {
+    height: max(62%, 400px);
+    max-height: calc(100% - 72px);
   }
   /* These are only as high as needed, to show more of the room. The others would change all the time, such as while
      searching. */
@@ -971,7 +1040,7 @@ button {
   color: #1b1730;
   font-weight: 700;
 }
-#wandBar {
+#handBar {
   position: absolute;
   left: 16px;
   top: 72px;
@@ -982,25 +1051,38 @@ button {
   max-width: calc(100% - 32px);
   padding: 6px;
 }
-#wandBar[hidden],
-#wandBar:not(.open) :is(#spells, #wandHint),
-#wandHint[hidden],
-#wandBar .button[hidden] {
+#handBar[hidden],
+#handBar :is(.button, div, span)[hidden] {
   display: none;
 }
 #spells {
   display: flex;
   gap: 6px;
 }
-#wandBar .button {
+#handBar .button {
   display: flex;
   align-items: center;
   gap: 7px;
   height: 36px;
 }
 /* Yellow is impossible to see on yellow. */
-#wandBar .button[aria-pressed='true'] .icon {
+:is(#handBar, #thingButtons) .button[aria-pressed='true'] .icon {
   filter: brightness(0);
+}
+#handBar #putAwayButton {
+  justify-content: center;
+  width: 36px;
+  padding: 0;
+}
+/* Shows where something went that was put away. */
+#youButton.noticed {
+  animation: notice 0.45s ease-out 2;
+}
+@keyframes notice {
+  40% {
+    transform: translateY(-6px);
+    background: var(--sun);
+  }
 }
 #wandHint {
   padding: 0 8px 0 4px;
