@@ -1,6 +1,8 @@
-import { createTurnedSprites, type SpriteSize } from '../drawing/turnedBoxes';
+import { createSculptor } from '../drawing/solids';
+import { createTurnedSprites, type SpriteSize } from '../drawing/turnedSprites';
 import type { Look, Sprite } from '../types';
-import { buildAvatar, type Stance } from './avatarParts';
+import { BODY_LAYER, buildAvatar, HANGING_LEGS_LAYER } from './avatarParts';
+import type { Stance } from './posture';
 
 export const AVATAR_SIZE: SpriteSize = { width: 40, height: 72, feetX: 20, feetY: 52 };
 
@@ -13,17 +15,12 @@ export interface AvatarSprites {
 const spriteCache = new Map<string, AvatarSprites>();
 
 function createAvatarSprites(look: Look, facing: number, stance: Stance): AvatarSprites {
-  const { body, hangingLegs } = buildAvatar(look, facing, stance);
+  const { model, sculptor } = createSculptor();
+  buildAvatar(sculptor, look, facing, stance);
+  const sprites = createTurnedSprites(model, 2, facing, AVATAR_SIZE);
+  const body = sprites[BODY_LAYER];
 
-  if (!hangingLegs.length) {
-    const [bodySprite] = createTurnedSprites([body], facing, AVATAR_SIZE);
-
-    return { body: bodySprite };
-  }
-
-  const [legsSprite, bodySprite] = createTurnedSprites([hangingLegs, body], facing, AVATAR_SIZE);
-
-  return { body: bodySprite, hangingLegs: legsSprite };
+  return stance.isSeated ? { body, hangingLegs: sprites[HANGING_LEGS_LAYER] } : { body };
 }
 
 export function getAvatarSprites(look: Look, facing: number, stance: Stance): AvatarSprites {

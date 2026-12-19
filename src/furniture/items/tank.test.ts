@@ -1,29 +1,48 @@
 import { describe, expect, it } from 'vitest';
 import { TILE_HALF_HEIGHT } from '../../config';
-import type { BoxBounds } from '../../types';
 import type { ShapeBuilder } from '../definition';
 import { rotatePoint } from '../geometry';
 import tank from './tank';
 
+/** Corners of a box: x and y in tiles, z in pixels. */
+interface BoxBounds {
+  minX: number;
+  minY: number;
+  minZ: number;
+  maxX: number;
+  maxY: number;
+  maxZ: number;
+}
+
 /** Builds the fish tank, and returns its glass and everything that was added between the water and the glass. */
 function buildTank(frame: number): { glass: BoxBounds; contents: BoxBounds[] } {
-  const boxes: BoxBounds[] = [];
+  const contents: BoxBounds[] = [];
   const glasses: BoxBounds[] = [];
+  let isInWater = false;
+
   const shapes: ShapeBuilder = {
+    addHollowBox() {
+      isInWater = true;
+    },
     addBox(minX, minY, minZ, maxX, maxY, maxZ) {
-      boxes.push({ minX, minY, minZ, maxX, maxY, maxZ });
+      if (isInWater) {
+        contents.push({ minX, minY, minZ, maxX, maxY, maxZ });
+      }
     },
     addGlass(minX, minY, minZ, maxX, maxY, maxZ) {
+      isInWater = false;
       glasses.push({ minX, minY, minZ, maxX, maxY, maxZ });
     },
-    addTaperedBox() {},
+    startShape() {},
+    addCylinder() {},
+    addBall() {},
     addLeaf() {},
+    addMark() {},
   };
 
   tank.build(shapes, 0, frame);
 
-  // Leave out the base and the water at the start, and the lid at the end.
-  return { glass: glasses[0], contents: boxes.slice(2, -1) };
+  return { glass: glasses[0], contents };
 }
 
 const frames = Array.from({ length: tank.frameCount }, (_value, i) => i);

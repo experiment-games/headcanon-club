@@ -1,3 +1,4 @@
+import { shadeColour } from '../../drawing/colour';
 import { fillPolygon } from '../../drawing/pixels';
 import type { WallSurface } from '../../drawing/walls';
 import type { WallDefinition } from '../definition';
@@ -21,8 +22,12 @@ function drawBunting(wall: WallSurface): void {
     const end = start + flagWidth;
     const left = wall.toScreen(start + 0.04, getStringHeight(start));
     const right = wall.toScreen(end - 0.04, getStringHeight(end));
+    const top = wall.toScreen(middle, getStringHeight(middle));
     const tip = wall.toScreen(middle, getStringHeight(middle) - 11);
-    fillPolygon(wall.context, [left, right, tip], colour);
+
+    // Folded along the middle, with one half in the shadow
+    fillPolygon(wall.context, [left, top, tip], shadeColour(colour, 0.12));
+    fillPolygon(wall.context, [top, right, tip], shadeColour(colour, -0.14));
   });
 
   for (let distance = 0.1; distance < BUNTING_DEPTH - 0.1; distance += 0.1) {

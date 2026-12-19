@@ -12,32 +12,48 @@ export default {
   unlockPrice: 20,
   width: 1,
   depth: 1,
-  build({ addBox }) {
+  build({ startShape, addBall, addMark }) {
     const head = shadeColour(TEDDY, 0.1);
+    const soft = { squareness: 2.5 };
 
-    // Legs and feet
-    for (const y of [0.16, 0.6]) {
-      addBox(0.6, y, 0, 0.9, y + 0.24, 7, TEDDY);
-      addBox(0.9, y + 0.05, 1, 0.92, y + 0.19, 6, TEDDY_LIGHT);
+    // Body
+    startShape();
+    addBall({ x: 0.42, y: 0.5, z: 8 }, { x: 0.24, y: 0.29, z: 9.5 }, TEDDY, { minZ: 0 }, soft);
+    startShape();
+    addBall({ x: 0.57, y: 0.5, z: 7.5 }, { x: 0.12, y: 0.17, z: 6 }, TEDDY_LIGHT, { minZ: 0 });
+
+    // Legs, with the pads of the feet at the front
+    for (const y of [0.25, 0.75]) {
+      startShape();
+      addBall({ x: 0.72, y, z: 3.5 }, { x: 0.21, y: 0.14, z: 4 }, TEDDY, { minZ: 0 }, soft);
+      addMark({ x: 0.92, y, z: 4 }, 3, 3, TEDDY_LIGHT);
     }
 
-    // Body, arms and bow tie
-    addBox(0.22, 0.24, 0, 0.6, 0.76, 15, TEDDY);
-    addBox(0.6, 0.41, 2, 0.63, 0.59, 11, TEDDY_LIGHT);
-    addBox(0.36, 0.1, 6, 0.6, 0.24, 13, shadeColour(TEDDY, -0.08));
-    addBox(0.36, 0.76, 6, 0.6, 0.9, 13, shadeColour(TEDDY, -0.08));
-    addBox(0.6, 0.36, 12, 0.66, 0.64, 15, '#e0433d');
+    for (const y of [0.17, 0.83]) {
+      startShape();
+      addBall({ x: 0.5, y, z: 10 }, { x: 0.13, y: 0.1, z: 5 }, shadeColour(TEDDY, -0.08));
+    }
+
+    // Ears
+    for (const y of [0.22, 0.78]) {
+      startShape();
+      addBall({ x: 0.4, y, z: 30 }, { x: 0.09, y: 0.13, z: 4 }, head);
+      addMark({ x: 0.48, y, z: 30.5 }, 2, 2, TEDDY_LIGHT);
+    }
 
     // Head, wider than the body
-    addBox(0.18, 0.16, 15, 0.64, 0.84, 29, head);
-    addBox(0.64, 0.36, 16, 0.74, 0.64, 22, TEDDY_LIGHT);
-    addBox(0.74, 0.43, 19, 0.77, 0.57, 22, COLOURS.dark);
-    addBox(0.64, 0.26, 23, 0.66, 0.35, 26, COLOURS.dark);
-    addBox(0.64, 0.65, 23, 0.66, 0.74, 26, COLOURS.dark);
+    startShape();
+    addBall({ x: 0.43, y: 0.5, z: 22.5 }, { x: 0.27, y: 0.35, z: 8 }, head, {}, soft);
+    addMark({ x: 0.68, y: 0.35, z: 24 }, 2, 2, COLOURS.dark);
+    addMark({ x: 0.68, y: 0.65, z: 24 }, 2, 2, COLOURS.dark);
+    startShape();
+    addBall({ x: 0.67, y: 0.5, z: 19.5 }, { x: 0.12, y: 0.15, z: 3.4 }, TEDDY_LIGHT);
+    addMark({ x: 0.78, y: 0.5, z: 21 }, 3, 2, COLOURS.dark);
 
-    for (const y of [0.1, 0.66]) {
-      addBox(0.34, y, 29, 0.46, y + 0.24, 34, head);
-      addBox(0.46, y + 0.06, 29, 0.48, y + 0.18, 33, TEDDY_LIGHT);
+    // Bow tie
+    for (const y of [0.41, 0.59]) {
+      startShape();
+      addBall({ x: 0.67, y, z: 14.5 }, { x: 0.05, y: 0.09, z: 2.4 }, '#e0433d');
     }
   },
 } satisfies SolidDefinition;

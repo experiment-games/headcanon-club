@@ -19,24 +19,30 @@ export default {
   frameCount: 4,
   framesPerSecond: 1.2,
   getLight: () => ({ z: 24, radius: 40, colour: '#c58bff', intensity: 0.6 }),
-  build({ addBox, addTaperedBox, addGlass }, _variant, frame) {
+  build({ startShape, addCylinder, addHollowBox, addGlass, addBall }, _variant, frame) {
     const [lowBlob, highBlob] = BLOB_HEIGHTS[frame];
+    const glassShape = { chamfer: 0.07 };
 
     // Side table
-    addBox(0.3, 0.3, 0, 0.7, 0.7, 2, COLOURS.darkWood);
-    addBox(0.44, 0.44, 2, 0.56, 0.56, 11, COLOURS.darkWood);
-    addBox(0.14, 0.14, 11, 0.86, 0.86, 13, COLOURS.wood);
+    startShape();
+    addCylinder(0.5, 0.5, 0.22, 0, 2, COLOURS.darkWood, { bevel: 0.04 });
+    startShape();
+    addCylinder(0.5, 0.5, 0.07, 2, 11, COLOURS.darkWood);
+    startShape();
+    addCylinder(0.5, 0.5, 0.39, 11, 13, COLOURS.wood, { bevel: 0.03 });
 
     // Lamp, with blobs that float inside the glass
-    addTaperedBox(0.34, 0.34, 13, 0.66, 0.66, 18, 0.06, COLOURS.metal);
-    addBox(0.38, 0.38, 18, 0.62, 0.62, 32, { top: '#8a5bd6', left: '#7a4cc9', right: '#633ab0' });
-    addBox(0.46, 0.46, lowBlob, 0.6, 0.6, lowBlob + 4, '#ff7ac8');
-    addBox(0.42, 0.42, highBlob, 0.54, 0.54, highBlob + 3, '#ffa1d8');
-    addGlass(0.38, 0.38, 18, 0.62, 0.62, 32, {
-      top: '#b08cf0',
-      left: 'rgba(160,120,255,.2)',
-      right: 'rgba(110,70,210,.2)',
-    });
-    addTaperedBox(0.38, 0.38, 32, 0.62, 0.62, 36, 0.06, COLOURS.metal);
+    startShape();
+    addCylinder(0.5, 0.5, 0.18, 13, 18, COLOURS.metal, { taper: 0.05 });
+    startShape();
+    addHollowBox(0.37, 0.37, 18, 0.63, 0.63, 33, '#6a3fb8', glassShape);
+    startShape();
+    addBall({ x: 0.52, y: 0.52, z: lowBlob + 2 }, { x: 0.09, y: 0.09, z: 2.6 }, '#ff7ac8');
+    startShape();
+    addBall({ x: 0.48, y: 0.48, z: highBlob + 2 }, { x: 0.07, y: 0.07, z: 2 }, '#ffa1d8');
+    startShape();
+    addGlass(0.37, 0.37, 18, 0.63, 0.63, 33, '#a078ff', 0.22, glassShape);
+    startShape();
+    addCylinder(0.5, 0.5, 0.15, 33, 37, COLOURS.metal, { taper: 0.07 });
   },
 } satisfies SolidDefinition;

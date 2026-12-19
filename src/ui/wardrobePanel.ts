@@ -1,4 +1,4 @@
-import { STANDING_STILL } from '../avatar/avatarParts';
+import { STANDING_STILL } from '../avatar/posture';
 import { getAvatarSprites } from '../avatar/avatarSprites';
 import { HAIR_STYLES, LOOK_COLOUR_KEYS, LOOK_COLOURS, type LookColour } from '../avatar/looks';
 import { createRandomName, FIRST_NAMES, LAST_NAMES } from '../chat/names';

@@ -1,4 +1,4 @@
-import type { Pose, Reach, Stance } from '../avatar/avatarParts';
+import type { Pose, Reach, Stance } from '../avatar/posture';
 import { AVATAR_SIZE, getAvatarSprites } from '../avatar/avatarSprites';
 import { getVacuumSprite, VACUUM_FRAME_COUNT, VACUUM_SIZE } from '../avatar/vacuumSprites';
 import { CATALOGUE } from '../furniture/catalogue';

@@ -9,21 +9,25 @@ export default {
   width: 1,
   depth: 1,
   isCounter: true,
-  build({ addBox, addGlass }) {
-    addCounter(addBox);
-    addBox(0.14, 0.12, 18, 0.74, 0.88, 19, COLOURS.cream);
+  build(shapes) {
+    const { startShape, addBox, addCylinder, addBall, addGlass } = shapes;
+    addCounter(shapes);
+    startShape();
+    addBox(0.12, 0.1, 18, 0.76, 0.9, 19, COLOURS.cream);
 
-    // Cakes
-    addBox(0.28, 0.2, 19, 0.56, 0.48, 22, '#8a5230');
-    addBox(0.28, 0.2, 22, 0.56, 0.48, 24, '#f7c6d9');
-    addBox(0.4, 0.32, 24, 0.45, 0.37, 26, '#e0433d');
-    addBox(0.28, 0.56, 19, 0.56, 0.8, 22, COLOURS.mustard);
-    addBox(0.28, 0.56, 22, 0.56, 0.8, 23, COLOURS.cream);
+    // Chocolate cake with a cherry
+    startShape();
+    addCylinder(0.44, 0.31, 0.15, 19, 22, '#8a5230');
+    addCylinder(0.44, 0.31, 0.15, 22, 24, '#f7c6d9', { bevel: 0.03 });
+    startShape();
+    addBall({ x: 0.44, y: 0.31, z: 25 }, { x: 0.05, y: 0.05, z: 1.5 }, '#e0433d');
 
-    addGlass(0.14, 0.12, 19, 0.74, 0.88, 28, {
-      top: 'rgba(230,248,255,.35)',
-      left: 'rgba(200,236,250,.3)',
-      right: 'rgba(170,214,236,.3)',
-    });
+    // Lemon cake
+    startShape();
+    addCylinder(0.44, 0.69, 0.14, 19, 22, COLOURS.mustard);
+    addCylinder(0.44, 0.69, 0.14, 22, 23, '#fffdf6');
+
+    startShape();
+    addGlass(0.14, 0.12, 19, 0.74, 0.88, 29, '#c8ecfa', 0.28);
   },
 } satisfies SolidDefinition;

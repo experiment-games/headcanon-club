@@ -1,6 +1,11 @@
-import { shadeColour } from '../../drawing/colour';
+import { mixColours, shadeColour } from '../../drawing/colour';
 import { COLOURS } from '../../drawing/palette';
 import type { SolidDefinition } from '../definition';
+
+const LEAF_COUNT = 9;
+
+/** The golden angle, which keeps leaves from growing right above each other. */
+const LEAF_TURN = Math.PI * (3 - Math.sqrt(5));
 
 export default {
   name: 'Monstera',
@@ -8,26 +13,29 @@ export default {
   searchWords: 'plant green leaf',
   width: 1,
   depth: 1,
-  build({ addBox, addLeaf }) {
-    addBox(0.3, 0.3, 0, 0.7, 0.7, 10, COLOURS.pot);
-    addBox(0.36, 0.36, 10, 0.64, 0.64, 11, COLOURS.dark);
-    addBox(0.46, 0.46, 11, 0.54, 0.54, 22, shadeColour(COLOURS.leaf, -0.3));
+  build({ startShape, addCylinder, addLeaf }) {
+    startShape();
+    addCylinder(0.5, 0.5, 0.17, 0, 9, COLOURS.pot, { taper: -0.06 });
+    startShape();
+    addCylinder(0.5, 0.5, 0.26, 9, 11, shadeColour(COLOURS.pot, 0.08));
+    startShape();
+    addCylinder(0.5, 0.5, 0.21, 11, 11.5, COLOURS.dark);
+    startShape();
+    addCylinder(0.5, 0.5, 0.04, 11, 22, shadeColour(COLOURS.leaf, -0.3));
 
-    // Rings of leaves that arch outwards from the stem. The higher ones stand more upright.
-    const rings = [
-      { stemHeight: 13, tipHeight: 15, length: 0.6, width: 0.36, turn: 0.5, colour: shadeColour(COLOURS.leaf, -0.1) },
-      { stemHeight: 16, tipHeight: 22, length: 0.52, width: 0.36, turn: 0, colour: COLOURS.leaf },
-      { stemHeight: 20, tipHeight: 29, length: 0.38, width: 0.32, turn: 0.5, colour: COLOURS.leaf },
-      { stemHeight: 22, tipHeight: 34, length: 0.2, width: 0.3, turn: 0, colour: COLOURS.lightLeaf },
-    ];
-    const leavesPerRing = 4;
-
-    for (const { stemHeight, tipHeight, length, width, turn, colour } of rings) {
-      for (let i = 0; i < leavesPerRing; i++) {
-        const angle = ((i + turn) / leavesPerRing) * Math.PI * 2;
-        const tip = { x: 0.5 + Math.cos(angle) * length, y: 0.5 + Math.sin(angle) * length, z: tipHeight };
-        addLeaf({ x: 0.5, y: 0.5, z: stemHeight }, tip, width, colour);
-      }
+    // Leaves that go around the stem. The higher ones are lighter and stand more upright.
+    for (let i = 0; i < LEAF_COUNT; i++) {
+      const height = i / (LEAF_COUNT - 1);
+      const angle = i * LEAF_TURN;
+      const length = 0.58 - height * 0.34;
+      const stem = { x: 0.5, y: 0.5, z: 13 + height * 10 };
+      const tip = {
+        x: 0.5 + Math.cos(angle) * length,
+        y: 0.5 + Math.sin(angle) * length,
+        z: 14 + height * 22,
+      };
+      startShape();
+      addLeaf(stem, tip, 0.44 - height * 0.08, mixColours(shadeColour(COLOURS.leaf, -0.12), COLOURS.lightLeaf, height));
     }
   },
 } satisfies SolidDefinition;

@@ -12,11 +12,15 @@ export default {
   depth: 1,
   seats: [[0, 0]],
   seatHeight: 8,
-  build({ addBox, addTaperedBox }) {
-    // Layers that get wider and narrower again, to look soft
-    addBox(0.16, 0.16, 0, 0.84, 0.84, 2, shadeColour(BEANBAG, -0.12));
-    addTaperedBox(0.06, 0.06, 2, 0.94, 0.94, 8, 0.1, BEANBAG);
-    addBox(0.12, 0.18, 8, 0.36, 0.82, 13, shadeColour(BEANBAG, 0.06), 'back');
-    addBox(0.16, 0.26, 13, 0.32, 0.74, 16, shadeColour(BEANBAG, 0.12), 'back');
+  build({ startShape, addBall }) {
+    const form = { squareness: 2.6 };
+    startShape();
+    addBall({ x: 0.52, y: 0.5, z: 3 }, { x: 0.43, y: 0.44, z: 6 }, BEANBAG, { minZ: 0 }, form);
+    startShape('back');
+    addBall({ x: 0.28, y: 0.5, z: 6 }, { x: 0.2, y: 0.41, z: 11 }, BEANBAG, { minZ: 3 }, form);
+
+    // Where the fabric is tied together
+    startShape('back');
+    addBall({ x: 0.28, y: 0.5, z: 17 }, { x: 0.06, y: 0.07, z: 1.6 }, shadeColour(BEANBAG, -0.2));
   },
 } satisfies SolidDefinition;

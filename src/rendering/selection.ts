@@ -1,5 +1,5 @@
 import { createSpriteCanvas } from '../drawing/canvas';
-import { outlineLayers } from '../drawing/pixels';
+import { outlineImage } from '../drawing/pixels';
 import { CATALOGUE } from '../furniture/catalogue';
 import type { FurnitureDefinition } from '../furniture/definition';
 import { getFurnitureSprites } from '../furniture/furnitureSprites';
@@ -13,7 +13,7 @@ import { toScreen } from './view';
 
 const OUTLINE_COLOUR = '#ffc94d';
 
-/** The value that outlineLayers() gives to the pixels of an outline in a mask. */
+/** The value of the pixels of an outline in a mask. */
 const OUTLINE_MASK = 2;
 
 interface Outline extends ItemImage {
@@ -57,7 +57,7 @@ function createFurnitureOutline(
       ? createFlatImage(definition, rotation, variant)
       : createWallImage(definition, rotation === 0 ? 'left' : 'right', getWallSurroundings(), variant);
 
-    return createOutline(outlineLayers([image.canvas]), image);
+    return createOutline([outlineImage(image.canvas)], image);
   }
 
   const sprites = getFurnitureSprites(definition, rotation, variant, frame);

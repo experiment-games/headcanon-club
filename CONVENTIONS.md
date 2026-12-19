@@ -63,9 +63,20 @@ Every item has its own file in `src/furniture/items/`, which is all it takes to 
 
 - The name of the file is the id of the item. Ids are in saved games, so don't rename them.
 - End the file with `satisfies SolidDefinition`, `FlatDefinition` or `WallDefinition`. Their options are in `src/furniture/definition.ts`. Only with that does the type checker look at the item.
-- Boxes go from a corner (x, y, z) to a corner (x, y, z). Here x and y are in tiles, and z is in pixels.
+- Boxes go from a corner (x, y, z) to a corner (x, y, z). Here x and y are in tiles, and z is in pixels. Items look towards +x.
+- See "Models" for how to make an item look like the others.
 - Give an item `searchWords` for other names that players may look for, such as "couch" for a sofa.
 - Categories are in `src/furniture/categories.ts`. Each needs a free item for its picture.
+
+### Models
+
+Furniture, avatars and what they carry are made of the shapes in `src/drawing/solids.ts`. The renderer adds the outline, the lines between shapes, the light edges and the shadows.
+
+- Call `startShape()` before every part that should have a line around it, such as each cushion. Parts that belong together, such as a cake and its icing, go in one shape.
+- Give soft or finished edges a small `chamfer` and `bevel`, of 0.02 to 0.05 tiles.
+- Use `addMark` for details of a few pixels, such as eyes and buttons. A small box would be 1 pixel wide from one side and 2 from another.
+- Use `isGlowing` for what gives off light, such as a screen or a flame.
+- Look at an item from all four sides, and at a seat with someone in it.
 
 ### Logic
 

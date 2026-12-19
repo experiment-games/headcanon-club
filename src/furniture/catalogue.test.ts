@@ -4,23 +4,32 @@ import { CATEGORIES, CATEGORY_IDS } from './categories';
 import type { ShapeBuilder } from './definition';
 import { getInitialState, getVariant, isValidState } from './states';
 
-/** Counts how many shapes an item adds, and checks that none of them is inside out. */
-function createShapeCounter(): { shapes: ShapeBuilder; getCount: () => number } {
+/** Counts how many parts an item adds, and checks that none of its boxes and cylinders is inside out. */
+function createPartCounter(): { shapes: ShapeBuilder; getCount: () => number } {
   let count = 0;
+
+  const addPart = () => {
+    count++;
+  };
 
   const addBox = (minX: number, minY: number, minZ: number, maxX: number, maxY: number, maxZ: number) => {
     expect([maxX > minX, maxY > minY, maxZ > minZ]).toEqual([true, true, true]);
-    count++;
+    addPart();
   };
 
   return {
     shapes: {
+      startShape() {},
       addBox,
-      addTaperedBox: addBox,
+      addHollowBox: addBox,
       addGlass: addBox,
-      addLeaf() {
-        count++;
+      addCylinder(_x, _y, radius, minZ, maxZ, _colour, { taper = 0, bevel = 0 } = {}) {
+        expect([radius > 0, radius - taper - bevel > 0, maxZ > minZ]).toEqual([true, true, true]);
+        addPart();
       },
+      addBall: addPart,
+      addLeaf: addPart,
+      addMark: addPart,
     },
     getCount: () => count,
   };
@@ -69,7 +78,7 @@ describe.each(items)('$name', (item) => {
     for (let state = 0; state < (item.stateCount ?? 1); state++) {
       for (const musicOn of [false, true]) {
         for (let frame = 0; frame < (item.frameCount ?? 1); frame++) {
-          const { shapes, getCount } = createShapeCounter();
+          const { shapes, getCount } = createPartCounter();
           item.build(shapes, getVariant(item, state, { musicOn, beat: 0 }), frame);
 
           expect(getCount()).toBeGreaterThan(0);

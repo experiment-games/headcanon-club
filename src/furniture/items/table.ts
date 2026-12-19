@@ -7,11 +7,26 @@ export default {
   searchWords: 'cafe dining desk',
   width: 1,
   depth: 1,
-  build({ addBox }) {
-    addBox(0.3, 0.3, 0, 0.7, 0.7, 2, COLOURS.dark);
-    addBox(0.43, 0.43, 2, 0.57, 0.57, 14, COLOURS.metal);
-    addBox(0.08, 0.08, 14, 0.92, 0.92, 17, COLOURS.cream);
-    addBox(0.38, 0.4, 17, 0.5, 0.52, 22, COLOURS.coral);
-    addBox(0.56, 0.56, 17, 0.66, 0.66, 19, COLOURS.teal);
+  build({ startShape, addCylinder, addBall }) {
+    startShape();
+    addCylinder(0.5, 0.5, 0.26, 0, 2, COLOURS.dark, { bevel: 0.05 });
+    startShape();
+    addCylinder(0.5, 0.5, 0.07, 2, 14, COLOURS.metal);
+    startShape();
+    addCylinder(0.5, 0.5, 0.45, 14, 17, COLOURS.cream, { bevel: 0.03 });
+
+    // Vase with a flower
+    startShape();
+    addCylinder(0.4, 0.42, 0.07, 17, 22, COLOURS.coral, { taper: 0.02 });
+    startShape();
+    addCylinder(0.4, 0.42, 0.02, 22, 25, COLOURS.leaf);
+    startShape();
+    addBall({ x: 0.4, y: 0.42, z: 26 }, { x: 0.07, y: 0.07, z: 1.8 }, COLOURS.mustard);
+
+    // Cup on a saucer
+    startShape();
+    addCylinder(0.64, 0.64, 0.12, 17, 18, '#fffdf6');
+    startShape();
+    addCylinder(0.64, 0.64, 0.065, 18, 21, COLOURS.teal, { taper: -0.015 });
   },
 } satisfies SolidDefinition;

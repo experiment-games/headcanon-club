@@ -1,4 +1,4 @@
-import type { BoxBounds, Point, Vector } from '../types';
+import type { Point, Vector } from '../types';
 
 interface Size {
   width: number;
@@ -34,19 +34,6 @@ export function listTiles({ width, depth }: Size): Vector[] {
   }
 
   return tiles;
-}
-
-/**
- * Cuts off everything outside one tile of an item, or returns null if nothing is left.
- * Parts that stick out of the item itself stay whole.
- */
-export function cutToTile<Box extends BoxBounds>(box: Box, [tileX, tileY]: Vector, { width, depth }: Size): Box | null {
-  const minX = tileX === 0 ? box.minX : Math.max(box.minX, tileX);
-  const minY = tileY === 0 ? box.minY : Math.max(box.minY, tileY);
-  const maxX = tileX === width - 1 ? box.maxX : Math.min(box.maxX, tileX + 1);
-  const maxY = tileY === depth - 1 ? box.maxY : Math.min(box.maxY, tileY + 1);
-
-  return minX < maxX && minY < maxY ? { ...box, minX, minY, maxX, maxY } : null;
 }
 
 /** The room tiles that an item covers. Pass some of the item's own tiles, such as its seats, to only get those. */

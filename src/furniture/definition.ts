@@ -1,54 +1,17 @@
 import type { FloorSurface } from '../drawing/floors';
+import type { Sculptor } from '../drawing/solids';
 import type { WallSurface } from '../drawing/walls';
 import type { Sky } from '../rendering/sky';
-import type { Character, Fill, Furniture, Point3D, Room, Vector } from '../types';
+import type { Character, Furniture, Room, Vector } from '../types';
 import type { Category } from './categories';
 
 /** Parts of a seat that are drawn in front of whoever is sitting, depending on the rotation. */
 export type SeatPart = 'back' | 'leftArm' | 'rightArm';
 
-export type AddBox = (
-  minX: number,
-  minY: number,
-  minZ: number,
-  maxX: number,
-  maxY: number,
-  maxZ: number,
-  fill: Fill,
-  seatPart?: SeatPart,
-) => void;
-
-/** Adds a box whose top is smaller than its bottom, by the taper (in tiles) on every side. */
-export type AddTaperedBox = (
-  minX: number,
-  minY: number,
-  minZ: number,
-  maxX: number,
-  maxY: number,
-  maxZ: number,
-  taper: number,
-  fill: Fill,
-) => void;
-
-/** Adds a see-through box, which is drawn over everything inside it. */
-export type AddGlass = (
-  minX: number,
-  minY: number,
-  minZ: number,
-  maxX: number,
-  maxY: number,
-  maxZ: number,
-  fill: Fill,
-) => void;
-
-export type AddLeaf = (stem: Point3D, tip: Point3D, width: number, colour: string) => void;
-
-/** The shapes that furniture is made of. They all turn along when the item is rotated. */
-export interface ShapeBuilder {
-  addBox: AddBox;
-  addTaperedBox: AddTaperedBox;
-  addGlass: AddGlass;
-  addLeaf: AddLeaf;
+/** The shapes that solid furniture is made of. They all turn along when the item is rotated. */
+export interface ShapeBuilder extends Omit<Sculptor, 'startShape'> {
+  /** Starts a new shape. Everything that is added after it belongs together, without lines in between. */
+  startShape: (seatPart?: SeatPart) => void;
 }
 
 /** Room conditions that change how furniture looks. */

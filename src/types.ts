@@ -41,32 +41,11 @@ export interface WallPoint {
 
 export type Context2D = CanvasRenderingContext2D;
 
-/** Corners of an isometric box: x and y in tiles, z in pixels. */
-export interface BoxBounds {
-  minX: number;
-  minY: number;
-  minZ: number;
-  maxX: number;
-  maxY: number;
-  maxZ: number;
-}
-
-/** A pointed leaf that is folded along the middle. Points are x and y in tiles, z in pixels. */
-export interface LeafShape {
-  stem: Point3D;
-  tip: Point3D;
-  /** Width at the widest point, in tiles. */
-  width: number;
-}
-
-/** One colour (shaded per face), or a separate colour for each visible face. */
-export type Fill = string | { top: string; left: string; right: string };
-
 export interface Sprite {
   canvas: HTMLCanvasElement;
   width: number;
   height: number;
-  /** Non-zero where the sprite has a pixel. Used to find out what was clicked. */
+  /** Non-zero where the sprite has a pixel: 1 inside it and 2 on its outline. Used to find out what was clicked. */
   mask: Uint8Array;
 }
 
