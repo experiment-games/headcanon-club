@@ -3,13 +3,14 @@ import { AVATAR_SIZE, getAvatarSprites } from '../avatar/avatarSprites';
 import { getPropSprite, PROP_SIZE } from '../avatar/propSprites';
 import { getVacuumSprite, VACUUM_FRAME_COUNT, VACUUM_SIZE } from '../avatar/vacuumSprites';
 import { CATALOGUE } from '../furniture/catalogue';
-import type { FurnitureDefinition } from '../furniture/definition';
+import { projectPoint } from '../drawing/pixels';
+import type { FurnitureDefinition, Surroundings } from '../furniture/definition';
 import { getFurnitureSprites } from '../furniture/furnitureSprites';
 import { getFootprint } from '../furniture/geometry';
 import { getVariant } from '../furniture/states';
 import type { FlyingProp } from '../play/activity';
 import { play } from '../play/playState';
-import type { AnimalLook, Character, Context2D, Furniture, Look, Sprite } from '../types';
+import type { AnimalLook, Character, Context2D, Furniture, Look, Sprite, Vector } from '../types';
 import { uiState } from '../ui/uiState';
 import { getLift, getShownFacing } from '../world/animation';
 import { getPosition } from '../world/characters';
@@ -17,7 +18,7 @@ import { clock, room } from '../world/state';
 import { getNewState } from '../world/teleporters';
 import { getAnimalStance, getHopHeight, getStance } from './stance';
 import { getSurroundings } from './surroundings';
-import { getCharacterPosition, toScreen } from './view';
+import { getCharacterPosition, toScreen, view } from './view';
 
 /** A sprite with its place in the drawing order. */
 export interface DrawItem {
@@ -44,7 +45,13 @@ export function getFrame({ frameCount = 1, framesPerSecond = 0 }: FurnitureDefin
   return Math.floor(clock.now * framesPerSecond) % frameCount;
 }
 
-function createFurnitureItems(furniture: Furniture): DrawItem[] {
+/** The sprites of a piece that stands on the floor. There are none for anything else. */
+function createFurnitureItems(
+  furniture: Furniture,
+  origin: Vector,
+  surroundings: Surroundings,
+  frame: number,
+): DrawItem[] {
   const definition = CATALOGUE[furniture.type];
 
   if (definition.isFlat || definition.isOnWall) {
@@ -52,9 +59,8 @@ function createFurnitureItems(furniture: Furniture): DrawItem[] {
   }
 
   const { x, y, rotation } = furniture;
-  const [screenX, screenY] = toScreen(x, y);
-  const variant = getVariant(definition, furniture.state, getSurroundings());
-  const frame = getFrame(definition);
+  const [screenX, screenY] = projectPoint(origin, x, y);
+  const variant = getVariant(definition, furniture.state, surroundings);
 
   return getFurnitureSprites(definition, rotation, variant, frame).map((sprite) => ({
     depth: x + y + sprite.tileDepth + sprite.layer * LAYER_DEPTH_OFFSET,
@@ -165,16 +171,37 @@ function createPreviewItems(): DrawItem[] {
   }));
 }
 
-/** Draws everything that stands in the room, from back to front. */
+function sortItems(items: DrawItem[]): DrawItem[] {
+  return items.sort((first, second) => first.depth - second.depth);
+}
+
+/** Draws all furniture that stands on the floor of any room, for a picture of it. */
+export function drawPicturedSolidFurniture(
+  context: Context2D,
+  origin: Vector,
+  furniture: Furniture[],
+  surroundings: Surroundings,
+): void {
+  const items = furniture.flatMap((piece) => createFurnitureItems(piece, origin, surroundings, 0));
+
+  for (const { sprite, x, y } of sortItems(items)) {
+    context.drawImage(sprite.canvas, x, y);
+  }
+}
+
+/** Draws everything that stands in the current room, from back to front. */
 export function drawStandingItems(context: Context2D): void {
   const flyingItems = (play.activity?.listFlyingProps?.() ?? []).map(createFlyingItem);
-  lastDrawList = [
-    ...room.furniture.flatMap(createFurnitureItems),
+  const origin: Vector = [view.originX, view.originY];
+  const surroundings = getSurroundings();
+  lastDrawList = sortItems([
+    ...room.furniture.flatMap((piece) =>
+      createFurnitureItems(piece, origin, surroundings, getFrame(CATALOGUE[piece.type])),
+    ),
     ...room.characters.flatMap(createCharacterItems),
     ...flyingItems,
     ...createPreviewItems(),
-  ];
-  lastDrawList.sort((first, second) => first.depth - second.depth);
+  ]);
 
   for (const { sprite, x, y, isPreview } of lastDrawList) {
     context.globalAlpha = isPreview ? 0.65 : 1;

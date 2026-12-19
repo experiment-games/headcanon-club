@@ -17,7 +17,7 @@ import {
   updateCustomers,
 } from './customers';
 import type { JobDefinition } from './definition';
-import { placeMissingStations } from './stations';
+import { hasAllStations, placeMissingStations } from './stations';
 
 function serve(customer: Customer): void {
   customer.character.heldProp = customer.wantedProduct.prop;
@@ -57,6 +57,7 @@ export function createJob(job: JobDefinition): Activity {
     countLabel: 'Happy customers',
     home: clubhouse,
     isForOwnRooms: true,
+    hasFurnitureFor: (candidate) => hasAllStations(candidate, products),
     start: prepareFirstCustomer,
     stop: sendCustomersAway,
     clear: removeAllCustomers,

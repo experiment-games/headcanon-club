@@ -1,5 +1,5 @@
 import { CATALOGUE } from '../../furniture/catalogue';
-import type { Point, Spot, WallSpan } from '../../types';
+import type { Point, Room, Spot, WallSpan } from '../../types';
 import { findPath } from '../../world/pathfinding';
 import { addFurniture, canPlace, removeFurniture } from '../../world/room';
 import { room } from '../../world/state';
@@ -58,11 +58,19 @@ function placeStation(type: string): void {
   }
 }
 
+function hasStation({ furniture }: Room, { stationType }: Product): boolean {
+  return furniture.some(({ type }) => type === stationType);
+}
+
+export function hasAllStations(candidate: Room, products: Product[]): boolean {
+  return products.every((product) => hasStation(candidate, product));
+}
+
 /** Adds the workstations that the room doesn't have yet. */
 export function placeMissingStations(products: Product[]): void {
-  for (const { stationType } of products) {
-    if (!room.furniture.some((furniture) => furniture.type === stationType)) {
-      placeStation(stationType);
+  for (const product of products) {
+    if (!hasStation(room, product)) {
+      placeStation(product.stationType);
     }
   }
 }

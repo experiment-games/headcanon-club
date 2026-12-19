@@ -108,6 +108,8 @@ The grounds of a holiday club connect everything. Everyone is welcome there, so 
 
 - Every public room has a building or gate on the grounds, and its door leads back to there. The player's own rooms are all in the guesthouse.
 - The Map and the Play menu go everywhere right away. Never make walking the only way to get somewhere.
+- The Map keeps the guesthouse, where players make rooms, apart from the places that everyone shares.
+- What a room is for, such as a café, shows from what can be played with its furniture, never from text of a player. An activity tells this with `hasFurnitureFor`.
 - Every place for players' rooms is free and as good as any other, so that a room never shows status.
 - Nothing on the grounds shows whose room is where, or who is inside. Nobody should be able to follow someone home.
 - A room of a player is where a stranger could be alone with a child. Visiting the rooms of others needs its own design for safety first.

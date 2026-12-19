@@ -1,10 +1,9 @@
 import { getContext } from '../drawing/canvas';
-import { WALLS } from '../drawing/palette';
 import type { FurnitureDefinition, SolidDefinition, WallDefinition } from '../furniture/definition';
 import { getFurnitureSprites } from '../furniture/furnitureSprites';
 import { createFlatImage, createWallImage } from '../furniture/itemImages';
 import { getInitialState, getVariant } from '../furniture/states';
-import { getDarkness, getSky } from '../rendering/sky';
+import { getPictureWallSurroundings, PICTURE_SURROUNDINGS } from '../rendering/surroundings';
 
 interface Size {
   width: number;
@@ -35,20 +34,11 @@ function createSolidThumbnail(definition: SolidDefinition & { id: string }, vari
 }
 
 function createWallThumbnail(definition: WallDefinition, variant: number): HTMLCanvasElement {
-  const noon = 12;
-  const surroundings = { trim: WALLS[0].trim, sky: getSky(noon), darkness: getDarkness(noon), now: 0 };
-
-  return createWallImage(definition, 'right', surroundings, variant).canvas;
+  return createWallImage(definition, 'right', getPictureWallSurroundings(0), variant).canvas;
 }
 
 function drawItem(definition: FurnitureDefinition): HTMLCanvasElement {
-  // With music, so that everything looks its best.
-  const variant = getVariant(definition, getInitialState(definition), {
-    musicOn: true,
-    beat: 0,
-    isDark: false,
-    now: 0,
-  });
+  const variant = getVariant(definition, getInitialState(definition), PICTURE_SURROUNDINGS);
 
   if (definition.isOnWall) {
     return createWallThumbnail(definition, variant);

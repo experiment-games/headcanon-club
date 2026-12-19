@@ -70,6 +70,8 @@ export interface Activity {
   home: Room;
   /** Whether this can also be done in a player's own room. */
   isForOwnRooms?: boolean;
+  /** Whether a room already has all furniture for this. Only for what can be done in a player's own room. */
+  hasFurnitureFor?: (room: Room) => boolean;
   /** Whether bots have to stay off the dance floor. */
   needsDanceFloor?: boolean;
   start: () => void;

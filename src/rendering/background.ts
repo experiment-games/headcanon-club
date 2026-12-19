@@ -248,13 +248,22 @@ export function getRoomBounds(shape: RoomShape): Bounds {
   };
 }
 
-/** Draws a picture of a room without anything in it. */
-export function createRoomImage(look: RoomLook): HTMLCanvasElement {
+/** A picture of a room, to draw on. */
+interface RoomImage {
+  canvas: HTMLCanvasElement;
+  context: Context2D;
+  /** Where the back corner of tile 0,0 is inside the image. */
+  origin: Vector;
+}
+
+/** Draws a picture of the walls and floor of a room. */
+export function createEmptyRoomImage(look: RoomLook): RoomImage {
   const { left, right, top, bottom } = getRoomBounds(look.shape);
   const { canvas, context } = createSpriteCanvas(right - left + IMAGE_MARGIN * 2, bottom - top + IMAGE_MARGIN * 2);
-  drawEmptyRoom(context, [IMAGE_MARGIN - left, IMAGE_MARGIN - top], look);
+  const origin: Vector = [IMAGE_MARGIN - left, IMAGE_MARGIN - top];
+  drawEmptyRoom(context, origin, look);
 
-  return canvas;
+  return { canvas, context, origin };
 }
 
 /** Where the repainted background starts, in low-resolution pixels from tile 0,0. */

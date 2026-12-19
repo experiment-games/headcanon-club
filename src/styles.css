@@ -597,9 +597,46 @@ button {
   height: 36px;
   margin: 0;
 }
+/* An icon on the left, with the name and the sentence next to it. */
+#mapScreen .own-rooms {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 14px;
+  width: 100%;
+  padding: 12px 14px;
+  text-align: left;
+}
+#mapScreen .own-rooms .icon {
+  grid-row: span 2;
+  width: 45px;
+  height: 45px;
+  margin: 0;
+}
+.own-rooms span {
+  color: var(--muted);
+  font-size: 13px;
+}
+#mapScreen h3 {
+  margin: 16px 0 8px;
+}
+#mapScreen .choice-card {
+  position: relative;
+}
+/* In the corner of the picture, which is empty because of the shape of a room. */
+.room-activities {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: grid;
+  gap: 4px;
+}
+#mapScreen .room-activities .icon {
+  display: block;
+  margin: 0;
+}
 .map {
   position: relative;
-  margin: 14px 0 18px;
+  margin: 14px 0 0;
 }
 .map > canvas {
   display: block;

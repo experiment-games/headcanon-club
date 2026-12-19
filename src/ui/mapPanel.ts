@@ -1,8 +1,9 @@
 import type { IconName } from '../drawing/icons';
 import { CATALOGUE } from '../furniture/catalogue';
 import { getFootprint } from '../furniture/geometry';
-import { createRoomImage } from '../rendering/background';
-import type { RoomShape, Vector } from '../types';
+import { ACTIVITIES } from '../play/activityList';
+import { createRoomPicture } from '../rendering/roomPicture';
+import type { Room, RoomShape, Vector } from '../types';
 import { GUESTHOUSE } from '../world/doors';
 import { findPublicRoom, PUBLIC_ROOMS } from '../world/publicRooms';
 import { createOwnRoom, getRoomName, isOwnRoom } from '../world/rooms';
@@ -13,8 +14,9 @@ import { enterRoom } from './enterRoom';
 import { createMapPicture, getMapPosition } from './mapPicture';
 import { fillStylePicker, type Surface } from './stylePicker';
 
-// The panel shows one screen at a time: the map, or the rooms of the player in the guesthouse. A new room goes from its shape to its walls and then its floor. The player
-// is inside from the moment that the shape is picked, so that the colours can be seen in the room itself.
+// The panel shows one screen at a time: the map, or the rooms of the player in the guesthouse. A new room goes from its
+// shape to its walls and then its floor. The player is inside from the moment that the shape is picked, so that the
+// colours can be seen in the room itself.
 
 type Action = () => void;
 
@@ -72,7 +74,7 @@ function showShapes(close: Action, isFromMap: boolean): void {
   const showWalls = () => showStyles('Walls', 'wall', 'Next', showFloors);
 
   const createShapeCard = (shape: RoomShape) =>
-    createCard(createRoomImage(createRoom(shape)), shape.name, () => {
+    createCard(createRoomPicture(createRoom(shape)), shape.name, () => {
       enterRoom(createOwnRoom(shape));
       showWalls();
     });
@@ -81,13 +83,33 @@ function showShapes(close: Action, isFromMap: boolean): void {
   showScreen('Pick a shape', 'Back', () => showGuesthouse(close, isFromMap), grid);
 }
 
+/** Shows what can be played in a room, as it is furnished now. */
+function createActivityIcons(playRoom: Room): HTMLElement {
+  const icons = document.createElement('span');
+  icons.className = 'room-activities';
+
+  for (const { name, icon, hasFurnitureFor } of ACTIVITIES) {
+    if (hasFurnitureFor?.(playRoom)) {
+      const label = document.createElement('span');
+      label.title = name;
+      label.setAttribute('role', 'img');
+      label.setAttribute('aria-label', name);
+      label.append(createIcon(icon));
+      icons.append(label);
+    }
+  }
+
+  return icons;
+}
+
 /** Shows the rooms of the player, and a way to make a new one. It goes back to the map for a player who came from there. */
 export function showGuesthouse(close: Action, isFromMap = false): void {
   const roomCards = ownRooms.map((ownRoom) => {
-    const card = createCard(createRoomImage(ownRoom), getRoomName(ownRoom), () => {
+    const card = createCard(createRoomPicture(ownRoom), getRoomName(ownRoom), () => {
       enterRoom(ownRoom);
       close();
     });
+    card.append(createActivityIcons(ownRoom));
     setPressed(card, ownRoom === room);
 
     return card;
@@ -95,7 +117,7 @@ export function showGuesthouse(close: Action, isFromMap = false): void {
 
   const newRoomCard = createCard(createIcon('plus'), 'New room', () => showShapes(close, isFromMap));
   const goBack = isFromMap ? () => showMap(close) : close;
-  showScreen('Guesthouse', isFromMap ? 'Back' : 'Done', goBack, createCardGrid([...roomCards, newRoomCard]));
+  showScreen('My rooms', isFromMap ? 'Back' : 'Done', goBack, createCardGrid([...roomCards, newRoomCard]));
 }
 
 /** The middle of a building on the grounds, or else of the square. */
@@ -112,8 +134,8 @@ function getPinPosition(type: string | null): Vector {
   return [building.x + size.width / 2, building.y + size.depth / 2];
 }
 
-function listPlaces(close: Action): Place[] {
-  const publicPlaces = PUBLIC_ROOMS.map((publicRoom): Place => ({
+function listPublicPlaces(close: Action): Place[] {
+  return PUBLIC_ROOMS.map((publicRoom): Place => ({
     name: publicRoom.name.replace('The ', ''),
     icon: publicRoom.icon,
     isCurrent: findPublicRoom(room) === publicRoom,
@@ -123,16 +145,17 @@ function listPlaces(close: Action): Place[] {
       close();
     },
   }));
+}
 
-  const guesthouse: Place = {
-    name: 'Guesthouse',
+/** The guesthouse, named after what the player has there. */
+function createOwnRoomsPlace(close: Action): Place {
+  return {
+    name: 'My rooms',
     icon: 'house',
     isCurrent: isOwnRoom(room),
     position: getPinPosition(GUESTHOUSE),
     go: () => showGuesthouse(close, true),
   };
-
-  return [...publicPlaces, guesthouse];
 }
 
 /** Its name is on the card of the place, so screen readers can skip the pin. */
@@ -152,22 +175,43 @@ function createPin({ name, icon, isCurrent, position, go }: Place): HTMLElement 
   return pin;
 }
 
+function createPlaceCard({ name, icon, isCurrent, go }: Place): HTMLElement {
+  const card = createCard(createIcon(icon), name, go);
+  setPressed(card, isCurrent);
+
+  return card;
+}
+
+/** A wide card with a sentence, because the building alone doesn't tell that players can make something there. */
+function createOwnRoomsCard(place: Place): HTMLElement {
+  const explanation = document.createElement('span');
+  explanation.textContent = 'Make and furnish your own.';
+
+  const card = createPlaceCard(place);
+  card.classList.add('own-rooms');
+  card.append(explanation);
+
+  return card;
+}
+
+function createHeading(text: string): HTMLElement {
+  const heading = document.createElement('h3');
+  heading.textContent = text;
+
+  return heading;
+}
+
 /** Shows the grounds, with everything that the player can go to right away. */
 export function showMap(close: Action): void {
-  const places = listPlaces(close);
+  const publicPlaces = listPublicPlaces(close);
+  const ownRoomsPlace = createOwnRoomsPlace(close);
   const map = document.createElement('div');
   map.className = 'map';
   map.setAttribute('aria-hidden', 'true');
-  map.append(createMapPicture(), ...places.map(createPin));
+  map.append(createMapPicture(), ...publicPlaces.map(createPin), createPin(ownRoomsPlace));
 
-  const cards = places.map(({ name, icon, isCurrent, go }) => {
-    const card = createCard(createIcon(icon), name, go);
-    setPressed(card, isCurrent);
-
-    return card;
-  });
-
-  const grid = createCardGrid(cards);
+  const grid = createCardGrid(publicPlaces.map(createPlaceCard));
   grid.classList.add('places');
-  showScreen('Map', 'Done', close, map, grid);
+  const ownRoomsCard = createOwnRoomsCard(ownRoomsPlace);
+  showScreen('Map', 'Done', close, map, createHeading('Guesthouse'), ownRoomsCard, createHeading('Club'), grid);
 }

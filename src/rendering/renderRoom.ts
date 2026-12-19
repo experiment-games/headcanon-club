@@ -18,6 +18,7 @@ import { type Bounds, drawBackground, getRoomBounds, paintBackground } from './b
 import { lightCanvas, roomCanvas, roomContext } from './canvases';
 import { getLift } from '../world/animation';
 import { drawStandingItems } from './drawList';
+import { drawFlatFurniture } from './flatFurniture';
 import { drawLighting } from './lighting';
 import { fitRoom, type Size } from './roomFit';
 import { drawSelection } from './selection';
@@ -40,28 +41,11 @@ function highlightTiles(context: Context2D, tiles: Point[], colour: string): voi
   }
 }
 
-function drawFlatFurniture(context: Context2D): void {
-  const surroundings = getSurroundings();
-
-  // Larger items go underneath smaller ones.
-  const flatFurniture = room.furniture
-    .filter((furniture) => CATALOGUE[furniture.type].isFlat)
-    .sort(
-      (first, second) =>
-        CATALOGUE[second.type].width - CATALOGUE[first.type].width || first.x + first.y - second.x - second.y,
-    );
-
-  for (const furniture of flatFurniture) {
-    const definition = CATALOGUE[furniture.type];
-
-    const { x, y, rotation, state } = furniture;
-    const footprint = getFootprint(definition, rotation);
-
-    if (definition.isFlat && isAreaInView({ x, y }, footprint)) {
-      const floor = createFloorSurface(context, toScreen(x, y), footprint, { x, y });
-      definition.draw(floor, surroundings, getVariant(definition, state, surroundings));
-    }
-  }
+function drawFlatFurnitureInView(context: Context2D): void {
+  const furniture = room.furniture.filter(({ type, x, y, rotation }) =>
+    isAreaInView({ x, y }, getFootprint(CATALOGUE[type], rotation)),
+  );
+  drawFlatFurniture(context, [view.originX, view.originY], furniture, getSurroundings());
 }
 
 /** Shows where a new or moved piece would go, and whether it fits. */
@@ -171,7 +155,7 @@ export function renderRoom(): void {
   context.clearRect(0, 0, view.width, view.height);
   drawBackground(context);
   drawWallFurniture(context);
-  drawFlatFurniture(context);
+  drawFlatFurnitureInView(context);
   drawLitTiles(context);
   drawHighlights(context);
   drawDestination(context);
