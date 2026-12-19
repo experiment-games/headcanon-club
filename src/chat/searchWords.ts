@@ -20,7 +20,7 @@ export const OFF_TOPIC_WORDS = new Set(
     bald baldy shave shaved shaven
     boy boys girl girls boyfriend girlfriend gf bf date dating single marry
     money buy pay coin coins price cost rich poor trade gift
-    balls booty
+    balls booty juicy
   `),
 );
 

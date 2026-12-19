@@ -7,5 +7,5 @@ export default {
   searchWords: 'cafe',
   width: 1,
   depth: 1,
-  build: addCounter,
+  build: (shapes) => addCounter(shapes),
 } satisfies SolidDefinition;

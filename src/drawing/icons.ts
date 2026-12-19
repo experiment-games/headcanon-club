@@ -16,7 +16,25 @@ const ICON_COLOURS: Record<string, string> = {
   o: '#ee8a3c', // orange
   s: '#e8b48c', // skin
   g: '#b9cf3a', // lime
+  e: '#5fbf52', // green
+  i: '#4f7fe8', // dark blue
+  v: '#9a5fd6', // purple
 };
+
+/** A glass with a straw. The letter is the colour of what is in it. */
+function createJuiceIcon(letter: string): string[] {
+  return [
+    '.....pp..',
+    '....p....',
+    '.aaaaaaa.',
+    '.a#####a.',
+    '.a#####a.',
+    '..a###a..',
+    '..a###a..',
+    '..a###a..',
+    '...aaa...',
+  ].map((row) => row.replaceAll('#', letter));
+}
 
 const ICONS = {
   coffee: [
@@ -908,6 +926,45 @@ const ICONS = {
     'aaaaaaaaa',
     '.aaa.aaa.',
     '.........',
+    '.........',
+  ],
+  redJuice: createJuiceIcon('r'),
+  yellowJuice: createJuiceIcon('y'),
+  blueJuice: createJuiceIcon('i'),
+  orangeJuice: createJuiceIcon('o'),
+  greenJuice: createJuiceIcon('e'),
+  purpleJuice: createJuiceIcon('v'),
+  strawberry: [
+    '...e.e...',
+    '..eeeee..',
+    '.rrrerrr.',
+    '.rwrrrwr.',
+    '.rrrwrrr.',
+    '.rrrrrrr.',
+    '..rwrwr..',
+    '...rrr...',
+    '....r....',
+  ],
+  pineapple: [
+    '..e.e.e..',
+    '...eee...',
+    '....e....',
+    '..yyyyy..',
+    '.yoyoyoy.',
+    '.oyoyoyo.',
+    '.yoyoyoy.',
+    '.oyoyoyo.',
+    '..yyyyy..',
+  ],
+  blueberry: [
+    '....ee...',
+    '..iieeii.',
+    '.iwiiiwii',
+    '.iiiiiiii',
+    '..iiiiii.',
+    '..iwiiii.',
+    '..iiiiii.',
+    '...iiii..',
     '.........',
   ],
   turtle: [

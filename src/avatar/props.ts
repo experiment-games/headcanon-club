@@ -1,5 +1,6 @@
 import type { Sculptor } from '../drawing/solids';
 import { BASKETBALL, BASKETBALL_SEAM } from '../drawing/palette';
+import { FRUIT_COLOURS, MIXES } from '../furniture/blenderContents';
 import type { Point3D } from '../types';
 
 /** Builds something to carry, which rests on the hand. Like avatars, it looks towards +x. */
@@ -29,6 +30,15 @@ function createShovel(angle: number): BuildProp {
       addBox(x - 0.035, y - 0.13, z - 10, x + 0.035, y + 0.13, z - 4, '#b4bdd4');
       addBox(x - 0.035, y - 0.07, z - 13, x + 0.035, y + 0.07, z - 10, '#b4bdd4');
     });
+}
+
+/** A tall glass with a straw. */
+function createJuice(colour: string): BuildProp {
+  return ({ addCylinder, addBox }, { x, y, z }) => {
+    addCylinder(x, y, 0.08, z, z + 7, colour, { taper: -0.03 });
+    addCylinder(x, y, 0.11, z + 7, z + 8, '#e9f6ff');
+    addBox(x - 0.02, y + 0.02, z + 8, x + 0.02, y + 0.06, z + 12, '#ee6a5b');
+  };
 }
 
 /** Things to carry. Their parts are one shape, because lines would hide most of something this small. */
@@ -131,6 +141,29 @@ export const PROPS = {
     addBox(x - 0.1, y - 0.12, z, x + 0.1, y + 0.12, z + 4, '#f7c6d9', { chamfer: 0.05, taper: 0.02 });
     addBox(x - 0.05, y - 0.15, z + 3, x + 0.05, y + 0.15, z + 6, '#fffdf6', { chamfer: 0.03 });
     addMark({ x: x + 0.05, y, z: z + 5 }, 2, 2, '#8fd3e8');
+  },
+
+  redJuice: createJuice(MIXES.redJuice.colour),
+  yellowJuice: createJuice(MIXES.yellowJuice.colour),
+  blueJuice: createJuice(MIXES.blueJuice.colour),
+  orangeJuice: createJuice(MIXES.orangeJuice.colour),
+  greenJuice: createJuice(MIXES.greenJuice.colour),
+  purpleJuice: createJuice(MIXES.purpleJuice.colour),
+
+  strawberry({ addBall, addBox }, { x, y, z }) {
+    addBall({ x, y, z: z + 3 }, { x: 0.13, y: 0.13, z: 3.8 }, FRUIT_COLOURS.strawberry);
+    addBox(x - 0.08, y - 0.08, z + 6, x + 0.08, y + 0.08, z + 8, '#4fa565', { taper: 0.04 });
+  },
+
+  pineapple({ addBall, addBox, addMark }, { x, y, z }) {
+    addBall({ x, y, z: z + 4 }, { x: 0.14, y: 0.14, z: 5.5 }, FRUIT_COLOURS.pineapple);
+    addMark({ x: x + 0.14, y, z: z + 4 }, 3, 1, '#d99a2b');
+    addBox(x - 0.07, y - 0.07, z + 8, x + 0.07, y + 0.07, z + 13, '#4fa565', { taper: 0.05 });
+  },
+
+  blueberry({ addBall, addMark }, { x, y, z }) {
+    addBall({ x, y, z: z + 3 }, { x: 0.13, y: 0.13, z: 3.4 }, FRUIT_COLOURS.blueberry);
+    addMark({ x, y, z: z + 6 }, 2, 1, '#2f3f8a');
   },
 
   bookWingsUp: createFlyingBook(38),

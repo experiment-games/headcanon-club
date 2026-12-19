@@ -46,7 +46,7 @@ function clickCustomer(character: Character): boolean {
 
 /** Turns a job into an activity, in which the player brings customers what they want. */
 export function createJob(job: JobDefinition): Activity {
-  const { id, name, icon, home, products } = job;
+  const { id, name, icon, home, products, kitchen } = job;
 
   return {
     id,
@@ -57,25 +57,41 @@ export function createJob(job: JobDefinition): Activity {
     countLabel: 'Happy customers',
     home,
     isForOwnRooms: true,
-    hasFurnitureFor: (candidate) => hasAllStations(candidate, products),
-    start: prepareFirstCustomer,
-    stop: sendCustomersAway,
+    hasFurnitureFor: (candidate) => hasAllStations(candidate, job),
+    start() {
+      prepareFirstCustomer();
+      kitchen?.reset();
+    },
+    stop() {
+      sendCustomersAway();
+      kitchen?.reset();
+    },
     clear: removeAllCustomers,
     prepareRoom() {
       if (ownRooms.includes(room)) {
-        placeMissingStations(products);
+        placeMissingStations(job);
       }
     },
-    update: (seconds) => updateCustomers(job, seconds, play.activity?.id === id),
+    update(seconds) {
+      const isOpen = play.activity?.id === id;
+      updateCustomers(job, seconds, isOpen);
+
+      if (isOpen) {
+        kitchen?.update();
+      }
+    },
     clickCharacter: clickCustomer,
-    clickFurniture: (furniture) => pickUpAt(furniture, products),
+    clickFurniture: (furniture) => kitchen?.clickFurniture(furniture) ?? pickUpAt(furniture, products),
     listMarkers() {
       const wishes = listWaitingCustomers().map(({ character, wantedProduct }) => ({
         target: character,
         product: wantedProduct,
       }));
 
-      return listWishMarkers(wishes, products);
+      return kitchen
+        ? [...kitchen.listMarkers(wishes.map(({ product }) => product)), ...listWishMarkers(wishes, [])]
+        : listWishMarkers(wishes, products);
     },
+    listFlyingProps: () => kitchen?.listFlyingProps() ?? [],
   };
 }

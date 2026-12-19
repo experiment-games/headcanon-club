@@ -3,7 +3,7 @@ import type { Point, Room, Spot, WallSpan } from '../../types';
 import { findPath } from '../../world/pathfinding';
 import { addFurniture, canPlace, removeFurniture } from '../../world/room';
 import { room } from '../../world/state';
-import type { Product } from '../carrying';
+import type { JobDefinition } from './definition';
 
 /** The tiles along a wall, with the rotation that looks away from it. */
 function listSpotsAlong({ side, position, start, end }: WallSpan): Spot[] {
@@ -58,19 +58,24 @@ function placeStation(type: string): void {
   }
 }
 
-function hasStation({ furniture }: Room, { stationType }: Product): boolean {
+/** Everything that has to be in the room to do a job. */
+export function getStationTypes({ products, kitchen }: JobDefinition): string[] {
+  return [...new Set([...(kitchen?.stationTypes ?? []), ...products.map(({ stationType }) => stationType)])];
+}
+
+function hasStation({ furniture }: Room, stationType: string): boolean {
   return furniture.some(({ type }) => type === stationType);
 }
 
-export function hasAllStations(candidate: Room, products: Product[]): boolean {
-  return products.every((product) => hasStation(candidate, product));
+export function hasAllStations(candidate: Room, job: JobDefinition): boolean {
+  return getStationTypes(job).every((stationType) => hasStation(candidate, stationType));
 }
 
 /** Adds the workstations that the room doesn't have yet. */
-export function placeMissingStations(products: Product[]): void {
-  for (const product of products) {
-    if (!hasStation(room, product)) {
-      placeStation(product.stationType);
+export function placeMissingStations(job: JobDefinition): void {
+  for (const stationType of getStationTypes(job)) {
+    if (!hasStation(room, stationType)) {
+      placeStation(stationType);
     }
   }
 }

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { type FruitId, getBlenderLook, type MixId, MIXES } from '../../furniture/blenderContents';
 import { CATALOGUE } from '../../furniture/catalogue';
 import { canEnchant, listActiveSpells, removeAllEnchantments, SPELL_SECONDS } from '../../magic/enchantments';
 import { getCoins, restoreWallet } from '../../unlocks';
@@ -8,22 +9,43 @@ import { furnishPublicRooms } from '../../world/publicRooms';
 import { removeFurniture } from '../../world/room';
 import { goToRoom } from '../../world/rooms';
 import { clock, clubhouse, room } from '../../world/state';
+import type { Marker } from '../activity';
 import { carrying, getHintedProduct, type Product } from '../carrying';
 import { getDoneCount, play, restorePlay } from '../playState';
 import { startActivity, stopActivity } from '../runActivity';
 import { runFor, runUntil } from '../simulate';
 import { customers, listWaitingCustomers } from './customers';
 import { JOB_DEFINITIONS, JOBS } from './jobList';
+import { getMixedJuice, JUICES } from './juiceKitchen';
+import { getStationTypes } from './stations';
 import { tryWand } from './wandTrial';
 
-const [cafe, bookshop, wandShop] = JOBS;
+const [cafe, bookshop, wandShop, juiceBar] = JOBS;
 const [{ products: cafeProducts }] = JOB_DEFINITIONS;
 
 function findFurniture(wantedType: string): Furniture {
   return room.furniture.find(({ type }) => type === wantedType)!;
 }
 
+/** Throws fruits into the blender until a juice comes out. */
+function mix(...fruits: FruitId[]): void {
+  for (const fruit of fruits) {
+    const blender = findFurniture('blender');
+    const { state } = blender;
+    play.activity!.clickFurniture!(findFurniture(`${fruit}Crate`));
+    runUntil(() => blender.state !== state && blender.state !== 0);
+  }
+
+  runUntil(() => getMixedJuice() !== null);
+}
+
 function pickUp(product: Product): boolean {
+  const juice = JUICES.find(({ id }) => id === product.id);
+
+  if (juice) {
+    mix(...MIXES[juice.id].fruits);
+  }
+
   play.activity!.clickFurniture!(findFurniture(product.stationType));
 
   return runUntil(() => carrying.product === product);
@@ -59,14 +81,14 @@ beforeEach(() => {
 
 describe.each(JOB_DEFINITIONS.map((definition, i) => ({ ...definition, job: JOBS[i] })))(
   '$name',
-  ({ job, products }) => {
+  ({ job, ...definition }) => {
     beforeEach(() => {
       goToRoom(job.home);
       startActivity(job);
     });
 
     it('has a workstation in the room for every product', () => {
-      for (const { stationType } of products) {
+      for (const stationType of getStationTypes(definition)) {
         expect(CATALOGUE[stationType]).toBeDefined();
         expect(room.furniture.some(({ type }) => type === stationType)).toBe(true);
       }
@@ -88,10 +110,10 @@ describe.each(JOB_DEFINITIONS.map((definition, i) => ({ ...definition, job: JOBS
 
 describe('the furniture for a job', () => {
   it('shows what a room is for, until a workstation is missing', () => {
-    expect(JOBS.map((job) => job.hasFurnitureFor!(clubhouse))).toEqual([true, true, false]);
+    expect(JOBS.map((job) => job.hasFurnitureFor!(clubhouse))).toEqual([true, true, false, false]);
 
     removeFurniture(clubhouse.furniture.find(({ type }) => type === cafeProducts[0].stationType)!);
-    expect(JOBS.map((job) => job.hasFurnitureFor!(clubhouse))).toEqual([false, true, false]);
+    expect(JOBS.map((job) => job.hasFurnitureFor!(clubhouse))).toEqual([false, true, false, false]);
   });
 });
 
@@ -221,6 +243,100 @@ describe('a wand', () => {
 
     clock.now += SPELL_SECONDS;
     expect(listEnchanted()).toHaveLength(0);
+  });
+});
+
+describe('the juice bar', () => {
+  const getBlender = () => findFurniture('blender');
+  const listMarked = (isShown: (marker: Marker) => boolean | undefined) =>
+    play.activity!.listMarkers!()
+      .filter(isShown)
+      .map(({ target }) => ('type' in target ? target.type : 'customer'));
+
+  beforeEach(() => {
+    goToRoom(juiceBar.home);
+    startActivity(juiceBar);
+  });
+
+  it('mixes the colours of two fruits, in any order', () => {
+    const results = (
+      [
+        ['strawberry', 'strawberry'],
+        ['pineapple', 'strawberry'],
+        ['strawberry', 'pineapple'],
+        ['blueberry', 'pineapple'],
+        ['blueberry', 'strawberry'],
+      ] as const
+    ).map((fruits) => {
+      mix(...fruits);
+
+      return getMixedJuice()?.id;
+    });
+
+    expect(results).toEqual(['redJuice', 'orangeJuice', 'orangeJuice', 'greenJuice', 'purpleJuice']);
+  });
+
+  it('shows in the blender what is in it, and empties it into a glass', () => {
+    expect(getBlender().state).toBe(0);
+    mix('pineapple', 'blueberry');
+    expect(getBlenderLook(getBlender().state)).toMatchObject({ colour: MIXES.greenJuice.colour, isMixing: false });
+
+    play.activity!.clickFurniture!(getBlender());
+    runUntil(() => carrying.product !== null);
+    expect([carrying.product?.id, getBlender().state]).toEqual(['greenJuice', 0]);
+  });
+
+  it('throws away a single fruit that the player does not want after all', () => {
+    play.activity!.clickFurniture!(findFurniture('blueberryCrate'));
+    runUntil(() => getBlender().state !== 0);
+    play.activity!.clickFurniture!(getBlender());
+
+    expect(runUntil(() => getBlender().state === 0)).toBe(true);
+    expect(carrying.product).toBeNull();
+  });
+
+  it('leads a new player through every step', () => {
+    const { character, wantedProduct } = waitForCustomer();
+    const { fruits } = MIXES[wantedProduct.id as MixId];
+
+    for (const fruit of fruits) {
+      const [station] = listMarked(({ hasArrow }) => hasArrow);
+      expect(station).toBe(`${fruit}Crate`);
+      const { state } = getBlender();
+      play.activity!.clickFurniture!(findFurniture(station));
+      runUntil(() => getBlender().state !== state && getBlender().state !== 0);
+    }
+
+    runUntil(() => getMixedJuice() !== null);
+    expect(listMarked(({ hasArrow }) => hasArrow)).toEqual(['blender']);
+    play.activity!.clickFurniture!(getBlender());
+    runUntil(() => carrying.product !== null);
+    expect(getPointedTarget()).toBe(character);
+  });
+
+  it('shows which fruits a juice needs to who asks the customer', () => {
+    const { character, wantedProduct } = waitForCustomer();
+    play.activity!.clickCharacter!(character);
+    const { fruits } = MIXES[wantedProduct.id as MixId];
+
+    expect(new Set(listMarked(({ isHinted }) => isHinted))).toEqual(new Set(fruits.map((fruit) => `${fruit}Crate`)));
+  });
+
+  it('has its customers close by, also when all seats are taken', () => {
+    play.doneThisTime = 1000;
+    runUntil(() => listWaitingCustomers().length === 4);
+
+    for (const { character } of listWaitingCustomers()) {
+      expect(Math.hypot(character.x - getBlender().x, character.y - getBlender().y)).toBeLessThan(10);
+    }
+  });
+
+  it('leaves the blender empty at the end', () => {
+    mix('strawberry', 'blueberry');
+    stopActivity();
+
+    expect(getBlender().state).toBe(0);
+    expect(getMixedJuice()).toBeNull();
   });
 });
 

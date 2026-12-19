@@ -661,10 +661,22 @@ const PIRATE_COVE_FURNITURE: Placement[] = [
   ['driftwoodSeat', 11, 17, 1],
   ['driftwoodSeat', 13, 19, 2],
 
+  // Juice bar: the player works behind it or in front, and customers sit close by
+  ['juiceHut', 25, 5, 1],
+  ['strawberryCrate', 25, 8, 1],
+  ['pineappleCrate', 26, 8, 1],
+  ['blueberryCrate', 27, 8, 1],
+  ['blender', 28, 8, 1],
+  ['barrelStool', 25, 9, 3],
+  ['barrelStool', 28, 9, 3],
+  ['barrelTable', 25, 11, 0],
+  ['barrelStool', 24, 11, 0],
+  ['barrelStool', 26, 11, 2],
+
   // The quiet end of the beach, with the rafts for the race
   ['raft', 28, 13, 0],
   ['raft', 31, 13, 0],
-  ['hammock', 26, 8, 0],
+  ['hammock', 22, 12, 0],
   ['telescope', 34, 12, 0],
   ['sandcastle', 13, 22, 0],
 
@@ -683,9 +695,8 @@ const PIRATE_COVE_FURNITURE: Placement[] = [
     [9, 8],
     [4, 12],
     [8, 12],
-    [24, 5],
-    [28, 7],
-    [31, 9],
+    [22, 3],
+    [32, 9],
   ]),
   ...placeAll('bush', [
     [8, 10],
@@ -703,7 +714,7 @@ const PIRATE_COVE_FURNITURE: Placement[] = [
     [5, 19],
     [11, 22],
     [14, 23],
-    [24, 11],
+    [22, 11],
     [30, 12],
     [17, 13],
   ]),

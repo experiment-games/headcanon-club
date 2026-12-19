@@ -3,13 +3,14 @@ import { HAIR_STYLES, LOOK_COLOURS } from '../../avatar/looks';
 import { createRandomName } from '../../chat/names';
 import { createRandomClothes } from '../../clothing/wardrobe';
 import { pickRandom, randomBelow } from '../../random';
-import type { Character, Look } from '../../types';
+import type { Character, Look, Point } from '../../types';
 import { addCharacter, isStandingStill, removeCharacter, sitOn, stopMoving, walkTo } from '../../world/characters';
 import { getSeatTiles, isInsideRoom } from '../../world/room';
 import { room, tileMaps } from '../../world/state';
 import type { Product } from '../carrying';
 import { getWishLimit } from '../playState';
 import type { JobDefinition } from './definition';
+import { getStationTypes } from './stations';
 
 export interface Customer {
   character: Character;
@@ -24,6 +25,12 @@ export interface Customer {
 const FIRST_ARRIVAL_SECONDS = 1;
 const MINIMUM_ARRIVAL_SECONDS = 2;
 const EXTRA_ARRIVAL_SECONDS = 3;
+
+/** How far from a workstation customers go outside, in tiles. */
+const OUTDOOR_REACH = 5;
+
+/** Enough to find a place in a large room. Who doesn't find one tries again right away. */
+const STANDING_SPOT_TRIES = 40;
 
 export const customers: Customer[] = [];
 
@@ -49,9 +56,21 @@ function addCustomer(job: JobDefinition): void {
   customers.push({ character, job, wantedProduct: pickRandom(job.products), status: 'arriving', secondsLeft: 0 });
 }
 
-function findFreeSeat({ character }: Customer): boolean {
-  const freeSeats = room.furniture.filter((furniture) =>
-    getSeatTiles(furniture).some((_tile, i) => !furniture.occupants[i]),
+/** Outside, people stay near the work, because the player would have to go all over the place for them. */
+function isNearWork(job: JobDefinition, { x, y }: Point): boolean {
+  const stationTypes = getStationTypes(job);
+
+  return (
+    !room.shape.isOutdoors ||
+    room.furniture.some(
+      (piece) => stationTypes.includes(piece.type) && Math.hypot(piece.x - x, piece.y - y) <= OUTDOOR_REACH,
+    )
+  );
+}
+
+function findFreeSeat({ character, job }: Customer): boolean {
+  const freeSeats = room.furniture.filter(
+    (furniture) => isNearWork(job, furniture) && getSeatTiles(furniture).some((_tile, i) => !furniture.occupants[i]),
   );
 
   // Try them in a random order, because some may be out of reach.
@@ -70,12 +89,13 @@ function findFreeSeat({ character }: Customer): boolean {
 function findStandingSpot(customer: Customer): void {
   const { width, depth, door } = room.shape;
 
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < STANDING_SPOT_TRIES; i++) {
     const x = randomBelow(width);
     const y = randomBelow(depth);
     const isUnavailable =
       !isInsideRoom(x, y) ||
       tileMaps.solid[y][x] ||
+      !isNearWork(customer.job, { x, y }) ||
       room.characters.some((character) => character.x === x && character.y === y);
 
     if (!isUnavailable && Math.hypot(x - door.x, y - door.y) > 2) {

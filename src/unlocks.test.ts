@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { WARDROBE } from './clothing/wardrobe';
 import { CATALOGUE, isScenery } from './furniture/catalogue';
 import { JOB_DEFINITIONS } from './play/jobs/jobList';
+import { getStationTypes } from './play/jobs/stations';
 import {
   canUnlock,
   createWalletSave,
@@ -37,7 +38,7 @@ describe('what can be unlocked', () => {
   });
 
   it('never includes a workstation, because every job is open to everyone', () => {
-    for (const { stationType } of JOB_DEFINITIONS.flatMap(({ products }) => products)) {
+    for (const stationType of JOB_DEFINITIONS.flatMap(getStationTypes)) {
       expect(isUnlocked(CATALOGUE[stationType])).toBe(true);
     }
   });

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { CATALOGUE } from '../furniture/catalogue';
 import { customers } from '../play/jobs/customers';
 import { JOB_DEFINITIONS, JOBS } from '../play/jobs/jobList';
+import { getStationTypes } from '../play/jobs/stations';
 import { play } from '../play/playState';
 import { startActivity } from '../play/runActivity';
 import { runFor, runUntil } from '../play/simulate';
@@ -75,13 +76,13 @@ describe('own rooms', () => {
   });
 
   it.each(Object.values(ROOM_SHAPES))('have space for every job in the shape $name', (shape) => {
-    for (const [i, { products }] of JOB_DEFINITIONS.entries()) {
+    for (const [i, job] of JOB_DEFINITIONS.entries()) {
       goToRoom(createOwnRoom(shape));
       startActivity(JOBS[i]);
 
       expect(runUntil(() => customers.some(({ status }) => status === 'waiting'))).toBe(true);
 
-      for (const { stationType } of products) {
+      for (const stationType of getStationTypes(job)) {
         expect(room.furniture.some(({ type }) => type === stationType)).toBe(true);
       }
     }

@@ -119,6 +119,8 @@ export const BOT_LINES = {
     'a raft race? I am always ready',
     'the little turtles think you are their boat. just walk',
     'the big turtle was here long before the ship',
+    'red and blue make purple. I have checked it nine times',
+    'the green juice is the best. or the orange one',
     'I know every rock out there. I bumped into all of them',
     'I buried my sandwich here somewhere',
   ],
