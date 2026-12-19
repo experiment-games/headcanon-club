@@ -1,7 +1,7 @@
 import { drawIcon } from '../drawing/icons';
 import { drawLine } from '../drawing/pixels';
 import { CATALOGUE } from '../furniture/catalogue';
-import { getCoveredTiles, getFootprint } from '../furniture/geometry';
+import { getFootprint } from '../furniture/geometry';
 import { getFurnitureLift, listActiveSpells } from '../magic/enchantments';
 import { BURST_SECONDS as CAULDRON_BURST_SECONDS, brew, DROP_SECONDS } from '../magic/brew';
 import { getCharm } from '../magic/charms';
@@ -13,14 +13,13 @@ import type { Context2D, Furniture, Vector } from '../types';
 import { clock, room } from '../world/state';
 import { getLift } from '../world/animation';
 import { drawGlowAround } from './glow';
-import { fillTile, getCharacterPosition, toScreen } from './view';
+import { getCharacterPosition, toScreen } from './view';
 
-// Draws what magic adds to a room: the line of the wand, the sparks of a spell and the shadow of what is in the air.
+// Draws what magic adds to a room: the line of the wand and the sparks of a spell.
 
 const WHITE = '#fffdf6';
 const DRAWING_COLOUR = '#b79cff';
 const FAILED_COLOUR = '#8d96b3';
-const SHADOW_COLOUR = 'rgba(20,14,50,.3)';
 
 const TRAIL_SECONDS = 0.5;
 
@@ -48,15 +47,6 @@ const DROP_ARC = 26;
 const CAULDRON_SPARKS = 90;
 const CHARM_SPARKS = 16;
 const GLOW_SPARKS = 3;
-
-/** Draws a shadow on the floor under every piece that is in the air. */
-export function drawFloatingShadows(context: Context2D): void {
-  for (const furniture of room.furniture) {
-    const { type, x, y, rotation } = furniture;
-    const tiles = getFurnitureLift(furniture) ? getCoveredTiles(CATALOGUE[type], x, y, rotation) : [];
-    tiles.forEach((tile) => fillTile(context, tile, 14, 7, SHADOW_COLOUR));
-  }
-}
 
 /** Draws a spark that starts as a dot, opens up to a small cross, and goes out again. */
 function drawSpark(context: Context2D, [x, y]: Vector, progress: number, colour: string): void {
