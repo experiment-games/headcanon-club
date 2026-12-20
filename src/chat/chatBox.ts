@@ -42,13 +42,17 @@ export function openChat(): void {
   input.focus();
 }
 
+export function closeChat(): void {
+  input.blur();
+}
+
 /** Clears what was typed after it did something. A small screen then shows the room again. */
 function finish(): void {
   input.value = '';
   closePopup();
 
   if (smallScreen.matches) {
-    input.blur();
+    closeChat();
   }
 }
 
@@ -218,7 +222,7 @@ function setUpButtons(): void {
 
   const closeButton = getElement('closeChatButton');
   closeButton.append(createIcon('cross'));
-  closeButton.onclick = () => input.blur();
+  closeButton.onclick = closeChat;
 }
 
 export function setUpChatBox(): void {

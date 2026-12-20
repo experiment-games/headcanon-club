@@ -1,7 +1,7 @@
 import { CATALOGUE } from '../furniture/catalogue';
 import { getMiddle } from '../furniture/middle';
 import { texts } from '../languages/texts';
-import { play } from '../play/playState';
+import { isInCloseUp } from '../play/playState';
 import { noteDeed } from '../quests/deeds';
 import { pickRandom } from '../random';
 import type { Furniture } from '../types';
@@ -90,7 +90,7 @@ export function tellParrots(phrase: Phrase): void {
   lastPhrase = phrase;
 
   // Nobody sees them behind the close-up of a game.
-  if (play.activity?.getCloseUp?.()) {
+  if (isInCloseUp()) {
     return;
   }
 

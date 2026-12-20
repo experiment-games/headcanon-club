@@ -1,5 +1,5 @@
 import { removeAllBubbles } from '../chat/bubbles';
-import { openChat } from '../chat/chatBox';
+import { closeChat } from '../chat/chatBox';
 import { getContext } from '../drawing/canvas';
 import type { Area } from '../drawing/paint';
 import type { CloseUp } from '../play/activity';
@@ -170,9 +170,10 @@ function showCloseUp(closeUp: CloseUp | null): void {
   stage.classList.remove('started');
   fitCloseUp();
 
-  // What was said before has no place on a game that fills the screen.
-  if (isFilled()) {
+  // What was said before would cover the game, and the chat would keep the keys away from it.
+  if (closeUp) {
     removeAllBubbles();
+    closeChat();
   }
 }
 
@@ -253,7 +254,7 @@ function pressCloseUp(): void {
   shownCloseUp?.press();
 }
 
-/** Typing in the chat, and the keys of a button that has the focus, don't do anything in the close-up. */
+/** Typing in a field, and the keys of a button that has the focus, don't do anything in the close-up. */
 function isForCloseUp({ target }: KeyboardEvent): boolean {
   return shownCloseUp !== null && !(target as HTMLElement).closest('input, select, button');
 }
@@ -291,8 +292,6 @@ function setUpButtons(): void {
   turnButton.prepend(createIcon('turn'));
   getElement('turnTipPhone').append(createIcon('turn'));
   getElement('stopPlayButton').prepend(createIcon('cross'));
-  const chatButton = getElement('chatButton');
-  chatButton.prepend(createIcon('speech'));
 
   turnButton.onclick = () => {
     turnTo(!isTurned);
@@ -302,12 +301,6 @@ function setUpButtons(): void {
   };
 
   getElement('turnTip').onclick = () => turnTo(true);
-
-  chatButton.onclick = () => {
-    // The keyboard of a phone is always upright, unless the phone itself is turned.
-    turnTo(false);
-    openChat();
-  };
 }
 
 export function setUpCloseUp(): void {

@@ -88,7 +88,7 @@ button {
 #roomCanvas:is(:not(.walk), .wand, .spool) {
   touch-action: pinch-zoom;
 }
-/* Covers the room, but nothing that floats on it, so that a player can still chat or stop. */
+/* Covers the room, but nothing that floats on it, so that a player can still stop or go elsewhere. */
 #closeUp {
   position: absolute;
   inset: 0;
@@ -539,6 +539,10 @@ button {
 }
 #chatForm {
   position: relative;
+}
+/* Nobody can see who is talking behind a close-up. The other buttons stay where they are. */
+#closeUp.open ~ #toolbar #chatForm {
+  visibility: hidden;
 }
 #chatPopup {
   position: absolute;
@@ -1695,7 +1699,6 @@ button {
   display: contents;
 }
 #turnButton,
-#chatButton,
 #stopPlayButton .icon,
 #turnTip {
   display: none;
@@ -1853,7 +1856,7 @@ button {
   transform-origin: 0 0;
   transform: translateX(100vw) rotate(90deg);
 }
-.filled :is(#brand, #clock, #nameTag, #furnitureTools) {
+.filled :is(#brand, #clock, #nameTag, #furnitureTools, #toolbar) {
   display: none;
 }
 .filled #playBar {
@@ -1967,35 +1970,6 @@ button {
   display: block;
   width: 36px;
   height: 36px;
-}
-/* The chat opens with its button, and closes when the player goes back to the game. */
-.filled #toolbar {
-  left: calc(var(--inset-left) + 8px);
-  right: calc(var(--inset-right) + 8px);
-  bottom: calc(var(--inset-bottom) + 8px);
-}
-.filled #toolbar .button-group {
-  display: none;
-}
-/* Nobody can see who is talking, so what they say is in a list. It ignores the places in the room. */
-.filled #bubbles {
-  inset: auto calc(var(--inset-right) + 64px) calc(var(--inset-bottom) + 100px) calc(var(--inset-left) + 64px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-}
-.sideways #bubbles {
-  top: calc(var(--inset-top) + 40px);
-  bottom: auto;
-}
-.filled .bubble {
-  position: static;
-  transform: none;
-  visibility: visible !important;
-}
-.filled .bubble:not(:nth-last-child(-n + 2)) {
-  display: none;
 }
 
 /* The settings and everything for parents, over everything else */

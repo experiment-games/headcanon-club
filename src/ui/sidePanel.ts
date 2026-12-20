@@ -1,5 +1,5 @@
 import type { IconName } from '../drawing/icons';
-import { play } from '../play/playState';
+import { isInCloseUp } from '../play/playState';
 import { stopActivity } from '../play/runActivity';
 import { stopPanning } from '../rendering/camera';
 import { roomCanvas } from '../rendering/canvases';
@@ -48,7 +48,7 @@ export function setMode(newMode: Mode): void {
   }
 
   // Nobody can see what they change in a room that is covered.
-  if (OWN_ROOM_MODES.includes(mode) && play.activity?.getCloseUp?.()) {
+  if (OWN_ROOM_MODES.includes(mode) && isInCloseUp()) {
     stopActivity();
   }
 

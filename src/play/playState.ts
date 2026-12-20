@@ -61,6 +61,11 @@ export function isPlaying(): boolean {
   return play.activity !== null;
 }
 
+/** Whether the player sees a game from up close, over the room. */
+export function isInCloseUp(): boolean {
+  return Boolean(play.activity?.getCloseUp?.());
+}
+
 export function getDoneCount({ id }: Activity): number {
   return play.doneCounts[id] ?? 0;
 }

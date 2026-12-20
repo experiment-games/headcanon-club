@@ -3,6 +3,7 @@ import { CATALOGUE } from '../furniture/catalogue';
 import type { Parrot } from '../furniture/definition';
 import { rotatePoint } from '../furniture/geometry';
 import { fillIn } from '../languages/texts';
+import { isInCloseUp } from '../play/playState';
 import { getCharacterPosition, toScreen, view } from '../rendering/view';
 import { playBlip, playSlide } from '../sound';
 import type { Character, Furniture, Vector } from '../types';
@@ -117,8 +118,8 @@ function addBubble(speaker: Speaker, text: string): void {
 
 /** Shows a speech bubble. For the player, only playerSay() may call this, so that typed text can't get through. */
 export function showBubble(character: Character, text: string): void {
-  // Replies take a moment, so the player may have left the room already.
-  if (!room.characters.includes(character)) {
+  // Replies take a moment, so the player may have left the room already. A bubble would cover the close-up of a game.
+  if (!room.characters.includes(character) || isInCloseUp()) {
     return;
   }
 
@@ -136,6 +137,10 @@ export function showBubble(character: Character, text: string): void {
 
 /** Shows a speech bubble above a parrot that is a part of a piece. */
 export function showPieceBubble({ type, x, y, rotation }: Furniture, parrot: Parrot, text: string): void {
+  if (isInCloseUp()) {
+    return;
+  }
+
   const [placeX, placeY] = rotatePoint(...parrot.place, rotation, CATALOGUE[type]);
   const feet = toScreen(x + placeX, y + placeY);
   addBubble({ name: parrot.name, colour: parrot.colour, isPlayer: false, feet, height: parrot.height }, text);

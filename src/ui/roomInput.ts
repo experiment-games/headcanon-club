@@ -1,7 +1,7 @@
 import type { Activity } from '../play/activity';
 import { showEffect } from '../play/effects';
 import { isChallenge } from '../play/challenge';
-import { play } from '../play/playState';
+import { isInCloseUp, play } from '../play/playState';
 import { findActivityAt, stopActivity } from '../play/runActivity';
 import { showBotLine, showBubble } from '../chat/bubbles';
 import { openChat } from '../chat/chatBox';
@@ -467,7 +467,7 @@ function handleEscape(): void {
     updateBuildPanel();
   } else if (uiState.mode) {
     setMode(null);
-  } else if (play.activity?.getCloseUp?.()) {
+  } else if (isInCloseUp()) {
     stopActivity();
   } else if (!play.activity) {
     putAway();
@@ -492,8 +492,8 @@ function handleKey(event: KeyboardEvent): void {
       break;
 
     case 'Enter':
-      // On these buttons, Enter presses the one that has the focus.
-      if (!target.closest('#sidePanel, #furnitureTools')) {
+      // On these buttons, and next to a close-up, Enter presses the one that has the focus.
+      if (!isInCloseUp() && !target.closest('#sidePanel, #furnitureTools')) {
         event.preventDefault();
         openChat();
       }
