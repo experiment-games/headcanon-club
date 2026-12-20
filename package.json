@@ -7,7 +7,7 @@
     "node": "^22.13.0 || ^24.0.0 || >=26.0.0"
   },
   "scripts": {
-    "dev": "vite --open",
+    "dev": "vite --open /play/",
     "build": "tsc && vite build",
     "preview": "vite preview --open",
     "test": "vitest run",

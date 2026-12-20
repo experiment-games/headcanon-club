@@ -1,12 +1,12 @@
 import { getContext } from '../drawing/canvas';
 import { drawIcon, ICON_SIZE, type IconName } from '../drawing/icons';
 
-/** Finds an element that has to be in index.html. */
+/** Finds an element that has to be on the page. */
 export function getElement<ElementType extends HTMLElement = HTMLElement>(id: string): ElementType {
   const element = document.getElementById(id);
 
   if (!element) {
-    throw new Error(`There is no element with id "${id}" in index.html.`);
+    throw new Error(`There is no element with id "${id}" on the page.`);
   }
 
   return element as ElementType;

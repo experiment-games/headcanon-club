@@ -377,8 +377,11 @@ The first picture of a room takes long to make, so `src/ui/travelScreen.ts` cove
 
 ## Website
 
-The pages in `site/` are for parents, not for children.
+The website is `index.html`, `parents.html` and what is in `site/`. It is for parents, not for children.
 
+- Its people and icons come from the code of the game. The pictures in `site/pictures/` are taken from the running game, without the menus, so take them again when a place looks different.
+- The built pages only have relative links, so that they work in any folder.
+- Search engines can't find the website until `noindex` is removed from its pages.
 - Load nothing from other companies, such as fonts or scripts, in the website or the game. They would see who opens it, and the website says that they don't.
 - Say what can go wrong as clearly as what is safe. Never call the game completely safe, and don't promise results such as better social skills.
 - Don't make up reviews, numbers of players or approval by others.
@@ -396,3 +399,18 @@ Parents choose which themes are in the club, see `src/themes.ts`. They are asked
 - When the time of a child is up, they were warned, can finish what they are doing, and lose nothing. Never blame them, and never tell them to come back tomorrow. See `src/ui/closingTime.ts`.
 - What parents can see about their child is in `src/playTime.ts`: only how long they played and with what. It never leaves the device. Never add what a child said, how well they did something, or how they compare to others.
 - The window for parents is in `src/ui/parentWindow.ts`, and always has the same size. Something new for parents gets a section of its own there. Only what is in a section scrolls, never the sections or the buttons below it.
+
+## Tools for developers
+
+Nothing of this is in the built game. The time of day can be changed in the console of the browser, with `debug.setHour(21)`, `debug.pauseTime()` and `debug.resumeTime()`. After `debug.showIds()`, holding Control shows the id of what the mouse is on, until `debug.hideIds()`.
+
+### The editor of the public rooms
+
+Press F2 while `npm run dev` runs. There is a tool for furniture, where the guests start, the ground (also water), how high it is, steps, and the door. The number keys pick a tool.
+
+- Drag with the right mouse button or use the arrow keys to look around, and the wheel to zoom.
+- The floor can only get lower towards the front, so raising a spot also raises what is behind it, and lowering it lowers what is in front. Everything that is going to change lights up before you let go.
+- Paint right next to a place to make it larger, or paint its edge with Nothing to make it smaller.
+- The list of problems shows what doesn't fit any more, and everywhere that nobody can get to. You can save anyway, but the tests fail until it's empty.
+- Save writes all changed rooms to their JSON files in `src/world/places/`. Until then, changes are only in that tab of the browser.
+- A new public room needs a JSON file there, its id in `src/world/places.ts`, and a room in `src/world/state.ts` and `src/world/publicRooms.ts`.

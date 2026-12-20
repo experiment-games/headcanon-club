@@ -2,7 +2,7 @@ import { isCalm } from '../settings';
 import { getChild, getElement } from './elements';
 import { listLogoSpots, LOGO_WIDTH, type LogoSpot } from './logoFlight';
 
-// What players see while the game starts. It is in index.html and styles.css, so that it is there before any code is.
+// What players see while the game starts. It is in play/index.html and styles.css, so that it is there before any code is.
 // Only transforms and opacity are animated there, because those go on while the code keeps the browser busy.
 
 /** How long it is there at least, in milliseconds since the page was opened. Shorter than this is only a flash. */

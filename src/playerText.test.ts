@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import page from '../index.html?raw';
+import page from '../play/index.html?raw';
 import { BOT_LINES, WELCOME_LINES } from './chat/botLines';
 import { TOPICS } from './chat/phrases';
 import { PHRASES } from './chat/suggest';
@@ -28,7 +28,7 @@ function listAttributes(names: string): string[] {
   return [...BODY.matchAll(new RegExp(`\\b(?:${names})="([^"]*)"`, 'g'))].map(([, text]) => text);
 }
 
-/** What is on the screen in index.html. */
+/** What is on the screen in the page of the game. */
 function listVisibleTexts(): string[] {
   const texts = BODY.replaceAll(/<[^>]*>/g, '\n').split('\n');
 

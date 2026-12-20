@@ -5,206 +5,190 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Headcanon Club</title>
     <meta
-      name="claude:search"
-      content="Headcanon Club is a playable isometric pixel-art social room, in the style of classic hotel chat-room games. You walk an avatar around the grounds of a holiday club, go into its buildings, sit on furniture, chat with bot guests in speech bubbles, dance to a jukebox, change your outfit, and make your own rooms: pick a shape and colours, and furnish them in build mode. It has a day and night cycle with lamp lighting. Also called an isometric hangout, virtual hotel room or pixel chat world demo."
+      name="description"
+      content="A free game in your browser for children from 6 to 9. No other people, no adverts, no account and nothing to buy."
     />
+    <!-- The game isn't out yet, so nobody should find the pages by accident. -->
+    <meta name="robots" content="noindex" />
     <link rel="icon" type="image/png" href="/src/brand/icon.png" />
-    <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/site/site.css" />
   </head>
   <body>
-    <div id="app">
-      <main id="stage" class="starting">
-        <canvas id="roomCanvas" class="walk" aria-label="The place where you are. Pick a spot to walk there."></canvas>
-        <div id="closeUp">
-          <canvas id="closeUpCanvas" aria-label="The game, from up close."></canvas>
-          <button class="button" id="startButton" title="Start (Space)" hidden>Start</button>
+    <!-- header -->
+    <main>
+      <section class="hero">
+        <div class="scene">
+          <img
+            src="/site/pictures/hero.png"
+            width="810"
+            height="375"
+            alt="The square of the club, above the lake. Someone dances by the fountain, others sit on the benches, and someone waves from the pier."
+          />
+          <span class="bubble" style="left: 69.3%; top: 38%">Let's go to the pirate cove!</span>
+          <span class="bubble" style="left: 41.6%; top: 32%">I like your wings!</span>
+          <span class="bubble" style="left: 63.3%; top: 58.5%">Wait for me!</span>
         </div>
-        <div id="bubbles"><div class="name-tag" id="nameTag"></div></div>
-        <div id="travelScreen" hidden>
-          <canvas id="travelCanvas" aria-hidden="true"></canvas>
-          <b id="travelName" role="status"></b>
+        <div class="hero-text card">
+          <h1>A club where your child can play, without the usual worries</h1>
+          <p>
+            For children from 6 to 9. There are no strangers, because everyone else in the club is a computer character.
+            No adverts, no account, and nothing to buy.
+          </p>
+          <p class="actions">
+            <a class="button main" href="/play/">Play free</a>
+            <a class="button" href="/parents.html">For parents</a>
+          </p>
         </div>
-        <div id="furnitureTools" role="group">
-          <button class="button" id="rotateButton" title="Turn (R)" aria-label="Turn"></button>
-          <button class="button" id="moveButton" title="Move" aria-label="Move"></button>
-          <button class="button" id="removeButton" title="Remove" aria-label="Remove"></button>
-        </div>
-        <div id="brand">
-          <h1><img src="/src/brand/logo.png" width="123" height="44" alt="Headcanon Club" /></h1>
-          <span class="card" id="roomInfo">The Club Grounds</span>
-        </div>
-        <div class="overlay card" id="clock">
-          <span id="clockOrb"></span><span id="clockText"></span>
-          <button class="button" id="settingsButton" title="Settings" aria-label="Settings"></button>
-        </div>
-        <div class="card" id="handBar" hidden>
-          <div id="spells" role="group" aria-label="Spells" hidden></div>
-          <span id="wandHint" hidden>Draw on something!</span>
-          <button class="button" id="pickEndsButton" aria-pressed="false" hidden>Connect</button>
-          <span id="spoolHint" hidden></span>
-          <button class="button" id="flyButton" hidden><span id="flyLabel">Fly</span></button>
-          <button class="button" id="digButton" title="Dig (D)" hidden>Dig</button>
-          <button class="button" id="mapsButton" hidden>Treasure map</button>
-          <button class="button" id="trickButton" title="Do a trick (Space)" hidden>Trick</button>
-          <button class="button" id="turnBackButton" hidden>Turn back</button>
-          <button class="button" id="putAwayButton" title="Put away" aria-label="Put away" hidden></button>
-        </div>
-        <div class="card" id="cauldronBar" role="group" aria-label="Cauldron" hidden></div>
-        <div class="card" id="studioBar" role="group" aria-label="Your song" hidden></div>
-        <div class="card" id="digBar" hidden>
-          <button id="treasureMap" title="Treasure map" aria-label="Treasure map"></button>
-          <div id="digSide">
-            <span id="treasurePrize"></span>
-            <button class="button" id="digHereButton" title="Dig (D)">Dig</button>
+      </section>
+
+      <section class="band sky">
+        <div class="inner">
+          <h2>A whole club to explore</h2>
+          <p class="lead">
+            Serve coffee, look after a little dragon, race a raft or just sit by the fountain. Nothing runs out, and
+            nobody has to hurry unless they pick a challenge.
+          </p>
+          <div class="places">
+            <figure>
+              <img src="/site/pictures/clubhouse.png" width="344" height="254" alt="" loading="lazy" />
+              <figcaption>
+                <h3>The Clubhouse</h3>
+                <p>Work in the café or the bookshop, and dance when the jukebox plays.</p>
+              </figcaption>
+            </figure>
+            <figure>
+              <img src="/site/pictures/shelter.png" width="360" height="230" alt="" loading="lazy" />
+              <figcaption>
+                <h3>The Animal Shelter</h3>
+                <p>Cats, dogs and rabbits that like to be brushed, fed and played with.</p>
+              </figcaption>
+            </figure>
+            <figure>
+              <img src="/site/pictures/greenhouse.png" width="362" height="229" alt="" loading="lazy" />
+              <figcaption>
+                <h3>The Greenhouse</h3>
+                <p>Sow, water and wait for the flowers. They never wilt.</p>
+              </figcaption>
+            </figure>
+            <figure>
+              <img src="/site/pictures/gym.png" width="344" height="254" alt="" loading="lazy" />
+              <figcaption>
+                <h3>The Gym</h3>
+                <p>Throw some hoops, or play table football.</p>
+              </figcaption>
+            </figure>
+            <figure>
+              <img src="/site/pictures/dragon-nursery.png" width="360" height="230" alt="" loading="lazy" />
+              <figcaption>
+                <h3>The Dragon Nursery</h3>
+                <p>Cocoa, blankets and polish for dragons with the hiccups.</p>
+              </figcaption>
+            </figure>
+            <figure>
+              <img src="/site/pictures/wand-shop.png" width="360" height="222" alt="" loading="lazy" />
+              <figcaption>
+                <h3>The Wand Shop</h3>
+                <p>Help everyone find a wand that they like the look of.</p>
+              </figcaption>
+            </figure>
           </div>
         </div>
-        <div class="card" id="shapeBar" role="group" aria-label="Shapes"></div>
-        <div class="card" id="playBar">
-          <span id="playStatus"></span>
-          <span id="playHint"></span>
-          <div id="playButtons">
-            <button class="button" id="helpButton" aria-pressed="false" title="Get extra help">Help</button>
-            <button class="button" id="turnButton" aria-pressed="false" title="Turn the game sideways">Turn</button>
-            <button class="button" id="chatButton" title="Say something">Chat</button>
-            <button class="button" id="stopPlayButton">Stop</button>
+      </section>
+
+      <section class="band sand">
+        <div class="inner wide-places">
+          <figure>
+            <div class="framed">
+              <img src="/site/pictures/pirate-cove.png" width="520" height="330" alt="" loading="lazy" />
+            </div>
+            <figcaption>
+              <h3>The Pirate Cove</h3>
+              <p>Follow a treasure map, dig under the palm trees and race a raft between the rocks.</p>
+            </figcaption>
+          </figure>
+          <figure>
+            <div class="framed">
+              <img src="/site/pictures/castle-grounds.png" width="520" height="330" alt="" loading="lazy" />
+            </div>
+            <figcaption>
+              <h3>The Castle</h3>
+              <p>Take a broom from the shed and fly over the towers, or find a robe in the crooked tower.</p>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="band grass">
+        <div class="inner">
+          <h2>Come as you like</h2>
+          <p class="lead">
+            Every body shape, skin and hairstyle is there from the start, and so is most clothing. Children get
+            everything else by playing, never with money.
+          </p>
+          <div class="crowd">
+            <canvas class="person" data-person="dinosaur" aria-hidden="true"></canvas>
+            <canvas class="person" data-person="wizard" data-pose="wave" aria-hidden="true"></canvas>
+            <canvas class="person" data-person="skater" aria-hidden="true"></canvas>
+            <canvas class="person" data-person="cat" aria-hidden="true"></canvas>
+            <canvas class="person" data-person="pirate" data-pose="wave" aria-hidden="true"></canvas>
+            <canvas class="person" data-person="butterfly" aria-hidden="true"></canvas>
+            <canvas class="person" data-person="astronaut" aria-hidden="true"></canvas>
+            <canvas class="person" data-person="dancer" data-pose="wave" aria-hidden="true"></canvas>
           </div>
         </div>
-        <button class="card" id="questNote" title="Quest" hidden></button>
-        <button class="card" id="turnTip" aria-label="Turn the game sideways">
-          <span id="turnTipPhone"></span>
-          <b class="button">Turn</b>
-        </button>
-        <div id="toolbar">
-          <div class="button-group card">
-            <button class="button" id="openChatButton">Chat</button><button class="button" id="waveButton">Wave</button
-            ><button class="button" id="danceButton" aria-pressed="false">Dance</button>
-          </div>
-          <form class="card" id="chatForm" autocomplete="off">
-            <div class="card" id="chatPopup">
-              <p id="chatPopupMessage" role="status"></p>
-              <div id="chatPopupPhrases" role="listbox" aria-label="Things you can say"></div>
-              <div id="chatPopupTopics"></div>
-            </div>
-            <button
-              class="button"
-              id="closeChatButton"
-              type="button"
-              title="Close"
-              aria-label="Close the chat"
-            ></button>
-            <input
-              id="chatInput"
-              maxlength="80"
-              placeholder="Say something…"
-              aria-label="Find something to say"
-              role="combobox"
-              aria-autocomplete="list"
-              aria-expanded="false"
-              aria-controls="chatPopupPhrases"
-            /><button class="button" id="sendButton" type="submit">Send</button>
-          </form>
-          <div class="button-group card">
-            <button class="button" id="buildButton" aria-pressed="false">Build</button
-            ><button class="button" id="roomButton" aria-pressed="false">Room</button
-            ><button class="button" id="youButton" aria-pressed="false">You</button
-            ><button class="button" id="playButton" aria-pressed="false">Play</button
-            ><button class="button" id="unlockButton" aria-pressed="false">Unlock</button
-            ><button class="button" id="mapButton" aria-pressed="false">Map</button>
-          </div>
+      </section>
+
+      <section class="band ink">
+        <div class="inner">
+          <h2>What we promise parents</h2>
+          <ul class="promises">
+            <li>
+              <i data-icon="person"></i>
+              <div>
+                <h3>No other people</h3>
+                <p>Your child plays alone. The guests are computer characters, with lines that were written before.</p>
+              </div>
+            </li>
+            <li>
+              <i data-icon="coin"></i>
+              <div>
+                <h3>Nothing to buy</h3>
+                <p>Coins come from playing. They can't be bought or lost.</p>
+              </div>
+            </li>
+            <li>
+              <i data-icon="cross"></i>
+              <div>
+                <h3>No adverts</h3>
+                <p>Nobody pays us to show your child something.</p>
+              </div>
+            </li>
+            <li>
+              <i data-icon="padlock"></i>
+              <div>
+                <h3>Nothing is sent to us</h3>
+                <p>What your child makes stays in your own browser.</p>
+              </div>
+            </li>
+          </ul>
+          <p class="actions">
+            <a class="button main" href="/parents.html">Read more for parents</a>
+          </p>
         </div>
-        <div id="panelSpace"></div>
-        <aside class="card" id="sidePanel" aria-label="Tools">
-          <section id="buildPanel">
-            <div class="panel-header">
-              <h2>Build</h2>
-              <input
-                type="search"
-                class="search-field"
-                maxlength="40"
-                autocomplete="off"
-                placeholder="Search…"
-                aria-label="Search furniture"
-              />
-              <button class="button" id="closeBuildButton">Done</button>
-            </div>
-            <div class="categories" role="group" aria-label="Categories"></div>
-            <p class="catalogue-message" role="status"></p>
-            <div class="catalogue"></div>
-          </section>
-          <section id="roomPanel">
-            <div class="panel-header">
-              <h2>Room</h2>
-              <button class="button" id="closeRoomButton">Done</button>
-            </div>
-            <h3>Floor</h3>
-            <div class="swatches" id="floorStyles"></div>
-            <h3>Walls</h3>
-            <div class="swatches" id="wallStyles"></div>
-            <button class="button" id="emptyRoomButton">Empty room</button>
-          </section>
-          <section id="youPanel">
-            <div class="panel-header">
-              <h2>You</h2>
-              <select id="firstNameSelect" class="name-select" aria-label="First part of your name"></select>
-              <select id="lastNameSelect" class="name-select" aria-label="Second part of your name"></select>
-              <button class="button" id="closeYouButton">Done</button>
-            </div>
-            <div id="youChoices">
-              <div id="thingButtons" role="group" aria-label="Your things"></div>
-              <div class="categories" id="lookParts" role="group" aria-label="What to change"></div>
-            </div>
-            <div id="lookPerson">
-              <div id="lookStage"><canvas id="lookPreview" width="40" height="60" title="Turn around"></canvas></div>
-              <button class="button" id="randomiseButton">Surprise me</button>
-            </div>
-            <div class="catalogue" id="lookOptions" role="group" aria-label="Styles"></div>
-            <div class="row" id="lookColours" role="group" aria-label="Colours"></div>
-            <div class="row" id="lookTrims" role="group" aria-label="Colours of the edges"></div>
-          </section>
-          <section id="playPanel">
-            <div class="panel-header">
-              <h2 id="playTitle">Play</h2>
-              <button class="button" id="playPanelButton">Done</button>
-            </div>
-            <div id="playScreen"></div>
-          </section>
-          <section id="unlockPanel">
-            <div class="panel-header">
-              <h2>Unlock</h2>
-              <span id="coinCount"></span>
-              <input
-                type="search"
-                class="search-field"
-                maxlength="40"
-                autocomplete="off"
-                placeholder="Search…"
-                aria-label="Search what to unlock"
-              />
-              <button class="button" id="closeUnlockButton">Done</button>
-            </div>
-            <div class="categories" role="group" aria-label="Categories"></div>
-            <p class="catalogue-message" role="status"></p>
-            <div class="catalogue" id="unlockItems"></div>
-          </section>
-          <section id="mapPanel">
-            <div class="panel-header">
-              <h2 id="mapTitle">Map</h2>
-              <button class="button" id="mapPanelButton">Done</button>
-            </div>
-            <div id="mapScreen"></div>
-          </section>
-        </aside>
-        <div id="bigCard" role="status" hidden></div>
-        <div id="startScreen">
-          <div id="startLogo">
-            <img src="/src/brand/logo.png" width="123" height="44" alt="Headcanon Club" /><i></i>
-          </div>
-          <div id="startPath"><i></i><i></i><i></i><i></i><i></i></div>
+      </section>
+
+      <section class="band night">
+        <img class="backdrop" src="/site/pictures/castle-night.png" width="1000" height="480" alt="" loading="lazy" />
+        <div class="inner">
+          <h2>It's free</h2>
+          <p class="lead">
+            The whole club, for as long as your child likes. There is nothing to install, and nothing to pay for later.
+          </p>
+          <p class="actions"><a class="button main" href="/play/">Play free</a></p>
         </div>
-        <div id="closedScreen" hidden></div>
-        <div id="dialog" hidden></div>
-      </main>
-    </div>
-    <script type="module" src="/src/main.ts"></script>
+      </section>
+    </main>
+    <!-- footer -->
+    <script type="module" src="/site/decorate.ts"></script>
   </body>
 </html>

@@ -1,24 +1,43 @@
 import { describe, expect, it } from 'vitest';
 
-const PAGES = import.meta.glob<string>('./**/*.html', { query: '?raw', import: 'default', eager: true });
-const PICTURES = Object.keys(import.meta.glob('./pictures/*.png'));
+/** By their address. The parts are on both pages of the website. */
+const PAGES = Object.fromEntries(
+  Object.entries(
+    import.meta.glob<string>(['../*.html', '../play/*.html', './parts/*.html'], {
+      query: '?raw',
+      import: 'default',
+      eager: true,
+    }),
+  ).map(([file, page]) => [file.replace(/^\.\.?/, '').replace(/index\.html$/, ''), page]),
+);
+
+const PICTURES = Object.keys(import.meta.glob('./pictures/*.png')).map((file) => file.replace('.', '/site'));
+
+/** What the game does with the part of an address behind the #. */
+const GAME_HASHES = ['parents'];
 
 function listMatches(page: string, pattern: RegExp): string[] {
   return [...page.matchAll(pattern)].map(([, match]) => match);
 }
 
-/** Whether a link to a page of the website leads somewhere, also within that page. */
+/** Whether a link to a page leads somewhere, also within that page. */
 function isWorkingLink(link: string): boolean {
   const [address, id] = link.split('#');
-  const page = PAGES[address.replace(/^\/site\//, './').replace(/\/$/, '/index.html')];
+  const page = PAGES[address];
 
-  return page !== undefined && (!id || page.includes(`id="${id}"`));
+  return (
+    page !== undefined && (!id || page.includes(`id="${id}"`) || (address === '/play/' && GAME_HASHES.includes(id)))
+  );
 }
 
 describe('the website', () => {
-  it.each(Object.entries(PAGES))('has only working links and pictures in %s', (_name, page) => {
-    const links = listMatches(page, /href="(\/site\/[^"]*)"/g).filter((link) => !link.endsWith('.css'));
-    const pictures = listMatches(page, /src="(\.\/pictures\/[^"]*)"/g);
+  it('has the pages that people can go to', () => {
+    expect(Object.keys(PAGES)).toEqual(expect.arrayContaining(['/', '/parents.html', '/play/']));
+  });
+
+  it.each(Object.entries(PAGES))('has only working links and pictures in %s', (_address, page) => {
+    const links = listMatches(page, /<a\b[^>]*\bhref="(\/[^"]*)"/g);
+    const pictures = listMatches(page, /src="(\/site\/pictures\/[^"]*)"/g);
 
     expect(links.filter((link) => !isWorkingLink(link))).toEqual([]);
     expect(pictures.filter((picture) => !PICTURES.includes(picture))).toEqual([]);
