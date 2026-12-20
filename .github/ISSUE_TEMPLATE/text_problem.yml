@@ -1,0 +1,44 @@
+name: Text problem
+description: A mistake in a text of the game or the website, or a translation that is wrong or hard to understand.
+labels: [translation, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The game is for children from 6 to 9, so its texts are short and simple on purpose. Tell us when a text is wrong,
+        unclear, or doesn't sound like something a friend would say to a child.
+
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options:
+        - English
+        - Nederlands
+        - Deutsch
+        - Español
+        - Português (Brasil)
+    validations:
+      required: true
+
+  - type: input
+    id: where
+    attributes:
+      label: Where is the text?
+      description: Such as "the settings", "what the guests say in the Café", or "the page For parents on the website".
+    validations:
+      required: true
+
+  - type: textarea
+    id: now
+    attributes:
+      label: The text as it is now
+      description: Copy it exactly, or add a screenshot.
+    validations:
+      required: true
+
+  - type: textarea
+    id: better
+    attributes:
+      label: What it should say
+      description: Your suggestion, and why, if that isn't obvious.

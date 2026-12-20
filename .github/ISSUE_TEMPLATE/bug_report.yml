@@ -1,0 +1,70 @@
+name: Bug report
+description: Something in Headcanon Club doesn't work as it should.
+labels: [bug, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please [search the open issues](https://github.com/experiment-games/headcanon-club/issues) first: if someone has
+        reported it already, add what you know there instead.
+
+        Everything here is public. Don't post personal details, such as the real name of your child or your email address.
+        A screenshot can show the name that your child typed in the game, so cover that name up if it's a real one.
+        Don't attach a backup file of the game, because that name is in the backup too.
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you saw, and what you expected to see instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we make it happen?
+      description: The steps that lead to it, as exactly as you can. Screenshots help; drag them in here.
+      placeholder: |
+        1. Go to the Animal Shelter
+        2. Brush a cat
+        3. ...
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Game version
+      description: The version that your child plays, such as 1.2.0. It is at the bottom of the settings, which open with the cog button in the top right of the game.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does your child play?
+      options:
+        - On the website
+        - In the app for Windows
+        - In the app for Mac
+        - In the app for Linux
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      description: Such as "iPad, Safari" or "Windows laptop, Chrome". For the app, only the device.
+
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language of the game
+      options:
+        - English
+        - Nederlands
+        - Deutsch
+        - Español
+        - Português (Brasil)
