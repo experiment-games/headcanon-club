@@ -111,7 +111,7 @@ The editor is only in English.
 
 - It shows the same build as the website, so write nothing in the game that is only true in a browser.
 - It never goes online, also not to look for a newer version.
-- To release one, raise the version in `package.json` and push a tag with the same number, such as `v1.0.0`. GitHub then makes the files for Windows, Mac and Linux, and a draft of a release. Try the files before you publish it.
+- To release one, raise the version in `package.json` and push a tag with the same number, such as `v1.0.0`. GitHub then runs the checks, and refuses a tag with another number. After that, it makes the files for Windows, Mac and Linux, and a draft of a release. Try the files before you publish it.
 - The website links to the files of the newest release by their names, so a release needs all three. GitHub skips drafts and pre-releases there, and visitors can only download from a public repository.
 
 ## Website
