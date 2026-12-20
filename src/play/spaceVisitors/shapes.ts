@@ -3,8 +3,6 @@ import { COLOURS } from '../../drawing/palette';
 import type { Context2D, Point } from '../../types';
 import { INK } from '../closeUpParts';
 
-// The pixel art of the game. It is simple on purpose, like that of an old arcade game.
-
 export const VISITOR_COLOURS = ['#9bffd9', '#ff8fc0', '#ffc94d', '#5ec8ff'];
 
 interface VisitorShape {
