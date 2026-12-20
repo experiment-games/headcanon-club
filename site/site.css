@@ -347,24 +347,102 @@ figure {
 figcaption p {
   margin-top: 6px;
 }
+.more-places {
+  margin-top: 72px;
+}
+/* The band ends with the street, which has an edge of its own. */
+.with-street {
+  padding-bottom: 0;
+  border-bottom: 0;
+  overflow: clip;
+}
+/* Every row of houses stands on its own strip of grass, with the sky behind it. */
+.street {
+  --house-height: 216px;
+  --grass: 46px;
+  --edge-height: 12px;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  isolation: isolate;
+}
+.street li {
+  position: relative;
+  padding: 24px 16px 40px 0;
+}
+/* The grass goes on past both sides of the page. That of the houses in a row overlaps. */
+.street li::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: calc(24px + var(--house-height) - var(--grass)) -100vw 0;
+  background: linear-gradient(#8fd07c 4px, #72bb62 0);
+  border-bottom: var(--edge-height) solid #4b8d4b;
+}
+.house {
+  position: relative;
+  display: flex;
+  align-items: end;
+  height: var(--house-height);
+  margin-bottom: 14px;
+}
+.house .person {
+  margin: 0 0 -6px -14px;
+}
+.house .bubble {
+  z-index: 1;
+  left: 72px;
+  bottom: 56px;
+  transform: none;
+}
+.street p {
+  margin-top: 6px;
+  font-size: 16px;
+  line-height: 1.45;
+}
 .wide-places {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 40px;
+  gap: 48px 40px;
+  margin-top: 40px;
 }
-/* Cuts off the sides of its picture if there is no room for them. */
+/* Cuts off the sides of its picture if there is no room for them. What is at the focus stays in view the longest. */
 .framed {
-  max-width: 524px;
+  --width: 576px;
+  --focus: 288px;
+  max-width: calc(var(--width) + 4px);
   overflow: hidden;
   border: 2px solid var(--edge);
   border-radius: 12px;
 }
 .framed img {
   display: block;
-  margin-left: calc(50% - 260px);
+  margin-left: min(0px, max(100% - var(--width), 50% - var(--focus)));
 }
 .wide-places figcaption {
   margin-top: 16px;
+}
+.widest {
+  position: relative;
+  grid-column: 1 / -1;
+}
+.widest .framed {
+  --width: 1196px;
+  --focus: 598px;
+}
+/* In the sky above the city, where it covers nothing. */
+.widest figcaption {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 310px;
+  margin: 0;
+  padding: 16px 18px 18px;
+}
+.widest h3 {
+  color: var(--sun);
 }
 .person {
   width: 80px;
@@ -672,17 +750,33 @@ td {
     margin: 0 var(--gutter) 28px;
   }
   .halves,
-  .wide-places,
   .footer {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+@media (max-width: 1080px) {
+  .street {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 @media (max-width: 600px) {
+  .street {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .widest .framed {
+    --focus: 400px;
+  }
+  .widest figcaption {
+    position: static;
+    width: auto;
+    margin-top: 16px;
+  }
   h1,
   h2,
   .hero h1 {
     font-size: calc(var(--display-size) * 2);
   }
+  .wide-places,
   .facts,
   .promises,
   .steps,

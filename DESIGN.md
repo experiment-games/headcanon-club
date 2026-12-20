@@ -92,8 +92,7 @@ Losing is a safe way to learn to deal with disappointment, so these can be a rea
 - A theme gets an area of its own, with a gate on the club grounds and buildings to go into. The player's own rooms are all in the guesthouse.
 - The Map and the Play menu go everywhere right away. Walking is never the only way.
 - Players build in their own rooms, and never change a public one.
-- Brooms and skates are for fun. Nothing can only be reached with them.
-- Everyone and everything is as large on a small screen as on a large one. Never make a room smaller to fit it.
+- Brooms and skates are for fun. Everything can only be reached without them.
 - The night city is for every age. It is always evening there, and the cases of the detectives are about surprises, not crimes.
 - The inventors' yard is always in golden afternoon light, and made of brass, copper and bright paint. What is broken there is waiting for a good idea, and is never sad or dangerous.
 

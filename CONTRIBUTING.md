@@ -70,5 +70,6 @@ A new file in `src/furniture/items/` is all it takes to add furniture, and a new
 
 ## Website
 
-- Take the pictures in `site/pictures/` again when a place looks different. They are from the running game, without the menus.
+- Take the pictures in `site/pictures/` again when a place looks different. They are from the running game, without the menus. Those of houses only show the house itself.
+- The front page shows every public room, so give a new one a picture and a text there.
 - Search engines can't find the website until `noindex` is removed from its pages.
