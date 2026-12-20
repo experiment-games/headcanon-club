@@ -172,7 +172,13 @@ function getStandingHeight({ x, y, nextTile, stepProgress }: Character): number 
   const tile = nextTile && stepProgress > STEP_MIDDLE ? nextTile : { x, y };
   const furniture = tileMaps.solid[tile.y]?.[tile.x];
 
-  return (furniture && CATALOGUE[furniture.type].standingHeight) ?? 0;
+  if (!furniture) {
+    return 0;
+  }
+
+  const { liftSteps, standingHeight = 0 } = CATALOGUE[furniture.type];
+
+  return liftSteps?.[furniture.state] ?? standingHeight;
 }
 
 /** Keeps the hips at the same height when someone sits down or gets up, and moves them to the right height after that. */

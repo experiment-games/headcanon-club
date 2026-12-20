@@ -80,6 +80,12 @@ export interface Furniture {
   occupants: (Character | null)[];
 }
 
+/** Takes sparks from one piece to another in the same room. */
+export interface Wire {
+  from: Furniture;
+  to: Furniture;
+}
+
 export interface Seat {
   furniture: Furniture;
   index: number;
@@ -114,7 +120,8 @@ export interface Clothes extends Partial<Record<ClothingSlot, WornGarment>> {
 }
 
 export interface AnimalLook {
-  species: 'cat' | 'dog' | 'rabbit' | 'dragon' | 'turtle';
+  species: 'cat' | 'dog' | 'rabbit' | 'dragon' | 'turtle' | 'robot';
+  /** The colour of its paint, for a robot. */
   fur: string;
   /** The colour of the paws, chest and muzzle. */
   light: string;
@@ -122,7 +129,7 @@ export interface AnimalLook {
   ears: string;
   /** Has to stand out from the fur. */
   eyes: string;
-  /** A dragon has wings in this colour instead, and a turtle its shell. */
+  /** A dragon has wings in this colour instead, a turtle its shell, and a robot its arms and antenna. */
   collar: string;
 }
 
@@ -192,13 +199,14 @@ export interface Character {
 }
 
 /** What a place outside is made of. Nobody can walk on water or on the sea. */
-export type GroundKind = 'grass' | 'path' | 'plaza' | 'sand' | 'water' | 'sea' | 'jetty' | 'road' | 'pavement';
+export type GroundKind =
+  'grass' | 'path' | 'plaza' | 'sand' | 'water' | 'sea' | 'jetty' | 'road' | 'pavement' | 'plates';
 
 /** What the land around a place outside is made of. Nobody can go there. */
 export type WildGround = 'meadow' | 'woods' | 'lane' | 'sand' | 'water' | 'sea' | 'city';
 
-/** The type, x, y and rotation of a piece of furniture. */
-export type Placement = [type: string, x: number, y: number, rotation: number];
+/** The type, x, y and rotation of a piece of furniture, and its state if that isn't the usual one. */
+export type Placement = [type: string, x: number, y: number, rotation: number, state?: number];
 
 /** What a room looks like without its furniture, as it is in JSON files. */
 export interface ShapeData {
@@ -254,6 +262,7 @@ export interface Room {
   floor: number;
   wall: number;
   furniture: Furniture[];
+  wires: Wire[];
   /** Everyone who is inside. Nobody moves while the player is in another room. */
   characters: Character[];
   musicOn: boolean;

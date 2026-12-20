@@ -251,6 +251,50 @@ export const HATS = {
     },
   },
 
+  propellerHat: {
+    name: 'Propeller hat',
+    firstColour: '#ee5a5a',
+    searchWords: 'inventor fly spin helicopter funny',
+    foundAt: 'activity',
+    collectedWith: 'craneStacking',
+    hairLimit: RIM,
+
+    build(sculptor, head, colour) {
+      const { startShape, addBox, addBall, turnParts } = sculptor;
+      const top = Math.round(head.z + HEAD_RADII.z) + 1;
+      const x = head.x - 0.02;
+      const other = getContrast(colour);
+      addHeadCap(sculptor, head, colour, 0.055, (height) => (height >= RIM ? {} : null));
+      addHeadCap(sculptor, head, other, 0.062, (height) => (height >= RIM ? { minY: -0.07, maxY: 0.07 } : null));
+      addHeadCap(sculptor, head, '#ffc94d', 0.07, (height) => (height >= RIM && height < 0.42 ? {} : null));
+
+      startShape(BODY_LAYER);
+      addBox(x - 0.025, head.y - 0.025, top, x + 0.025, head.y + 0.025, top + 4, '#8d96b3');
+
+      for (const [side, blade] of [
+        [-1, '#5ec8ff'],
+        [1, '#ffc94d'],
+      ] as const) {
+        turnParts({ x, y: head.y, z: top + 4 }, { twist: 24, sideways: side * 8 }, () => {
+          startShape(BODY_LAYER);
+          addBox(
+            x - 0.06,
+            Math.min(head.y, head.y + side * 0.3),
+            top + 4,
+            x + 0.06,
+            Math.max(head.y, head.y + side * 0.3),
+            top + 5.2,
+            blade,
+            { chamfer: 0.03 },
+          );
+        });
+      }
+
+      startShape(BODY_LAYER);
+      addBall({ x, y: head.y, z: top + 5.4 }, { x: 0.05, y: 0.05, z: 1.3 }, WHITE);
+    },
+  },
+
   catEars: {
     name: 'Cat ears',
     firstColour: '#2a2740',

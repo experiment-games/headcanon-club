@@ -5,7 +5,7 @@ import { createShape } from './roomShapes';
 // Everything that changes while playing. Modules share these objects and change them in place.
 
 export function createRoom(shape: RoomShape, floor = 0, wall = 0, fixedHour: number | null = null): Room {
-  return { shape, floor, wall, furniture: [], characters: [], musicOn: false, fixedHour };
+  return { shape, floor, wall, furniture: [], wires: [], characters: [], musicOn: false, fixedHour };
 }
 
 function createPublicRoom(id: PlaceId): Room {
@@ -30,6 +30,9 @@ export const pirateCove = createPublicRoom('pirateCove');
 export const nightCity = createPublicRoom('nightCity');
 export const detectiveAgency = createPublicRoom('detectiveAgency');
 export const musicStudio = createPublicRoom('musicStudio');
+export const inventorsYard = createPublicRoom('inventorsYard');
+export const workshop = createPublicRoom('workshop');
+export const robotKennel = createPublicRoom('robotKennel');
 
 /** The rooms that the player has made, oldest first. Only these can be changed and are saved. */
 export const ownRooms: Room[] = [];

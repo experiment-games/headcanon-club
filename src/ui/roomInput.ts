@@ -22,10 +22,13 @@ import type { AnimalLook, Character, Furniture, Point, Vector, WallPoint } from 
 import { findNearestBot, player, sitOn, togglePlayerDance, walkTo, wave } from '../world/characters';
 import { useFurniture } from '../world/furnitureActions';
 import { getFacing } from '../world/pathfinding';
+import { isRiding } from '../world/lifts';
 import { findOnFloor, findOnWall, isInsideRoom } from '../world/room';
 import { hasTile } from '../world/roomShapes';
 import { slideAlong } from '../world/skating';
 import { room, tileMaps } from '../world/state';
+import { sendSparksOfTouch } from '../wires/sparks';
+import { spool } from '../wires/spoolState';
 import { cancelPlacement, deselect, putDown, rotate, selectAt, updateBuildPanel } from './buildPanel';
 import { goToCauldron } from './cauldron';
 import { createIcon, getElement } from './elements';
@@ -36,6 +39,7 @@ import { setMode, toggleMode } from './sidePanel';
 import { goToStudioDesk } from './studio';
 import { goThroughDoor, goThroughFurniture } from './goThrough';
 import { digHere } from './treasure';
+import { cancelWire, letGoOfWire, pickEndAt, pullWire } from './spool';
 import { tryOnAt } from './tryOn';
 import { uiState } from './uiState';
 import { cancelLine, drawWith, enchant, findEnchantableAt, finishLine } from './wand';
@@ -65,8 +69,8 @@ interface Press {
 }
 
 /**
- * A press of the left mouse button or a finger, in build mode or with the wand. It is a click, unless it drags a piece or
- * the room, or draws a line.
+ * A press of the left mouse button or a finger, in build mode or with a wand or spool. It is a click, unless it drags a
+ * piece or the room, or draws a line.
  */
 let press: Press | null = null;
 
@@ -158,6 +162,7 @@ function clickFurniture(furniture: Furniture): boolean {
   }
 
   if (useFurniture(furniture, player)) {
+    sendSparksOfTouch(furniture);
     saveGame();
 
     return true;
@@ -235,16 +240,22 @@ function handleBuildPress(event: PointerEvent): void {
 }
 
 /** Starts a click or a line. Nothing happens until the pointer moves or is let go, because it can still be both. */
-function handleWandPress({ button, pointerId, clientX: x, clientY: y }: PointerEvent): void {
+function handleDrawingPress({ button, pointerId, clientX: x, clientY: y }: PointerEvent): void {
   if (button === LEFT_BUTTON && !press) {
     press = { pointerId, x, y, isDrag: false, grip: null };
     roomCanvas.setPointerCapture(pointerId);
   }
 }
 
+/** Whether the player holds something that they draw a line with. */
+function isDrawing(): boolean {
+  return wand.isOut || spool.isOut;
+}
+
 /** Draws a line that starts where the press did. */
 function drawAlong(event: PointerEvent, startedPress: Press): void {
   const { x: clientX, y: clientY, isDrag } = startedPress;
+  const draw = spool.isOut ? pullWire : drawWith;
 
   if (!isDrag) {
     if (Math.hypot(event.clientX - clientX, event.clientY - clientY) <= DRAG_DISTANCE) {
@@ -252,12 +263,12 @@ function drawAlong(event: PointerEvent, startedPress: Press): void {
     }
 
     startedPress.isDrag = true;
-    drawWith(getPointerPosition({ clientX, clientY }));
+    draw(getPointerPosition({ clientX, clientY }));
   }
 
   // A fast hand changes direction more than once in a frame, and the event itself only has where it ended.
   const steps = event.getCoalescedEvents?.() ?? [];
-  (steps.length ? steps : [event]).forEach((step) => drawWith(getPointerPosition(step)));
+  (steps.length ? steps : [event]).forEach((step) => draw(getPointerPosition(step)));
 }
 
 /** Drags the room along with the pointer. A piece is dragged every frame instead, because the view can move under it. */
@@ -344,6 +355,11 @@ function dragPlacement(event: PointerEvent, pressedAt: Point, [gripX, gripY]: Ve
 function handlePlayClick(position: Vector, tile: Point, wallPoint: WallPoint | null): void {
   const { activity } = play;
 
+  // Nobody can step out of something that hangs in the air.
+  if (isRiding()) {
+    return;
+  }
+
   if (activity?.clickAnywhere?.()) {
     return;
   }
@@ -381,17 +397,17 @@ function handlePointerDown(event: PointerEvent): void {
 
   if (uiState.mode === 'build') {
     handleBuildPress(event);
-  } else if (wand.isOut) {
-    handleWandPress(event);
+  } else if (isDrawing()) {
+    handleDrawingPress(event);
   } else {
     handlePlayClick(position, getTileAt(...position), getWallPointAt(...position));
   }
 }
 
-/** Finishes a line, casts the spell that was picked, or else does what a click does without a wand. */
-function releaseWand(event: PointerEvent, isDrag: boolean): void {
+/** Finishes a line, uses what was picked to do here, or else does what a click does with empty hands. */
+function releaseDrawing(event: PointerEvent, isDrag: boolean): void {
   if (isDrag) {
-    finishLine();
+    (spool.isOut ? letGoOfWire : finishLine)();
 
     return;
   }
@@ -402,7 +418,7 @@ function releaseWand(event: PointerEvent, isDrag: boolean): void {
 
   if (pickedSpell && target) {
     enchant(pickedSpell, target);
-  } else {
+  } else if (!pickEndAt(position)) {
     handlePlayClick(position, getTileAt(...position), getWallPointAt(...position));
   }
 }
@@ -415,6 +431,7 @@ function letGo(): void {
 function cancelPress(): void {
   letGo();
   cancelLine();
+  cancelWire();
 }
 
 function handlePointerUp(event: PointerEvent): void {
@@ -427,7 +444,7 @@ function handlePointerUp(event: PointerEvent): void {
   letGo();
 
   if (uiState.mode !== 'build') {
-    releaseWand(event, isDrag);
+    releaseDrawing(event, isDrag);
 
     return;
   }
@@ -513,7 +530,7 @@ function handleKey(event: KeyboardEvent): void {
 
 /** After a fast drag, a browser would scroll on, and use the next tap only to stop that. Two fingers can still zoom. */
 function preventScrolling(event: TouchEvent): void {
-  if ((uiState.mode === 'build' || wand.isOut) && event.touches.length === 1 && event.cancelable) {
+  if ((uiState.mode === 'build' || isDrawing()) && event.touches.length === 1 && event.cancelable) {
     event.preventDefault();
   }
 }

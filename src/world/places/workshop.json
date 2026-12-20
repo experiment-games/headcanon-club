@@ -1,0 +1,61 @@
+{
+  "name": "The Workshop",
+  "icon": "wrench",
+  "building": "workshop",
+  "smallTalk": "workshop",
+  "fixedHour": 17.5,
+  "isOutdoors": false,
+  "isAlwaysSummer": false,
+  "floor": 4,
+  "wall": 4,
+  "door": [0, 6],
+  "tiles": [
+    "############",
+    "############",
+    "############",
+    "############",
+    "############",
+    "############",
+    "############",
+    "############",
+    "############",
+    "############"
+  ],
+  "levels": [
+    "000000000000",
+    "000000000000",
+    "000000000000",
+    "000000000000",
+    "000000000000",
+    "000000000000",
+    "000000000000",
+    "000000000000",
+    "000000000000",
+    "000000000000"
+  ],
+  "landmarks": [],
+  "guests": [
+    ["Gasket", 8, 7, 5],
+    ["Cobalt", 4, 8, 7]
+  ],
+  "furniture": [
+    ["cogPress", 3, 0, 1],
+    ["bulbOven", 5, 0, 1],
+    ["springWinder", 7, 0, 1],
+    ["toolWall", 8.5, 0, 1],
+    ["blueprintTable", 0, 2, 0],
+    ["toolWall", 0, 2, 0],
+    ["scrapHeap", 10, 0, 0],
+    ["shelf", 1, 0, 1],
+    ["barrelStool", 1, 8, 0],
+    ["barrelTable", 10, 7, 0],
+    ["barrelStool", 10, 6, 0],
+    ["barrelStool", 10, 8, 0],
+    ["table", 5, 5, 0],
+    ["bulbLamp", 0, 4, 0],
+    ["bulbLamp", 11, 4, 0],
+    ["hourglass", 0, 9, 0],
+    ["plant", 11, 9, 0]
+  ],
+  "wires": []
+}

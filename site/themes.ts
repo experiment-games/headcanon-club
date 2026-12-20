@@ -49,6 +49,14 @@ export const THEMES: Theme[] = [
     topics: ['nightCity'],
   },
   {
+    id: 'inventors',
+    name: 'Inventors',
+    description: "Wires and machines, the odd machine, crane stacking, the repair shop and Dusty's little cousins.",
+    icon: 'cog',
+    places: ["The Inventors' Yard", 'The Workshop', 'The Robot Kennel'],
+    topics: ['inventors'],
+  },
+  {
     id: 'sport',
     name: 'Sport',
     description: 'Basketball, hurdles and table football. Someone can lose, but never loses anything by it.',

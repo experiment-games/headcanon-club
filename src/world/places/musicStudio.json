@@ -34,6 +34,7 @@
     "00000000000"
   ],
   "landmarks": [],
+  "wires": [],
   "guests": [
     ["Tempo", 5, 5, 1],
     ["Vinyl", 7, 6, 3]

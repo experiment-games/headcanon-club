@@ -11,6 +11,7 @@ import { placeAt } from '../world/characters';
 import { getPlaceData, type PlaceData, type PlaceId } from '../world/places';
 import { findPublicRoom, type PublicRoom } from '../world/publicRooms';
 import { createFurniture, rebuildTileMaps } from '../world/room';
+import { layPublicWires } from '../wires/wires';
 import { createShape } from '../world/roomShapes';
 import { room } from '../world/state';
 
@@ -33,8 +34,11 @@ const HISTORY_LENGTH = 200;
 
 const drafts = new Map<PlaceId, Draft>();
 
-/** The order of the furniture by id, because moving a piece takes it out of the room and puts it back at the end. */
-let furnitureOrder = new Map<number, number>();
+/**
+ * The order of the furniture by id, because moving a piece takes it out of the room and puts it back at the end. Also the
+ * state of each piece, because the player can change that.
+ */
+let furnitureOrder = new Map<number, { index: number; state: number }>();
 
 function getPublicRoom(): PublicRoom {
   const publicRoom = findPublicRoom(room);
@@ -81,7 +85,7 @@ export function listUnsavedIds(): PlaceId[] {
 }
 
 function rememberFurnitureOrder(): void {
-  furnitureOrder = new Map(room.furniture.map(({ id }, i) => [id, i]));
+  furnitureOrder = new Map(room.furniture.map(({ id, state }, i) => [id, { index: i, state }]));
 }
 
 /** Makes the room look like its data, with every guest where they start. */
@@ -98,6 +102,7 @@ export function showData(): void {
     furniture: data.furniture.map((placement) => createFurniture(placement)),
   });
   rebuildTileMaps();
+  layPublicWires(room);
   rememberFurnitureOrder();
 
   for (const [name, x, y, facing] of data.guests) {
@@ -149,7 +154,7 @@ export function takeOverFurniture(): void {
     return;
   }
 
-  const getOrder = (id: number) => furnitureOrder.get(id) ?? Infinity;
+  const getOrder = (id: number) => furnitureOrder.get(id)?.index ?? Infinity;
   room.furniture.sort((first, second) => {
     const difference = getOrder(first.id) - getOrder(second.id);
 
@@ -157,16 +162,13 @@ export function takeOverFurniture(): void {
   });
 
   for (const piece of room.furniture) {
-    piece.state = getInitialState(CATALOGUE[piece.type]);
+    piece.state = furnitureOrder.get(piece.id)?.state ?? getInitialState(CATALOGUE[piece.type]);
   }
 
   const { data } = getDraft().current;
-  const furniture = room.furniture.map(({ type, x, y, rotation }): PlaceData['furniture'][number] => [
-    type,
-    x,
-    y,
-    rotation,
-  ]);
+  const furniture = room.furniture.map(({ type, x, y, rotation, state }): PlaceData['furniture'][number] =>
+    state === getInitialState(CATALOGUE[type]) ? [type, x, y, rotation] : [type, x, y, rotation, state],
+  );
 
   if (JSON.stringify(furniture) !== JSON.stringify(data.furniture)) {
     remember({ ...data, furniture }, { x: 0, y: 0 });

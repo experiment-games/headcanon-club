@@ -47,6 +47,9 @@ export function updateLook(): void {
   for (const updateButton of [...updateThingButtons, ...updatePartButtons, ...updateChoiceButtons]) {
     updateButton();
   }
+
+  // On a phone, not everything that the player picked up fits next to each other.
+  thingButtons.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 
 function changeLook(look: Look): void {

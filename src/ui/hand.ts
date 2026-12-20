@@ -15,6 +15,7 @@ import { canDoTrick, doTrick } from '../world/skating';
 import { room } from '../world/state';
 import { createIcon, getElement } from './elements';
 import { uiState } from './uiState';
+import { updateSpool } from './spool';
 import { updateWand } from './wand';
 
 // What the player holds, which is one thing at a time. Only that has controls on the screen, and only where it can be
@@ -136,11 +137,13 @@ function updateProp(isFree: boolean): void {
 export function updateHand(): void {
   const isFree = !isPlaying() && uiState.mode !== 'build';
   const hasWand = isFree && heldThing === 'wand';
+  const hasSpool = isFree && heldThing === 'spool';
   const isOutside = isFree && room.shape.isOutdoors === true;
   const canFly = isOutside && heldThing === 'broom';
   const canDig = isOutside && heldThing === 'shovel';
   player.isSkating = isOutside && heldThing === 'skates';
   updateWand(hasWand);
+  updateSpool(hasSpool);
   updateProp(isFree);
 
   flyButton.hidden = !canFly;
@@ -148,7 +151,7 @@ export function updateHand(): void {
   digButton.hidden = !canDig;
   mapsButton.hidden = !canDig;
   trickButton.hidden = !player.isSkating;
-  putAwayButton.hidden = !hasWand && !canFly && !canDig && !player.isSkating;
+  putAwayButton.hidden = !hasWand && !hasSpool && !canFly && !canDig && !player.isSkating;
 
   // Whoever is under a spell can always end it.
   handBar.hidden = putAwayButton.hidden && !(isFree && getCharm(player));

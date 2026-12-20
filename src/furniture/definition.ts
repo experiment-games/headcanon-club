@@ -64,6 +64,8 @@ export interface FurnitureContext {
   room: Room;
   setMusic: (isOn: boolean) => void;
   throwConfetti: () => void;
+  /** Has soap bubbles come out of the top of this item. */
+  blowBubbles: () => void;
   /** Has the parrot of this item talk. */
   askParrot: () => void;
 }
@@ -93,6 +95,25 @@ export interface Interaction {
   use: (context: UseContext) => void;
 }
 
+/** A spark that comes out of a wire. */
+export interface SparkContext {
+  furniture: Furniture;
+  /** Where the spark comes from. */
+  from: Furniture;
+  /** Where the one before it came from, if there was one. */
+  previousFrom: Furniture | null;
+}
+
+/** Where a spark goes next. Without any of these, it goes on right away, along every wire. */
+export interface SparkRoute {
+  /** Whether it ends here. */
+  isStopped?: boolean;
+  /** For how many beats of the music it stays here first. */
+  heldBeats?: number;
+  /** Which wires it takes, for something that sends sparks two ways: the first, third and so on for 0, the others for 1. */
+  way?: 0 | 1;
+}
+
 export type GrowthNeed = 'seeds' | 'water' | 'compost';
 
 interface BaseDefinition {
@@ -116,8 +137,15 @@ interface BaseDefinition {
   seatHeight?: number;
   /** How far above the floor people stand in it, in pixels. Only for something that they can step into. */
   standingHeight?: number;
+  /**
+   * How high the floor of something is that lifts people up before it takes them along, in pixels, for every state. It
+   * goes through these one by one.
+   */
+  liftSteps?: number[];
   /** How many states a placed piece can be in, such as 2 for off and on. They are numbered from 0, and saved. */
   stateCount?: number;
+  /** The state in which people can walk through it, for something that opens. It never closes on someone. */
+  openState?: number;
   /** The state of a piece that was just placed. Without this, it is 0. */
   initialState?: number;
   /** Which version of the item to draw, numbered from 0. Without this, it is the state. */
@@ -169,6 +197,19 @@ interface BaseDefinition {
   isPetSpot?: boolean;
   /** Goes before sitting down, if the item also has seats. */
   interaction?: Interaction;
+  /**
+   * What a spark does here. Without this, it does what a touch does. Something that has this can be set by a touch, so
+   * that a touch sends no sparks.
+   */
+  onSpark?: (context: SparkContext) => SparkRoute;
+  /** Whether its wires take turns, so that each way gets a colour of its own. */
+  sendsTwoWays?: true;
+  /** How many beats of the music there are between the sparks that it sends by itself. Null for a state without any. */
+  getSparkBeats?: (state: number) => number | null;
+  /** Whether it sends a spark when someone steps on it. It is in state 1 for as long as they stand there. */
+  isFloorPlate?: true;
+  /** Whether it can do something again right away after a spark, because nothing about it could flash. */
+  isQuick?: true;
   /** Runs after a player has removed a piece from the room. */
   onRemove?: (context: FurnitureContext) => void;
   getLight?: (furniture: Furniture, surroundings: Surroundings) => FurnitureLight | null;

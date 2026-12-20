@@ -5,7 +5,7 @@ import { FLOORS, WALLS } from '../drawing/palette';
 import { CATALOGUE } from '../furniture/catalogue';
 import { getPlaceData, PLACE_IDS } from './places';
 import { getGround, hasTile, isInsideShape } from './roomShapes';
-import { PUBLIC_ROOMS } from './publicRooms';
+import { furnishPublicRooms, PUBLIC_ROOMS } from './publicRooms';
 
 it('has an id for every file', () => {
   const files = Object.keys(import.meta.glob('./places/*.json'));
@@ -36,6 +36,13 @@ describe.each(PLACE_IDS)('the file of %s', (id) => {
     const teleporters = data.furniture.filter(([type]) => CATALOGUE[type].isTeleporter);
 
     expect(teleporters.length).not.toBe(1);
+  });
+
+  it('has a piece at both ends of every wire', () => {
+    const { room } = PUBLIC_ROOMS.find((publicRoom) => publicRoom.id === id)!;
+    furnishPublicRooms();
+
+    expect(room.wires).toHaveLength(data.wires.length);
   });
 
   it('has every guest once', () => {

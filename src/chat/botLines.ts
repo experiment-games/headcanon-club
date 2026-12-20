@@ -31,6 +31,34 @@ export const BOT_LINES = {
     'there are skates for everyone on the rack',
     'the roofs are the best way to get around',
   ],
+  inventorsYard: [
+    'pull the lever by the chimes. go on, pull it',
+    'that house can walk! well, it will, once it has all its legs',
+    'nobody remembers what the odd machine does. I hope it makes toast',
+    'I am building a machine that waves back',
+    'the rack with the wire is by the fence. take some',
+    'mind the cog. it was here before any of us',
+    'I once stacked nine crates. the tenth one was windy',
+    'one spark goes in, a lot of bubbles come out',
+    'my hat can fly. I just have to let go of it',
+    'step on the plate over there and listen',
+  ],
+  workshop: [
+    'everything in here was broken once. look at it now',
+    'if it squeaks, it wants to be a different thing',
+    'I fixed the clock. now it is always teatime',
+    'there is always one spring left over. always',
+    'a bulb, a cog and a good idea. that is all you need',
+    'I labelled every drawer. the labels are in a drawer',
+  ],
+  robotKennel: [
+    'they are all cousins of Dusty. you can see it in the eyes',
+    'Sprocket learned to say hello in beeps today',
+    'a drop of oil, and they dance all afternoon',
+    'Noodle hides in the toy basket. every single time',
+    'nobody is ever switched off in here. they just nap',
+    'give Widget a polish and you can see yourself',
+  ],
   general: [
     'anyone made their own room yet? you pick the shape and colours',
     'I made a room with a stage. the only show so far is me, dancing',
@@ -189,6 +217,7 @@ export const BOT_LINES = {
   parrot: ['Squawk!', 'Land ahoy!', 'A cracker, please!', 'Pieces of cake!', 'Pretty crab! Pretty crab!'],
   turtle: ['*wiggles flippers*', '*tiny wave*', '*blinks slowly*'],
   dragon: ['*hic*', 'rawr?', '*tiny roar*', '*happy puff*'],
+  robot: ['*beep beep*', '*happy whirr*', '*boop?*', '*blinks twice*'],
   rabbit: ['*wiggles nose*', '*happy hop*', '*sniff sniff*'],
 };
 

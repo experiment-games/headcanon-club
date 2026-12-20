@@ -140,10 +140,10 @@ describe.each(JOB_DEFINITIONS.map((definition, i) => ({ ...definition, job: JOBS
 
 describe('the furniture for a job', () => {
   it('shows what a room is for, until a workstation is missing', () => {
-    expect(JOBS.map((job) => job.hasFurnitureFor!(clubhouse))).toEqual([true, true, false, false, false]);
+    expect(JOBS.map((job) => job.hasFurnitureFor!(clubhouse))).toEqual([true, true, false, false, false, false]);
 
     removeFurniture(clubhouse.furniture.find(({ type }) => type === cafeProducts[0].stationType)!);
-    expect(JOBS.map((job) => job.hasFurnitureFor!(clubhouse))).toEqual([false, true, false, false, false]);
+    expect(JOBS.map((job) => job.hasFurnitureFor!(clubhouse))).toEqual([false, true, false, false, false, false]);
   });
 });
 

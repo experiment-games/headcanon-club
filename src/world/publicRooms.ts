@@ -1,6 +1,7 @@
 import type { BotLineKind } from '../chat/botLines';
 import type { IconName } from '../drawing/icons';
 import type { Placement, Room } from '../types';
+import { layPublicWires } from '../wires/wires';
 import { getPlaceData, PLACE_IDS, type PlaceId } from './places';
 import { addFurniture, switchRoom } from './room';
 import {
@@ -12,14 +13,17 @@ import {
   greenhouse,
   grounds,
   gym,
+  inventorsYard,
   musicStudio,
   nightCity,
   pirateCove,
   robeTower,
+  robotKennel,
   room as currentRoom,
   shelter,
   sportsGrounds,
   wandShop,
+  workshop,
 } from './state';
 
 export interface PublicRoom {
@@ -49,6 +53,9 @@ const ROOMS: Record<PlaceId, Room> = {
   nightCity,
   detectiveAgency,
   musicStudio,
+  inventorsYard,
+  workshop,
+  robotKennel,
 };
 
 /** The rooms that everyone can visit and play in, but that players can't change. */
@@ -70,6 +77,7 @@ export function furnishPublicRooms(): void {
     room.furniture = [];
     switchRoom(room);
     furniture.forEach((placement) => addFurniture(...placement));
+    layPublicWires(room);
   }
 
   switchRoom(previousRoom);

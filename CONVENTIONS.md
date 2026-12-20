@@ -228,6 +228,29 @@ The city is for everyone, so there is nothing in it that only suits one age: no 
 - A song that changes while it plays waits for the next bar, see `src/songSwitch.ts`. All parts follow the same chords, so they always fit together there.
 - A song is made of ready-made parts in `src/songParts.ts`, and is only a few numbers. Players can't enter notes or words, because those could be a message.
 
+## Wires
+
+With the spool of wire, players connect things, so that one sets off another. Everything for it is in `src/wires/`.
+
+- There is only one kind of signal: a spark. It does what a hand does, so whatever it reaches does what it also does when someone touches it, and then the spark goes on along the next wires. Anything with an `interaction` or with seats can have a wire, without code for it in the item.
+- Every part that a machine needs is free, or a machine would show who has more coins. Only what a machine sets off can cost coins or have to be found, such as the toy train or the confetti cannon.
+- Wires are only drawn while the player holds the spool, because they would be in the way otherwise.
+- In a public room, only the player has their wires, and those are gone once they leave. The machines that are always there have their wires in the file of the room.
+- Nothing may flash quickly, however many sparks arrive. A piece rests after each one, see `REST_SECONDS`. Only give an item `isQuick` if nothing about it changes colour or gives light.
+- A spark takes time, can't go on forever, and there is a limit to how many there are in a room. So a circle of wires never harms anyone's computer.
+- A spark takes a beat of the music for four tiles, so that players can make a rhythm out of distances.
+- What a part does is in `onSpark`, in the file of the item. A touch sets such a part, and sends no spark.
+- A row of lamps could show letters. That doesn't matter while nobody else can see a room, but visiting the rooms of others needs an answer to it first.
+
+## The inventors' yard
+
+It is always late in the afternoon there, with golden light, and everything is made of brass, copper and bright paint. Nothing is ever dangerous, dirty or sad: what is broken is waiting for a good idea.
+
+- The way in is a crane that lifts the player over the fence. An item with `liftSteps` does that.
+- The odd machine uses the same parts as players do at home, and they do exactly the same. It teaches how to build a machine, so change both together.
+- The little robots are cousins of Dusty. They never break down or switch off while the player is away, they only nap.
+- All robots are for company. None is a weapon, a soldier or a guard.
+
 ## Body shapes
 
 Everyone should be able to pick a body that they feel good about. The shapes are in `src/avatar/bodyShapes.ts`.

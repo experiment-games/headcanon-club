@@ -225,6 +225,54 @@ export const PROPS = {
     addCylinder(x, y, 0.08, z + 15, z + 22, '#e0b050', { taper: -0.06 });
   },
 
+  spool({ startShape, addCylinder, addBox }, { x, y, z }) {
+    addCylinder(x, y, 0.15, z - 1, z + 1, '#a5683a');
+    addCylinder(x, y, 0.11, z + 1, z + 7, '#e08a4f');
+    startShape();
+    addCylinder(x, y, 0.15, z + 7, z + 9, '#a5683a');
+    addBox(x + 0.1, y + 0.06, z - 5, x + 0.13, y + 0.09, z + 4, '#e08a4f');
+  },
+
+  cogPart({ addCylinder, addBox, turnParts }, { x, y, z }) {
+    const centre = { x, y, z: z + 5 };
+
+    for (let i = 0; i < 8; i++) {
+      turnParts(centre, { sideways: i * 45 }, () =>
+        addBox(x - 0.04, y - 0.035, z + 8, x + 0.04, y + 0.035, z + 10.6, '#e0a63c'),
+      );
+    }
+
+    turnParts(centre, { forward: -90 }, () => {
+      addCylinder(x, y, 0.2, z + 4.2, z + 5.8, '#e0a63c');
+      addCylinder(x, y, 0.08, z + 5.8, z + 6.4, '#a8702c');
+    });
+  },
+
+  bulb({ addCylinder, addBall, addMark }, { x, y, z }) {
+    addCylinder(x, y, 0.07, z - 1, z + 3, '#a8702c');
+    addBall({ x, y, z: z + 7 }, { x: 0.14, y: 0.14, z: 4.4 }, '#fff0a8');
+    addMark({ x: x + 0.14, y, z: z + 7 }, 2, 1, '#ff9f43');
+  },
+
+  spring({ addCylinder }, { x, y, z }) {
+    for (let i = 0; i < 5; i++) {
+      addCylinder(x, y, 0.1, z + i * 2.6, z + i * 2.6 + 1.3, '#a3abc4');
+      addCylinder(x, y, 0.06, z + i * 2.6 + 1.3, z + i * 2.6 + 2.6, '#5d6588');
+    }
+  },
+
+  oilCan({ addCylinder, addBox }, { x, y, z }) {
+    addCylinder(x, y, 0.14, z - 1, z + 5, '#2fa59a');
+    addCylinder(x, y, 0.13, z + 5, z + 9, '#2fa59a', { taper: 0.1 });
+    addBox(x - 0.02, y - 0.02, z + 9, x + 0.02, y + 0.02, z + 13, '#e0a63c');
+  },
+
+  battery({ addCylinder }, { x, y, z }) {
+    addCylinder(x, y, 0.12, z - 1, z + 3, '#34324f');
+    addCylinder(x, y, 0.12, z + 3, z + 9, '#6fe08f');
+    addCylinder(x, y, 0.05, z + 9, z + 11, '#e0a63c');
+  },
+
   shovel: createShovel(0),
   shovelTilted: createShovel(16),
 

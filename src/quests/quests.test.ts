@@ -52,6 +52,8 @@ function perform(step: QuestStep): void {
     noteDeed({ kind: 'spell', spell: straySpell, furniture, isOn: castSpell(straySpell, furniture) });
   } else if (target && 'name' in target) {
     danceWith(target.name);
+  } else if (target?.type === 'lever') {
+    noteDeed({ kind: 'wire', from: findPiece('lever'), to: findPiece('chime') });
   } else if (!target) {
     placeAt(
       player,

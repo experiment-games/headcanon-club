@@ -42,6 +42,9 @@ const PLANK = '#b98552';
 const ASPHALT = '#45435f';
 const PAVING = '#76728f';
 
+const PLATE = '#9c8a86';
+const BRASS_PLATE = '#b8925f';
+
 /** The lights of the city that shine in the puddles. */
 const NEON_GLINTS = ['#ff6fae', '#5ef2ff', '#b58cff', '#ffc94d'];
 
@@ -210,6 +213,48 @@ function drawPavement(surface: FloorSurface): void {
   }
 }
 
+/** Metal plates with rivets in their corners. Some are made of brass, and some have a pattern against slipping. */
+function drawPlates(surface: FloorSurface): void {
+  const { context, fill, toScreen } = surface;
+  const random = createTileRandom(surface, 47, 83, 11);
+  const kind = random();
+  const colour = shadeColour(kind < 0.05 ? BRASS_PLATE : PLATE, random() * 0.12 - 0.06);
+  const light = shadeColour(colour, 0.24);
+  const dark = shadeColour(colour, -0.28);
+  fill(0, colour);
+  drawLine(context, toScreen(0.06, 0.03), toScreen(0.97, 0.03), light);
+  drawLine(context, toScreen(0.03, 0.06), toScreen(0.03, 0.97), light);
+  drawLine(context, toScreen(0, 0), toScreen(1, 0), dark);
+  drawLine(context, toScreen(0, 0), toScreen(0, 1), dark);
+
+  for (const x of [0.16, 0.84]) {
+    for (const y of [0.16, 0.84]) {
+      const [left, top] = toScreen(x, y).map(Math.round);
+      context.fillStyle = dark;
+      context.fillRect(left, top + 1, 1, 1);
+      context.fillStyle = light;
+      context.fillRect(left, top, 1, 1);
+    }
+  }
+
+  if (kind > 0.66) {
+    for (const [x, y] of [
+      [0.36, 0.36],
+      [0.64, 0.36],
+      [0.5, 0.5],
+      [0.36, 0.64],
+      [0.64, 0.64],
+    ]) {
+      const [left, top] = toScreen(x, y).map(Math.round);
+      context.fillStyle = light;
+      context.fillRect(left - 1, top, 2, 1);
+    }
+  } else if (random() < 0.25) {
+    const [x, y] = pickPixel(surface, random, 0.3);
+    fillEllipse(context, x, y, 4, 2, shadeColour(colour, -0.12));
+  }
+}
+
 export const GROUNDS: Record<GroundKind, GroundStyle> = {
   grass: { colour: GRASS, edge: EARTH, draw: drawGrass },
   path: { colour: GRAVEL, edge: EARTH, steps: STONE_STEP, draw: drawGardenPath },
@@ -220,4 +265,5 @@ export const GROUNDS: Record<GroundKind, GroundStyle> = {
   jetty: { colour: PLANK, edge: shadeColour(PLANK, -0.35), steps: PLANK, draw: drawJetty },
   road: { colour: ASPHALT, edge: shadeColour(ASPHALT, -0.3), steps: PAVING, draw: drawRoad },
   pavement: { colour: PAVING, edge: shadeColour(PAVING, -0.3), steps: PAVING, draw: drawPavement },
+  plates: { colour: PLATE, edge: shadeColour(PLATE, -0.4), steps: PLATE, draw: drawPlates },
 };

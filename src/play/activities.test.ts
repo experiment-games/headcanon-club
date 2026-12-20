@@ -83,8 +83,10 @@ describe('the activities', () => {
       'broomFlight',
       'raftRace',
       'rooftopRun',
+      'craneStacking',
       'spaceVisitors',
       'cases',
+      'oddMachine',
     ]);
   });
 
@@ -703,28 +705,11 @@ describe('saving', () => {
     play.doneCounts = { cafe: 7, garden: 2 };
     restorePlay(JSON.parse(JSON.stringify(createPlaySave())));
 
-    expect(ACTIVITIES.map(getDoneCount)).toEqual([7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0]);
-    expect(ACTIVITIES.filter(isNewTo).map(({ id }) => id)).toEqual([
-      'bookshop',
-      'wandShop',
-      'juiceBar',
-      'noodles',
-      'danceSteps',
-      'basketball',
-      'hurdles',
-      'tableFootball',
-      'fishing',
-      'broomFlight',
-      'raftRace',
-      'rooftopRun',
-      'spaceVisitors',
-      'runawayBooks',
-      'cases',
-      'treasureMaps',
-      'animalShelter',
-      'dragonNursery',
-      'turtleBeach',
+    expect(ACTIVITIES.map((activity) => [activity.id, getDoneCount(activity)]).filter(([, count]) => count)).toEqual([
+      ['cafe', 7],
+      ['garden', 2],
     ]);
+    expect(ACTIVITIES.filter((activity) => !isNewTo(activity)).map(({ id }) => id)).toEqual(['cafe', 'garden']);
   });
 
   it.each([undefined, {}, { done: null }, { done: { cafe: -1 } }, { done: { cafe: 'many' } }])(

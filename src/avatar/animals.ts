@@ -1,6 +1,7 @@
 import { shadeColour } from '../drawing/colour';
 import type { BallCut, BallForm, FloorLimits, Sculptor } from '../drawing/solids';
 import type { AnimalLook, Point3D, Vector } from '../types';
+import { buildRobot } from './robot';
 import { buildTurtle } from './turtle';
 
 export type AnimalPose = 'sit' | 'stand' | 'walk' | 'swim';
@@ -23,15 +24,15 @@ export interface AnimalStance {
   isBlinking: boolean;
 }
 
-/** The animals that stand on legs. A turtle is so different that it has its own file. */
-type Species = Exclude<AnimalLook['species'], 'turtle'>;
+/** The animals that stand on legs. A turtle and a robot are so different that they have their own files. */
+type Species = Exclude<AnimalLook['species'], 'turtle' | 'robot'>;
 
 interface LeggedLook extends AnimalLook {
   species: Species;
 }
 
 function hasLegs(look: AnimalLook): look is LeggedLook {
-  return look.species !== 'turtle';
+  return look.species !== 'turtle' && look.species !== 'robot';
 }
 
 /** Compared to the measures below, which are those of a medium animal. */
@@ -443,7 +444,7 @@ function addSittingBody(sculptor: AnimalSculptor, look: LeggedLook, { frame }: A
 /** Builds an animal that looks towards +x. */
 export function buildAnimal(sculptor: Sculptor, look: AnimalLook, stance: AnimalStance): void {
   if (!hasLegs(look)) {
-    buildTurtle(sculptor, look, stance);
+    (look.species === 'robot' ? buildRobot : buildTurtle)(sculptor, look, stance);
 
     return;
   }

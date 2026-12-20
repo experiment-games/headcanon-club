@@ -2,12 +2,35 @@ import { DRAGON_NURSERY } from '../play/dragonNursery';
 import { FISHING } from '../play/fishing/fishing';
 import { GARDEN } from '../play/garden';
 import { JOBS } from '../play/jobs/jobList';
+import { ODD_MACHINE } from '../play/oddMachine/oddMachine';
+import { ROBOT_KENNEL } from '../play/robotKennel';
 import { TREASURE_MAPS } from '../play/treasureMaps';
 import { TURTLE_BEACH } from '../play/turtleBeach';
 import { player } from '../world/characters';
 import { getGround } from '../world/roomShapes';
-import { castle, castleHall, clubhouse, dragonNursery, grounds, gym, pirateCove, room, wandShop } from '../world/state';
-import { askParrot, brewWith, danceWith, endSpell, finishTask, pickUp, type Quest, talkWith } from './quest';
+import {
+  castle,
+  castleHall,
+  clubhouse,
+  dragonNursery,
+  grounds,
+  gym,
+  inventorsYard,
+  pirateCove,
+  room,
+  wandShop,
+} from '../world/state';
+import {
+  askParrot,
+  brewWith,
+  connectThings,
+  danceWith,
+  endSpell,
+  finishTask,
+  pickUp,
+  type Quest,
+  talkWith,
+} from './quest';
 
 const [CAFE, , , JUICE_BAR] = JOBS;
 
@@ -175,6 +198,45 @@ export const QUESTS: Quest[] = [
         task: 'Tell Barnacle',
         story: 'In the chest was a drawing of the whole crew, with one empty spot. Now you are in it.',
         ...talkWith('Barnacle', pirateCove, 'A drawing of our crew! And look, they left a spot for you.'),
+      },
+    ],
+  },
+  {
+    id: 'wavingMachine',
+    name: 'The machine that waves',
+    icon: 'cog',
+    giver: 'Rivet',
+    home: inventorsYard,
+    intro: 'I want to build a machine that waves at everyone! Will you help me?',
+    steps: [
+      {
+        task: 'Take some wire',
+        story: 'Every machine starts with a good bit of wire.',
+        ...pickUp('spool', inventorsYard, 'spoolRack'),
+      },
+      {
+        icon: 'plug',
+        task: 'Connect two things',
+        story: 'One wire, two ends, and a spark that jumped from here to there.',
+        ...connectThings(inventorsYard, 'lever'),
+      },
+      {
+        icon: 'cog',
+        task: 'Fix the odd machine',
+        story: 'The odd machine knew how to count. Now yours does too.',
+        ...finishTask(ODD_MACHINE),
+      },
+      {
+        icon: 'battery',
+        task: 'Help a little robot',
+        story: 'In the kennel, the little robots showed you how they wave.',
+        ...finishTask(ROBOT_KENNEL),
+      },
+      {
+        icon: 'speech',
+        task: 'Tell Rivet',
+        story: 'Rivet pulled the lever. The machine thought about it, and then it waved.',
+        ...talkWith('Rivet', inventorsYard, 'It waves! It really waves! Wave back, quick!'),
       },
     ],
   },

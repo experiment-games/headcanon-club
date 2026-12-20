@@ -2,7 +2,7 @@ import { LEVEL_HEIGHT } from '../config';
 import { CATALOGUE } from '../furniture/catalogue';
 import { getCoveredTiles } from '../furniture/geometry';
 import type { Placement, Point, RoomShape } from '../types';
-import type { PlaceData } from '../world/places';
+import type { GuestStart, PlaceData } from '../world/places';
 import { createShape, getGround, getHeightOn, hasTile, isWater } from '../world/roomShapes';
 
 // Changes the ground of a public room. Nothing here changes what it gets: every change returns new data, or the reason why
@@ -68,8 +68,8 @@ function cutOut(rows: string[], { x, y }: Point, width: number, depth: number, f
 
 /** Makes the place start at another tile, with another size. Everything stays where it is on the ground. */
 function resize(data: PlaceData, start: Point, width: number, depth: number): Change {
-  const moveAll = (pieces: Placement[]): Placement[] =>
-    pieces.map(([name, x, y, turn]) => [name, x - start.x, y - start.y, turn]);
+  const moveAll = <Piece extends Placement | GuestStart>(pieces: Piece[]): Piece[] =>
+    pieces.map(([name, x, y, ...rest]) => [name, x - start.x, y - start.y, ...rest] as Piece);
 
   return {
     shift: { x: 0 - start.x, y: 0 - start.y },
@@ -81,6 +81,10 @@ function resize(data: PlaceData, start: Point, width: number, depth: number): Ch
       landmarks: moveAll(data.landmarks),
       guests: moveAll(data.guests),
       furniture: moveAll(data.furniture),
+      wires: data.wires.map(([[fromX, fromY], [toX, toY]]) => [
+        [fromX - start.x, fromY - start.y],
+        [toX - start.x, toY - start.y],
+      ]),
     },
   };
 }

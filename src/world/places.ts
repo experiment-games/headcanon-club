@@ -1,6 +1,6 @@
 import type { BotLineKind } from '../chat/botLines';
 import type { IconName } from '../drawing/icons';
-import type { Placement, ShapeData } from '../types';
+import type { Placement, ShapeData, Vector } from '../types';
 
 // The public rooms, with a JSON file for each in `places/`. Developers can change those in the game, see src/editor/.
 
@@ -19,6 +19,8 @@ export interface PlaceData extends Required<ShapeData> {
   /** Indexes in FLOORS and WALLS. Places outside don't show them. */
   floor: number;
   wall: number;
+  /** The wires of a machine that is always there, with the places of the pieces at both ends. */
+  wires: [from: Vector, to: Vector][];
   guests: GuestStart[];
   furniture: Placement[];
 }
@@ -40,6 +42,9 @@ export const PLACE_IDS = [
   'nightCity',
   'detectiveAgency',
   'musicStudio',
+  'inventorsYard',
+  'workshop',
+  'robotKennel',
 ] as const;
 
 export type PlaceId = (typeof PLACE_IDS)[number];

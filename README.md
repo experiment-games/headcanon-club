@@ -57,6 +57,7 @@ A new public room needs a JSON file there, its id in `src/world/places.ts`, and 
 | `src/furniture/`   | The furniture catalogue, with a file for each item in `items/`. Shapes become cached sprites                                        |
 | `src/avatar/`      | Avatars, animals, the vacuum and what avatars carry                                                                                 |
 | `src/clothing/`    | Everything that avatars can wear, with a file for each slot                                                                         |
+| `src/wires/`       | The wires between pieces of furniture, and the sparks that go along them                                                            |
 | `src/magic/`       | The spells of the wand, the shapes that cast them, and what they do to furniture                                                    |
 | `src/drawing/`     | Colours, pixel shapes, and the renderer that turns solid shapes into sprites                                                        |
 | `src/rendering/`   | Draws the room: background, wall items, depth-sorted items and lighting                                                             |

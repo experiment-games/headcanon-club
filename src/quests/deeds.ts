@@ -7,6 +7,8 @@ export type Deed =
   | { kind: 'task'; activityId: string }
   /** A spell on a piece went on, or off. */
   | { kind: 'spell'; spell: SpellId; furniture: Furniture; isOn: boolean }
+  /** The player put a wire between two pieces. */
+  | { kind: 'wire'; from: Furniture; to: Furniture }
   /** The player got a parrot to talk. */
   | { kind: 'parrot'; furniture: Furniture };
 

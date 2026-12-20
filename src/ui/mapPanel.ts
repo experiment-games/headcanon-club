@@ -12,7 +12,7 @@ import { ROOM_SHAPES } from '../world/roomShapes';
 import { createRoom, grounds, ownRooms, room } from '../world/state';
 import { createIcon, getElement, setPressed } from './elements';
 import { enterRoom } from './enterRoom';
-import { createMapPicture, getMapPosition } from './mapPicture';
+import { createMapPicture, getPinPositions, type MapPosition } from './mapPicture';
 import { fillStylePicker, type Surface } from './stylePicker';
 
 // The panel shows one screen at a time: the map, or the rooms of the player in the guesthouse. A new room goes from its
@@ -160,8 +160,7 @@ function createOwnRoomsPlace(close: Action): Place {
 }
 
 /** Its name is on the card of the place, so screen readers can skip the pin. */
-function createPin({ name, icon, isCurrent, go }: Place, position: Vector): HTMLElement {
-  const { left, top } = getMapPosition(position);
+function createPin({ name, icon, isCurrent, go }: Place, { left, top }: MapPosition): HTMLElement {
   const pin = document.createElement('button');
   pin.type = 'button';
   pin.className = 'map-pin';
@@ -205,9 +204,9 @@ export function showMap(close: Action): void {
   const map = document.createElement('div');
   map.className = 'map';
   map.setAttribute('aria-hidden', 'true');
-  const pins = [...publicPlaces, ownRoomsPlace].flatMap((place) =>
-    place.position ? [createPin(place, place.position)] : [],
-  );
+  const pinnedPlaces = [...publicPlaces, ownRoomsPlace].filter(({ position }) => position);
+  const pinPositions = getPinPositions(pinnedPlaces.map(({ position }) => position!));
+  const pins = pinnedPlaces.map((place, i) => createPin(place, pinPositions[i]));
   map.append(createMapPicture(), ...pins);
 
   const grid = createCardGrid(publicPlaces.map(createPlaceCard));

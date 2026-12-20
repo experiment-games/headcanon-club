@@ -83,6 +83,7 @@
     ["monorailBridge", 44, 1, 1],
     ["monorailBridge", 48, 1, 1]
   ],
+  "wires": [],
   "guests": [
     ["Rocket", 14, 20, 0],
     ["Zigzag", 18, 21, 4],

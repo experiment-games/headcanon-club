@@ -26,6 +26,7 @@ import { setUpRoomInput, updateHover } from './ui/roomInput';
 import { setUpRoomPanel } from './ui/roomPanel';
 import { setMode, setUpSidePanel } from './ui/sidePanel';
 import { updateStatusBar } from './ui/statusBar';
+import { setUpSpool } from './ui/spool';
 import { setUpStudio, updateStudio } from './ui/studio';
 import { afterTrip, startFirstTrip, updateTravelScreen } from './ui/travelScreen';
 import { digHere, setUpTreasure, updateTreasure } from './ui/treasure';
@@ -34,8 +35,10 @@ import { setUpYouPanel, updateLook } from './ui/youPanel';
 import { chooseBotAction } from './world/bots';
 import { updateVisits } from './world/buildingVisits';
 import { poppy, updateCharacter } from './world/characters';
+import { updateLifts } from './world/lifts';
 import { clock, grounds, room } from './world/state';
 import { getLocalHour } from './world/timeOfDay';
+import { updateSparks } from './wires/sparks';
 
 declare global {
   interface Window {
@@ -66,6 +69,7 @@ function updateWorld(seconds: number): void {
   updateCollection();
   updateStudio();
   updateBigCard();
+  updateLifts();
 
   // Workstations can be removed in build mode.
   if (uiState.mode !== 'build') {
@@ -86,6 +90,7 @@ function updateWorld(seconds: number): void {
   }
 
   updateVisits();
+  updateSparks();
 }
 
 function runFrame(timestamp: number): void {
@@ -139,6 +144,7 @@ function welcomePlayer(): void {
 
 function setUpThings(): void {
   setUpWand();
+  setUpSpool();
   setUpHand({
     show: updateLook,
     dig: digHere,

@@ -1,6 +1,6 @@
 import { HEAD_RADII } from '../avatar/head';
 import { addHeadCap } from '../avatar/headCap';
-import { mixColours } from '../drawing/colour';
+import { mixColours, shadeColour } from '../drawing/colour';
 import type { Sculptor } from '../drawing/solids';
 import type { Point3D } from '../types';
 import type { FaceWearDefinition } from './definition';
@@ -98,6 +98,36 @@ export const FACE_WEAR = {
       addHeadCap(sculptor, head, DARK_GLASS, 0.02, (height) => (height >= -0.05 && height < 0.2 ? {} : null));
       sculptor.startShape(BODY_LAYER);
       addHeadCap(sculptor, head, glass, 0.035, (height) => (height >= -0.25 && height < 0.35 ? { minX: 0.02 } : null));
+    },
+  },
+
+  goggles: {
+    name: 'Goggles',
+    firstColour: '#ffc94d',
+    searchWords: 'inventor pilot workshop glasses',
+    foundAt: 'activity',
+    collectedWith: 'oddMachine',
+
+    build(sculptor, head, colour) {
+      const { startShape, addCylinder, addBox, addMark, turnParts } = sculptor;
+      const front = head.x + HEAD_RADII.x;
+      const z = Math.round(head.z + 0.12 * HEAD_RADII.z);
+      startShape(BODY_LAYER);
+      addHeadCap(sculptor, head, '#6b4a2f', 0.025, (height) => (height >= -0.08 && height < 0.3 ? {} : null));
+      startShape(BODY_LAYER);
+      addBox(front - 0.04, head.y - 0.05, z - 0.5, front + 0.04, head.y + 0.05, z + 1, shadeColour(colour, -0.3));
+
+      for (const side of [-1, 1]) {
+        const eye = { x: front - 0.05, y: head.y + side * 0.14, z };
+
+        turnParts(eye, { forward: -90, twist: side * 16 }, () => {
+          startShape(BODY_LAYER);
+          addCylinder(eye.x, eye.y, 0.135, z, z + 2.4, colour);
+          addCylinder(eye.x, eye.y, 0.095, z + 2.4, z + 2.9, '#8fdcf0');
+        });
+
+        addMark({ x: front + 0.1, y: eye.y - 0.02, z: z + 1 }, 1, 1, WHITE);
+      }
     },
   },
 

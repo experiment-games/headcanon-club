@@ -34,9 +34,10 @@ export function rebuildTileMaps(): void {
   for (const furniture of room.furniture) {
     const definition = CATALOGUE[furniture.type];
     const tileMap = definition.isFlat ? tileMaps.flat : tileMaps.solid;
-    const { x, y, rotation } = furniture;
+    const { x, y, rotation, state } = furniture;
+    const isOpen = definition.openState === state;
 
-    for (const tile of getBlockedTiles(definition, x, y, rotation)) {
+    for (const tile of isOpen ? [] : getBlockedTiles(definition, x, y, rotation)) {
       tileMap[tile.y][tile.x] = furniture;
     }
 
@@ -56,10 +57,13 @@ export function switchRoom(newRoom: Room): void {
 }
 
 /** Makes a piece that isn't in a room yet. */
-export function createFurniture(
-  [type, x, y, rotation]: Placement,
+export function createFurniture([
+  type,
+  x,
+  y,
+  rotation,
   state = getInitialState(CATALOGUE[type]),
-): Furniture {
+]: Placement): Furniture {
   return { id: nextFurnitureId++, type, x, y, rotation, state, occupants: [] };
 }
 
@@ -70,7 +74,7 @@ export function addFurniture(
   rotation = 0,
   state = getInitialState(CATALOGUE[type]),
 ): Furniture {
-  const furniture = createFurniture([type, x, y, rotation], state);
+  const furniture = createFurniture([type, x, y, rotation, state]);
   room.furniture.push(furniture);
   rebuildTileMaps();
 
@@ -179,6 +183,13 @@ function isRightGround(definition: FurnitureDefinition, { x, y }: Point): boolea
 }
 
 /** Whether an item fits here. When moving a piece, pass it as the ignored furniture so it can't block itself. */
+/** Something that stands on a tile and is open, so that people can walk there but nothing can be put on it. */
+function findOpenPiece({ x, y }: Point): Furniture | null {
+  const piece = tileMaps.overhead[y][x];
+
+  return piece && CATALOGUE[piece.type].openState === piece.state ? piece : null;
+}
+
 export function canPlace(
   definition: FurnitureDefinition,
   x: number,
@@ -199,7 +210,7 @@ export function canPlace(
   }
 
   return tiles.every((tile) => {
-    const obstacle = tileMap[tile.y][tile.x];
+    const obstacle = tileMap[tile.y][tile.x] ?? (definition.isFlat ? null : findOpenPiece(tile));
 
     if (obstacle && obstacle !== ignoredFurniture) {
       return false;

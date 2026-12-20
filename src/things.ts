@@ -16,6 +16,7 @@ export const THINGS = {
   wand: { name: 'Wand', icon: 'wand', prop: 'wand' },
   broom: { name: 'Broom', icon: 'broom', prop: 'broom' },
   shovel: { name: 'Shovel', icon: 'shovel', prop: 'shovel' },
+  spool: { name: 'Wire', icon: 'spool', prop: 'spool' },
   skates: { name: 'Skates', icon: 'skates', prop: null },
 } satisfies Record<string, Thing>;
 

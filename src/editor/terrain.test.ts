@@ -27,6 +27,12 @@ function createPlace(tiles: string[], levels = tiles.map((row) => '0'.repeat(row
     tiles,
     levels,
     landmarks: [['pine', -3, 0, 0]],
+    wires: [
+      [
+        [1, 1],
+        [3, 2],
+      ],
+    ],
     guests: [['Poppy', 2, 1, 3]],
     furniture: [['bush', 0, 1, 0]],
   };
@@ -106,6 +112,12 @@ describe('painting', () => {
       guests: [['Poppy', 3, 3, 3]],
       furniture: [['bush', 1, 3, 0]],
       landmarks: [['pine', -2, 2, 0]],
+      wires: [
+        [
+          [2, 3],
+          [4, 4],
+        ],
+      ],
     });
   });
 

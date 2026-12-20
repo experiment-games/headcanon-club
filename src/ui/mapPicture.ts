@@ -12,11 +12,43 @@ import { grounds } from '../world/state';
 const HALF_WIDTH = 2;
 const HALF_HEIGHT = 1;
 
-/** Where a point of the grounds is in the picture: from 0 to 1, from its top left corner. */
-export function getMapPosition([x, y]: Vector): { left: number; top: number } {
-  const { width, depth } = grounds.shape;
+/** How far apart the middles of two pins have to be, as a part of the width of the picture. */
+const PIN_DISTANCE = 0.112;
 
-  return { left: (x - y + depth) / (width + depth), top: (x + y) / (width + depth) };
+/** How often pins that overlap are pushed away from each other. */
+const PUSH_COUNT = 60;
+
+/** A place in the picture: from 0 to 1, from its top left corner. */
+export interface MapPosition {
+  left: number;
+  top: number;
+}
+
+/**
+ * Where the pins for points of the grounds are in the picture. Those that would cover each other move apart, only as far
+ * as needed.
+ */
+export function getPinPositions(points: Vector[]): MapPosition[] {
+  const { width, depth } = grounds.shape;
+  const size = width + depth;
+  const aspect = HALF_HEIGHT / HALF_WIDTH;
+  const pins = points.map(([x, y]) => ({ x: (x - y + depth) / size, y: ((x + y) / size) * aspect }));
+
+  for (let i = 0; i < PUSH_COUNT; i++) {
+    pins.forEach((pin, j) => {
+      for (const other of pins.slice(j + 1)) {
+        const distance = Math.hypot(other.x - pin.x, other.y - pin.y) || Number.EPSILON;
+        const push = Math.max(0, PIN_DISTANCE - distance) / 2 / distance;
+        const [pushX, pushY] = [(other.x - pin.x) * push, (other.y - pin.y) * push];
+        pin.x -= pushX;
+        pin.y -= pushY;
+        other.x += pushX;
+        other.y += pushY;
+      }
+    });
+  }
+
+  return pins.map(({ x, y }) => ({ left: x, top: y / aspect }));
 }
 
 export function createMapPicture(): HTMLCanvasElement {

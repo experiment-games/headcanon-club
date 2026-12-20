@@ -27,6 +27,7 @@ export const GROUND_LETTERS: Record<string, GroundKind> = {
   '-': 'jetty',
   r: 'road',
   p: 'pavement',
+  m: 'plates',
 };
 
 function isFloor(tiles: string[], x: number, y: number): boolean {

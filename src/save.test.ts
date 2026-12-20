@@ -23,9 +23,17 @@ const saveData: SaveData = {
       furniture: [
         { type: 'lamp', x: 2, y: 1, rotation: 0, state: 0 },
         { type: 'painting', x: 2.5, y: 0, rotation: 1, state: 0 },
+        { type: 'lever', x: 4, y: 3, rotation: 0, state: 1 },
       ],
+      wires: [[2, 0]],
     },
-    { shape: 'zigzag', floor: 0, wall: 3, furniture: [{ type: 'chair', x: 11, y: 0, rotation: 2, state: 0 }] },
+    {
+      shape: 'zigzag',
+      floor: 0,
+      wall: 3,
+      furniture: [{ type: 'chair', x: 11, y: 0, rotation: 2, state: 0 }],
+      wires: [],
+    },
   ],
   currentRoom: 1,
   play: {

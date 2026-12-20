@@ -34,6 +34,7 @@
     "00000000000"
   ],
   "landmarks": [],
+  "wires": [],
   "guests": [
     ["Hunch", 5, 4, 4],
     ["Riddles", 6, 7, 2]

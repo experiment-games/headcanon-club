@@ -12,6 +12,7 @@ const SNOWY_SAND = mixColours(SNOW, GROUNDS.sand.colour, 0.25);
 const SNOWY_PLANK = mixColours(SNOW, GROUNDS.jetty.colour, 0.6);
 const SNOWY_ROAD = mixColours(SNOW, GROUNDS.road.colour, 0.62);
 const SNOWY_PAVEMENT = mixColours(SNOW, GROUNDS.pavement.colour, 0.42);
+const SNOWY_PLATES = mixColours(SNOW, GROUNDS.plates.colour, 0.5);
 const ICE = '#a9d3e8';
 
 const SPECK_COUNT = 6;
@@ -122,6 +123,15 @@ function drawSnowyPavement(surface: FloorSurface): void {
   drawPatches(surface, random, 1 + Math.floor(random() * 2));
 }
 
+function drawSnowyPlates(surface: FloorSurface): void {
+  const { context, fill, toScreen } = surface;
+  fill(0, SNOWY_PLATES);
+  const line = shadeColour(SNOWY_PLATES, -0.18);
+  drawLine(context, toScreen(0, 0), toScreen(1, 0), line);
+  drawLine(context, toScreen(0, 0), toScreen(0, 1), line);
+  drawPatches(surface, createTileRandom(surface, 47, 83, 11), 2);
+}
+
 /** What the ground looks like in winter. Paths and squares stay easy to tell apart from what is next to them. */
 const SNOWY_GROUNDS: Record<GroundKind, GroundStyle> = {
   grass: { colour: SNOW, edge: GROUNDS.grass.edge, draw: drawSnowyGrass },
@@ -133,6 +143,7 @@ const SNOWY_GROUNDS: Record<GroundKind, GroundStyle> = {
   jetty: { colour: SNOWY_PLANK, edge: GROUNDS.jetty.edge, steps: SNOWY_PLANK, draw: drawSnowyJetty },
   road: { colour: SNOWY_ROAD, edge: GROUNDS.road.edge, steps: SNOWY_PAVEMENT, draw: drawSnowyRoad },
   pavement: { colour: SNOWY_PAVEMENT, edge: GROUNDS.pavement.edge, steps: SNOWY_PAVEMENT, draw: drawSnowyPavement },
+  plates: { colour: SNOWY_PLATES, edge: GROUNDS.plates.edge, steps: SNOWY_PLATES, draw: drawSnowyPlates },
 };
 
 export function getGroundStyles(hasSnow: boolean): Record<GroundKind, GroundStyle> {

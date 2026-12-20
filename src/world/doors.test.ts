@@ -13,14 +13,17 @@ import {
   grounds,
   detectiveAgency,
   gym,
+  inventorsYard,
   musicStudio,
   nightCity,
   ownRooms,
   pirateCove,
   robeTower,
+  robotKennel,
   room,
   sportsGrounds,
   wandShop,
+  workshop,
 } from './state';
 import { isDoorAt } from './room';
 import { player } from './characters';
@@ -83,6 +86,10 @@ describe('the buildings and gates', () => {
 function getPlaceOf(inside: Room): Room {
   if ([castleHall, robeTower, dragonNursery, wandShop].includes(inside)) {
     return castle;
+  }
+
+  if ([workshop, robotKennel].includes(inside)) {
+    return inventorsYard;
   }
 
   return [detectiveAgency, musicStudio].includes(inside) ? nightCity : grounds;

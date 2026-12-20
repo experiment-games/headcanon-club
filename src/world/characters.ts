@@ -15,15 +15,18 @@ import {
   greenhouse,
   grounds,
   gym,
+  inventorsYard,
   musicStudio,
   nightCity,
   pirateCove,
   robeTower,
+  robotKennel,
   room,
   shelter,
   sportsGrounds,
   tileMaps,
   wandShop,
+  workshop,
 } from './state';
 
 const WAVE_SECONDS = 1.6;
@@ -681,6 +684,107 @@ for (const { home, ...guest } of CITY_GUESTS) {
   addGuest(guest, home);
 }
 
+const INVENTORS: typeof CITY_GUESTS = [
+  {
+    name: 'Rivet',
+    home: inventorsYard,
+    look: {
+      body: 2,
+      skin: '#8a5a3c',
+      hair: '#c9622f',
+      style: 3,
+      clothes: wear({
+        goggles: '#ffc94d',
+        tshirt: '#f6efe2',
+        dungarees: '#3f7fe0',
+        toolBelt: '#6b4a2f',
+        boots: '#6b4a2f',
+      }),
+    },
+  },
+  {
+    name: 'Socket',
+    home: inventorsYard,
+    look: {
+      body: 0,
+      skin: '#f6d7c0',
+      hair: '#2b2238',
+      style: 4,
+      clothes: wear({ propellerHat: '#4fd1b8', stripedShirt: '#ee5a5a', trousers: '#6b4a2f', trainers: '#f6efe2' }),
+    },
+  },
+  {
+    name: 'Doodle',
+    home: inventorsYard,
+    look: {
+      body: 3,
+      skin: '#c98d63',
+      hair: '#f4d35e',
+      style: 1,
+      clothes: wear({ roundGlasses: '#2a2740', jacket: '#1f5c57', trousers: '#2a2740', boots: '#6b4a2f' }),
+    },
+  },
+  {
+    name: 'Flywheel',
+    home: inventorsYard,
+    look: {
+      body: 1,
+      skin: '#5c3a28',
+      hair: '#d9d4e8',
+      style: 2,
+      clothes: wear({ goggles: '#4fd1b8', longSleeves: '#ffc94d', trousers: '#2f376b', mechanicalWings: '#ffc94d' }),
+    },
+  },
+  {
+    name: 'Gasket',
+    home: workshop,
+    look: {
+      body: 1,
+      skin: '#e8b48c',
+      hair: '#8d96b3',
+      style: 0,
+      clothes: wear({ moustache: '#8d96b3', tshirt: '#2f376b', dungarees: '#6b4a2f', toolBelt: '#6b4a2f' }),
+    },
+  },
+  {
+    name: 'Cobalt',
+    home: workshop,
+    look: {
+      body: 2,
+      skin: '#6b4430',
+      hair: '#3fb8d9',
+      style: 1,
+      clothes: wear({ goggles: '#3f7fe0', hoodie: '#f6efe2', trousers: '#2a2740', highTops: '#3f7fe0' }),
+    },
+  },
+  {
+    name: 'Whirr',
+    home: robotKennel,
+    look: {
+      body: 3,
+      skin: '#f6d7c0',
+      hair: '#f08bb8',
+      style: 3,
+      clothes: wear({ propellerHat: '#ffc94d', longSleeves: '#4fd1b8', skirt: '#2f376b', boots: '#6b4a2f' }),
+    },
+  },
+  {
+    name: 'Toggle',
+    home: robotKennel,
+    look: {
+      body: 0,
+      skin: '#8a5a3c',
+      hair: '#2b2238',
+      style: 2,
+      clothes: wear({ goggles: '#ee5a5a', stripedShirt: '#ffc94d', dungarees: '#2f376b', trainers: '#f6efe2' }),
+    },
+  },
+];
+
+for (const { home, ...guest } of INVENTORS) {
+  addGuest(guest, home);
+}
+
 /** All dragons have light horns and dark eyes. */
 function dragon(scales: string, belly: string, wings: string): AnimalLook {
   return { species: 'dragon', fur: scales, light: belly, ears: '#fff3d9', eyes: '#2a2740', collar: wings };
@@ -750,9 +854,38 @@ const DRAGONS: typeof ANIMALS = [
   },
 ];
 
+function robot(paint: string, plates: string, eyes: string, arms: string): AnimalLook {
+  return { species: 'robot', fur: paint, light: plates, ears: plates, eyes, collar: arms };
+}
+
+/** Young cousins of Dusty. */
+const ROBOTS: typeof ANIMALS = [
+  {
+    name: 'Sprocket',
+    animal: robot('#e4604f', '#f8ecd2', '#ffe27a', '#ffc94d'),
+  },
+  {
+    name: 'Bolt',
+    animal: robot('#4fa59b', '#f8ecd2', '#9ff0ff', '#ee8a3c'),
+  },
+  {
+    name: 'Widget',
+    animal: robot('#f2b84b', '#8d96b3', '#b9ffcf', '#e4503f'),
+  },
+  {
+    name: 'Pocket',
+    animal: robot('#8f7fd6', '#f3e6ff', '#ffd0ec', '#4fd1b8'),
+  },
+  {
+    name: 'Noodle',
+    animal: robot('#f4f0f7', '#a3abc4', '#9ff0ff', '#f08bb8'),
+  },
+];
+
 for (const [home, animals] of [
   [shelter, ANIMALS],
   [dragonNursery, DRAGONS],
+  [robotKennel, ROBOTS],
 ] as const) {
   for (const animal of animals) {
     addGuest({ ...animal, kind: 'animal', baseStepDuration: 0.34 }, home);

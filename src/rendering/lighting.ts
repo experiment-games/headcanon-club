@@ -8,11 +8,12 @@ import { getFurnitureLift, getGlow, listShownPieces } from '../magic/enchantment
 import { play } from '../play/playState';
 import type { Context2D, Furniture, Vector } from '../types';
 import { getLift } from '../world/animation';
-import { room } from '../world/state';
+import { getHourHere, room } from '../world/state';
 import { glassCanvas, glassContext, lightCanvas, lightContext, roomCanvas } from './canvases';
 import { drawStandingItemsAgain } from './drawList';
 import { drawGardenMask, hasGlassWalls } from './gardenView';
 import { getGlowCircle } from './glow';
+import { getGoldenLight } from './sky';
 import { getSurroundings } from './surroundings';
 import { getCharacterPosition, toScreen, view } from './view';
 import { drawWallFurniture, getGlassCorners } from './wallFurniture';
@@ -34,6 +35,10 @@ const GLOW_RADIUS = 46;
 const GLOW_HEIGHT = 16;
 
 const GLOW_COLOUR = '#ffd08a';
+
+/** The light of a low sun, and how much of it there is. */
+const GOLDEN_COLOUR = '#ff9a2e';
+const GOLDEN_SHARE = 0.55;
 
 /** How much further the light of a piece that glows goes than its shine. */
 const PIECE_LIGHT_REACH = 1.7;
@@ -166,8 +171,28 @@ function drawGlow(context: Context2D, lights: Light[], darkness: number): void {
   clipToDrawing(context);
 }
 
+/** Gives everything outside the warm colour of a low sun. */
+function drawGoldenLight(context: Context2D): void {
+  const strength = room.shape.isOutdoors ? getGoldenLight(getHourHere()) : 0;
+
+  if (!strength) {
+    return;
+  }
+
+  lightContext.globalCompositeOperation = 'source-over';
+  lightContext.clearRect(0, 0, view.width, view.height);
+  lightContext.fillStyle = withAlpha(GOLDEN_COLOUR, GOLDEN_SHARE * strength);
+  lightContext.fillRect(0, 0, view.width, view.height);
+  clipToDrawing(lightContext);
+  context.globalCompositeOperation = 'soft-light';
+  context.drawImage(lightCanvas, 0, 0);
+  context.globalCompositeOperation = 'source-over';
+}
+
 /** Darkens the room for the time of day, except around its lights. */
 export function drawLighting(context: Context2D, darkness: number): void {
+  drawGoldenLight(context);
+
   if (darkness <= 0.02) {
     return;
   }

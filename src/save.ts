@@ -5,12 +5,13 @@ import { FLOORS, WALLS } from './drawing/palette';
 import { CATALOGUE, isScenery } from './furniture/catalogue';
 import { getInitialState, isValidState } from './furniture/states';
 import { createPlaySave, type PlaySave, restorePlay } from './play/playState';
-import type { Furniture, Look, Room } from './types';
+import type { Furniture, Look, Room, Vector } from './types';
 import { createWalletSave, isUnlocked, isUsableWallet, restoreWallet, type WalletSave } from './unlocks';
 import { movePlayerTo, player } from './world/characters';
 import { findPublicRoom, furnishPublicRooms, PUBLIC_ROOMS } from './world/publicRooms';
 import { addFurniture, canPlace, switchRoom } from './world/room';
 import { ROOM_SHAPES } from './world/roomShapes';
+import { listRoomWires, toggleWire } from './wires/wires';
 import { createRoom, grounds, ownRooms, room } from './world/state';
 
 const STORAGE_KEY = 'headcanon-club.room.v1';
@@ -23,6 +24,8 @@ interface RoomSave {
   floor: number;
   wall: number;
   furniture: FurnitureSave[];
+  /** From which piece to which, as indexes in the list of furniture. */
+  wires: Vector[];
 }
 
 /** The stored format. */
@@ -38,12 +41,15 @@ export interface SaveData {
   wallet: WalletSave;
 }
 
-function createRoomSave({ shape, floor, wall, furniture }: Room): RoomSave {
+function createRoomSave(savedRoom: Room): RoomSave {
+  const { shape, floor, wall, furniture } = savedRoom;
+
   return {
     shape: shape.id,
     floor,
     wall,
     furniture: furniture.map(({ type, x, y, rotation, state }) => ({ type, x, y, rotation, state })),
+    wires: listRoomWires(savedRoom).map(({ from, to }) => [furniture.indexOf(from), furniture.indexOf(to)]),
   };
 }
 
@@ -80,7 +86,12 @@ function isComplete(saveData: SaveData | null): saveData is SaveData {
     saveData?.version === 1 &&
     Array.isArray(saveData.rooms) &&
     saveData.rooms.every(
-      (saved) => ROOM_SHAPES[saved?.shape] && Array.isArray(saved.furniture) && saved.furniture.every(Boolean),
+      (saved) =>
+        ROOM_SHAPES[saved?.shape] &&
+        Array.isArray(saved.furniture) &&
+        saved.furniture.every(Boolean) &&
+        Array.isArray(saved.wires) &&
+        saved.wires.every(Array.isArray),
     ) &&
     Boolean(BODY_SHAPES[saveData.look?.body]) &&
     Boolean(saveData.look.clothes) &&
@@ -98,11 +109,18 @@ function restoreRoom(saved: RoomSave): Room {
   );
   switchRoom(restoredRoom);
 
-  for (const { type, x, y, rotation, state } of saved.furniture) {
+  const pieces = saved.furniture.map(({ type, x, y, rotation, state }) => {
     const definition = CATALOGUE[type];
+    const fits = definition && !isScenery(definition) && canPlace(definition, x, y, rotation);
 
-    if (definition && !isScenery(definition) && canPlace(definition, x, y, rotation)) {
-      addFurniture(type, x, y, rotation, isValidState(definition, state) ? state : getInitialState(definition));
+    return fits
+      ? addFurniture(type, x, y, rotation, isValidState(definition, state) ? state : getInitialState(definition))
+      : null;
+  });
+
+  for (const [from, to] of saved.wires.map((ends) => ends.map((i) => pieces[i]))) {
+    if (from && to) {
+      toggleWire(from, to);
     }
   }
 

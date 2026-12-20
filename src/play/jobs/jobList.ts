@@ -1,5 +1,5 @@
 import { createJob } from './createJob';
-import { clubhouse, nightCity, pirateCove, wandShop } from '../../world/state';
+import { clubhouse, nightCity, pirateCove, wandShop, workshop } from '../../world/state';
 import type { JobDefinition } from './definition';
 import { JUICE_KITCHEN, JUICES } from './juiceKitchen';
 import { BOWL_PRODUCTS, NOODLE_KITCHEN } from './noodleKitchen';
@@ -108,7 +108,47 @@ const NOODLE_STAND: JobDefinition = {
   staySeconds: 7,
 };
 
+/** Customers need a part for something that they want to repair. */
+const REPAIR_SHOP: JobDefinition = {
+  id: 'repairShop',
+  name: 'Repair shop',
+  icon: 'wrench',
+  home: workshop,
+  products: [
+    {
+      id: 'cog',
+      icon: 'cog',
+      prop: 'cogPart',
+      stationType: 'cogPress',
+      stationHeight: 60,
+      prepareSeconds: 1.8,
+      workingState: 1,
+    },
+    {
+      id: 'bulb',
+      icon: 'bulb',
+      prop: 'bulb',
+      stationType: 'bulbOven',
+      stationHeight: 62,
+      prepareSeconds: 1.4,
+      workingState: 1,
+    },
+    {
+      id: 'spring',
+      icon: 'spring',
+      prop: 'spring',
+      stationType: 'springWinder',
+      stationHeight: 56,
+      prepareSeconds: 1.2,
+      workingState: 1,
+    },
+  ],
+  hidesOrders: true,
+  customersSit: false,
+  staySeconds: 2.5,
+};
+
 /** Ids are in saved games, so don't rename them. */
-export const JOB_DEFINITIONS: JobDefinition[] = [CAFE, BOOKSHOP, WAND_SHOP, JUICE_BAR, NOODLE_STAND];
+export const JOB_DEFINITIONS: JobDefinition[] = [CAFE, BOOKSHOP, WAND_SHOP, JUICE_BAR, NOODLE_STAND, REPAIR_SHOP];
 
 export const JOBS = JOB_DEFINITIONS.map(createJob);

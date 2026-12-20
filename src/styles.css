@@ -73,11 +73,11 @@ button {
 #roomCanvas.walk {
   cursor: pointer;
 }
-#roomCanvas.walk.wand {
+#roomCanvas.walk:is(.wand, .spool) {
   cursor: crosshair;
 }
-/* In build mode, a finger drags the room. With the wand, it draws. */
-#roomCanvas:is(:not(.walk), .wand) {
+/* In build mode, a finger drags the room. With the wand, it draws, and with the spool, it pulls a wire. */
+#roomCanvas:is(:not(.walk), .wand, .spool) {
   touch-action: pinch-zoom;
 }
 /* Covers the room, but nothing that floats on it, so that a player can still chat or stop. */
@@ -1289,7 +1289,7 @@ button {
     background: var(--sun);
   }
 }
-#wandHint {
+:is(#wandHint, #spoolHint) {
   padding: 0 8px 0 4px;
   font-size: 13px;
 }
@@ -1305,7 +1305,7 @@ button {
   #handBar #putAwayButton {
     height: 48px;
   }
-  #wandHint {
+  :is(#wandHint, #spoolHint) {
     order: 1;
     width: 100%;
   }

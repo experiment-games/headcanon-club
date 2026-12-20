@@ -4,6 +4,7 @@ export const CATEGORIES = {
   tables: { name: 'Tables', picture: 'table' },
   lights: { name: 'Lights', picture: 'lamp' },
   fun: { name: 'Fun', picture: 'jukebox' },
+  machines: { name: 'Machines', picture: 'lever' },
   work: { name: 'Work', picture: 'coffeeMachine' },
   decoration: { name: 'Cosy', picture: 'plant' },
   garden: { name: 'Garden', picture: 'planter' },

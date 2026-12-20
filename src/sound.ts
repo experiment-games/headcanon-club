@@ -2,6 +2,7 @@ import { BASS_LINES, BEATS, CHORD_RHYTHMS, type Song, TUNES } from './songParts'
 import { getSongAt, startWithSong, STEPS_PER_BAR, switchToSong } from './songSwitch';
 
 const BEATS_PER_MINUTE = 116;
+export const BEAT_SECONDS = 60 / BEATS_PER_MINUTE;
 const STEPS_PER_BEAT = 4;
 const STEPS_PER_SONG = 64;
 const VOLUME = 0.5;
@@ -149,6 +150,16 @@ export function playErrorBlip(): void {
 
 function noteToFrequency(note: number): number {
   return 440 * Math.pow(2, (note - 69) / 12);
+}
+
+/** Plays the sound of a metal tube: a note with a soft, higher one in it that fades sooner. */
+export function playChime(note: number): void {
+  if (mixer) {
+    const time = mixer.context.currentTime;
+    const frequency = noteToFrequency(note + OCTAVE);
+    playTone(mixer, { frequency, time, duration: 1.1, wave: 'sine', volume: 0.16 });
+    playTone(mixer, { frequency: frequency * 2.76, time, duration: 0.3, wave: 'sine', volume: 0.05 });
+  }
 }
 
 /** The note that the chord of every bar is built on, and how far above it its second note is. All songs share these. */

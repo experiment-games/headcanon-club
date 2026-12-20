@@ -29,9 +29,13 @@ function goInside(guest: Character, building: Furniture): void {
   });
 }
 
-/** The buildings in the current room that a bot can go into. */
+/** The buildings in the current room that a bot can go into. What lifts people up has space for a single one: the player. */
 export function listBuildings(): Furniture[] {
-  return room.furniture.filter((furniture) => CATALOGUE[furniture.type].entrance && !isWayOut(furniture));
+  return room.furniture.filter((furniture) => {
+    const { entrance, liftSteps } = CATALOGUE[furniture.type];
+
+    return entrance && !liftSteps && !isWayOut(furniture);
+  });
 }
 
 /** Sends a bot to one of the buildings around it. */

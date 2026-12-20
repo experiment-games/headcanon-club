@@ -5,6 +5,7 @@ import type { Destination, Furniture, WallPoint } from '../types';
 import { leapTo, player, stepInto, walkTo } from '../world/characters';
 import { findRoomBehind, getBoardingTile, getEntranceTile, getExit, getExitFacing, isWayOut } from '../world/doors';
 import { landNow } from '../world/flying';
+import { getTopState, startRide } from '../world/lifts';
 import { isDoorAt } from '../world/room';
 import { room } from '../world/state';
 import { findTeleporterExit, getTeleporterFront } from '../world/teleporters';
@@ -13,7 +14,7 @@ import { showGuesthouse } from './mapPanel';
 import { setMode } from './sidePanel';
 import { uiState } from './uiState';
 
-// Everything that the player can walk through to get somewhere else: doors, buildings, gates, boats, trains and
+// Everything that the player can walk through to get somewhere else: doors, buildings, gates, boats, trains, a crane and
 // teleporters.
 
 /** Takes the player along, and updates the open panel, because it can be different in the other room. */
@@ -47,18 +48,60 @@ function useEntrance(entrance: Furniture): void {
 }
 
 /**
- * Takes the player to the same boat or train at the other end, and lets them step out of it. That is a leap, because
+ * Takes the player to the same boat, train or crane at the other end, and lets them step out of it. That is a leap, because
  * nobody can walk through what they stand in.
  */
 function sail(boat: Furniture): void {
   const destination = isWayOut(boat) ? getExit(room) : getWayIn(boat);
   const otherBoat = destination?.room.furniture.find(({ type }) => type === boat.type);
 
-  if (destination && otherBoat) {
-    playSlide(330, 440, 0.4);
-    goTo({ room: destination.room, tile: getBoardingTile(otherBoat)!, facing: getExitFacing(otherBoat) });
-    leapTo(player, destination.tile);
+  if (!destination || !otherBoat) {
+    return;
   }
+
+  const getOut = () => leapTo(player, destination.tile);
+
+  // The player can have gone somewhere else with the map.
+  const getOutOfLift = () => {
+    if (isInLift(otherBoat)) {
+      getOut();
+    }
+  };
+
+  playSlide(330, 440, 0.4);
+  goTo({ room: destination.room, tile: getBoardingTile(otherBoat)!, facing: getExitFacing(otherBoat) });
+
+  if (isLift(boat)) {
+    boat.state = 0;
+    otherBoat.state = getTopState(otherBoat);
+    player.animation.lift = CATALOGUE[otherBoat.type].liftSteps!.at(-1)!;
+    startRide(otherBoat, false, getOutOfLift);
+  } else {
+    getOut();
+  }
+}
+
+function isLift({ type }: Furniture): boolean {
+  return CATALOGUE[type].liftSteps !== undefined;
+}
+
+function isInLift(lift: Furniture): boolean {
+  const tile = getBoardingTile(lift)!;
+
+  return room.furniture.includes(lift) && player.x === tile.x && player.y === tile.y;
+}
+
+/** Takes the player up in something that lifts people, and then to the other end. */
+function goUpIn(lift: Furniture): void {
+  playSlide(170, 420, 1.3, 0.08);
+
+  startRide(lift, true, () => {
+    if (isInLift(lift)) {
+      sail(lift);
+    } else {
+      lift.state = 0;
+    }
+  });
 }
 
 function getWayIn(entrance: Furniture): Destination | null {
@@ -72,8 +115,9 @@ function enter(entrance: Furniture): void {
   const boardingTile = getBoardingTile(entrance);
 
   if (boardingTile) {
+    const ride = isLift(entrance) ? goUpIn : sail;
     landNow(player);
-    stepInto(player, boardingTile, () => sail(entrance));
+    stepInto(player, boardingTile, () => ride(entrance));
   } else {
     useEntrance(entrance);
   }

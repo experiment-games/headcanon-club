@@ -95,6 +95,11 @@ export function askParrot(type: string, home: Room, clue: string): QuestAction {
   };
 }
 
+/** Puts a wire between two pieces, in any room. */
+export function connectThings(home: Room, type: string): QuestAction {
+  return { room: home, target: { type }, isDone: (deed) => deed?.kind === 'wire' };
+}
+
 export function danceWith(name: string, home: Room): QuestAction {
   return {
     room: home,

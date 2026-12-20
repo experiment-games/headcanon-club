@@ -30,11 +30,13 @@ import { drawMagic } from './magic';
 import type { Size } from './roomFit';
 import { drawSelection } from './selection';
 import { getDarkness } from './sky';
+import { drawSoapBubbles } from './soapBubbles';
 import { drawSunlight } from './sunlight';
 import { getSurroundings } from './surroundings';
 import { fillTile, getCharacterPosition, isAreaInView, toScreen, view } from './view';
 import { drawWallFurniture, drawWallPreview, highlightWallSpot } from './wallFurniture';
 import { getWallOrigin } from './walls';
+import { drawWires } from './wires';
 
 /** Space to keep free for the toolbar, in CSS pixels. */
 const TOOLBAR_HEIGHT = 70;
@@ -196,6 +198,8 @@ export function renderRoom(): void {
   drawForeground(context);
   drawLighting(context, darkness);
   drawSelection(context);
+  drawWires(context);
+  drawSoapBubbles(context);
   drawMagic(context);
   drawPlayerMarker(context);
   drawActivityMarkers(context);

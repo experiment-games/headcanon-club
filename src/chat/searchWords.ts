@@ -60,6 +60,12 @@ const OFF_TOPIC_PATTERNS = [
   // The boat takes everyone, and nobody is asked along
   '(sail|row|raft|drift|swim) (with )?(me|us|u|you)|(sail|sailing|row|swim) away|(my|your|ur) (boat|raft|ship|deck|treasure|chest)',
   'ship (me|us|u|you|them)',
+
+  // Wires, sparks and bolts are for machines, and never for a person
+  '(wire|plug|connect|spark|turn|switch|charge|oil|fix|repair|lift) (me|us|u|you)',
+  'spark (with|between)|(a|my|your|ur|the) spark (with|for)|connect (with|to) (me|us|u|you)',
+  '(you are|u are|you r|u r|youre|ur) (robot|broken)|screw|(pull|push|step|stack) (on )?(my|me|your|ur|you|u)',
+  '(my|your|ur) (basket|lever|tool|tools)',
 ];
 
 export const OFF_TOPIC_COMBINATIONS = new RegExp(`\\b(${OFF_TOPIC_PATTERNS.join('|')})\\b`);

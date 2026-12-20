@@ -2,6 +2,15 @@ import { mixColours, shadeColour } from '../drawing/colour';
 import type { ExtraDefinition } from './definition';
 import { BODY_LAYER, getContrast, WHITE } from './patterns';
 
+/** The feathers of a mechanical wing, from the one along the back to the one that sticks out: degrees and pixels. */
+const WING_FEATHERS = [
+  { angle: 7, length: 19 },
+  { angle: 18, length: 19 },
+  { angle: 29, length: 17 },
+  { angle: 40, length: 14 },
+  { angle: 51, length: 10 },
+];
+
 export const EXTRAS = {
   scarf: {
     name: 'Scarf',
@@ -130,6 +139,99 @@ export const EXTRAS = {
       addBox(x, y - 0.17, top - 3, front + 0.02, y - 0.1, top, '#2a2740');
       addBox(x, y - 0.1, top - 6, front + 0.02, y - 0.02, top - 3, '#2a2740');
       addBox(x, y - 0.02, bottom + 1, front + 0.02, y + 0.06, top - 6, '#2a2740');
+    },
+  },
+
+  toolBelt: {
+    name: 'Tool belt',
+    firstColour: '#6b4a2f',
+    searchWords: 'inventor repair wrench hammer pocket',
+    foundAt: 'activity',
+    collectedWith: 'repairShop',
+    pictureFacing: 1,
+
+    build({ startShape, addBox, addMark }, { x, y, front, back, hipWidth, bottom }, colour) {
+      const dark = shadeColour(colour, -0.28);
+      const side = hipWidth + 0.02;
+      startShape(BODY_LAYER);
+      addBox(back - 0.02, y - side, bottom, front + 0.02, y + side, bottom + 3, colour, { chamfer: 0.04 });
+      addMark({ x: front + 0.02, y, z: bottom + 1.5 }, 3, 2, '#ffc94d');
+
+      // A pouch on one hip, with a wrench that sticks out
+      startShape(BODY_LAYER);
+      addBox(x - 0.04, y + side - 0.02, bottom - 4, x + 0.14, y + side + 0.1, bottom + 2, dark, { chamfer: 0.02 });
+      addBox(x - 0.01, y + side + 0.01, bottom + 2, x + 0.04, y + side + 0.06, bottom + 5, '#c9cfe0');
+      addBox(x - 0.04, y + side + 0.01, bottom + 5, x + 0.07, y + side + 0.06, bottom + 7, '#c9cfe0');
+
+      // A hammer on the other one
+      startShape(BODY_LAYER);
+      addBox(x, y - side - 0.07, bottom - 6, x + 0.05, y - side - 0.02, bottom + 2, '#c98a4f');
+      addBox(x - 0.06, y - side - 0.09, bottom + 2, x + 0.11, y - side, bottom + 5, '#ee5a5a');
+    },
+  },
+
+  mechanicalWings: {
+    name: 'Mechanical wings',
+    firstColour: '#ffc94d',
+    searchWords: 'inventor fly gold brass machine cog',
+    foundAt: 'activity',
+    collectedWith: 'oddMachine',
+    pictureFacing: 4,
+
+    build({ startShape, addBox, addBall, addCylinder, turnParts }, { x, y, front, back, bottom, top }, colour) {
+      const hub = { x: back - 0.03, y, z: top - 4 };
+      const dark = shadeColour(colour, -0.35);
+      const light = mixColours(colour, WHITE, 0.45);
+
+      for (const side of [-1, 1]) {
+        // Each wing hangs folded from a joint above the shoulder, and sweeps back
+        const joint = { x: hub.x - 0.05, y: y + side * 0.17, z: top + 4 };
+
+        turnParts(joint, { twist: side * 14 }, () => {
+          startShape(BODY_LAYER);
+
+          for (const [i, { angle, length }] of WING_FEATHERS.entries()) {
+            const [inner, outer] = [joint.y - 0.085, joint.y + 0.085];
+            turnParts(joint, { sideways: side * angle }, () =>
+              addBox(joint.x - 0.03, inner, joint.z - length, joint.x + 0.03, outer, joint.z, i % 2 ? light : colour, {
+                taper: [0, -0.05],
+              }),
+            );
+          }
+
+          // The arm that the feathers hang from
+          startShape(BODY_LAYER);
+          turnParts(joint, { sideways: side * 60 }, () =>
+            addBox(joint.x - 0.05, joint.y - 0.04, joint.z - 11, joint.x + 0.05, joint.y + 0.04, joint.z + 1, dark),
+          );
+          addBall(joint, { x: 0.07, y: 0.07, z: 1.8 }, light);
+        });
+
+        startShape(BODY_LAYER);
+        addBox(hub.x - 0.04, Math.min(y, joint.y), hub.z, hub.x, Math.max(y, joint.y), hub.z + 2, dark);
+        addBox(hub.x - 0.04, joint.y - 0.03, hub.z, hub.x, joint.y + 0.03, joint.z, dark);
+      }
+
+      // A cog in the middle turns them
+      startShape(BODY_LAYER);
+
+      for (let i = 0; i < 3; i++) {
+        turnParts(hub, { sideways: i * 60 }, () =>
+          addBox(hub.x - 0.07, hub.y - 0.045, hub.z - 3.4, hub.x - 0.02, hub.y + 0.045, hub.z + 3.4, light),
+        );
+      }
+
+      turnParts(hub, { forward: 90 }, () => {
+        addCylinder(hub.x, hub.y, 0.12, hub.z + 0.4, hub.z + 1.6, light);
+        startShape(BODY_LAYER);
+        addCylinder(hub.x, hub.y, 0.055, hub.z + 1.6, hub.z + 2.2, dark);
+      });
+
+      startShape(BODY_LAYER);
+
+      for (const side of [-0.13, 0.13]) {
+        addBox(x, y + side - 0.025, bottom + 3, front + 0.02, y + side + 0.025, top, '#6b4a2f');
+      }
     },
   },
 
