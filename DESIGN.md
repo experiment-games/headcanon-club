@@ -7,7 +7,7 @@ The game is for children from 6 to 9, who play on their own. All guests are comp
 ## Safety
 
 - No servers, accounts or other people. Nothing that a child does leaves the device.
-- No links to anything outside of the game, and nothing that loads from other companies, such as fonts. The website doesn't load from them either.
+- No links to anything outside of the game, and nothing that loads from other companies, such as fonts. The website doesn't load from them either, and only links to our own repository on GitHub.
 - Nothing may flash quickly, also not when a player touches it over and over. Keep what moves over the whole screen calm. Some people get ill from flashes.
 - Nothing that is dangerous to copy: magic never comes from something that a character drinks, eats or breathes in.
 - No weapons, alcohol, drugs, gore or nudity, also not for pirates and robots.
@@ -66,7 +66,7 @@ Every child should be able to make someone that they feel good about.
 
 Losing is a safe way to learn to deal with disappointment, so these can be a real challenge. The player chooses how much of one, and losing costs nothing.
 
-- The player picks the level, and it never gets easier or harder without them knowing, also not to be kind. Every level can be won.
+- The player picks the level, and it never gets easier without them knowing, also not to be kind. Every level can be won.
 - After a few mistakes in a row, the player is offered help, which they can ignore or turn off again. Never call it easy, or say that someone needs it.
 - No rankings that last longer than a game.
 - Customers wait as long as needed at the easiest level. At the others they can leave, after a warning. They are never angry, and don't blame the player.
@@ -80,8 +80,8 @@ Losing is a safe way to learn to deal with disappointment, so these can be a rea
 
 ## Magic and wires
 
-- Spells go to things, and not to guests or animals.
-- A spell only changes how a piece looks, and wears off. It works on everything that stands on the floor, except for buildings, gates and teleporters.
+- The spells of a wand go to things, and not to animals. They work on everything that stands on the floor, except for buildings, gates and teleporters. The spell of a cauldron goes to whoever steps into its circle.
+- A spell only changes how something looks or moves, and wears off by itself in less than a minute. Only a spell that is a part of a quest stays until the player ends it.
 - A child can always tell the shapes of spells apart, and doesn't have to draw them neatly. Who can't draw has another way to do the same.
 - All wands do the same, and a wand never chooses its owner.
 - There is one kind of signal in a wire: a spark, which does what a hand does.
