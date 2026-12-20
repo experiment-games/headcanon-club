@@ -1,7 +1,7 @@
 import { pickRandom } from '../random';
 
-// A name is two picked words, because a typed name could be used to share contact details.
-// See "Adding names" in CONVENTIONS.md for what can be in these lists.
+// A name is two picked words, because many players can't write well yet.
+// See "Names" in DESIGN.md for what can be in these lists. Names are in saved games.
 
 const FIRST_NAMES_TEXT = `
   Adventurous Amazing Artistic Bold Brave Breezy Bright Bubbly Calm Cheerful Clever Cloudy

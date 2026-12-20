@@ -9,7 +9,7 @@ import { CATEGORIES } from './furniture/categories';
 import { ACTIVITIES } from './play/activityList';
 import { QUESTS } from './quests/questList';
 
-/** Words about the controls or about how the game is made. See "Text for players" in CONVENTIONS.md. */
+/** Words about the controls or about how the game is made. See "Text for players" in DESIGN.md. */
 const TECHNICAL_WORDS =
   /\b(click\w*|tap|taps|tapped|tapping|tiles?|items?|modes?|markers?|rotat\w*|randomi[sz]\w*|isometric|panels?|buttons?|cursor|sprites?)\b/i;
 

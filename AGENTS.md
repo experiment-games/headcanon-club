@@ -1,6 +1,6 @@
 # Instructions for agents
 
-Headcanon Club is a browser game in TypeScript: an isometric pixel-art holiday club for children from 6 to 9, who play on their own among computer characters. Read [CONVENTIONS.md](CONVENTIONS.md) before changing code or designing features. [README.md](README.md) only says what the game is and how to start it: it has no plans and no list of files.
+Headcanon Club is a browser game in TypeScript: an isometric pixel-art holiday club for children from 6 to 9, who play on their own among computer characters. Read [CONTRIBUTING.md](CONTRIBUTING.md) before changing code, and [DESIGN.md](DESIGN.md) before designing or changing anything that players notice. [README.md](README.md) only says what the game is and how to start it: it has no plans and no list of files.
 
 ## Commands
 
@@ -13,13 +13,15 @@ Headcanon Club is a browser game in TypeScript: an isometric pixel-art holiday c
 
 - The game is for one player, free and without adverts. Don't add servers, accounts or networking.
 - It gets translated later, also to Dutch. Don't build sentences for players out of separate parts, because other languages need another order.
-- Check every feature against the rules for safety and fair play in CONVENTIONS.md. If a request conflicts with them, say so instead of quietly building it.
-- When you add, change or remove something that players can do, visit, see or wear, update the chat phrases in the same change. See "Keeping topics up to date" in CONVENTIONS.md.
-- Write everything that players can read in plain, friendly words, without terms such as "click" or "tile". See "Text for players" in CONVENTIONS.md.
+- Check every feature against the rules for safety and fair play in DESIGN.md. If a request conflicts with them, say so instead of quietly building it.
+- When you add, change or remove something that players can do, visit, see or wear, update the chat phrases in the same change. See "Phrases" in DESIGN.md.
+- Write everything that players can read in plain, friendly words, without terms such as "click" or "tile". See "Text for players" in DESIGN.md.
 - Everything that is pushed to `main` goes online for everyone. Only push when you are asked to.
 - Don't edit `.github/modernize`. A VS Code extension generates it.
 
 ## Writing code and docs
+
+DESIGN.md only has rules for what the game is like, and CONTRIBUTING.md only has how to work on it. What explains one piece of code goes in a comment there, and not in either of them.
 
 Write code and docs as if they have always been the way they are now. Git is the only place history lives.
 

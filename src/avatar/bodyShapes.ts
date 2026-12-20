@@ -18,7 +18,7 @@ export interface BodyShape {
 }
 
 /**
- * The shapes that players choose from. Read the rules on them in CONVENTIONS.md. Saved looks store the index, so only
+ * The shapes that players choose from. Read the rules on them in DESIGN.md. Saved looks store the index, so only
  * add new ones at the end.
  */
 export const BODY_SHAPES: BodyShape[] = [

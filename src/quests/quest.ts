@@ -10,7 +10,7 @@ import { player } from '../world/characters';
 import { room } from '../world/state';
 import type { Deed } from './deeds';
 
-/** Read the rules on quests in CONVENTIONS.md before adding one. */
+/** Read the rules on quests in DESIGN.md before adding one. */
 export interface Quest {
   /** Progress is saved by id, so don't rename it. */
   id: string;

@@ -22,7 +22,7 @@ export function isScenery({ category }: ItemDefinition): boolean {
   return category === 'scenery';
 }
 
-/** Every item, by id and sorted by category. The id is the name of its file in `items/`. */
+/** Every item, by id and sorted by category. The id is the name of its file in `items/`, and is in saved games. */
 export const CATALOGUE: Record<string, FurnitureDefinition> = Object.fromEntries(
   Object.entries(ITEM_FILES)
     .map(([path, item]): FurnitureDefinition => ({ ...item, id: getItemId(path) }))

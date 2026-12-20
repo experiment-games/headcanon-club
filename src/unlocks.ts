@@ -13,7 +13,7 @@ export interface WalletSave {
 /** What players can have: furniture to place, or clothing to wear. */
 export type Item = FurnitureDefinition | Garment;
 
-// Read the rules on coins in CONVENTIONS.md before adding a way to earn or spend them.
+// Read the rules on coins in DESIGN.md before adding a way to earn or spend them.
 const wallet = { coins: 0, unlocked: new Set<string>() };
 
 function listPriced(): Item[] {

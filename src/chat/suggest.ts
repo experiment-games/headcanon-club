@@ -1,7 +1,7 @@
 import { isWithinOneTypo, simplify } from '../text';
 import { isSaidInClub } from '../themeChoices';
 import { TOPICS } from './phrases';
-import { ALIASES, FILLER_WORDS, OFF_TOPIC_COMBINATIONS, OFF_TOPIC_WORDS } from './searchWords';
+import { ALIASES, FILLER_WORDS } from './searchWords';
 
 export interface Phrase {
   id: string;
@@ -148,32 +148,12 @@ export function hasOnlyFillerWords(text: string): boolean {
   return toSearchWords(text).every((word) => FILLER_WORDS.has(word));
 }
 
-/** Whether a text touches on something that should never get suggestions. */
-export function isOffTopic(text: string): boolean {
-  const simplifiedText = simplify(text);
-
-  return (
-    /\d/.test(simplifiedText) ||
-    simplifiedText.split(' ').some((word) => OFF_TOPIC_WORDS.has(word)) ||
-    OFF_TOPIC_COMBINATIONS.test(simplifiedText)
-  );
-}
-
 /**
  * Finds the approved phrases that best match what was typed.
  * Returns nothing unless most of the meaning is covered, because no match is better than a misleading one.
  */
 export function suggestPhrases(text: string, limit = 5): Phrase[] {
-  // "Alone" is off topic, but everyone should be able to ask for space.
-  const simplifiedText = simplify(text)
-    .replace(/\bleave me alone\b/, 'space please')
-    .split(' ')
-    .map(shortenStretchedWord)
-    .join(' ');
-
-  if (isOffTopic(simplifiedText)) {
-    return [];
-  }
+  const simplifiedText = simplify(text).split(' ').map(shortenStretchedWord).join(' ');
 
   if (hasOnlyFillerWords(simplifiedText)) {
     const exactPhrase = findExactPhrase(text);

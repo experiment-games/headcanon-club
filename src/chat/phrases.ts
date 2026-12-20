@@ -11,7 +11,7 @@ export interface Topic {
   phrases: PhraseEntry[];
 }
 
-/** Everything a player can say. Read the chat safety rules in CONVENTIONS.md before adding to it. */
+/** Everything a player can say. See "Phrases" in DESIGN.md before adding to it. */
 export const TOPICS: Record<string, Topic> = {
   hello: {
     title: 'Hello',
@@ -42,7 +42,7 @@ export const TOPICS: Record<string, Topic> = {
       { id: 'night', text: 'Good night!', search: 'sleep' },
       { id: 'brb', text: 'Be right back!', search: 'brb wait' },
       { id: 'back', text: "I'm back!", search: 'returned' },
-      { id: 'go', text: 'I have to go now.', search: 'gtg leaving bye' },
+      { id: 'go', text: 'I have to go now.', search: 'gtg leave leaving bye' },
       { id: 'had_fun', text: 'That was fun, thanks!' },
       { id: 'break', text: 'Time for a break.', search: 'pause rest tired' },
       { id: 'care', text: 'Take care!', search: 'bye' },
@@ -91,7 +91,7 @@ export const TOPICS: Record<string, Topic> = {
       { id: 'stop', text: 'Please stop that.', search: 'annoying quit dont' },
       { id: 'dislike', text: "I don't like that.", search: 'stop mean rude' },
       { id: 'be_kind', text: "Let's all be kind.", search: 'mean rude friendly' },
-      { id: 'space', text: "I'd like some space, please.", search: 'go away need give' },
+      { id: 'space', text: "I'd like some space, please.", search: 'go away need give leave alone' },
       { id: 'help_me', text: 'Can someone help me?', search: 'stuck need' },
       { id: 'can_help', text: 'Can I help?', search: 'you need' },
       { id: 'happy', text: "I'm happy!", search: 'glad yay' },

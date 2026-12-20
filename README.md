@@ -17,13 +17,7 @@ npm install
 npm run dev
 ```
 
-This opens the game, and shows your changes right away. The website for parents is at `/`.
-
-- `npm run check` runs everything that has to pass: types, lint rules, formatting and tests.
-- `npm run format` fixes formatting and what else can be fixed by itself.
-- `npm run build` builds the game and the website into `dist`.
-
-Read [CONVENTIONS.md](CONVENTIONS.md) before you change something. Everything that is pushed to `main` goes online.
+This opens the game. Before you change something, read [CONTRIBUTING.md](CONTRIBUTING.md) for how to work on the code, and [DESIGN.md](DESIGN.md) for what the game has to be like.
 
 ## License
 

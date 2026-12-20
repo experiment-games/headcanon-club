@@ -12,7 +12,10 @@ import type { Category } from './categories';
  */
 export type SurroundingPart = 'back' | 'left' | 'right' | 'front' | 'top';
 
-/** The shapes that solid furniture is made of. They all turn along when the item is rotated. */
+/**
+ * The shapes that solid furniture is made of, with x and y in tiles and z in pixels. The item looks towards +x, and all
+ * shapes turn along when it is rotated.
+ */
 export interface ShapeBuilder extends Omit<Sculptor, 'startShape'> {
   /** Starts a new shape. Everything that is added after it belongs together, without lines in between. */
   startShape: (part?: SurroundingPart) => void;

@@ -1,0 +1,74 @@
+# Contributing
+
+How to work on the code. Read [DESIGN.md](DESIGN.md) first if a change is something that players notice: it says what the game has to be like.
+
+## Commands
+
+- `npm run dev` starts the game, and shows your changes right away. The website for parents is at `/`.
+- `npm run check` runs everything that has to pass: types, lint rules, formatting and tests.
+- `npm run format` fixes formatting and what else can be fixed by itself.
+- `npm run build` builds the game and the website into `dist`.
+
+Everything that is pushed to `main` goes online, once the checks pass.
+
+## Code style
+
+Readable beats compact.
+
+- Use clear, complete names for variables, functions, types and files. Avoid abbreviations.
+- Prefer several small functions with a clear name over one long function with comments.
+- Write comments for what the code can't say, such as why something is done.
+- Code that is for every item, activity or piece of clothing never checks for the id of one. Extend its definition instead.
+
+## Tools for developers
+
+These only work with `npm run dev`, and aren't in the built game.
+
+### In the console of the browser
+
+- `debug.setHour(21)` stops the clock at an hour, and `debug.pauseTime()` at the time that it is. `debug.resumeTime()` goes back to the local time.
+- `debug.showIds()` shows the id of what the mouse is on while you hold Control, until `debug.hideIds()`.
+- `debug.edit()` opens the editor, like F2.
+
+### The editor of the public rooms
+
+Press F2 to change the furniture, guests, ground, heights, steps and door of a public room. The number keys pick a tool.
+
+- Drag with the right mouse button or use the arrow keys to look around, and the wheel to zoom.
+- The floor can only get lower towards the front, so raising a spot also raises what is behind it, and lowering it lowers what is in front. Everything that is going to change lights up before you let go.
+- Paint right next to a place to make it larger, or paint its edge with Nothing to make it smaller.
+- You can save a room with problems in its list, but the tests fail until that is empty.
+- Save writes all changed rooms to `src/world/places/`. Until then, changes are only in that tab of the browser.
+
+## Furniture and clothing
+
+A new file in `src/furniture/items/` is all it takes to add furniture, and a new entry in `src/clothing/` to add clothing. The menus find it there.
+
+- End a furniture file with `satisfies SolidDefinition`, `FlatDefinition` or `WallDefinition`. Only with that does the type checker look at the item.
+- Give every part that should have a line around it a `startShape()`, such as each cushion. Parts that belong together, such as a cake and its icing, go in one shape.
+- Give soft or finished edges a small `chamfer` and `bevel`, of 0.02 to 0.05 tiles.
+- Use `addMark` for details of a few pixels, such as eyes and buttons. A small box would be 1 pixel wide from one side and 2 from another.
+- Look at furniture from all four sides, also with someone in it and in the snow. Look at clothing on every body shape and from all sides, while walking and running, and on a seat.
+- With the highest hat on, an avatar can be at most 50 pixels high, because its sprite has a fixed size.
+
+## Places
+
+- A new public room needs a JSON file in `src/world/places/` and its id in `src/world/places.ts`. The type checker then says what else is missing.
+- Code and tests never use fixed spots in a public room, because the editor can change those at any time. They look for a piece of furniture or a kind of ground instead, such as with `findPlace`.
+- Parents can leave out parts of the club. Use `listOpenRooms`, `listActivities`, `listQuests`, `listPhrases` and `pickBotLine` for what players see, and not the complete lists behind them.
+- Put tall things at the back of a place outside, or in front of something that nobody needs to see. A building hides about five tiles behind it.
+- Walls of glass show the land around the club, so don't hang windows on them.
+- Paths have to stand out from what is next to them, also under snow.
+
+## Drawing
+
+- Sprites of avatars are kept for every combination in a `Stance`, so keep the number of frames and steps low.
+- Keep positions that last longer than a frame in tiles, or in pixels from tile 0,0, because the view moves.
+- Check `isCalm()` before anything flies over the screen, slides or grows. Some players ask for less movement.
+- Whatever takes long for a new room goes in a `Step` of a few milliseconds, in `listBackgroundSteps` or `listSpriteSteps`. Otherwise the animation on the way there stands still.
+- The player is in the other room before they can see it. Use `afterTrip` for what happens after a delay, such as a guest who says something.
+
+## Website
+
+- Take the pictures in `site/pictures/` again when a place looks different. They are from the running game, without the menus.
+- Search engines can't find the website until `noindex` is removed from its pages.

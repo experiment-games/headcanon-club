@@ -74,7 +74,7 @@ export const CLOTHING_SLOTS = Object.keys(DEFINITIONS) as ClothingSlot[];
 /** Everyone always wears something in these. The others can be empty. */
 export const REQUIRED_SLOTS = ['top', 'bottoms', 'shoes'] as const satisfies ClothingSlot[];
 
-/** Every piece of clothing, by id. */
+/** Every piece of clothing, by id. Ids are in saved games, and can't be the same as those of furniture. */
 export const WARDROBE: Record<string, Garment> = Object.fromEntries(
   CLOTHING_SLOTS.flatMap((slot) =>
     Object.entries(DEFINITIONS[slot]).map(
