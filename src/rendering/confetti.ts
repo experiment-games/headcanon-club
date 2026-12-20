@@ -1,5 +1,6 @@
 import { DANCE_COLOURS } from '../drawing/palette';
 import { getTileNumber } from '../random';
+import { isCalm } from '../settings';
 import type { Context2D } from '../types';
 import { clock } from '../world/state';
 import { view } from './view';
@@ -19,7 +20,7 @@ let startedAt = -Infinity;
 
 /** Lets confetti fall over the whole view. Not for someone who asked for less movement. */
 export function throwConfetti(): void {
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (!isCalm()) {
     startedAt = clock.now;
   }
 }

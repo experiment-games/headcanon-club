@@ -2,7 +2,8 @@ import type { IconName } from '../drawing/icons';
 import { ACTIVITIES } from '../play/activityList';
 import { BUILDING, listDoings, listWeek, LOOKING_AROUND } from '../playTime';
 import { createIcon } from './elements';
-import { createText, formatDuration, type Section } from './parentParts';
+import { createText } from './dialog';
+import { formatDuration, type Section } from './parentSection';
 
 // The section that shows parents how long their child played, and with what. It is there to have something to talk about.
 // It never judges, and never tells what the child said.

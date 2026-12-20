@@ -8,6 +8,7 @@ import { runSteps, type Step } from '../rendering/steps';
 import { getCharacterPosition, view } from '../rendering/view';
 import { getContext } from '../drawing/canvas';
 import type { Room, Vector } from '../types';
+import { isCalm } from '../settings';
 import { player } from '../world/characters';
 import { getRoomName } from '../world/rooms';
 import { room } from '../world/state';
@@ -33,8 +34,6 @@ const STILL_SECONDS = 0.7;
 /** The space between the path and the name of the place, in CSS pixels, and how much the name needs. */
 const NAME_MARGIN = 10;
 const NAME_SPACE = 64;
-
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 const screen = getElement('travelScreen');
 const canvas = getElement<HTMLCanvasElement>('travelCanvas');
@@ -177,7 +176,7 @@ function drawJourney(currentTrip: Trip, journey: Journey, isWalking: boolean): v
     return;
   }
 
-  const isStill = reducedMotion.matches;
+  const isStill = isCalm();
   const size = { width: canvas.width, height: canvas.height - Math.ceil(NAME_SPACE / scale) };
 
   const bottom = journey.draw(context, size, {
@@ -196,7 +195,7 @@ function drawCovered(currentTrip: Trip, isWalking: boolean): void {
   const { floor, journey, age } = currentTrip;
   context.drawImage(floor, 0, 0);
 
-  if (!reducedMotion.matches) {
+  if (!isCalm()) {
     drawTwinkles(context, canvas.width, canvas.height, age);
   }
 
@@ -217,7 +216,7 @@ function isAtDoor(currentTrip: Trip): boolean {
     return true;
   }
 
-  if (reducedMotion.matches) {
+  if (isCalm()) {
     return age >= STILL_SECONDS;
   }
 
@@ -243,7 +242,7 @@ function openRoom(currentTrip: Trip): void {
     action();
   }
 
-  if (reducedMotion.matches) {
+  if (isCalm()) {
     endTrip();
   }
 }
@@ -297,7 +296,7 @@ export function updateTravelScreen(seconds: number): boolean {
   }
 
   if (trip.phase === 'closing') {
-    if (reducedMotion.matches || trip.ripple.draw(context, seconds)) {
+    if (isCalm() || trip.ripple.draw(context, seconds)) {
       setPhase(trip, 'covered');
     }
   } else if (trip.phase === 'covered') {

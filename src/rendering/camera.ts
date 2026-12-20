@@ -7,6 +7,7 @@ import { clock, room } from '../world/state';
 import type { Bounds } from './background';
 import { createGlide } from './glide';
 import { fitRoom, getFocusOn, getMiddleY, type Stage } from './roomFit';
+import { isCalm } from '../settings';
 import { view } from './view';
 
 // Decides which part of a room is in the view, if it doesn't fit. Positions are in low-resolution pixels from tile 0,0.
@@ -15,8 +16,6 @@ import { view } from './view';
 const EYE_HEIGHT = 20;
 
 const glide = createGlide();
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-
 /** What the view has to fit, since the last time that the window or the room changed. */
 let layout: { stage: Stage; bounds: Bounds } | null = null;
 
@@ -46,7 +45,7 @@ export function updateCamera(): void {
 
   const { stage, bounds } = layout;
   const target = pannedFocus ?? getWatchedFocus(stage);
-  const isDirect = pannedFocus !== null || reducedMotion.matches;
+  const isDirect = pannedFocus !== null || isCalm();
   const focus = isDirect ? glide.snapTo(target, clock.now) : glide.follow(target, clock.now, view.width);
   Object.assign(view, fitRoom(stage, bounds, focus, zoom));
 }

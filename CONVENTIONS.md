@@ -273,7 +273,8 @@ Players may not read well yet.
 
 - Ask for one decision per screen.
 - Show amounts and effects with icons. Use words only for names and buttons, never to explain how something works. If a menu needs an explanation, improve the menu.
-- The screen only shows what a player can use right now. Don't give a feature a button that is always there.
+- The screen only shows what a player can use right now. Don't give a feature a button that is always there. Only the settings have one: the cog next to the clock.
+- Settings count right away, without saving first, and are only for what a player notices and understands. How the game is played isn't a setting, and what parents decide is behind their own button. Use `isCalm()` for everything that flies, slides or grows, and `#dialog` for windows over the game.
 - What players can use in many places, such as a wand, goes in `src/things.ts`. They pick it up somewhere, and then find it at the top of You, because they need it more often than anything else there. They hold one thing at a time, and only that has controls, in `#handBar`.
 - What ends something that was done to a player, such as a spell, is always on the screen.
 - Give icons and buttons a label, for tooltips and screen readers.

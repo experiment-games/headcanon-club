@@ -7,7 +7,8 @@ import {
   LIMIT_OPTIONS,
   type Limits,
 } from '../playTime';
-import { type Choice, createButton, createMessage, createSettingCard, createText, formatDuration } from './parentParts';
+import { createButton, createMessage, createSettingCard, createText } from './dialog';
+import { type Choice, formatDuration } from './parentSection';
 
 // The section where parents choose how long their child can play.
 

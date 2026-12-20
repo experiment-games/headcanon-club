@@ -1,25 +1,10 @@
-import type { IconName } from '../drawing/icons';
 import { getElement } from './elements';
 
-// What the screens for parents are made of. They are over everything else in the game, one at a time.
+// Windows over everything else in the game, one at a time: the settings, and everything for parents.
 
-const parentScreen = getElement('parentScreen');
+const dialog = getElement('dialog');
 
 export type Action = () => void;
-
-/** A part of the window for parents. */
-export interface Section {
-  id: 'club' | 'time' | 'insights' | 'copy' | 'code';
-  name: string;
-  icon: IconName;
-  content: HTMLElement[];
-}
-
-/** A section, with what a parent filled in there but didn't save yet. */
-export interface Choice<Value> {
-  section: Section;
-  getValue: () => Value;
-}
 
 export function createText(tag: 'h2' | 'h3' | 'p' | 'b', text: string): HTMLElement {
   const element = document.createElement(tag);
@@ -42,6 +27,14 @@ export function createButton(text: string, onClick?: Action): HTMLButtonElement 
   return button;
 }
 
+/** Goes back to what was there before. The Escape key does the same. */
+export function createBackButton(onClick: Action): HTMLButtonElement {
+  const button = createButton('Back', onClick);
+  button.dataset.back = '';
+
+  return button;
+}
+
 /** The one that most people need. */
 export function createMainButton(text: string, onClick?: Action): HTMLButtonElement {
   const button = createButton(text, onClick);
@@ -52,7 +45,7 @@ export function createMainButton(text: string, onClick?: Action): HTMLButtonElem
 
 export function createRow(...buttons: HTMLElement[]): HTMLElement {
   const row = document.createElement('div');
-  row.className = 'parent-buttons';
+  row.className = 'dialog-buttons';
   row.append(...buttons);
 
   return row;
@@ -64,10 +57,19 @@ export function createNumberField(label: string, length: number): { field: HTMLE
   input.maxLength = length;
   input.autocomplete = 'off';
   const field = document.createElement('label');
-  field.className = 'parent-field';
+  field.className = 'dialog-field';
   field.append(createText('b', label), input);
 
   return { field, input };
+}
+
+export function createSwitch(isOn: boolean): HTMLInputElement {
+  const input = document.createElement('input');
+  input.type = 'checkbox';
+  input.className = 'switch';
+  input.checked = isOn;
+
+  return input;
 }
 
 /** A card with a title and a few words on the left, and what a parent can use next to it. A message can go below those. */
@@ -79,24 +81,17 @@ export function createSettingCard(title: string, text: string, ...controls: HTML
   return card;
 }
 
-/** Writes how long something took, in whole minutes. */
-export function formatDuration(seconds: number): string {
-  const minutes = Math.round(seconds / 60);
-
-  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
-}
-
 /** Says how something went, or what is wrong with what someone filled in. */
 export function createMessage(): HTMLElement {
   const message = createText('p', '');
-  message.className = 'parent-message';
+  message.className = 'dialog-message';
   message.setAttribute('role', 'status');
 
   return message;
 }
 
 /** Shows a screen instead of the one that was there. Enter and its main button do the same. */
-export function showScreen(className: string, onSubmit: Action, ...content: HTMLElement[]): void {
+export function showDialog(className: string, onSubmit: Action, ...content: HTMLElement[]): void {
   const form = document.createElement('form');
   form.className = `card ${className}`;
   form.append(...content);
@@ -106,26 +101,32 @@ export function showScreen(className: string, onSubmit: Action, ...content: HTML
     onSubmit();
   };
 
-  parentScreen.replaceChildren(form);
-  parentScreen.hidden = false;
+  dialog.replaceChildren(form);
+  dialog.hidden = false;
 }
 
 /** Shows a small card with a single question. */
 export function showQuestion(title: string, onSubmit: Action, ...content: HTMLElement[]): void {
-  showScreen('parent-question', onSubmit, createText('h2', title), ...content);
-  parentScreen.querySelector<HTMLElement>('input, .main')?.focus({ preventScroll: true });
+  showDialog('dialog-question', onSubmit, createText('h2', title), ...content);
+  dialog.querySelector<HTMLElement>('input, .main')?.focus({ preventScroll: true });
 }
 
-export function isParentScreenOpen(): boolean {
-  return !parentScreen.hidden;
+export function isDialogOpen(): boolean {
+  return !dialog.hidden;
 }
 
-export function closeParentScreen(): void {
-  parentScreen.hidden = true;
-  parentScreen.replaceChildren();
+export function closeDialog(): void {
+  dialog.hidden = true;
+  dialog.replaceChildren();
 }
 
-export function setUpParentScreen(): void {
+export function setUpDialog(): void {
   // Keeps what is typed here from doing something in the room.
-  parentScreen.addEventListener('keydown', (event) => event.stopPropagation());
+  dialog.addEventListener('keydown', (event) => {
+    event.stopPropagation();
+
+    if (event.key === 'Escape') {
+      dialog.querySelector<HTMLElement>('[data-back]')?.click();
+    }
+  });
 }

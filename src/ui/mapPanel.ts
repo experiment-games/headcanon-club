@@ -13,7 +13,6 @@ import { createRoom, ownRooms, room } from '../world/state';
 import { createIcon, getElement, setPressed } from './elements';
 import { enterRoom } from './enterRoom';
 import { createMapPicture, getPinPositions, type MapPosition } from './mapPicture';
-import { openParentScreen } from './parentScreen';
 import { fillStylePicker, type Surface } from './stylePicker';
 
 // The panel shows one screen at a time: the map, or the rooms of the player in the guesthouse. A new room goes from its
@@ -212,17 +211,6 @@ function createHeading(text: string): HTMLElement {
   return heading;
 }
 
-/** The way to what parents choose. It is at the very end, because players don't need it. */
-function createParentsButton(): HTMLElement {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'button parents-button';
-  button.textContent = 'For parents';
-  button.onclick = () => openParentScreen();
-
-  return button;
-}
-
 /** Shows the place outside where the player is, and everything that they can go to right away. */
 export function showMap(close: Action): void {
   const mapRoom = getPlaceOutside(room);
@@ -245,5 +233,5 @@ export function showMap(close: Action): void {
   const places = document.createElement('div');
   places.className = 'map-places';
   places.append(map, createHeading('Guesthouse'), ownRoomsCard, createHeading('Club'), grid);
-  showScreen(getRoomName(mapRoom), 'Done', close, places, createParentsButton());
+  showScreen(getRoomName(mapRoom), 'Done', close, places);
 }

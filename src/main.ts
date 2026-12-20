@@ -11,6 +11,7 @@ import { renderRoom, resizeRoom } from './rendering/renderRoom';
 import { createSaveData, readSavedGame, restoreGame, type SaveData } from './save';
 import { getBeat } from './sound';
 import { updateBigCard } from './ui/bigCard';
+import { restoreSettings } from './settings';
 import { restoreChoices } from './themeChoices';
 import { setUpBuildPanel } from './ui/buildPanel';
 import { setUpCauldron, updateCauldron } from './ui/cauldron';
@@ -21,13 +22,14 @@ import { getElement } from './ui/elements';
 import { setUpFurnitureTools, updateFurnitureTools } from './ui/furnitureTools';
 import { uiState } from './ui/uiState';
 import { setUpHand, updateHand } from './ui/hand';
-import { setUpParentScreen } from './ui/parentParts';
+import { setUpDialog } from './ui/dialog';
 import { openParentScreen, showFirstChoice } from './ui/parentScreen';
 import { setUpUnlockShop, updateUnlockShop } from './ui/unlockShop';
 import { setUpPlayPanel, showLevels, showQuest, updatePlayPanel } from './ui/playPanel';
 import { setUpQuestNews, updateQuestNews } from './ui/questScreen';
 import { setUpRoomInput, updateHover } from './ui/roomInput';
 import { setUpRoomPanel } from './ui/roomPanel';
+import { setUpSettings } from './ui/settingsWindow';
 import { setMode, setUpSidePanel } from './ui/sidePanel';
 import { updateStatusBar } from './ui/statusBar';
 import { setUpSpool } from './ui/spool';
@@ -219,7 +221,9 @@ function startGame(hotData?: SaveData): void {
 
 /** Starts the game, after asking once what should be in it. */
 function openClub(hotData?: SaveData): void {
-  setUpParentScreen();
+  restoreSettings();
+  setUpDialog();
+  setUpSettings();
   setUpClosingTime();
 
   if (restoreChoices()) {

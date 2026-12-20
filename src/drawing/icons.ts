@@ -8,6 +8,7 @@ const ICON_COLOURS: Record<string, string> = {
   k: '#1b1730', // ink
   w: '#fffdf6', // white
   a: '#8d96b3', // grey
+  l: '#c9cfe2', // light grey
   r: '#ee5a5a', // red
   y: '#ffc94d', // yellow
   n: '#a8683a', // brown
@@ -60,6 +61,21 @@ function createBowlIcon({ soup, noodles, topping }: FullBowl): string[] {
   ].map((row) => row.replaceAll(/[A-Z]/g, (letter) => letters[letter]));
 }
 
+/** A cog with six wide teeth and a hole, or it looks like a flower. The letters are its colour, and that of its lower edge. */
+function createCogIcon(letter: string, edge: string): string[] {
+  return [
+    '...###...',
+    '##.###.##',
+    '#########',
+    '.##...##.',
+    '.##...##.',
+    '.##...##.',
+    '#########',
+    '==.###.==',
+    '...===...',
+  ].map((row) => row.replaceAll('#', letter).replaceAll('=', edge));
+}
+
 /** A pot of soup with steam above it. The letter is the colour of the soup. */
 function createSoupIcon(letter: string): string[] {
   return [
@@ -76,6 +92,28 @@ function createSoupIcon(letter: string): string[] {
 }
 
 const ICONS = {
+  speaker: [
+    '....a....',
+    '...aa..b.',
+    'aaaaa...b',
+    'aaaaa.b.b',
+    'aaaaa.b.b',
+    'aaaaa.b.b',
+    'aaaaa...b',
+    '...aa..b.',
+    '....a....',
+  ],
+  wholeScreen: [
+    'ttt...ttt',
+    't.......t',
+    't.......t',
+    '.........',
+    '.........',
+    '.........',
+    't.......t',
+    't.......t',
+    'ttt...ttt',
+  ],
   ...createForBowls(createBowlIcon),
   redSoup: createSoupIcon('r'),
   greenSoup: createSoupIcon('e'),
@@ -189,17 +227,8 @@ const ICONS = {
     'a.aa.....',
     'aaa......',
   ],
-  cog: [
-    '...yyy...',
-    '.y.yyy.y.',
-    '.yyyyyyy.',
-    'yyynnnyyy',
-    'yyyn.nyyy',
-    'yyynnnyyy',
-    '.yyyyyyy.',
-    '.y.yyy.y.',
-    '...yyy...',
-  ],
+  cog: createCogIcon('y', 'o'),
+  settings: createCogIcon('l', 'a'),
   bulb: [
     '..yyyyy..',
     '.ywwyyyy.',

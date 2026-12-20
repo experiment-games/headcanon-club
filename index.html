@@ -33,7 +33,10 @@
           <h1><img src="/src/brand/logo.png" width="123" height="44" alt="Headcanon Club" /></h1>
           <span class="card" id="roomInfo">The Club Grounds</span>
         </div>
-        <div class="overlay card" id="clock"><span id="clockOrb"></span><span id="clockText"></span></div>
+        <div class="overlay card" id="clock">
+          <span id="clockOrb"></span><span id="clockText"></span>
+          <button class="button" id="settingsButton" title="Settings" aria-label="Settings"></button>
+        </div>
         <div class="card" id="handBar" hidden>
           <div id="spells" role="group" aria-label="Spells" hidden></div>
           <span id="wandHint" hidden>Draw on something!</span>
@@ -199,7 +202,7 @@
           <div id="startPath"><i></i><i></i><i></i><i></i><i></i></div>
         </div>
         <div id="closedScreen" hidden></div>
-        <div id="parentScreen" hidden></div>
+        <div id="dialog" hidden></div>
       </main>
     </div>
     <script type="module" src="/src/main.ts"></script>

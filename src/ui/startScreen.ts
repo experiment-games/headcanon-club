@@ -1,3 +1,4 @@
+import { isCalm } from '../settings';
 import { getChild, getElement } from './elements';
 import { listLogoSpots, LOGO_WIDTH, type LogoSpot } from './logoFlight';
 
@@ -9,8 +10,6 @@ const SHORTEST_DURATION = 1300;
 
 const FLIGHT_DURATION = 520;
 const FLIGHT_SPOT_COUNT = 16;
-
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 const stage = getElement('stage');
 const startScreen = getElement('startScreen');
@@ -55,7 +54,7 @@ function flyLogo(): void {
 
 /** Shows everything that floats on the room, while the logo goes to its place there. */
 export function leaveStartScreen(): void {
-  if (reducedMotion.matches) {
+  if (isCalm()) {
     stage.classList.remove('starting');
     removeStartScreen();
 

@@ -26,18 +26,30 @@ interface Tone {
   volume: number;
 }
 
+/** From 0 to 1. */
+const volumes = { music: 1, sounds: 1 };
+
 let mixer: Mixer | null = null;
+
+/** The same as the mixer, but with the volume of the music. */
+let musicMixer: Mixer | null = null;
 let songStart = 0;
 let nextStep = 0;
 let nextStepTime = 0;
 let sequencerTimer: ReturnType<typeof setInterval> | undefined;
 
+function createOutput(context: AudioContext, volume: number): GainNode {
+  const output = context.createGain();
+  output.gain.value = VOLUME * volume;
+  output.connect(context.destination);
+
+  return output;
+}
+
 function createMixer(): Mixer | null {
   try {
     const context = new AudioContext();
-    const output = context.createGain();
-    output.gain.value = VOLUME;
-    output.connect(context.destination);
+    const output = createOutput(context, volumes.sounds);
 
     const noise = context.createBuffer(1, 2205, 44100);
     const samples = noise.getChannelData(0);
@@ -45,6 +57,8 @@ function createMixer(): Mixer | null {
     for (let i = 0; i < samples.length; i++) {
       samples[i] = Math.random() * 2 - 1;
     }
+
+    musicMixer = { context, output: createOutput(context, volumes.music), noise };
 
     return { context, output, noise };
   } catch {
@@ -61,6 +75,18 @@ export function unlockAudio(): Mixer | null {
   }
 
   return mixer;
+}
+
+/** How loud the music and everything else are, from 0 to 1. Also changes what plays already. */
+export function setVolumes({ music, sounds }: typeof volumes): void {
+  Object.assign(volumes, { music, sounds });
+
+  for (const [target, volume] of [
+    [musicMixer, music],
+    [mixer, sounds],
+  ] as const) {
+    target?.output.gain.setTargetAtTime(VOLUME * volume, target.context.currentTime, 0.02);
+  }
 }
 
 function playTone({ context, output }: Mixer, tone: Tone): void {
@@ -283,11 +309,25 @@ export function changeSong(song: Song): void {
   (sequencerTimer === undefined ? startWithSong : switchToSong)(song);
 }
 
+/** Lets someone hear how loud the music is, if nothing plays already. */
+export function playMusicSample(): void {
+  if (!musicMixer || sequencerTimer !== undefined) {
+    return;
+  }
+
+  const { currentTime } = musicMixer.context;
+
+  for (const [i, frequency] of [440, 523, 659].entries()) {
+    playTone(musicMixer, { frequency, time: currentTime + i * 0.1, duration: 0.2, wave: 'triangle', volume: 0.2 });
+  }
+}
+
 /** Plays from the start: a song that the player made, or null for the one that every jukebox knows. */
 export function startJukebox(song: Song | null): void {
   stopJukebox();
   startWithSong(song);
-  const target = unlockAudio();
+  unlockAudio();
+  const target = musicMixer;
 
   if (!target) {
     return;

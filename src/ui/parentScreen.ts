@@ -3,16 +3,17 @@ import { putBackCopy, type SaveData } from '../save';
 import { getCode, saveChoices } from '../themeChoices';
 import {
   type Action,
-  closeParentScreen,
+  closeDialog,
+  createBackButton,
   createButton,
   createMainButton,
   createMessage,
   createNumberField,
   createRow,
   createText,
-  type Section,
   showQuestion,
-} from './parentParts';
+} from './dialog';
+import type { Section } from './parentSection';
 import { pickUsableCopy, showFirstWindow, showParentWindow } from './parentWindow';
 
 // The ways into the window for parents. It is offered once, before the first game, and they can go on without it. After
@@ -34,12 +35,7 @@ function askSum(openId: Section['id']): void {
     }
   };
 
-  showQuestion(
-    'For parents',
-    check,
-    field,
-    createRow(createButton('Back', closeParentScreen), createMainButton('Go on')),
-  );
+  showQuestion('For parents', check, field, createRow(createBackButton(closeDialog), createMainButton('Go on')));
 }
 
 function askCode(code: string, openId: Section['id']): void {
@@ -61,7 +57,7 @@ function askCode(code: string, openId: Section['id']): void {
     field,
     message,
     createRow(
-      createButton('Back', closeParentScreen),
+      createBackButton(closeDialog),
       createButton('I forgot it', () => askSum(openId)),
       createMainButton('Go on'),
     ),
@@ -87,7 +83,7 @@ export function showFirstChoice(startGame: Action): void {
   const message = createMessage();
 
   const start = () => {
-    closeParentScreen();
+    closeDialog();
     startGame();
   };
 

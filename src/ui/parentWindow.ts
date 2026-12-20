@@ -7,34 +7,26 @@ import { createIcon, setPressed } from './elements';
 import { createInsightsSection } from './parentInsights';
 import {
   type Action,
-  type Choice,
-  closeParentScreen,
+  closeDialog,
+  createBackButton,
   createButton,
   createMainButton,
   createMessage,
   createNumberField,
   createRow,
   createSettingCard,
+  createSwitch,
   createText,
-  type Section,
   showQuestion,
-  showScreen,
-} from './parentParts';
+  showDialog,
+} from './dialog';
+import type { Choice, Section } from './parentSection';
 import { createTimeSection } from './parentTime';
 import { uiState } from './uiState';
 
 // The window where parents manage the game. It always has the same size, with its sections at a fixed spot and one of them
 // open. Only what is in that section scrolls. Anything else for parents gets a section of its own, so that the others never
 // get longer.
-
-function createSwitch(theme: Theme): HTMLInputElement {
-  const input = document.createElement('input');
-  input.type = 'checkbox';
-  input.className = 'switch';
-  input.checked = !isLeftOut(theme);
-
-  return input;
-}
 
 function createThemeCard({ name, description, icon }: Theme, input: HTMLInputElement): HTMLElement {
   const text = document.createElement('span');
@@ -48,7 +40,7 @@ function createThemeCard({ name, description, icon }: Theme, input: HTMLInputEle
 
 /** What is in the club. The value is what is left out, as ids of themes. */
 function createClubSection(): Choice<string[]> {
-  const switches = new Map(THEMES.map((theme) => [theme.id, createSwitch(theme)]));
+  const switches = new Map(THEMES.map((theme) => [theme.id, createSwitch(!isLeftOut(theme))]));
   const cards = document.createElement('div');
   cards.className = 'theme-cards';
   cards.append(...THEMES.map((theme) => createThemeCard(theme, switches.get(theme.id)!)));
@@ -172,7 +164,7 @@ function confirmCopy(copy: SaveData): void {
     createSummary('The copy', copy),
     createSummary('The game now', createSaveData()),
     message,
-    createRow(createButton('Back', goBack), createMainButton('Put it back')),
+    createRow(createBackButton(goBack), createMainButton('Put it back')),
   );
 }
 
@@ -287,23 +279,23 @@ function showWindow(
     onDone(hasOtherClub);
   };
 
-  showScreen(
+  showDialog(
     'parent-window',
     finish,
     createText('h2', title),
     ...elements,
-    createRow(createButton('Back', onBack), createMainButton('Done')),
+    createRow(createBackButton(onBack), createMainButton('Done')),
   );
   openSection(openId);
 }
 
 /** Opens the window while the game runs. */
 export function showParentWindow(openId: Section['id'] = 'club'): void {
-  showWindow(openId, 'For parents', false, closeParentScreen, (hasOtherClub) => {
+  showWindow(openId, 'For parents', false, closeDialog, (hasOtherClub) => {
     if (hasOtherClub) {
       restart();
     } else {
-      closeParentScreen();
+      closeDialog();
     }
   });
 }

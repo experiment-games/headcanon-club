@@ -16,7 +16,7 @@ import { room } from '../world/state';
 import { showBigCard } from './bigCard';
 import { createIcon, getElement } from './elements';
 import { createLookPicture, drawLookPicture } from './lookPicture';
-import { createButton, createText, isParentScreenOpen } from './parentParts';
+import { createButton, createText, isDialogOpen } from './dialog';
 import { openParentScreen } from './parentScreen';
 import { setMode } from './sidePanel';
 import { uiState } from './uiState';
@@ -43,7 +43,7 @@ let shownWarning: number | null = null;
 function isInUse(): boolean {
   const isIdle = performance.now() - lastInputAt > IDLE_SECONDS * 1000;
 
-  return !isIdle && closedScreen.hidden && !isParentScreenOpen() && !uiState.isEditing;
+  return !isIdle && closedScreen.hidden && !isDialogOpen() && !uiState.isEditing;
 }
 
 function getDoing(): string {
