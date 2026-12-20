@@ -1,4 +1,5 @@
 import { BODY_SHAPES } from './avatar/bodyShapes';
+import { HAIR_STYLES, LOOK_COLOURS } from './avatar/looks';
 import { createRandomName, isValidName } from './chat/names';
 import { restoreClothes } from './clothing/wardrobe';
 import { FLOORS, WALLS } from './drawing/palette';
@@ -65,11 +66,15 @@ export function createSaveData(): SaveData {
   };
 }
 
-export function saveGame(): void {
+/** Returns whether it worked. */
+export function saveGame(): boolean {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(createSaveData()));
+
+    return true;
   } catch {
     // Storage can be full or blocked. The game still works, but forgets its changes.
+    return false;
   }
 }
 
@@ -79,6 +84,11 @@ export function readSavedGame(): SaveData | null {
   } catch {
     return null;
   }
+}
+
+/** Whether a number is the place of something in a list. */
+function isIndex(value: number, list: readonly unknown[]): boolean {
+  return Number.isInteger(value) && value >= 0 && value < list.length;
 }
 
 function isComplete(saveData: SaveData | null): saveData is SaveData {
@@ -93,8 +103,8 @@ function isComplete(saveData: SaveData | null): saveData is SaveData {
         Array.isArray(saved.wires) &&
         saved.wires.every(Array.isArray),
     ) &&
-    Boolean(BODY_SHAPES[saveData.look?.body]) &&
-    Boolean(saveData.look.clothes) &&
+    Boolean(saveData.look?.clothes) &&
+    isIndex(saveData.look.body, BODY_SHAPES) &&
     Boolean(saveData.play) &&
     isUsableWallet(saveData.wallet)
   );
@@ -104,8 +114,8 @@ function isComplete(saveData: SaveData | null): saveData is SaveData {
 function restoreRoom(saved: RoomSave): Room {
   const restoredRoom = createRoom(
     ROOM_SHAPES[saved.shape],
-    saved.floor % FLOORS.length || 0,
-    saved.wall % WALLS.length || 0,
+    isIndex(saved.floor, FLOORS) ? saved.floor : 0,
+    isIndex(saved.wall, WALLS) ? saved.wall : 0,
   );
   switchRoom(restoredRoom);
 
@@ -127,9 +137,22 @@ function restoreRoom(saved: RoomSave): Room {
   return restoredRoom;
 }
 
+/** Restores a look, with what the player has now instead of anything that doesn't exist. */
+function restoreLook({ body, skin, hair, style, clothes }: Look): Look {
+  const { look } = player;
+
+  return {
+    body,
+    skin: LOOK_COLOURS.skin.some(({ colour }) => colour === skin) ? skin : look.skin,
+    hair: LOOK_COLOURS.hair.some(({ colour }) => colour === hair) ? hair : look.hair,
+    style: isIndex(style, HAIR_STYLES) ? style : look.style,
+    clothes: restoreClothes(clothes, isUnlocked),
+  };
+}
+
 /** Needs the wallet, to know which clothes are unlocked. */
 function restorePlayer({ name, look }: SaveData): void {
-  Object.assign(player.look, { ...look, clothes: restoreClothes(look.clothes, isUnlocked) });
+  Object.assign(player.look, restoreLook(look));
 
   if (isValidName(name)) {
     player.name = name;
@@ -164,4 +187,39 @@ export function restoreGame(saveData: SaveData | null): void {
     player.name = createRandomName();
     saveGame();
   }
+}
+
+/** Everything that is saved, as the text of a file that a parent can keep. */
+export function createCopy(): string {
+  return JSON.stringify(createSaveData());
+}
+
+/** Reads a file that a parent picked. Null if it isn't a copy of the game, or is damaged. */
+export function readCopy(text: string): SaveData | null {
+  try {
+    const copy = JSON.parse(text) as SaveData | null;
+
+    return isComplete(copy) ? copy : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Goes on with a copy instead of the game as it is now. Returns false if that didn't work, and leaves everything as it was. */
+export function putBackCopy(copy: SaveData): boolean {
+  const previous = createSaveData();
+
+  try {
+    restoreGame(copy);
+
+    if (saveGame()) {
+      return true;
+    }
+  } catch {
+    // Something in the file is damaged in a way that nobody thought of.
+  }
+
+  restoreGame(previous);
+
+  return false;
 }

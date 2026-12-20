@@ -80,7 +80,7 @@ Read [CONVENTIONS.md](CONVENTIONS.md) for the code style and the rules on player
 
 ## Not built yet
 
-- Keeping a copy of the rooms as a file, because a browser can lose what it saved.
 - The game and website online, for free on GitHub Pages. The website still needs an address to write to, and search engines can't find it until its `noindex` is removed.
+- More for parents, in their window: how long a child can play, and what they did in the club. All of it stays on the device.
 - Translations into a few common languages, including Dutch.
 - A desktop version with Electron, for parents who don't want to open a browser for it.

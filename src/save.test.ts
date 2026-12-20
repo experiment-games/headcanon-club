@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { isValidName } from './chat/names';
 import { wear } from './clothing/wardrobe';
-import { createSaveData, restoreGame, type SaveData } from './save';
+import { createCopy, createSaveData, putBackCopy, readCopy, readSavedGame, restoreGame, type SaveData } from './save';
 import { player } from './world/characters';
 import { grounds, gym, ownRooms, room } from './world/state';
 
@@ -140,12 +140,96 @@ describe('restoreGame', () => {
     expect(player.look.clothes.top).toEqual(saveData.look.clothes.top);
   });
 
-  it('replaces a typed name, so that it cannot hold contact details', () => {
+  it.each([{ skin: 'url(x)' }, { hair: undefined }, { style: 99 }, { style: -1 }, { style: 0.5 }])(
+    'keeps what the player has instead of the unknown look %j',
+    (change) => {
+      restoreGame(saveData);
+      restoreGame({ ...saveData, look: { ...saveData.look, ...change } as never });
+
+      expect(player.look).toMatchObject(saveData.look);
+    },
+  );
+
+  it.each([-1, 99, 0.5, 'red', undefined])('has ordinary walls and floors instead of number %s', (number) => {
+    const [firstRoom] = saveData.rooms;
+    restoreGame({ ...saveData, rooms: [{ ...firstRoom, floor: number, wall: number } as never] });
+
+    expect([ownRooms[0].floor, ownRooms[0].wall]).toEqual([0, 0]);
+  });
+
+  it('replaces a name that is not in the lists', () => {
     player.name = 'Guest';
     restoreGame({ ...saveData, name: 'call 0612345' });
 
     expect(player.name).not.toContain('06');
     expect(isValidName(player.name)).toBe(true);
+  });
+});
+
+describe('a copy of the game', () => {
+  let isFull = false;
+
+  beforeEach(() => {
+    const items = new Map<string, string>();
+    isFull = false;
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => items.get(key) ?? null,
+      setItem(key: string, value: string) {
+        if (isFull) {
+          throw new Error('full');
+        }
+
+        items.set(key, value);
+      },
+    });
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('brings everything back', () => {
+    restoreGame(saveData);
+    const copy = createCopy();
+    restoreGame(null);
+
+    expect(putBackCopy(readCopy(copy)!)).toBe(true);
+    expect(createSaveData()).toMatchObject(saveData);
+    expect(readSavedGame()).toMatchObject(saveData);
+  });
+
+  it.each(['', 'null', '5', '[]', '{}', 'a photo', '{"version":1}', JSON.stringify(saveData).slice(0, -40)])(
+    'is not made of "%s"',
+    (text) => {
+      expect(readCopy(text)).toBeNull();
+    },
+  );
+
+  it.each([
+    { furniture: [{ type: 'lamp', x: 'left', y: {}, rotation: null, state: 0 }] },
+    { furniture: [{ type: 'constructor', x: 1, y: 1, rotation: 0, state: 0 }] },
+    { wires: [[0, 'lamp']] },
+  ])('never leaves the game broken, also with %j', (change) => {
+    const [firstRoom] = saveData.rooms;
+    restoreGame({ ...saveData, currentRoom: 'gym' });
+    const before = createSaveData();
+    const copy = { ...saveData, rooms: [{ ...firstRoom, ...change }] };
+    const isPutBack = putBackCopy(readCopy(JSON.stringify(copy))!);
+
+    if (!isPutBack) {
+      expect(createSaveData()).toEqual(before);
+    }
+
+    const saved = createSaveData();
+    restoreGame(saved);
+    expect(createSaveData()).toEqual(saved);
+  });
+
+  it('changes nothing when the browser has no space for it', () => {
+    restoreGame(null);
+    const before = createSaveData();
+    isFull = true;
+
+    expect(putBackCopy(saveData)).toBe(false);
+    expect(createSaveData()).toEqual(before);
   });
 });
 

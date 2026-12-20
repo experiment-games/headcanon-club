@@ -20,7 +20,8 @@ import { getElement } from './ui/elements';
 import { setUpFurnitureTools, updateFurnitureTools } from './ui/furnitureTools';
 import { uiState } from './ui/uiState';
 import { setUpHand, updateHand } from './ui/hand';
-import { openParentScreen, setUpParentScreen, showFirstChoice } from './ui/parentScreen';
+import { setUpParentScreen } from './ui/parentParts';
+import { openParentScreen, showFirstChoice } from './ui/parentScreen';
 import { setUpUnlockShop, updateUnlockShop } from './ui/unlockShop';
 import { setUpPlayPanel, showLevels, showQuest, updatePlayPanel } from './ui/playPanel';
 import { setUpQuestNews, updateQuestNews } from './ui/questScreen';
@@ -99,6 +100,10 @@ function updateWorld(seconds: number): void {
 }
 
 function runFrame(timestamp: number): void {
+  if (uiState.isRestarting) {
+    return;
+  }
+
   const seconds = Math.min(MAXIMUM_FRAME_SECONDS, (timestamp - lastTimestamp) / 1000);
   lastTimestamp = timestamp;
 

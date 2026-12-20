@@ -23,6 +23,8 @@ export const uiState = {
   hoveredItem: null as DrawItem | null,
   /** Whether a developer is changing a public room, see src/editor/. Nobody moves then. */
   isEditing: false,
+  /** Whether the page is about to load again. The game stands still from then on, because its rooms can be other ones. */
+  isRestarting: false,
 };
 
 /** Whether the mouse is on the door of the room, and a click would go through it. */

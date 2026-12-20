@@ -20,6 +20,7 @@ The game is for children from 6 to 9, who play it on their own. The guests are c
 - Players talk with ready-made phrases, because the guests only understand those. What someone types only searches them. `playerSay` takes a phrase id, never text.
 - Players pick their name from two lists and their rooms have a number, because many of them can't write well yet.
 - No links to anything outside of the game.
+- A player loses everything when the browser is emptied, so parents can keep a copy as a file. Such a file can be old or damaged. Check every value in `src/save.ts`, so that it never stops the game from starting.
 - Nothing may flash quickly, also not when a player touches it over and over, because that can make people ill.
 
 ### Adding phrases
@@ -390,3 +391,4 @@ Parents choose which themes are in the club, see `src/themes.ts`. They are asked
 - Use `listOpenRooms`, `listActivities`, `listQuests`, `listPhrases` and `pickBotLine` for what players see, and not the complete lists behind them.
 - What a player already has stays saved, and comes back with the theme. What they built in their own rooms stays where it is.
 - The code and the sum only keep children out. Never use them to protect something that matters.
+- The window for parents is in `src/ui/parentWindow.ts`, and always has the same size. Something new for parents, such as play time, gets a section of its own there. Only what is in a section scrolls, never the sections or the buttons below it.
