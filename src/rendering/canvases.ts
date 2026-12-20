@@ -13,7 +13,7 @@ export const backgroundContext = getContext(backgroundCanvas);
 export const foregroundCanvas = document.createElement('canvas');
 export const foregroundContext = getContext(foregroundCanvas);
 
-/** Where darkness and light are put together before they go over the room. */
+/** Where a light is fitted to the room before it goes over it. */
 export const lightCanvas = document.createElement('canvas');
 export const lightContext = getContext(lightCanvas);
 

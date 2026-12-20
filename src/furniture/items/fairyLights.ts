@@ -15,12 +15,14 @@ function getStringHeight(across: number): number {
   return 66 - 32 * part * (1 - part);
 }
 
-function drawFairyLights({ context, toScreen, fill }: WallSurface, { now }: WallSurroundings): void {
+function drawString({ fill }: WallSurface): void {
   for (let across = STRING_STEP; across < DEPTH - STRING_STEP; across += STRING_STEP) {
     const height = getStringHeight(across);
     fill(across, across + STRING_STEP, height, height + 1, STRING);
   }
+}
 
+function drawBulbs({ context, toScreen }: WallSurface, { now }: WallSurroundings): void {
   for (let i = 0; i < BULB_COUNT; i++) {
     const across = ((i + 0.5) / BULB_COUNT) * DEPTH;
     const [x, y] = toScreen(across, getStringHeight(across)).map(Math.round);
@@ -42,5 +44,6 @@ export default {
   bottom: 52,
   top: 68,
   getLight: () => ({ z: 56, radius: 62, colour: '#ffd98a', intensity: 0.85 }),
-  draw: drawFairyLights,
+  draw: drawString,
+  drawMoving: drawBulbs,
 } satisfies WallDefinition;

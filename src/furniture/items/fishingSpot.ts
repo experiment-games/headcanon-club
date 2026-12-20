@@ -75,11 +75,12 @@ export default {
   depth: 3,
   isFlat: true,
   isOnWater: true,
-  draw(surface, { hasSnow, now }) {
+  draw(surface, { hasSnow }) {
     if (hasSnow) {
       drawHole(surface);
     }
-
+  },
+  drawMoving(surface, { now }) {
     drawFishShadows(surface, now);
     drawRipple(surface, now);
   },

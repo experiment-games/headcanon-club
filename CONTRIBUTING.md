@@ -50,6 +50,7 @@ A new file in `src/furniture/items/` is all it takes to add furniture, and a new
 - End a furniture file with `satisfies SolidDefinition`, `FlatDefinition` or `WallDefinition`. Only with that does the type checker look at the item.
 - Give every part that should have a line around it a `startShape()`, such as each cushion. Parts that belong together, such as a cake and its icing, go in one shape.
 - Give soft or finished edges a small `chamfer` and `bevel`, of 0.02 to 0.05 tiles.
+- What lies on the floor or hangs on a wall is only drawn again when something about it changes. Put the part that moves or twinkles in `drawMoving`, which runs every frame, and keep that small.
 - Use `addMark` for details of a few pixels, such as eyes and buttons. A small box would be 1 pixel wide from one side and 2 from another.
 - Look at furniture from all four sides, also with someone in it and in the snow. Look at clothing on every body shape and from all sides, while walking and running, and on a seat.
 - With the highest hat on, an avatar can be at most 50 pixels high, because its sprite has a fixed size.
@@ -96,6 +97,8 @@ The editor is only in English.
 - Sprites of avatars are kept for every combination in a `Stance`, so keep the number of frames and steps low.
 - Keep positions that last longer than a frame in tiles, or in pixels from tile 0,0, because the view moves.
 - Check `isCalm()` before anything flies over the screen, slides or grows. Some players ask for less movement.
+- The game has to run well on an old tablet or a cheap laptop, so do as little as possible in every frame. Keep a picture of what stays the same, such as with `createStillLayer`, and only write to the page when something is different, such as with `setText`.
+- Pictures in a menu that scrolls wait until the player can see them, with `drawWhenSeen`.
 - Whatever takes long for a new room goes in a `Step` of a few milliseconds, in `listBackgroundSteps` or `listSpriteSteps`. Otherwise the animation on the way there stands still.
 - The player is in the other room before they can see it. Use `afterTrip` for what happens after a delay, such as a guest who says something.
 

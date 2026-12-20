@@ -237,7 +237,10 @@ export interface FlatDefinition extends BaseDefinition {
   isOnWall?: false;
   /** Whether it lies on water instead, where nobody can walk. Only for scenery. */
   isOnWater?: boolean;
+  /** Only draws it again when something other than the time or the beat changes. */
   draw: (floor: FloorSurface, surroundings: Surroundings, variant: number) => void;
+  /** Draws what moves or changes by itself, on top of the rest. This runs every frame, so keep it small. */
+  drawMoving?: (floor: FloorSurface, surroundings: Surroundings, variant: number) => void;
 }
 
 /** Hangs on a wall, always at the same height. Its depth is how many tiles of the wall it covers. */
@@ -251,7 +254,10 @@ export interface WallDefinition extends BaseDefinition {
   top: number;
   /** The part that lets light through: across in tiles from its left edge, height in pixels above the floor. */
   glass?: { left: number; right: number; bottom: number; top: number };
+  /** Only draws it again when something other than the time changes. */
   draw: (wall: WallSurface, surroundings: WallSurroundings, variant: number) => void;
+  /** Draws what moves or changes by itself, on top of the rest. This runs every frame, so keep it small. */
+  drawMoving?: (wall: WallSurface, surroundings: WallSurroundings, variant: number) => void;
 }
 
 /** What a file in `items/` describes. */

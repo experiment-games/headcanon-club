@@ -1,3 +1,4 @@
+import { TILE_HALF_WIDTH } from '../../config';
 import { mixColours, shadeColour, withAlpha } from '../../drawing/colour';
 import { fillEllipse } from '../../drawing/pixels';
 import { SNOW } from '../../drawing/snow';
@@ -15,6 +16,13 @@ const GLASS_HEIGHT = GLASS.top - GLASS.bottom;
 /** Windows hang at every half tile, so a whole number of buildings has to fit in that. */
 const BUILDINGS_PER_TILE = 4;
 const BUILDING_WIDTH = 1 / BUILDINGS_PER_TILE;
+
+/** From how dark it is there are stars and a moon instead of a sun. */
+const NIGHT_DARKNESS = 0.5;
+
+function isNight(darkness: number): boolean {
+  return darkness > NIGHT_DARKNESS;
+}
 
 function drawFrame(wall: WallSurface, trim: string): void {
   const colour = shadeWall(wall.side, trim);
@@ -35,27 +43,63 @@ function drawSky(wall: WallSurface, sky: Sky): void {
   }
 }
 
-function drawStars(wall: WallSurface, darkness: number, now: number): void {
+/** Where the bars in front of the glass are. */
+const BARS = { middle: (GLASS.left + GLASS.right) / 2, halfWidth: 0.05, bottom: GLASS.bottom + GLASS_HEIGHT * 0.6 };
+const BAR_HEIGHT = 2;
+
+const MOON_RADIUS = 2;
+
+/** Whether the moon, the city or a bar is in front of a pixel of the sky. */
+function isSkyCovered(wall: WallSurface, [x, y]: Vector): boolean {
+  const [left] = wall.toScreen(0, 0);
+  const across = (x + 0.5 - left) / TILE_HALF_WIDTH;
+  const height = wall.toScreen(across, 0)[1] - (y + 0.5);
+  const moon = findMoonOrSun(wall, true);
+  const building = Math.floor((across - GLASS.left) * BUILDINGS_PER_TILE);
+
+  return (
+    (moon !== null && Math.abs(x + 0.5 - moon[0]) < MOON_RADIUS && Math.abs(y - moon[1]) < MOON_RADIUS) ||
+    Math.abs(across - BARS.middle) < BARS.halfWidth ||
+    (height > BARS.bottom && height < BARS.bottom + BAR_HEIGHT) ||
+    height < GLASS.bottom + getBuildingHeight(createBuildingRandom(wall, building))
+  );
+}
+
+/** Draws the stars, which twinkle. Everything in front of them is there already. */
+function drawStars(wall: WallSurface, { darkness, now }: WallSurroundings): void {
+  if (!isNight(darkness)) {
+    return;
+  }
+
   const random = createRandom(31 + wall.start * 14 + (wall.side === 'left' ? 500 : 0));
 
   for (let i = 0; i < 8; i++) {
     const across = GLASS.left + 0.1 + random() * (GLASS_WIDTH - 0.2);
     const height = GLASS.bottom + 12 + random() * (GLASS_HEIGHT - 14);
-    const twinkle = 0.5 + 0.5 * Math.sin(now * 2 + i * 1.7);
-    drawPixel(wall, wall.toScreen(across, height), withAlpha('#fff8d6', (darkness - 0.5) * 2 * twinkle));
+    const place = wall.toScreen(across, height).map(Math.round) as Vector;
+
+    if (!isSkyCovered(wall, place)) {
+      const twinkle = 0.5 + 0.5 * Math.sin(now * 2 + i * 1.7);
+      drawPixel(wall, place, withAlpha('#fff8d6', (darkness - NIGHT_DARKNESS) * 2 * twinkle));
+    }
   }
 }
 
-function drawMoonOrSun(wall: WallSurface, isNight: boolean): void {
-  const across = (isNight ? MOON_DISTANCE : SUN_DISTANCE) - wall.start;
+/** The middle of the moon or the sun on the screen, or null for a window that shows another part of the sky. */
+function findMoonOrSun(wall: WallSurface, isMoon: boolean): Vector | null {
+  const across = (isMoon ? MOON_DISTANCE : SUN_DISTANCE) - wall.start;
+  const isShown = wall.side === 'right' && across >= GLASS.left && across <= GLASS.right;
 
-  if (wall.side !== 'right' || across < GLASS.left || across > GLASS.right) {
-    return;
+  return isShown ? wall.toScreen(across, GLASS.top - 9) : null;
+}
+
+function drawMoonOrSun(wall: WallSurface, isMoon: boolean): void {
+  const place = findMoonOrSun(wall, isMoon);
+
+  if (place) {
+    const radius = isMoon ? MOON_RADIUS : 3;
+    fillEllipse(wall.context, ...place, radius, radius, isMoon ? '#f3f0d8' : '#fff1a8');
   }
-
-  const [x, y] = wall.toScreen(across, GLASS.top - 9);
-  const radius = isNight ? 2 : 3;
-  fillEllipse(wall.context, x, y, radius, radius, isNight ? '#f3f0d8' : '#fff1a8');
 }
 
 function drawBuildingLights(wall: WallSurface, random: () => number, left: number, height: number): void {
@@ -70,23 +114,34 @@ function drawBuildingLights(wall: WallSurface, random: () => number, left: numbe
 }
 
 /**
- * Draws the part of the city that is in front of the window. Every building has its own seed and a fixed place along
- * the wall, so it looks the same at any time and through any window.
+ * The random numbers of a building, counted from the left edge of the glass. Every building has its own seed and a fixed
+ * place along the wall, so it looks the same at any time and through any window.
  */
-function drawCity(wall: WallSurface, { sky, darkness, hasSnow }: WallSurroundings): void {
-  const colour = mixColours('#191638', sky.bottom, 0.2);
+function createBuildingRandom(wall: WallSurface, index: number): () => number {
   const citySeed = wall.side === 'left' ? 1000 : 0;
 
-  // From left to right on the screen, which is against the direction of a left wall.
-  const wallLeft = wall.side === 'left' ? -wall.end : wall.start;
-  const firstBuilding = Math.round((wallLeft + GLASS.left) * BUILDINGS_PER_TILE);
+  return createRandom(citySeed + getBuildingNumber(wall, index));
+}
+
+/** From left to right on the screen, which is against the direction of a left wall. */
+function getBuildingNumber({ side, start, end }: WallSurface, index: number): number {
+  return Math.round(((side === 'left' ? -end : start) + GLASS.left) * BUILDINGS_PER_TILE) + index;
+}
+
+/** Takes the first random number of a building. */
+function getBuildingHeight(random: () => number): number {
+  return 5 + Math.floor(random() * 13);
+}
+
+/** Draws the part of the city that is in front of the window. */
+function drawCity(wall: WallSurface, { sky, darkness, hasSnow }: WallSurroundings): void {
+  const colour = mixColours('#191638', sky.bottom, 0.2);
 
   for (let i = 0; i < GLASS_WIDTH * BUILDINGS_PER_TILE; i++) {
-    const building = firstBuilding + i;
-    const random = createRandom(citySeed + building);
-    const height = 5 + Math.floor(random() * 13);
+    const random = createBuildingRandom(wall, i);
+    const height = getBuildingHeight(random);
     const left = GLASS.left + BUILDING_WIDTH * i;
-    const buildingColour = building % 2 ? colour : shadeColour(colour, -0.25);
+    const buildingColour = getBuildingNumber(wall, i) % 2 ? colour : shadeColour(colour, -0.25);
     wall.fill(left, left + BUILDING_WIDTH, GLASS.bottom, GLASS.bottom + height, buildingColour);
 
     if (hasSnow) {
@@ -102,24 +157,17 @@ function drawCity(wall: WallSurface, { sky, darkness, hasSnow }: WallSurrounding
 
 function drawCrossbars(wall: WallSurface, trim: string): void {
   const colour = shadeWall(wall.side, trim);
-  const middle = (GLASS.left + GLASS.right) / 2;
-  const barBottom = GLASS.bottom + GLASS_HEIGHT * 0.6;
-  wall.fill(middle - 0.05, middle + 0.05, GLASS.bottom, GLASS.top, colour);
-  wall.fill(GLASS.left, GLASS.right, barBottom, barBottom + 2, colour);
+  const { middle, halfWidth, bottom } = BARS;
+  wall.fill(middle - halfWidth, middle + halfWidth, GLASS.bottom, GLASS.top, colour);
+  wall.fill(GLASS.left, GLASS.right, bottom, bottom + BAR_HEIGHT, colour);
 }
 
 /** Draws a window with the view outside, which depends on the time of day and on where the window is. */
 function drawWindow(wall: WallSurface, surroundings: WallSurroundings): void {
-  const { trim, sky, darkness, now } = surroundings;
-  const isNight = darkness > 0.5;
+  const { trim, sky, darkness } = surroundings;
   drawFrame(wall, trim);
   drawSky(wall, sky);
-
-  if (isNight) {
-    drawStars(wall, darkness, now);
-  }
-
-  drawMoonOrSun(wall, isNight);
+  drawMoonOrSun(wall, isNight(darkness));
   drawCity(wall, surroundings);
   drawCrossbars(wall, trim);
 }
@@ -133,4 +181,5 @@ export default {
   top: GLASS.top + 3,
   glass: GLASS,
   draw: drawWindow,
+  drawMoving: drawStars,
 } satisfies WallDefinition;

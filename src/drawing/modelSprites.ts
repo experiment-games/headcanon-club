@@ -10,8 +10,17 @@ import type { Glass, Hull, Mark, Model, Part, Solid } from './solids';
 
 type Colour = [red: number, green: number, blue: number];
 
-/** A pixel of glass on another sprite than what is behind it, so that someone in between is behind the glass too. */
-interface GlassPixel {
+/** A sprite that can be smaller than its frame. */
+export interface ModelSprite extends Sprite {
+  /** Which of the sprites of the frame it is. */
+  index: number;
+  /** Where it starts inside the frame. */
+  left: number;
+  top: number;
+}
+
+/** A pixel that goes on a sprite after the surfaces of the model. */
+interface ExtraPixel {
   index: number;
   spriteIndex: number;
   colour: Colour;
@@ -26,7 +35,8 @@ interface Picture {
   colours: Float32Array;
   /** From 0 to 1. Only between those where there is nothing behind glass. */
   opacities: Float32Array;
-  separateGlass: GlassPixel[];
+  /** Glass on another sprite than what is behind it, so that someone in between is behind the glass too. */
+  separateGlass: ExtraPixel[];
   /** 1 for every pixel with snow on it. Null without any snow. */
   snow: Uint8Array | null;
 }
@@ -195,21 +205,29 @@ function getSurfaceColour(
   colour = surface.part.colour,
 ): Colour {
   const { part, curve, isRound } = surface;
-  const shade = getShade(getNormalAt(surface, getScenePoint(frame, x, y, depth), frame), part.isGlowing);
+  const normal = curve ? getNormalAt(surface, getScenePoint(frame, x, y, depth), frame) : surface.normal;
+  const shade = getShade(normal, part.isGlowing);
   const hasBands = curve !== undefined || isRound;
 
-  return parseColour(shadeColour(colour, hasBands ? Math.round(shade / BAND_SHADE) * BAND_SHADE : shade));
+  return shadeAgain(colour, hasBands ? Math.round(shade / BAND_SHADE) * BAND_SHADE : shade);
+}
+
+let lastShaded = { colour: '', shade: 0, result: WHITE };
+
+/** Shades a colour, and remembers the last one, because pixels next to each other are mostly the same. */
+function shadeAgain(colour: string, shade: number): Colour {
+  if (lastShaded.colour !== colour || lastShaded.shade !== shade) {
+    lastShaded = { colour, shade, result: parseColour(shadeColour(colour, shade)) };
+  }
+
+  return lastShaded.result;
 }
 
 function shadePixels({ raster, colours, opacities, snow }: Picture, frame: Frame): void {
-  raster.forEachPixel((i, x, y) => {
-    const surface = raster.surfaces[i];
-
-    if (surface) {
-      const colour = snow?.[i] ? SNOW : surface.part.colour;
-      colours.set(getSurfaceColour(surface, frame, x, y, raster.depths[i], colour), i * 3);
-      opacities[i] = 1;
-    }
+  raster.forEachSurface((surface, i, x, y) => {
+    const colour = snow?.[i] ? SNOW : surface.part.colour;
+    colours.set(getSurfaceColour(surface, frame, x, y, raster.depths[i], colour), i * 3);
+    opacities[i] = 1;
   });
 }
 
@@ -222,7 +240,8 @@ function getInk(raster: Raster<Surface>, surface: Surface, i: number, x: number,
     const j = raster.getIndex(x + stepX, y + stepY);
     const other = raster.surfaces[j];
 
-    if (!other) {
+    // Most pixels are in the middle of a surface, where there is nothing to draw.
+    if (!other || other === surface) {
       continue;
     }
 
@@ -240,9 +259,8 @@ function getInk(raster: Raster<Surface>, surface: Surface, i: number, x: number,
 
 /** Draws darker lines between shapes, and lighter ones on the edges that catch the light. */
 function inkPixels({ raster, colours }: Picture): void {
-  raster.forEachPixel((i, x, y) => {
-    const surface = raster.surfaces[i];
-    const ink = surface ? getInk(raster, surface, i, x, y) : 0;
+  raster.forEachSurface((surface, i, x, y) => {
+    const ink = getInk(raster, surface, i, x, y);
 
     if (ink) {
       colours.set(mix(getColour(colours, i), ink > 0 ? INK : WHITE, Math.abs(ink)), i * 3);
@@ -268,11 +286,10 @@ function drawGlasses(
 
   const opacityOfPart = new Map<Part, number>(glasses.map((glass) => [glass, glass.opacity]));
 
-  glassRaster.forEachPixel((i, x, y) => {
-    const surface = glassRaster.surfaces[i];
+  glassRaster.forEachSurface((surface, i, x, y) => {
     const depth = glassRaster.depths[i];
 
-    if (!surface || depth < raster.depths[i]) {
+    if (depth < raster.depths[i]) {
       return;
     }
 
@@ -296,36 +313,37 @@ function drawGlasses(
   });
 }
 
-/** Divides the pixels over the sprites, and draws a single outline around all of them. */
-function splitIntoSprites({ raster, glassRaster, colours, opacities, separateGlass }: Picture, frame: Frame): Sprite[] {
-  const { width, height } = frame;
-  const spriteIndexes = new Int16Array(width * height).fill(-1);
+/** Finds which sprite every pixel of the model belongs to, or -1 for an empty one. */
+function findOwners({ raster, glassRaster }: Picture, frame: Frame): Int16Array {
+  const owners = new Int16Array(raster.width * raster.height).fill(-1);
 
-  const sprites = Array.from({ length: frame.spriteCount }, () => {
-    const { canvas, context } = createSpriteCanvas(width, height);
-
-    return { canvas, context, image: context.createImageData(width, height), mask: new Uint8Array(width * height) };
+  glassRaster.forEachSurface((surface, i, x, y) => {
+    if (!raster.surfaces[i]) {
+      owners[i] = findSpriteIndex(frame, surface, x, y, glassRaster.depths[i]);
+    }
   });
+  raster.forEachSurface((surface, i, x, y) => {
+    owners[i] = findSpriteIndex(frame, surface, x, y, raster.depths[i]);
+  });
+
+  return owners;
+}
+
+/** Finds the pixels of a single outline around the whole model. */
+function listOutline({ raster, glassRaster, colours }: Picture, owners: Int16Array): ExtraPixel[] {
+  const outline: ExtraPixel[] = [];
 
   /** Whether there is only light in a pixel. Light has no outline. */
   const isLight = (i: number) => !raster.surfaces[i] && glassRaster.surfaces[i]?.part.isGlowing;
   const getPixelDepth = (i: number) => (raster.surfaces[i] ? raster.depths[i] : glassRaster.depths[i]);
 
-  raster.forEachPixel((i, x, y) => {
-    const surface = raster.surfaces[i] ?? glassRaster.surfaces[i];
-
-    if (surface) {
-      spriteIndexes[i] = findSpriteIndex(frame, surface, x, y, getPixelDepth(i));
-      const { image, mask } = sprites[spriteIndexes[i]];
-      image.data.set([...getColour(colours, i), opacities[i] * 255], i * 4);
-      mask[i] = 1;
+  for (let index = 0; index < owners.length; index++) {
+    if (owners[index] >= 0) {
+      continue;
     }
-  });
 
-  raster.forEachPixel((i, x, y) => {
-    if (spriteIndexes[i] >= 0) {
-      return;
-    }
+    const x = index % raster.width;
+    const y = Math.floor(index / raster.width);
 
     // The outline belongs to the sprite in front, and takes its colour from the pixel that is closest to the camera.
     let spriteIndex = -1;
@@ -334,34 +352,100 @@ function splitIntoSprites({ raster, glassRaster, colours, opacities, separateGla
     for (const [stepX, stepY] of NEIGHBOURS) {
       const j = raster.getIndex(x + stepX, y + stepY);
 
-      if (j >= 0 && spriteIndexes[j] >= 0 && !isLight(j)) {
-        spriteIndex = Math.max(spriteIndex, spriteIndexes[j]);
+      if (j >= 0 && owners[j] >= 0 && !isLight(j)) {
+        spriteIndex = Math.max(spriteIndex, owners[j]);
         closest = closest < 0 || getPixelDepth(j) > getPixelDepth(closest) ? j : closest;
       }
     }
 
     if (spriteIndex >= 0) {
-      const { image, mask } = sprites[spriteIndex];
-      image.data.set([...mix(getColour(colours, closest), INK, OUTLINE_INK), 255], i * 4);
-      mask[i] = 2;
+      outline.push({ index, spriteIndex, colour: mix(getColour(colours, closest), INK, OUTLINE_INK), opacity: 1 });
+    }
+  }
+
+  return outline;
+}
+
+/** The pixels of a sprite while they are put together. */
+interface SpriteImage extends Pick<ModelSprite, 'index' | 'left' | 'top' | 'mask'> {
+  image: ImageData;
+}
+
+/** Creates an empty image for every sprite, with space for the pixels that it gets. */
+function createImages(owners: Int16Array, extraPixels: ExtraPixel[], frame: Frame): Map<number, SpriteImage> {
+  const { width, height, spriteCount, isTrimmed } = frame;
+
+  const areas = Array.from({ length: spriteCount }, () =>
+    isTrimmed ? { left: width, right: 0, top: height, bottom: 0 } : { left: 0, right: width, top: 0, bottom: height },
+  );
+
+  const makeSpace = (spriteIndex: number, i: number) => {
+    const area = areas[spriteIndex];
+    const x = i % width;
+    const y = Math.floor(i / width);
+    area.left = Math.min(area.left, x);
+    area.right = Math.max(area.right, x + 1);
+    area.top = Math.min(area.top, y);
+    area.bottom = Math.max(area.bottom, y + 1);
+  };
+
+  if (isTrimmed) {
+    owners.forEach((owner, i) => {
+      if (owner >= 0) {
+        makeSpace(owner, i);
+      }
+    });
+    extraPixels.forEach(({ spriteIndex, index }) => makeSpace(spriteIndex, index));
+  }
+
+  const images = new Map<number, SpriteImage>();
+
+  areas.forEach(({ left, right, top, bottom }, index) => {
+    if (right > left) {
+      const image = new ImageData(right - left, bottom - top);
+      images.set(index, { index, left, top, image, mask: new Uint8Array(image.width * image.height) });
     }
   });
 
-  for (const { index, spriteIndex, colour, opacity } of separateGlass) {
-    const { image, mask } = sprites[spriteIndex];
-    image.data.set([...colour, opacity * 255], index * 4);
-    mask[index] = 1;
-  }
+  return images;
+}
 
-  return sprites.map(({ canvas, context, image, mask }) => {
+/** Divides the pixels over the sprites, and draws a single outline around all of them. */
+function splitIntoSprites(picture: Picture, frame: Frame): ModelSprite[] {
+  const { colours, opacities, separateGlass } = picture;
+  const owners = findOwners(picture, frame);
+  const outline = listOutline(picture, owners);
+  const images = createImages(owners, [...outline, ...separateGlass], frame);
+
+  const setPixel = (spriteIndex: number, i: number, [red, green, blue]: Colour, opacity: number, maskValue: number) => {
+    const { left, top, image, mask } = images.get(spriteIndex)!;
+    const place = (Math.floor(i / frame.width) - top) * image.width + (i % frame.width) - left;
+    image.data[place * 4] = red;
+    image.data[place * 4 + 1] = green;
+    image.data[place * 4 + 2] = blue;
+    image.data[place * 4 + 3] = opacity * 255;
+    mask[place] = maskValue;
+  };
+
+  owners.forEach((owner, i) => {
+    if (owner >= 0) {
+      setPixel(owner, i, getColour(colours, i), opacities[i], 1);
+    }
+  });
+  outline.forEach(({ spriteIndex, index, colour, opacity }) => setPixel(spriteIndex, index, colour, opacity, 2));
+  separateGlass.forEach(({ spriteIndex, index, colour, opacity }) => setPixel(spriteIndex, index, colour, opacity, 1));
+
+  return [...images.values()].map(({ image, ...sprite }) => {
+    const { width, height } = image;
+    const { canvas, context } = createSpriteCanvas(width, height);
     context.putImageData(image, 0, 0);
 
-    return { canvas, mask, width, height };
+    return { ...sprite, canvas, width, height };
   });
 }
 
 /** Draws a model on one or more sprites. In their masks, 1 is a pixel of the model and 2 is one of its outline. */
-export function createModelSprites(model: Model, frame: Frame): Sprite[] {
+export function createModelSprites(model: Model, frame: Frame): ModelSprite[] {
   const { width, height } = frame;
   const { solids, hulls, marks, glasses } = model;
   const picture: Picture = {

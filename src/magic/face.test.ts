@@ -13,7 +13,7 @@ function createSprite(left: number, top: number, width: number, height: number) 
     return x >= left && x < left + width && y >= top && y < top + height ? 1 : 0;
   });
 
-  return { mask, width: WIDTH, height: HEIGHT };
+  return { mask, width: WIDTH, height: HEIGHT, originX: 0, originY: 0 };
 }
 
 describe('findFace', () => {

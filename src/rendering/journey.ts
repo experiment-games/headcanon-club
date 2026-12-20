@@ -175,7 +175,7 @@ export function createJourney(destination: Room): Journey {
       const [, bottom] = projectPoint([0, 0], 1, PATH_LENGTH + 1);
       const [right] = projectPoint([0, 0], corner.x + width, corner.y);
       const [, back] = projectPoint([0, 0], corner.x, corner.y);
-      const height = Math.max(0, ...sprites.map(getSpriteHeight));
+      const height = Math.max(0, ...sprites.map(({ originY }) => originY));
       extent = { left, right, top: back - height, bottom: bottom + TILE_THICKNESS };
     },
   ];
@@ -223,11 +223,6 @@ export function createJourney(destination: Room): Journey {
       return originY + extent.bottom;
     },
   };
-}
-
-/** How high a sprite reaches above its back corner. Its canvas has space for more. */
-function getSpriteHeight({ mask, width, originY }: FurnitureSprite): number {
-  return originY - Math.floor(mask.findIndex((value) => value > 0) / width);
 }
 
 function drawGlow(context: Context2D, [x, y]: Vector, strength: number): void {

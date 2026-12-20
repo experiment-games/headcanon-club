@@ -15,7 +15,7 @@ import { EXIT_NAME, getEntranceName, getEntranceTile } from '../world/doors';
 import { findOnFloor } from '../world/room';
 import { clock, getHourHere, room } from '../world/state';
 import { formatHour } from '../world/timeOfDay';
-import { getElement, setPressed } from './elements';
+import { getElement, setPressed, setText } from './elements';
 import { isDoorHovered, uiState } from './uiState';
 
 const FRAMES_BETWEEN_UPDATES = 20;
@@ -30,7 +30,7 @@ function updateClock(): void {
   const topColour = mixColours(sky.top, '#0b091c', 0.7);
   const bottomColour = mixColours(sky.bottom, '#0b091c', 0.72);
   getElement('stage').style.background = `linear-gradient(${topColour},${bottomColour})`;
-  getElement('clockText').textContent = formatHour(clock.hour);
+  setText(getElement('clockText'), formatHour(clock.hour));
   getElement('clockOrb').className = getDarkness(clock.hour) > 0.5 ? 'moon' : '';
 }
 
@@ -111,7 +111,7 @@ function updateNameTag(): void {
 
   if (tag) {
     const [x, y] = tag.position;
-    nameTag.textContent = tag.text;
+    setText(nameTag, tag.text);
     nameTag.style.left = `${x * view.scale}px`;
     nameTag.style.top = `${y * view.scale}px`;
   }

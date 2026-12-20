@@ -1,4 +1,4 @@
-import { DOOR_HEIGHT, TILE_HALF_HEIGHT, TILE_HALF_WIDTH, WALL_HEIGHT } from '../config';
+import { DOOR_HEIGHT, WALL_HEIGHT } from '../config';
 import { createSpriteCanvas } from '../drawing/canvas';
 import { shadeColour } from '../drawing/colour';
 import { createFloorSurface } from '../drawing/floors';
@@ -28,6 +28,7 @@ import {
   shadeSlope,
 } from './outskirts';
 import { drawBridges, drawRoadLines } from './roads';
+import { type Bounds, FLOOR_THICKNESS, getRoomBounds, IMAGE_MARGIN, listTiles } from './roomBounds';
 import { type Step, splitIntoSteps } from './steps';
 import { isSnowy } from './surroundings';
 import { view } from './view';
@@ -40,11 +41,6 @@ const STONE_HEIGHT = 9;
 const STONE_WIDTH = 0.75;
 const STONE_GAP = 0.06;
 
-const FLOOR_THICKNESS = 6;
-
-/** Space around a room for the thickness of its walls, and for what stands on top of them. */
-const IMAGE_MARGIN = 14;
-
 /** How wide the ball on a wall of glass is at every row, in pixels. */
 const FINIAL_BALL = [2, 4, 6, 6, 6, 4];
 
@@ -53,13 +49,6 @@ const LAND_STEP_COUNT = 12;
 
 /** The part of a room that stays empty: its walls and floor. */
 type RoomLook = Pick<Room, 'shape' | 'floor' | 'wall'>;
-
-export interface Bounds {
-  left: number;
-  right: number;
-  top: number;
-  bottom: number;
-}
 
 /** Draws rows of stones, where each row starts halfway a stone of the one below. They go on along the whole wall. */
 function drawStones(
@@ -282,12 +271,6 @@ export function drawFloorTile(
   }
 }
 
-function listTiles(shape: RoomShape): Vector[] {
-  return shape.tiles.flatMap((row, y) =>
-    [...row].flatMap((_letter, x): Vector[] => (hasTile(shape, x, y) ? [[x, y]] : [])),
-  );
-}
-
 function drawFloor(context: Context2D, origin: Vector, shape: RoomShape, style: FloorStyle): void {
   const findLand: FindLand = (x, y) =>
     hasTile(shape, x, y) ? { floor: shape.floors[y][x], hasSteps: true, edge: style.line, bank: 0 } : null;
@@ -355,20 +338,6 @@ function drawEmptyRoom(context: Context2D, origin: Vector, { shape, floor, wall 
   drawWallEdges(context, origin, shape, wallStyle);
   drawDoor(context, origin, shape, wallStyle);
   drawFloor(context, origin, shape, FLOORS[floor]);
-}
-
-/** How far a room reaches on the screen from its tile 0,0, which doesn't have to be part of the room. */
-export function getRoomBounds(shape: RoomShape): Bounds {
-  const tiles = listTiles(shape);
-  const columns = tiles.map(([x, y]) => x - y);
-  const rows = tiles.map(([x, y]) => x + y);
-
-  return {
-    left: (Math.min(...columns) - 1) * TILE_HALF_WIDTH,
-    right: (Math.max(...columns) + 1) * TILE_HALF_WIDTH,
-    top: Math.min(...rows) * TILE_HALF_HEIGHT - shape.highestFloor - WALL_HEIGHT,
-    bottom: (Math.max(...rows) + 2) * TILE_HALF_HEIGHT + FLOOR_THICKNESS,
-  };
 }
 
 /** A picture of a room, to draw on. */

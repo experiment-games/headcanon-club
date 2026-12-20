@@ -15,6 +15,8 @@ export interface Frame {
   getSpriteIndex: (layer: number, x: number, y: number) => number;
   /** Whether snow has fallen on the model. */
   hasSnow?: boolean;
+  /** Leaves out empty sprites, and makes the others only as large as what is on them. */
+  isTrimmed?: boolean;
 }
 
 export interface Surface {

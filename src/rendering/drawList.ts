@@ -22,10 +22,12 @@ import { clock, room } from '../world/state';
 import { getNewState } from '../world/teleporters';
 import { getColouredCanvas } from './colouredCanvas';
 import { getEyesSprite, getFace } from './eyes';
+import { prepareFlatFurniture } from './flatFurniture';
 import { getAnimalStance, getHopHeight, getStance } from './stance';
 import type { Step } from './steps';
 import { getSurroundings } from './surroundings';
 import { getCharacterPosition, toScreen, view } from './view';
+import { prepareWallFurniture } from './wallFurniture';
 
 /** A sprite with its place in the drawing order. */
 export interface DrawItem {
@@ -139,10 +141,9 @@ function createEyesItem(
   const variant = getVariant(definition, state, surroundings);
   const sprites = getFurnitureSprites(definition, rotation, variant, getFrame(definition), hasSnow);
   const face = getFace([type, rotation, variant, hasSnow].join('|'), sprites);
-  const [{ originX, originY }] = sprites;
   const [screenX, screenY] = toScreen(x, y, getFurnitureLift(furniture));
-  const left = screenX - originX + face.left;
-  const top = screenY - originY + face.top;
+  const left = screenX + face.left;
+  const top = screenY + face.top;
   const [playerX, playerY] = getCharacterPosition(player);
   const look: Vector = [getLook(playerX - left), getLook(playerY - PLAYER_FACE_HEIGHT - top)];
 
@@ -290,6 +291,10 @@ function createPreviewItems(): DrawItem[] {
   }));
 }
 
+function isInView({ sprite, x, y }: DrawItem): boolean {
+  return x < view.width && y < view.height && x + sprite.width > 0 && y + sprite.height > 0;
+}
+
 function sortItems(items: DrawItem[]): DrawItem[] {
   return items.sort((first, second) => first.depth - second.depth);
 }
@@ -309,12 +314,22 @@ export function drawPicturedSolidFurniture(
   }
 }
 
-/** Makes the sprites of everything that stands in the current room, so that its first frame doesn't have to. */
+/** Makes the sprites of a piece for every frame of its animation, because a large one takes long. */
+function listFrameSteps(piece: Furniture): Step[] {
+  const { frameCount = 1 } = CATALOGUE[piece.type];
+
+  return Array.from(
+    { length: frameCount },
+    (_value, frame) => () => void createFurnitureItems(piece, [0, 0], room.shape, getSurroundings(), () => frame),
+  );
+}
+
+/** Makes the pictures of everything that is in the current room, so that its first frame doesn't have to. */
 export function listSpriteSteps(): Step[] {
   return [
-    ...room.furniture.map(
-      (piece) => () => void createFurnitureItems(piece, [0, 0], room.shape, getSurroundings(), getFrame),
-    ),
+    prepareWallFurniture,
+    prepareFlatFurniture,
+    ...room.furniture.flatMap(listFrameSteps),
     ...room.characters.map((character) => () => void createCharacterItems(character)),
   ];
 }
@@ -324,7 +339,7 @@ export function drawStandingItems(context: Context2D): void {
   const flyingItems = (play.activity?.listFlyingProps?.() ?? []).map(createFlyingItem);
   const origin: Vector = [view.originX, view.originY];
   const surroundings = getSurroundings();
-  lastDrawList = sortItems([
+  const items = [
     ...room.furniture.flatMap((piece) => [
       ...createFurnitureItems(piece, origin, room.shape, surroundings, getFrame),
       ...createEyesItems(piece, surroundings),
@@ -332,7 +347,8 @@ export function drawStandingItems(context: Context2D): void {
     ...room.characters.flatMap(createCharacterItems),
     ...flyingItems,
     ...createPreviewItems(),
-  ]);
+  ];
+  lastDrawList = sortItems(items.filter(isInView));
 
   drawStandingItemsAgain(context);
 }

@@ -3,8 +3,9 @@ import { CATALOGUE } from '../furniture/catalogue';
 import type { Surroundings, WallDefinition, WallSurroundings } from '../furniture/definition';
 import { getVariant } from '../furniture/states';
 import { getWallSpan } from '../furniture/wallSpots';
-import type { Context2D, Room, RoomShape, Spot, Vector, WallSpan } from '../types';
+import type { Context2D, Furniture, Room, RoomShape, Spot, Vector, WallSpan } from '../types';
 import { room } from '../world/state';
+import { createStillLayer } from './stillLayer';
 import { getSurroundings, getWallSurroundings } from './surroundings';
 import { isAreaInView, view } from './view';
 import { getWallOrigin } from './walls';
@@ -37,7 +38,11 @@ function isInView({ side, position, start, end }: WallSpan): boolean {
     : isAreaInView({ x: start, y: position }, { width: end - start, depth: 0 });
 }
 
-function listHangingItems(context: Context2D, origin: Vector, { furniture, shape }: Room): HangingItem[] {
+function listHangingItems(
+  context: Context2D,
+  origin: Vector,
+  { furniture, shape }: Pick<Room, 'furniture' | 'shape'>,
+): HangingItem[] {
   return furniture.flatMap((piece) => {
     const definition = CATALOGUE[piece.type];
     const surface = definition.isOnWall ? createSurface(context, origin, shape, definition, piece) : null;
@@ -46,11 +51,14 @@ function listHangingItems(context: Context2D, origin: Vector, { furniture, shape
   });
 }
 
-function listItemsInView(context: Context2D): HangingItem[] {
-  return listHangingItems(context, [view.originX, view.originY], room).filter(({ surface }) => isInView(surface));
+/** What hangs on the walls in the view, as far as it is in this list. */
+function listItemsInView(context: Context2D, furniture: Furniture[]): HangingItem[] {
+  return listHangingItems(context, [view.originX, view.originY], { furniture, shape: room.shape }).filter(
+    ({ surface }) => isInView(surface),
+  );
 }
 
-function drawHangingItem(
+function drawStillPart(
   { definition, surface, state }: HangingItem,
   wallSurroundings: WallSurroundings,
   surroundings: Surroundings,
@@ -58,10 +66,57 @@ function drawHangingItem(
   definition.draw(surface, wallSurroundings, getVariant(definition, state, surroundings));
 }
 
+function drawMovingPart(
+  { definition, surface, state }: HangingItem,
+  wallSurroundings: WallSurroundings,
+  surroundings: Surroundings,
+): void {
+  definition.drawMoving?.(surface, wallSurroundings, getVariant(definition, state, surroundings));
+}
+
+const stillLayer = createStillLayer((context, origin) => {
+  const surroundings = getSurroundings();
+  const wallSurroundings = getWallSurroundings();
+
+  for (const item of listHangingItems(context, origin, room)) {
+    drawStillPart(item, wallSurroundings, surroundings);
+  }
+});
+
+/** Everything that decides what the still layer looks like. */
+function getStillKey(): string {
+  const pieces = room.furniture.filter(({ type }) => CATALOGUE[type].isOnWall);
+
+  if (!pieces.length) {
+    return '';
+  }
+
+  const { trim, sky, darkness, hasSnow } = getWallSurroundings();
+  const surroundings = getSurroundings();
+  const places = pieces.map(({ type, x, y, rotation, state }) =>
+    [type, x, y, rotation, getVariant(CATALOGUE[type], state, surroundings)].join(),
+  );
+
+  return [trim, sky.top, sky.bottom, darkness, hasSnow, ...places].join('|');
+}
+
+/** Gets what hangs on the walls of the current room ready, so that its first frame doesn't have to. */
+export function prepareWallFurniture(): void {
+  stillLayer.prepare(getStillKey());
+}
+
 /** Draws everything that hangs on the walls of the current room. */
 export function drawWallFurniture(context: Context2D): void {
-  for (const item of listItemsInView(context)) {
-    drawHangingItem(item, getWallSurroundings(), getSurroundings());
+  stillLayer.draw(context, getStillKey());
+
+  const movingFurniture = room.furniture.filter(({ type }) => {
+    const definition = CATALOGUE[type];
+
+    return definition.isOnWall && definition.drawMoving;
+  });
+
+  for (const item of listItemsInView(context, movingFurniture)) {
+    drawMovingPart(item, getWallSurroundings(), getSurroundings());
   }
 }
 
@@ -74,7 +129,8 @@ export function drawPicturedWallFurniture(
   surroundings: Surroundings,
 ): void {
   for (const item of listHangingItems(context, origin, picturedRoom)) {
-    drawHangingItem(item, wallSurroundings, surroundings);
+    drawStillPart(item, wallSurroundings, surroundings);
+    drawMovingPart(item, wallSurroundings, surroundings);
   }
 }
 
@@ -82,8 +138,10 @@ export function drawWallPreview(context: Context2D, definition: WallDefinition, 
   const surface = createSurfaceInView(context, definition, spot);
 
   if (surface) {
+    const item = { definition, surface, state };
     context.globalAlpha = 0.7;
-    drawHangingItem({ definition, surface, state }, getWallSurroundings(), getSurroundings());
+    drawStillPart(item, getWallSurroundings(), getSurroundings());
+    drawMovingPart(item, getWallSurroundings(), getSurroundings());
     context.globalAlpha = 1;
   }
 }
@@ -95,7 +153,7 @@ export function highlightWallSpot(context: Context2D, definition: WallDefinition
 
 /** The screen corners of all glass in the walls, to let light through. */
 export function getGlassCorners(context: Context2D): Vector[][] {
-  return listItemsInView(context).flatMap(({ definition: { glass }, surface }) => {
+  return listItemsInView(context, room.furniture).flatMap(({ definition: { glass }, surface }) => {
     if (!glass) {
       return [];
     }

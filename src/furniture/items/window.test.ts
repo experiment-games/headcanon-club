@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { mixColours } from '../../drawing/colour';
 import { createWallSurface } from '../../drawing/walls';
 import { getDarkness, getSky } from '../../rendering/sky';
 import type { Context2D, WallSide } from '../../types';
@@ -27,6 +28,48 @@ function getSkyline(side: WallSide, start: number, hour: number, hasSnow = false
 
   return heights;
 }
+
+/** Remembers the colour of every pixel that is filled. */
+function createPixelContext(): { pixels: Map<string, string>; pixelContext: Context2D } {
+  const pixels = new Map<string, string>();
+
+  const pixelContext = {
+    fillStyle: '',
+    fillRect(left: number, top: number, width: number, height: number) {
+      for (let x = left; x < left + width; x++) {
+        for (let y = top; y < top + height; y++) {
+          pixels.set(`${x},${y}`, this.fillStyle);
+        }
+      }
+    },
+  };
+
+  return { pixels, pixelContext: pixelContext as unknown as Context2D };
+}
+
+describe('the stars in a window', () => {
+  it.each(['left', 'right'] as const)('are only where nothing is in front of the sky on a %s wall', (side) => {
+    const sky = getSky(0);
+    const skyColours = [0, 1, 2, 3].map((band) => mixColours(sky.bottom, sky.top, band / 3));
+    const surroundings = { trim: '#ffffff', sky, darkness: getDarkness(0), hasSnow: false, now: 0 };
+    let starCount = 0;
+
+    for (let start = 0; start < 10; start += 0.5) {
+      const span = { side, position: 0, start, end: start + window.depth };
+      const { pixels, pixelContext } = createPixelContext();
+      const stars = createPixelContext();
+      window.draw(createWallSurface(pixelContext, [0, 0], span), surroundings);
+      window.drawMoving(createWallSurface(stars.pixelContext, [0, 0], span), surroundings);
+
+      for (const place of stars.pixels.keys()) {
+        expect(skyColours).toContain(pixels.get(place));
+        starCount++;
+      }
+    }
+
+    expect(starCount).toBeGreaterThan(0);
+  });
+});
 
 describe('the skyline in a window', () => {
   it.each(['left', 'right'] as const)('is the same at every hour on a %s wall', (side) => {

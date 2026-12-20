@@ -130,11 +130,17 @@ function findNearestTile(indexes: Iterable<number>, target: Point): number {
  */
 export function findPath(start: Point, target: Point, isSeat = false, isFlying = false): Point[] | null {
   const startIndex = toIndex(start);
+  const targetIndex = hasTile(room.shape, target.x, target.y) ? toIndex(target) : null;
 
   /** For every tile that can be reached, the tile it was reached from. Also the queue, as a Map keeps its order. */
   const previousTiles = new Map<number, number | null>([[startIndex, null]]);
 
   for (const index of previousTiles.keys()) {
+    // The first way there is the shortest one.
+    if (targetIndex !== null && previousTiles.has(targetIndex)) {
+      break;
+    }
+
     const tile = toPoint(index);
 
     // A seat can be walked onto, but not through.
@@ -151,18 +157,14 @@ export function findPath(start: Point, target: Point, isSeat = false, isFlying =
     }
   }
 
-  let goalIndex = toIndex(target);
+  const isReachable = targetIndex !== null && previousTiles.has(targetIndex);
 
-  if (!hasTile(room.shape, target.x, target.y) || !previousTiles.has(goalIndex)) {
-    if (isSeat) {
-      return null;
-    }
-
-    goalIndex = findNearestTile(previousTiles.keys(), target);
+  if (!isReachable && isSeat) {
+    return null;
   }
 
   const path: Point[] = [];
-  let index: number | null = goalIndex;
+  let index: number | null = isReachable ? targetIndex : findNearestTile(previousTiles.keys(), target);
 
   while (index !== null && index !== startIndex) {
     path.unshift(toPoint(index));

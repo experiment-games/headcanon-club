@@ -13,6 +13,11 @@ const DOT_COUNT = 12;
 const LIT_DOTS = 3;
 const STEPS_PER_SECOND = 3;
 
+/** The width of a circle on the screen is that of a tile from corner to corner, and half of that high. */
+function getSize(radius: number): Vector {
+  return [Math.round(radius * 16 * Math.SQRT2), Math.round(radius * 8 * Math.SQRT2)];
+}
+
 /** Shows where the spell of the cauldron goes. Nobody gets it without stepping in here. */
 export default {
   category: 'scenery',
@@ -20,14 +25,8 @@ export default {
   depth: 5,
   isFlat: true,
   isMagicCircle: true,
-  draw({ context, toScreen }, { now }) {
+  draw({ context, toScreen }) {
     const [middleX, middleY] = toScreen(MIDDLE, MIDDLE).map(Math.round);
-
-    /** The width of a circle on the screen is that of a tile from corner to corner, and half of that high. */
-    const getSize = (radius: number): Vector => [
-      Math.round(radius * 16 * Math.SQRT2),
-      Math.round(radius * 8 * Math.SQRT2),
-    ];
     const drawRing = (radius: number, colour: string) => {
       const [width, height] = getSize(radius);
       context.fillStyle = colour;
@@ -48,6 +47,9 @@ export default {
     drawRing(2.4, LINE);
     drawRing(2.3, LINE);
     drawRing(1.75, LINE);
+  },
+  drawMoving({ context, toScreen }, { now }) {
+    const [middleX, middleY] = toScreen(MIDDLE, MIDDLE).map(Math.round);
     const step = Math.floor(now * STEPS_PER_SECOND);
 
     for (let i = 0; i < DOT_COUNT; i++) {

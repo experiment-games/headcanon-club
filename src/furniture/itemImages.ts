@@ -3,7 +3,7 @@ import { createSpriteCanvas } from '../drawing/canvas';
 import { createFloorSurface } from '../drawing/floors';
 import { createWallSurface } from '../drawing/walls';
 import type { Vector, WallSide } from '../types';
-import type { FlatDefinition, WallDefinition, WallSurroundings } from './definition';
+import type { FlatDefinition, Surroundings, WallDefinition, WallSurroundings } from './definition';
 import { getFootprint } from './geometry';
 
 /** A drawing of one item, with room for an outline around it. */
@@ -22,7 +22,9 @@ export function createFlatImage(definition: FlatDefinition, rotation: number, va
     (width + depth) * TILE_HALF_HEIGHT + 2,
   );
   const floor = createFloorSurface(context, origin, { width, depth }, null);
-  definition.draw(floor, { musicOn: false, beat: 0, isDark: false, hasSnow: false, now: 0 }, variant);
+  const surroundings: Surroundings = { musicOn: false, beat: 0, isDark: false, hasSnow: false, now: 0 };
+  definition.draw(floor, surroundings, variant);
+  definition.drawMoving?.(floor, surroundings, variant);
 
   return { canvas, originX: origin[0], originY: origin[1] };
 }
@@ -41,6 +43,7 @@ export function createWallImage(
   );
   const wall = createWallSurface(context, origin, { side, position: 0, start: 0, end: depth });
   definition.draw(wall, surroundings, variant);
+  definition.drawMoving?.(wall, surroundings, variant);
 
   return { canvas, originX: origin[0], originY: origin[1] };
 }

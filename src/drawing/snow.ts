@@ -119,10 +119,8 @@ export function findSnow(raster: Raster<Surface>, model: Model, frame: Frame): U
   const snow = new Uint8Array(raster.width * raster.height);
   const isUnderSky = createSkyFinder(model, frame);
 
-  raster.forEachPixel((i, x, y) => {
-    const surface = raster.surfaces[i];
-
-    if (surface && !surface.part.isGlowing && !surface.part.shakesOffSnow) {
+  raster.forEachSurface((surface, i, x, y) => {
+    if (!surface.part.isGlowing && !surface.part.shakesOffSnow) {
       const point = getScenePoint(frame, x, y, raster.depths[i]);
       const normal = getNormalAt(surface, point, frame);
       const staysOn = surface.part.catchesSnow || normal.z / getDirectionSize(normal) > FLATNESS;

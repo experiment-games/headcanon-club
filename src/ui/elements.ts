@@ -26,8 +26,19 @@ export function getChild<ElementType extends HTMLElement = HTMLElement>(
   return element;
 }
 
+/** Changes a text, for what runs every frame. The browser works out the page again for the same text too. */
+export function setText(element: HTMLElement, text: string): void {
+  if (element.textContent !== text) {
+    element.textContent = text;
+  }
+}
+
 export function setPressed(element: HTMLElement, isPressed: boolean): void {
-  element.setAttribute('aria-pressed', String(isPressed));
+  const value = String(isPressed);
+
+  if (element.getAttribute('aria-pressed') !== value) {
+    element.setAttribute('aria-pressed', value);
+  }
 }
 
 export function createIcon(name: IconName): HTMLElement {

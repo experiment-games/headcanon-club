@@ -1,9 +1,11 @@
+import { TILE_HALF_WIDTH } from '../config';
 import { getContext } from '../drawing/canvas';
 import type { FurnitureDefinition, SolidDefinition, WallDefinition } from '../furniture/definition';
-import { getFurnitureSprites } from '../furniture/furnitureSprites';
+import { getFurnitureSprites, getSpritesArea } from '../furniture/furnitureSprites';
 import { createFlatImage, createWallImage } from '../furniture/itemImages';
 import { getInitialState, getVariant } from '../furniture/states';
 import { getPictureWallSurroundings, PICTURE_SURROUNDINGS } from '../rendering/surroundings';
+import { drawWhenSeen } from './drawWhenSeen';
 
 interface Size {
   width: number;
@@ -12,22 +14,18 @@ interface Size {
 
 const ITEM_BUTTON_SIZE: Size = { width: 84, height: 56 };
 
-/** Draws both layers of an item, without the empty space above and below it. */
+/** Draws both layers of an item as wide as its tiles, without the empty space above and below it. */
 function createSolidThumbnail(definition: SolidDefinition & { id: string }, variant: number): HTMLCanvasElement {
   const sprites = getFurnitureSprites(definition, 0, variant, 0);
-  const { width } = sprites[0];
-  const firstPixel = Math.min(...sprites.map(({ mask }) => mask.findIndex((value) => value > 0)));
-  const lastPixel = Math.max(...sprites.map(({ mask }) => mask.findLastIndex((value) => value > 0)));
-  const top = Math.floor(firstPixel / width);
-  const bottom = Math.floor(lastPixel / width);
+  const { top, height } = getSpritesArea(sprites);
 
   const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = bottom - top + 1;
+  canvas.width = (definition.width + definition.depth) * TILE_HALF_WIDTH + 2;
+  canvas.height = height;
   const context = getContext(canvas);
 
   for (const sprite of sprites) {
-    context.drawImage(sprite.canvas, 0, -top);
+    context.drawImage(sprite.canvas, definition.depth * TILE_HALF_WIDTH + 1 - sprite.originX, -sprite.originY - top);
   }
 
   return canvas;
@@ -55,4 +53,14 @@ export function createThumbnail(definition: FurnitureDefinition, maximumSize = I
   thumbnail.style.height = `${thumbnail.height * scale}px`;
 
   return thumbnail;
+}
+
+/** Creates an empty place that becomes a thumbnail once the player can see it. Only for a button with a fixed size. */
+export function createLateThumbnail(definition: FurnitureDefinition, maximumSize = ITEM_BUTTON_SIZE): HTMLElement {
+  const place = document.createElement('span');
+  // As high as the picture can be, so that it is there as soon as the top of it scrolls into the view.
+  place.style.height = `${maximumSize.height}px`;
+  drawWhenSeen(place, () => place.replaceWith(createThumbnail(definition, maximumSize)));
+
+  return place;
 }

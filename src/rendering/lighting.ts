@@ -1,3 +1,4 @@
+import { getContext } from '../drawing/canvas';
 import { withAlpha } from '../drawing/colour';
 import { CATALOGUE } from '../furniture/catalogue';
 import type { FurnitureLight } from '../furniture/definition';
@@ -105,6 +106,42 @@ function fillLightCircle(context: Context2D, { x, y, radius }: Light, size: numb
   context.fill();
 }
 
+/** A picture as large as the view, which is only painted again when its key is another one than before. */
+interface LightPicture {
+  canvas: HTMLCanvasElement;
+  update: (key: string, paint: (context: Context2D) => void) => void;
+}
+
+function createLightPicture(): LightPicture {
+  const canvas = document.createElement('canvas');
+  const pictureContext = getContext(canvas);
+  let shownKey = '';
+
+  return {
+    canvas,
+    update(key, paint) {
+      if (key !== shownKey) {
+        // This also empties the canvas.
+        canvas.width = view.width;
+        canvas.height = view.height;
+        paint(pictureContext);
+        shownKey = key;
+      }
+    },
+  };
+}
+
+const darknessPicture = createLightPicture();
+const glowPicture = createLightPicture();
+
+/** What decides where every light is in a picture of the view. */
+function getLightsKey(lights: Light[], darkness: number): string {
+  const { width, height, originX, originY } = view;
+  const places = lights.map(({ x, y, radius, intensity, colour }) => [x, y, radius, intensity, colour].join());
+
+  return [darkness, width, height, originX, originY, ...places].join('|');
+}
+
 /** Removes everything from the light canvas where nothing is drawn in the view. Buildings stick out above the ground. */
 function clipToDrawing(context: Context2D): void {
   context.globalCompositeOperation = 'destination-in';
@@ -122,9 +159,7 @@ function eraseGlass(context: Context2D): void {
   context.drawImage(glassCanvas, 0, 0);
 }
 
-function drawDarkness(context: Context2D, lights: Light[], darkness: number): void {
-  context.globalCompositeOperation = 'source-over';
-  context.clearRect(0, 0, view.width, view.height);
+function paintDarkness(context: Context2D, lights: Light[], glassCorners: Vector[][], darkness: number): void {
   context.fillStyle = `rgba(14,12,52,${darkness * 0.7})`;
   context.fillRect(0, 0, view.width, view.height);
 
@@ -132,10 +167,6 @@ function drawDarkness(context: Context2D, lights: Light[], darkness: number): vo
   context.globalCompositeOperation = 'destination-out';
 
   for (const light of lights) {
-    if (light.glowOnly) {
-      continue;
-    }
-
     for (const size of [1, 0.8, 0.6, 0.42, 0.26]) {
       context.fillStyle = `rgba(0,0,0,${0.26 * light.intensity})`;
       fillLightCircle(context, light, size);
@@ -144,31 +175,56 @@ function drawDarkness(context: Context2D, lights: Light[], darkness: number): vo
 
   context.fillStyle = 'rgba(0,0,0,.75)';
 
-  for (const corners of getGlassCorners(context)) {
+  for (const corners of glassCorners) {
     context.beginPath();
     corners.forEach(([x, y]) => context.lineTo(x, y));
     context.fill();
   }
-
-  if (hasGlassWalls(room)) {
-    eraseGlass(context);
-  }
-
-  clipToDrawing(context);
 }
 
-function drawGlow(context: Context2D, lights: Light[], darkness: number): void {
-  context.globalCompositeOperation = 'source-over';
-  context.clearRect(0, 0, view.width, view.height);
+/** Empties the light canvas, and puts a picture on it that only fits this frame after some changes. */
+function copyToLightCanvas({ canvas }: LightPicture): void {
+  lightContext.globalCompositeOperation = 'source-over';
+  lightContext.clearRect(0, 0, view.width, view.height);
+  lightContext.drawImage(canvas, 0, 0);
+}
 
+function drawDarkness(context: Context2D, allLights: Light[], darkness: number): void {
+  const lights = allLights.filter(({ glowOnly }) => !glowOnly);
+  const glassCorners = getGlassCorners(context);
+  const key = [getLightsKey(lights, darkness), ...glassCorners].join('|');
+  darknessPicture.update(key, (pictureContext) => paintDarkness(pictureContext, lights, glassCorners, darkness));
+  copyToLightCanvas(darknessPicture);
+
+  if (hasGlassWalls(room)) {
+    lightContext.globalCompositeOperation = 'destination-out';
+    eraseGlass(lightContext);
+  }
+
+  clipToDrawing(lightContext);
+  context.drawImage(lightCanvas, 0, 0);
+}
+
+function paintGlow(context: Context2D, lights: Light[], darkness: number): void {
   for (const light of lights) {
     for (const size of [1, 0.62, 0.34]) {
       context.fillStyle = withAlpha(light.colour, 0.075 * darkness * light.intensity);
       fillLightCircle(context, light, size);
     }
   }
+}
 
-  clipToDrawing(context);
+function drawGlow(context: Context2D, lights: Light[], darkness: number): void {
+  if (!lights.length) {
+    return;
+  }
+
+  glowPicture.update(getLightsKey(lights, darkness), (pictureContext) => paintGlow(pictureContext, lights, darkness));
+  copyToLightCanvas(glowPicture);
+  clipToDrawing(lightContext);
+  context.globalCompositeOperation = 'lighter';
+  context.drawImage(lightCanvas, 0, 0);
+  context.globalCompositeOperation = 'source-over';
 }
 
 /** Gives everything outside the warm colour of a low sun. */
@@ -198,11 +254,6 @@ export function drawLighting(context: Context2D, darkness: number): void {
   }
 
   const lights = collectLights();
-  drawDarkness(lightContext, lights, darkness);
-  context.drawImage(lightCanvas, 0, 0);
-
-  drawGlow(lightContext, lights, darkness);
-  context.globalCompositeOperation = 'lighter';
-  context.drawImage(lightCanvas, 0, 0);
-  context.globalCompositeOperation = 'source-over';
+  drawDarkness(context, lights, darkness);
+  drawGlow(context, lights, darkness);
 }

@@ -3,7 +3,7 @@ import { searchItems } from '../furniture/catalogueSearch';
 import { CATEGORIES, CATEGORY_IDS } from '../furniture/categories';
 import { texts } from '../languages/texts';
 import { createIcon, getChild, setPressed } from './elements';
-import { createThumbnail } from './thumbnails';
+import { createLateThumbnail } from './thumbnails';
 
 const CATEGORY_PICTURE_SIZE = { width: 44, height: 30 };
 
@@ -16,7 +16,7 @@ export interface BrowserCategory {
 export const FURNITURE_CATEGORIES = CATEGORY_IDS.map((id): BrowserCategory => {
   const { name, picture } = CATEGORIES[id];
 
-  return { id, name, createPicture: () => createThumbnail(CATALOGUE[picture], CATEGORY_PICTURE_SIZE) };
+  return { id, name, createPicture: () => createLateThumbnail(CATALOGUE[picture], CATEGORY_PICTURE_SIZE) };
 });
 
 interface CatalogueSource<Item> {

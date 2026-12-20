@@ -3,7 +3,7 @@ import { createSpriteCanvas, getContext } from '../../drawing/canvas';
 import { createSculptor, type Sculptor } from '../../drawing/solids';
 import { createTurnedSprites, type SpriteSize } from '../../drawing/turnedSprites';
 import { CATALOGUE } from '../../furniture/catalogue';
-import { getFurnitureSprites } from '../../furniture/furnitureSprites';
+import { getFurnitureSprites, getSpritesArea } from '../../furniture/furnitureSprites';
 import { getFootprint } from '../../furniture/geometry';
 import { addRaft } from '../../furniture/raftShape';
 import type { Context2D, Point } from '../../types';
@@ -78,18 +78,18 @@ export function getPiecePicture(type: string, rotation: number): Picture {
     }
 
     const sprites = getFurnitureSprites(definition, rotation, 0, 0);
-    const [{ width, height, originX, originY }] = sprites;
+    const { left, top, width, height } = getSpritesArea(sprites);
     const { canvas, context } = createSpriteCanvas(width, height);
     sprites
       .toSorted((first, second) => first.tileDepth - second.tileDepth)
-      .forEach((sprite) => context.drawImage(sprite.canvas, 0, 0));
+      .forEach((sprite) => context.drawImage(sprite.canvas, -sprite.originX - left, -sprite.originY - top));
     const size = getFootprint(definition, rotation);
 
     return {
       canvas,
       middle: {
-        x: originX + ((size.width - size.depth) / 2) * TILE_HALF_WIDTH,
-        y: originY + ((size.width + size.depth) / 2) * TILE_HALF_HEIGHT,
+        x: -left + ((size.width - size.depth) / 2) * TILE_HALF_WIDTH,
+        y: -top + ((size.width + size.depth) / 2) * TILE_HALF_HEIGHT,
       },
     };
   });

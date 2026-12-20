@@ -1,5 +1,5 @@
 import type { Vector } from '../types';
-import type { Bounds } from './background';
+import type { Bounds } from './roomBounds';
 import type { View } from './view';
 
 /** Everyone is at least this large, on every screen. On a small one, the view shows a part of the room. */

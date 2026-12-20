@@ -16,9 +16,9 @@ import { getTileNumber } from '../random';
 import type { Context2D, RoomShape, TileFloor, Vector } from '../types';
 import { findOuterTile, getOutskirts, isHighUp, type OuterTile, OUTSKIRTS_REACH } from '../world/outskirts';
 import { getGround, getHeightOn, isInsideShape, isWater } from '../world/roomShapes';
-import type { Bounds } from './background';
 import { drawLedges, type FindLand, isSloping, type Land } from './ledges';
 import { isInFrontOfBridge } from './roads';
+import type { Bounds } from './roomBounds';
 import { type Step, splitIntoSteps } from './steps';
 import { isSnowy, PICTURE_SURROUNDINGS } from './surroundings';
 
@@ -500,8 +500,8 @@ interface SceneryImage {
   position: Vector;
   alpha: number;
   layer: SceneryLayer;
-  /** How much of the canvas is below the floor of the place, in pixels. */
-  depthBelow: number;
+  /** How much of the canvas is as high as the place, in pixels from the top. Null if nothing of it is lower. */
+  levelHeight: number | null;
 }
 
 function getLayer(shape: RoomShape, tile: OuterTile): SceneryLayer {
@@ -530,13 +530,16 @@ function createImages(
   // It is always evening in the city.
   const variant = getVariant(definition, 0, { ...PICTURE_SURROUNDINGS, isDark: tile.ground === 'city' });
 
+  const { width, depth } = getFootprint(definition, rotation);
+  const floorHeight = (width + depth) * TILE_HALF_HEIGHT + 2;
+
   return getFurnitureSprites(definition, rotation, variant, 0, hasSnow).map((sprite) => ({
     depth: tile.x + tile.y + sprite.tileDepth,
     canvas: getTintedSprite(sprite.canvas, tint),
     position: [screenX - sprite.originX, screenY - sprite.originY],
     alpha,
     layer,
-    depthBelow: definition.depthBelow ?? 0,
+    levelHeight: definition.depthBelow ? Math.min(sprite.height, sprite.originY + floorHeight) : null,
   }));
 }
 
@@ -574,10 +577,11 @@ export function createSceneryPictures(getOrigin: () => Vector, shape: RoomShape,
     },
 
     drawLevelParts(context) {
-      for (const { canvas, position, alpha, depthBelow } of images.filter((image) => image.depthBelow > 0)) {
-        const height = canvas.height - depthBelow;
-        context.globalAlpha = alpha;
-        context.drawImage(canvas, 0, 0, canvas.width, height, ...position, canvas.width, height);
+      for (const { canvas, position, alpha, levelHeight } of images) {
+        if (levelHeight !== null && levelHeight > 0) {
+          context.globalAlpha = alpha;
+          context.drawImage(canvas, 0, 0, canvas.width, levelHeight, ...position, canvas.width, levelHeight);
+        }
       }
 
       context.globalAlpha = 1;

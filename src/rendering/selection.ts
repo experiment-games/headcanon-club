@@ -2,7 +2,7 @@ import { createSpriteCanvas } from '../drawing/canvas';
 import { outlineImage } from '../drawing/pixels';
 import { CATALOGUE } from '../furniture/catalogue';
 import type { FurnitureDefinition } from '../furniture/definition';
-import { getFurnitureSprites } from '../furniture/furnitureSprites';
+import { type FurnitureSprite, getFurnitureSprites, getSpritesArea } from '../furniture/furnitureSprites';
 import { createFlatImage, createWallImage, type ItemImage } from '../furniture/itemImages';
 import { getVariant } from '../furniture/states';
 import { canEnchant, getFurnitureLift, listShownPieces } from '../magic/enchantments';
@@ -26,26 +26,32 @@ interface Outline extends ItemImage {
 
 const outlineCache = new Map<string, Outline>();
 
-function createOutline(masks: Uint8Array[], { canvas, originX, originY }: ItemImage): Outline {
-  const { width, height } = canvas;
+/** The part of a sprite that says where its outline is. */
+type MaskedSprite = Pick<FurnitureSprite, 'mask' | 'width' | 'height' | 'originX' | 'originY'>;
+
+function createOutline(sprites: MaskedSprite[]): Outline {
+  const area = getSpritesArea(sprites);
+  const { width, height } = area;
   const outline = createSpriteCanvas(width, height);
   let left = width;
   let right = 0;
   let top = height;
   outline.context.fillStyle = OUTLINE_COLOUR;
 
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      if (masks.some((mask) => mask[y * width + x] === OUTLINE_MASK)) {
+  for (const { mask, width: spriteWidth, originX, originY } of sprites) {
+    mask.forEach((value, i) => {
+      if (value === OUTLINE_MASK) {
+        const x = (i % spriteWidth) - originX - area.left;
+        const y = Math.floor(i / spriteWidth) - originY - area.top;
         outline.context.fillRect(x, y, 1, 1);
         left = Math.min(left, x);
         right = Math.max(right, x + 1);
         top = Math.min(top, y);
       }
-    }
+    });
   }
 
-  return { canvas: outline.canvas, originX, originY, topX: (left + right) / 2, topY: top };
+  return { canvas: outline.canvas, originX: -area.left, originY: -area.top, topX: (left + right) / 2, topY: top };
 }
 
 function createFurnitureOutline(
@@ -59,15 +65,14 @@ function createFurnitureOutline(
       ? createFlatImage(definition, rotation, variant)
       : createWallImage(definition, rotation === 0 ? 'left' : 'right', getWallSurroundings(), variant);
 
-    return createOutline([outlineImage(image.canvas)], image);
+    const { canvas, originX, originY } = image;
+
+    return createOutline([
+      { mask: outlineImage(canvas), width: canvas.width, height: canvas.height, originX, originY },
+    ]);
   }
 
-  const sprites = getFurnitureSprites(definition, rotation, variant, frame);
-
-  return createOutline(
-    sprites.map((sprite) => sprite.mask),
-    sprites[0],
-  );
+  return createOutline(getFurnitureSprites(definition, rotation, variant, frame));
 }
 
 function getOutline(furniture: Furniture): Outline {

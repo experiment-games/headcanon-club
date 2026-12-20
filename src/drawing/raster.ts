@@ -1,4 +1,5 @@
 import type { Vector } from '../types';
+import { getRows, getSpan } from './pixels';
 
 const DEPTH_TOLERANCE = 1e-4;
 
@@ -51,10 +52,13 @@ export class Raster<Surface> {
     return x >= 0 && x < this.width && y >= 0 && y < this.height ? y * this.width + x : -1;
   }
 
-  forEachPixel(use: (index: number, x: number, y: number) => void): void {
-    for (let y = 0; y < this.height; y++) {
-      for (let x = 0; x < this.width; x++) {
-        use(y * this.width + x, x, y);
+  /** Goes through all pixels that have a surface. Most of a raster is often empty. */
+  forEachSurface(use: (surface: Surface, index: number, x: number, y: number) => void): void {
+    for (let i = 0; i < this.surfaces.length; i++) {
+      const surface = this.surfaces[i];
+
+      if (surface !== undefined) {
+        use(surface, i, i % this.width, Math.floor(i / this.width));
       }
     }
   }
@@ -67,30 +71,15 @@ export class Raster<Surface> {
       return;
     }
 
-    const heights = points.map((point) => point[1]);
-    const top = Math.max(0, Math.floor(Math.min(...heights)));
-    const bottom = Math.min(this.height, Math.ceil(Math.max(...heights)));
+    const { top, bottom } = getRows(points);
+    const lastY = Math.min(this.height, bottom);
 
-    for (let y = top; y < bottom; y++) {
+    for (let y = Math.max(0, top); y < lastY; y++) {
       const middle = y + 0.5;
-      let left = Infinity;
-      let right = -Infinity;
+      const { left, right } = getSpan(points, middle);
+      const lastX = Math.min(this.width, right);
 
-      for (let i = 0; i < points.length; i++) {
-        const start = points[i];
-        const end = points[(i + 1) % points.length];
-        const isCrossed = (start[1] <= middle && end[1] > middle) || (end[1] <= middle && start[1] > middle);
-
-        if (isCrossed) {
-          const x = start[0] + ((middle - start[1]) / (end[1] - start[1])) * (end[0] - start[0]);
-          left = Math.min(left, x);
-          right = Math.max(right, x);
-        }
-      }
-
-      const lastX = Math.min(this.width, Math.round(right));
-
-      for (let x = Math.max(0, Math.round(left)); x < lastX; x++) {
+      for (let x = Math.max(0, left); x < lastX; x++) {
         const index = y * this.width + x;
         const depth = depths[0] + (x + 0.5 - points[0][0]) * slope[0] + (middle - points[0][1]) * slope[1];
 

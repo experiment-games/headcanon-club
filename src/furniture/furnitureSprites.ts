@@ -1,5 +1,6 @@
 import { TILE_HALF_HEIGHT, TILE_HALF_WIDTH } from '../config';
 import { createModelSprites } from '../drawing/modelSprites';
+import type { Area } from '../drawing/paint';
 import type { Sprite, Vector } from '../types';
 import type { SolidDefinition, SurroundingPart } from './definition';
 import { getFootprint, rotatePoint } from './geometry';
@@ -8,9 +9,9 @@ import { buildModel, PARTS } from './model';
 /** What people can be in has a second layer that is drawn in front of them. */
 type Layer = 0 | 1;
 
-/** The part of an item that is equally far from the camera, in one layer. */
+/** The part of an item that is equally far from the camera, in one layer. It is only as large as what is on it. */
 export interface FurnitureSprite extends Sprite {
-  /** Where the back corner of the item is inside the sprite. */
+  /** Where the back corner of the item is, from the top left corner of the sprite. It can be outside of it. */
   originX: number;
   originY: number;
   /** How much closer to the camera its tiles are than the back tile of the item: x + y in tiles. */
@@ -75,17 +76,31 @@ function createSprites(
       return tileDepth * 2 + getLayer(PARTS[modelLayer], rotation);
     },
     hasSnow,
+    isTrimmed: true,
   });
 
-  return sprites
-    .map((sprite, i): FurnitureSprite => ({
-      ...sprite,
-      originX: origin[0],
-      originY: origin[1],
-      tileDepth: Math.floor(i / 2),
-      layer: i % 2 ? 1 : 0,
-    }))
-    .filter(({ mask }) => mask.some((value) => value > 0));
+  return sprites.map(
+    ({ canvas, mask, width: spriteWidth, height: spriteHeight, index, left, top }): FurnitureSprite => ({
+      canvas,
+      mask,
+      width: spriteWidth,
+      height: spriteHeight,
+      originX: origin[0] - left,
+      originY: origin[1] - top,
+      tileDepth: Math.floor(index / 2),
+      layer: index % 2 ? 1 : 0,
+    }),
+  );
+}
+
+/** The smallest area that all sprites of an item fit in, in pixels from its back corner. */
+export function getSpritesArea(sprites: Pick<FurnitureSprite, 'originX' | 'originY' | 'width' | 'height'>[]): Area {
+  const left = Math.min(...sprites.map(({ originX }) => -originX));
+  const top = Math.min(...sprites.map(({ originY }) => -originY));
+  const right = Math.max(...sprites.map(({ originX, width }) => width - originX));
+  const bottom = Math.max(...sprites.map(({ originY, height }) => height - originY));
+
+  return { left, top, width: right - left, height: bottom - top };
 }
 
 /** The sprites that make up a solid item, from back to front. */

@@ -16,16 +16,18 @@ import {
 import { player } from '../world/characters';
 import { FURNITURE_CATEGORIES, setUpCatalogueBrowser } from './catalogueBrowser';
 import { showItems } from './cataloguePicker';
+import { drawWhenSeen } from './drawWhenSeen';
 import { createIcon, getElement } from './elements';
 import { createLookPicture, drawLookPicture } from './lookPicture';
-import { createThumbnail } from './thumbnails';
+import { createLateThumbnail } from './thumbnails';
 import { uiState } from './uiState';
 
 const CLOTHES_CATEGORY = 'clothes';
 
 interface UnlockButton {
   button: HTMLButtonElement;
-  picture: HTMLCanvasElement;
+  /** Only for clothing. Furniture always looks the same, so its picture takes care of itself. */
+  picture: HTMLCanvasElement | null;
   status: HTMLElement;
 }
 
@@ -106,8 +108,8 @@ export function updateUnlockShop(): void {
 /** Shows clothing on the player, who may have changed since the last time. */
 export function drawUnlockPictures(): void {
   for (const [item, { picture }] of unlockButtons) {
-    if (isGarment(item)) {
-      drawLookPicture(picture, putOn(player.look, item), item.slot, item.pictureFacing);
+    if (picture && isGarment(item)) {
+      drawWhenSeen(picture, () => drawLookPicture(picture, putOn(player.look, item), item.slot, item.pictureFacing));
     }
   }
 }
@@ -116,8 +118,15 @@ function createUnlockButton(item: Item): UnlockButton {
   const button = document.createElement('button');
   const status = document.createElement('span');
   button.type = 'button';
-  const picture = isGarment(item) ? createLookPicture() : createThumbnail(item);
-  button.append(picture, status);
+  let picture: HTMLCanvasElement | null = null;
+
+  if (isGarment(item)) {
+    picture = createLookPicture();
+    button.append(picture, status);
+  } else {
+    button.append(createLateThumbnail(item), status);
+  }
+
   button.onclick = () => clickItem(item);
 
   return { button, picture, status };
@@ -134,8 +143,6 @@ export function setUpUnlockShop(): void {
   for (const item of listUnlockables()) {
     unlockButtons.set(item, createUnlockButton(item));
   }
-
-  drawUnlockPictures();
 
   setUpCatalogueBrowser(getElement('unlockPanel'), {
     categories: [

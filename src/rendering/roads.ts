@@ -101,15 +101,25 @@ function isBridge(tile: OuterTile): tile is BridgeTile {
   return tile.bridgeFrom !== undefined;
 }
 
-export function listBridgeTiles(shape: RoomShape): BridgeTile[] {
-  return getOutskirts(shape)
-    .filter(isBridge)
-    .sort((first, second) => first.x + first.y - second.x - second.y);
+const bridgeTiles = new WeakMap<RoomShape, BridgeTile[]>();
+
+/** The tiles of all bridges of a place, from back to front. */
+function getBridgeTiles(shape: RoomShape): BridgeTile[] {
+  let tiles = bridgeTiles.get(shape);
+
+  if (!tiles) {
+    tiles = getOutskirts(shape)
+      .filter(isBridge)
+      .sort((first, second) => first.x + first.y - second.x - second.y);
+    bridgeTiles.set(shape, tiles);
+  }
+
+  return tiles;
 }
 
 /** Whether something stands in front of a bridge, and not behind it. */
 export function isInFrontOfBridge(shape: RoomShape, { x, y }: Point): boolean {
-  return listBridgeTiles(shape).some(({ x: bridgeX, y: bridgeY, bridgeFrom }) =>
+  return getBridgeTiles(shape).some(({ x: bridgeX, y: bridgeY, bridgeFrom }) =>
     bridgeFrom.y === bridgeY ? x === bridgeX && y > bridgeY : y === bridgeY && x > bridgeX,
   );
 }
@@ -165,7 +175,7 @@ export function drawBridges(
   shape: RoomShape,
   getFade: (tile: OuterTile) => { tint: number; alpha: number },
 ): void {
-  const tiles = listBridgeTiles(shape);
+  const tiles = getBridgeTiles(shape);
   const keys = new Set(tiles.map(({ x, y }) => `${x},${y}`));
   const isRoadAt = (x: number, y: number) => keys.has(`${x},${y}`) || hasTile(shape, x, y);
 

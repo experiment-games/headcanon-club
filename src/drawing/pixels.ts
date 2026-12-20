@@ -11,33 +11,48 @@ export function projectPoint(origin: Vector, x: number, y: number, z = 0): Vecto
 
 /** Fills a convex polygon line by line, so that every edge is made of hard pixels. */
 export function fillPolygon(context: Context2D, points: Vector[], colour: string): void {
-  const heights = points.map((point) => point[1]);
-  const top = Math.floor(Math.min(...heights));
-  const bottom = Math.ceil(Math.max(...heights));
+  const { top, bottom } = getRows(points);
   context.fillStyle = colour;
 
   for (let y = top; y < bottom; y++) {
-    const middle = y + 0.5;
-    let left = Infinity;
-    let right = -Infinity;
+    const { left, right } = getSpan(points, y + 0.5);
 
-    points.forEach((start, i) => {
-      const end = points[(i + 1) % points.length];
-      const isCrossed = (start[1] <= middle && end[1] > middle) || (end[1] <= middle && start[1] > middle);
-
-      if (isCrossed) {
-        const x = start[0] + ((middle - start[1]) / (end[1] - start[1])) * (end[0] - start[0]);
-        left = Math.min(left, x);
-        right = Math.max(right, x);
-      }
-    });
-
-    const width = Math.round(right) - Math.round(left);
-
-    if (width > 0) {
-      context.fillRect(Math.round(left), y, width, 1);
+    if (right > left) {
+      context.fillRect(left, y, right - left, 1);
     }
   }
+}
+
+/** From which row of pixels to which a polygon is. The last one is not a part of it. */
+export function getRows(points: Vector[]): { top: number; bottom: number } {
+  let top = Infinity;
+  let bottom = -Infinity;
+
+  for (const [, y] of points) {
+    top = Math.min(top, y);
+    bottom = Math.max(bottom, y);
+  }
+
+  return { top: Math.floor(top), bottom: Math.ceil(bottom) };
+}
+
+/** From which pixel to which a convex polygon is at a height. If it isn't there, the left is higher than the right. */
+export function getSpan(points: Vector[], height: number): { left: number; right: number } {
+  let left = Infinity;
+  let right = -Infinity;
+  let start = points[points.length - 1];
+
+  for (const end of points) {
+    if (start[1] <= height !== end[1] <= height) {
+      const x = start[0] + ((height - start[1]) / (end[1] - start[1])) * (end[0] - start[0]);
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+    }
+
+    start = end;
+  }
+
+  return { left: Math.round(left), right: Math.round(right) };
 }
 
 /** Draws a line of one pixel wide (Bresenham's algorithm). */

@@ -1,7 +1,7 @@
 import { createSpriteCanvas } from '../drawing/canvas';
 import { withAlpha } from '../drawing/colour';
 import { drawLine, fillPolygon, projectPoint } from '../drawing/pixels';
-import { getRoomBounds } from '../rendering/background';
+import { getRoomBounds } from '../rendering/roomBounds';
 import { getPointAt, view } from '../rendering/view';
 import type { Context2D, Point, RoomShape, TileFloor, Vector } from '../types';
 import { findOuterTile } from '../world/outskirts';

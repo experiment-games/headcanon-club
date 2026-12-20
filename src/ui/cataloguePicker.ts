@@ -3,7 +3,7 @@ import type { FurnitureDefinition } from '../furniture/definition';
 import { isUnlocked } from '../unlocks';
 import { FURNITURE_CATEGORIES, setUpCatalogueBrowser } from './catalogueBrowser';
 import { getElement, setPressed } from './elements';
-import { createThumbnail } from './thumbnails';
+import { createLateThumbnail } from './thumbnails';
 
 const itemButtons = new Map<string, HTMLElement>();
 let pressedItem: string | null = null;
@@ -15,7 +15,7 @@ export let showItems: () => void = () => {};
 function createItemButton(definition: FurnitureDefinition): HTMLElement {
   const button = document.createElement('button');
   button.type = 'button';
-  button.append(createThumbnail(definition), definition.name);
+  button.append(createLateThumbnail(definition), definition.name);
   button.onclick = () => pickItem(definition.id);
   setPressed(button, definition.id === pressedItem);
 

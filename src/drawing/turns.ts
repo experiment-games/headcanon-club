@@ -13,6 +13,10 @@ export interface Turn {
 
 /** Turns two coordinates by an angle in degrees, from the first towards the second. */
 function turnPair(first: number, second: number, degrees: number): [number, number] {
+  if (degrees === 0) {
+    return [first, second];
+  }
+
   const angle = (degrees * Math.PI) / 180;
   const cosine = Math.cos(angle);
   const sine = Math.sin(angle);

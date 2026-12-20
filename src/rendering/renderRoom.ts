@@ -15,7 +15,7 @@ import { hasTile } from '../world/roomShapes';
 import { clock, getHourHere, room } from '../world/state';
 import { getNewState } from '../world/teleporters';
 import { drawActivityMarkers, drawLitTiles } from './activityMarkers';
-import { type Bounds, drawBackground, drawForeground, getRoomBounds } from './background';
+import { drawBackground, drawForeground } from './background';
 import { setUpCamera, updateCamera } from './camera';
 import { glassCanvas, lightCanvas, roomCanvas, roomContext } from './canvases';
 import { getLift } from '../world/animation';
@@ -27,13 +27,14 @@ import { drawFlyingEarth, drawHoles } from './holes';
 import { drawLighting } from './lighting';
 import { drawFloatingShadows } from './floatingShadow';
 import { drawMagic } from './magic';
+import { type Bounds, getRoomBounds } from './roomBounds';
 import type { Size } from './roomFit';
 import { drawSelection } from './selection';
 import { getDarkness } from './sky';
 import { drawSoapBubbles } from './soapBubbles';
 import { drawSunlight } from './sunlight';
 import { getSurroundings } from './surroundings';
-import { fillTile, getCharacterPosition, isAreaInView, toScreen, view } from './view';
+import { fillTile, getCharacterPosition, toScreen, view } from './view';
 import { drawWallFurniture, drawWallPreview, highlightWallSpot } from './wallFurniture';
 import { getWallOrigin } from './walls';
 import { drawWires } from './wires';
@@ -50,13 +51,6 @@ function highlightTiles(context: Context2D, tiles: Point[], colour: string): voi
       fillTile(context, tile, 14, colour);
     }
   }
-}
-
-function drawFlatFurnitureInView(context: Context2D): void {
-  const furniture = room.furniture.filter(({ type, x, y, rotation }) =>
-    isAreaInView({ x, y }, getFootprint(CATALOGUE[type], rotation)),
-  );
-  drawFlatFurniture(context, [view.originX, view.originY], room.shape, furniture, getSurroundings());
 }
 
 /** Shows where a new or moved piece would go, and whether it fits. */
@@ -85,7 +79,9 @@ function drawPlacement(context: Context2D): void {
     const surroundings = getSurroundings();
     const floor = createFloorSurface(context, toScreen(x, y), getFootprint(definition, rotation), null);
     context.globalAlpha = 0.7;
-    definition.draw(floor, surroundings, getVariant(definition, state, surroundings));
+    const variant = getVariant(definition, state, surroundings);
+    definition.draw(floor, surroundings, variant);
+    definition.drawMoving?.(floor, surroundings, variant);
     context.globalAlpha = 1;
   }
 
@@ -185,7 +181,7 @@ export function renderRoom(): void {
   drawBackground(context);
   drawGardenView(context);
   drawWallFurniture(context);
-  drawFlatFurnitureInView(context);
+  drawFlatFurniture(context);
   drawSunlight(context);
   drawLitTiles(context);
   drawHighlights(context);

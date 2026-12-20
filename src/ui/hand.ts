@@ -15,7 +15,7 @@ import { player } from '../world/characters';
 import { land, takeOff } from '../world/flying';
 import { canDoTrick, doTrick } from '../world/skating';
 import { room } from '../world/state';
-import { createIcon, getElement } from './elements';
+import { createIcon, getElement, setText } from './elements';
 import { uiState } from './uiState';
 import { updateSpool } from './spool';
 import { updateWand } from './wand';
@@ -149,7 +149,7 @@ export function updateHand(): void {
   updateProp(isFree);
 
   flyButton.hidden = !canFly;
-  flyLabel.textContent = player.isFlying ? texts.menus.land : texts.menus.fly;
+  setText(flyLabel, player.isFlying ? texts.menus.land : texts.menus.fly);
   digButton.hidden = !canDig;
   mapsButton.hidden = !canDig;
   trickButton.hidden = !player.isSkating;

@@ -36,7 +36,7 @@ export default {
   depth: 3,
   isFlat: true,
   isOnWater: true,
-  draw(surface, { hasSnow, now }) {
+  draw(surface, { hasSnow }) {
     const { middle, radii } = WATER;
 
     if (hasSnow) {
@@ -52,6 +52,9 @@ export default {
       );
     });
     fillPolygon(surface.context, shade, SHADOW);
+  },
+  drawMoving(surface, { now }) {
+    const { middle, radii } = WATER;
 
     RIPPLES.forEach((degrees, i) => {
       const reach = 0.9 + Math.sin(now * 1.2 + i * 1.7) * 0.06;

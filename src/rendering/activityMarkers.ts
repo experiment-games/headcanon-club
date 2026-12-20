@@ -229,14 +229,16 @@ function isOverlapping(first: Box, second: Box): boolean {
 
 /** Where the icons above flying things go: inside the clear part of the view, and never on top of each other. */
 function placeIconRows(): { icons: IconName[]; box: Box }[] {
-  const area = getClearArea();
   const placed: { icons: IconName[]; box: Box }[] = [];
+  const propsWithIcons = (play.activity?.listFlyingProps?.() ?? []).filter(({ icons }) => icons?.length);
 
-  for (const { x, y, z, icons = [] } of play.activity?.listFlyingProps?.() ?? []) {
-    if (!icons.length) {
-      continue;
-    }
+  if (!propsWithIcons.length) {
+    return placed;
+  }
 
+  const area = getClearArea();
+
+  for (const { x, y, z, icons = [] } of propsWithIcons) {
     const [screenX, screenY] = toScreen(x, y, z + FLYING_ICONS_HEIGHT);
     const width = icons.length * ICON_STEP + 3;
     const lastLeft = area.left + area.width - width - EDGE_MARGIN;

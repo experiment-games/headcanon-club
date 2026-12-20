@@ -49,13 +49,22 @@ export default {
   depth: 1.5,
   bottom: MIDDLE.height - RADIUS - FRAME - 1,
   top: MIDDLE.height + RADIUS + FRAME + 1,
-  draw(wall, { now }) {
+  draw(wall) {
     const brass = shadeWall(wall.side, BRASS);
     fillCircle(wall, RADIUS + FRAME + 1, () => shadeColour(brass, -0.45));
     fillCircle(wall, RADIUS + FRAME, (row) => (row > 4 ? shadeColour(brass, 0.25) : brass));
     fillCircle(wall, RADIUS + 1, () => shadeColour(brass, -0.4));
     fillCircle(wall, RADIUS, (row) => mixColours(DEEP, SHALLOW, (row + RADIUS) / (RADIUS * 2)));
 
+    // Bolts in the frame
+    for (let i = 0; i < 8; i++) {
+      const angle = (i / 8) * Math.PI * 2 + 0.4;
+      const across = MIDDLE.across + Math.cos(angle) * (RADIUS + 2) * PIXEL;
+      const height = Math.round(MIDDLE.height + Math.sin(angle) * (RADIUS + 2));
+      wall.fill(across - PIXEL / 2, across + PIXEL / 2, height, height + 1, shadeColour(brass, -0.5));
+    }
+  },
+  drawMoving(wall, { now }) {
     // Sea grass
     for (const [pixel, height] of [
       [-6, 5],
@@ -86,16 +95,9 @@ export default {
       drawPixel(wall, 7 - i * 6, -RADIUS + Math.floor(rise), '#d9f4ff');
     }
 
-    // Light on the glass, and bolts in the frame
+    // Light on the glass
     drawPixel(wall, -5, 6, '#e9fbff');
     drawPixel(wall, -6, 5, '#e9fbff');
     drawPixel(wall, -4, 7, '#e9fbff');
-
-    for (let i = 0; i < 8; i++) {
-      const angle = (i / 8) * Math.PI * 2 + 0.4;
-      const across = MIDDLE.across + Math.cos(angle) * (RADIUS + 2) * PIXEL;
-      const height = Math.round(MIDDLE.height + Math.sin(angle) * (RADIUS + 2));
-      wall.fill(across - PIXEL / 2, across + PIXEL / 2, height, height + 1, shadeColour(brass, -0.5));
-    }
   },
 } satisfies WallDefinition;

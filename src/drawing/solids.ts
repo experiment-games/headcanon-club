@@ -242,16 +242,36 @@ function createRectangle(minX: number, minY: number, maxX: number, maxY: number,
   ];
 }
 
+/** Where a corner of an ellipse is: its direction from the middle, and how far it is, compared to the radii. */
+type EllipseCorner = [cosine: number, sine: number, reach: number];
+
+const ellipseCorners = new Map<string, EllipseCorner[]>();
+
+/** The corners for a number of sides. Models have thousands of ellipses, but only a few kinds. */
+function getEllipseCorners(sides: number, squareness: number): EllipseCorner[] {
+  const key = `${sides}|${squareness}`;
+  let corners = ellipseCorners.get(key);
+
+  if (!corners) {
+    corners = Array.from({ length: sides }, (_value, i): EllipseCorner => {
+      const angle = ((i + 0.5) / sides) * Math.PI * 2;
+      const cosine = Math.cos(angle);
+      const sine = Math.sin(angle);
+
+      return [cosine, sine, (Math.abs(cosine) ** squareness + Math.abs(sine) ** squareness) ** (-1 / squareness)];
+    });
+    ellipseCorners.set(key, corners);
+  }
+
+  return corners;
+}
+
 /** An ellipse, or something between that and a rectangle when the squareness is higher than 2. */
 function createEllipse(centre: Vector, radii: Vector, sides: number, squareness = 2): Vector[] {
-  return Array.from({ length: sides }, (_value, i): Vector => {
-    const angle = ((i + 0.5) / sides) * Math.PI * 2;
-    const cosine = Math.cos(angle);
-    const sine = Math.sin(angle);
-    const reach = (Math.abs(cosine) ** squareness + Math.abs(sine) ** squareness) ** (-1 / squareness);
-
-    return [centre[0] + cosine * radii[0] * reach, centre[1] + sine * radii[1] * reach];
-  });
+  return getEllipseCorners(sides, squareness).map(([cosine, sine, reach]) => [
+    centre[0] + cosine * radii[0] * reach,
+    centre[1] + sine * radii[1] * reach,
+  ]);
 }
 
 /** Keeps the part of a convex outline where the distance is not negative. */
