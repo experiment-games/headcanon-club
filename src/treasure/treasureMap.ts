@@ -13,8 +13,8 @@ import { room, tileMaps } from '../world/state';
 import { canDigAt } from './digging';
 
 // Treasure maps are made up by the game: a spot where anyone can dig, and a picture of what really stands around it. So
-// there is a new one every time, and nobody has to draw them. They can be of any place outside that everyone can visit,
-// and the player has to find out which one it is.
+// there is a new one every time, and nobody has to draw them. They can be of any place outside in the club, and the
+// player has to find out which one it is.
 
 interface GroundTile extends Point {
   ground: GroundKind | null;

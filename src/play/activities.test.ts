@@ -407,9 +407,15 @@ describe('the hurdles', () => {
     expect(finishRun()).toBe(6);
   });
 
-  it('has the bots back at the door when the player comes in again', () => {
+  it.each(['after a race', 'halfway one'])('has the bots back at the door for a player who left %s', (moment) => {
     startRun();
-    finishRun();
+
+    if (moment === 'after a race') {
+      finishRun();
+    } else {
+      runFor(3);
+    }
+
     goToRoom(clubhouse);
     goToRoom(HURDLES.home);
     startActivity(HURDLES);

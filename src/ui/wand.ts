@@ -16,7 +16,7 @@ import { clock, room } from '../world/state';
 import { createIcon, getElement, setPressed } from './elements';
 
 // The wand of the player. They draw the shape of a spell over a piece of furniture. Who can't draw it picks the spell
-// first, and then the piece. Spells only go to things: nobody should have something done to them by someone else.
+// first, and then the piece. Its spells only go to things, and not to guests or animals.
 
 /** How far next to a piece a line can be, in low-resolution pixels. */
 const AIM_DISTANCE = 44;

@@ -61,7 +61,7 @@ const ROOMS: Record<PlaceId, Room> = {
   robotKennel,
 };
 
-/** The rooms that everyone can visit and play in, but that players can't change. */
+/** The places of the club. Players can do things there, but can't change them. */
 export const PUBLIC_ROOMS: PublicRoom[] = PLACE_IDS.map((id) => {
   const { name, icon, building, smallTalk, furniture } = getPlaceData(id);
 

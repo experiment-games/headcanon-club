@@ -6,8 +6,8 @@ import { pickRandom } from '../random';
 import { createLookPieces, listLooks, suits } from './change';
 import { SPELL_IDS, type SpellId } from './spells';
 
-// What spells do to furniture. They only change how a piece looks, and wear off: nobody can change a public room, and
-// nobody should come home to a room that someone else has enchanted. That is also why they aren't saved.
+// What spells do to furniture. They only change how a piece looks, and wear off, so that every room goes back to how it
+// was made. That is also why they aren't saved.
 
 /** How long a spell lasts. */
 export const SPELL_SECONDS = 20;

@@ -4,7 +4,7 @@ import { getPlaceData, type PlaceId } from '../world/places';
 import { room } from '../world/state';
 
 // Wires go from one piece to another. They belong to the room, and are saved along with its furniture. In a public room,
-// those of the player are only there for them, until they leave: nobody can change a room that everyone shares.
+// those of the player are only there until they leave, because public rooms always stay the same.
 
 /** How many wires a room can have. Nobody can follow a machine with more of them. */
 export const MOST_WIRES = 80;

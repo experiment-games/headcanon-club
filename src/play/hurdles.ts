@@ -461,7 +461,7 @@ export const HURDLES: Activity = {
     forgetPlaces();
   },
 
-  /** Puts the bots back at the side of the door, so that they are there for the next player who comes in. */
+  /** Puts the bots back at the side of the door, so that they are ready for the next time that the player wants to race. */
   clear() {
     const track = getTrack();
 

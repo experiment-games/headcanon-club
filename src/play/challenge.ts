@@ -3,7 +3,7 @@ import { getEase, type Level } from './level';
 import { play, type Row } from './playState';
 
 // What work, sport and games share: a level that the player picks, help that is offered but never forced on anyone, and a
-// personal best that only the player sees.
+// personal best.
 
 /** Help is offered after this many mistakes without a finished task in between. */
 const MISTAKES_BEFORE_HELP = 3;

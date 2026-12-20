@@ -102,7 +102,7 @@ export const player = addCharacter({
   },
 }) as Character & { look: Look };
 
-/** Welcomes new players at the gate. */
+/** Welcomes the player at the gate. */
 export const poppy = addGuest(
   {
     name: 'Poppy',

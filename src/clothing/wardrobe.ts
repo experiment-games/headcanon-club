@@ -19,7 +19,7 @@ import { TOPS } from './tops';
 
 const RED = '#ee5a5a';
 
-/** In coins. Everything that is not free has this price, so that clothing never shows how much someone has. */
+/** In coins. Everything that is not free has this price. */
 export const GARMENT_PRICE = 4;
 
 /** How often a guest wears something that they could also go without. */

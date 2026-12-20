@@ -27,7 +27,7 @@ function createAvatarSprites(look: Look, facing: number, stance: Stance): Avatar
   return stance.isSeated ? { body, hangingLegs: sprites[HANGING_LEGS_LAYER] } : { body };
 }
 
-/** Makes room for new sprites. There is no end to the looks that visitors can have. */
+/** Makes room for new sprites. There is no end to the looks that someone can have. */
 function removeOldestSprites(): void {
   for (const key of spriteCache.keys()) {
     if (spriteCache.size < MAXIMUM_SPRITE_COUNT) {

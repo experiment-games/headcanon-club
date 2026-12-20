@@ -35,7 +35,7 @@ export interface QuestAction {
   activity?: Activity;
   /** The name of the guest to talk to, and what they say then. */
   talk?: { name: string; reply: string };
-  /** A spell on the target that doesn't wear off, until the player casts the same one. Only they can see it. */
+  /** A spell on the target that doesn't wear off, until the player casts the same one. */
   straySpell?: SpellId;
   /** What the parrot in the target says until this step is done, instead of repeating the player. */
   clue?: string;

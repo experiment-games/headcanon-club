@@ -196,7 +196,7 @@ function createPlaceCard({ name, icon, isCurrent, go }: Place): HTMLElement {
   return card;
 }
 
-/** A wide card, because it stands apart from the places that everyone shares. */
+/** A wide card, because it stands apart from the places of the club. */
 function createOwnRoomsCard(place: Place): HTMLElement {
   const card = createPlaceCard(place);
   card.classList.add('own-rooms');

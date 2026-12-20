@@ -14,7 +14,7 @@ function createPublicRoom(id: PlaceId): Room {
   return createRoom(createShape(id, data), data.floor, data.wall, data.fixedHour);
 }
 
-// The public rooms. Everyone can visit them and play in them, but players can't change them.
+// The public rooms, which are the places of the club. Players can't change them.
 export const grounds = createPublicRoom('grounds');
 export const clubhouse = createPublicRoom('clubhouse');
 export const greenhouse = createPublicRoom('greenhouse');
