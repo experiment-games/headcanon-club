@@ -10,7 +10,7 @@ It is for one player: all other guests are computer characters. There are no acc
 
 ## Getting started
 
-You need [Node.js](https://nodejs.org) 22.13 or newer.
+You need [Node.js](https://nodejs.org) 22 (from 22.13), 24, or 26 and newer.
 
 ```sh
 npm install

@@ -28,7 +28,7 @@ Write code and docs as if they have always been the way they are now. Git is the
 - Do not mention past states, changes, refactors or migrations in comments or docs ("previously…", "now uses…", "changed from X to Y", "new:", "updated to…").
 - Do not carry prompt or conversation context into the code base: no comments explaining why something was asked for, and no file-header notes summarizing a task.
 - Only add to a README what can't be learned from the code, such as rationale, hidden constraints or non-obvious workflows. Don't describe individual changes or restate what the code does.
-- Only write comments that help a future reader understand the code as it is: intent that isn't obvious, constraints, gotchas. Keep the comment density of the surrounding code. A C# file's first comment says what it holds.
+- Only write comments that help a future reader understand the code as it is: intent that isn't obvious, constraints, gotchas. Keep the comment density of the surrounding code.
 
 ## Release stage: In Pre-release Development
 
