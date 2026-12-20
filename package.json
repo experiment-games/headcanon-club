@@ -4,7 +4,7 @@
   "description": "A calm pixel-art game for children from 6 to 9.",
   "author": "luttje",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "license": "AGPL-3.0-only",
   "type": "module",
   "main": "desktop/main.js",
