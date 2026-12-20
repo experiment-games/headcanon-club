@@ -1,3 +1,4 @@
+import { texts } from '../languages/texts';
 import { clock } from '../world/state';
 import { getElement } from './elements';
 
@@ -29,7 +30,7 @@ export function showBigCard({ picture, title, name, extra, action }: BigCard): v
   const card = document.createElement('button');
   card.type = 'button';
   card.className = 'card';
-  card.title = action?.label ?? 'Close';
+  card.title = action?.label ?? texts.menus.close;
   card.append(picture, heading, text, ...(extra ? [extra] : []));
 
   card.onclick = () => {

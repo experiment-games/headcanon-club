@@ -11,9 +11,7 @@ const TOP = 66;
 const PIXEL = 1 / 16;
 
 export default {
-  name: 'Crab flag',
   category: 'walls',
-  searchWords: 'pirate ship banner',
   foundAt: 'treasure',
   isOnWall: true,
   width: 0,

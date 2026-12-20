@@ -7,9 +7,7 @@ const CASING = '#d9503f';
 const LIGHT_COLOURS = ['#ffc94d', '#ff5fa2', '#5ec8ff'];
 
 export default {
-  name: 'Jukebox',
   category: 'fun',
-  searchWords: 'music song radio party',
   width: 1,
   depth: 1,
   frameCount: 3,

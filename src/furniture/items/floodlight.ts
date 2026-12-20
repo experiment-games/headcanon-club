@@ -4,9 +4,7 @@ import type { SolidDefinition } from '../definition';
 import { ON_OFF_SWITCH } from '../interactions';
 
 export default {
-  name: 'Floodlight',
   category: 'lights',
-  searchWords: 'light stadium bright sport',
   width: 1,
   depth: 1,
   stateCount: 2,

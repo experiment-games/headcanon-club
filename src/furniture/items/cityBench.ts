@@ -5,7 +5,6 @@ const FRAME = '#34324f';
 const SEAT = '#7f7ba6';
 
 export default {
-  name: 'City bench',
   category: 'scenery',
   width: 1,
   depth: 2,

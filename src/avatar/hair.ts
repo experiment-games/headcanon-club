@@ -115,15 +115,15 @@ export function addHair(uncutSculptor: Sculptor, look: Look, head: Point3D, limi
   const sculptor = cutOffAbove(uncutSculptor, Math.round(head.z + limit * HEAD_RADII.z));
 
   switch (HAIR_STYLES[look.style]) {
-    case 'Long':
+    case 'long':
       addLongHair(sculptor, head, look.hair);
       break;
 
-    case 'Mohawk':
+    case 'mohawk':
       addMohawk(sculptor, head, look);
       break;
 
-    case 'Bun':
+    case 'bun':
       addShortHair(sculptor, head, look.hair);
       sculptor.addBall(
         { x: head.x - 0.115, y: head.y, z: head.z + HEAD_RADII.z + 1.5 },
@@ -132,19 +132,19 @@ export function addHair(uncutSculptor: Sculptor, look: Look, head: Point3D, limi
       );
       break;
 
-    case 'Curls':
+    case 'curls':
       addCurls(sculptor, head, look.hair);
       break;
 
-    case 'Buzzcut':
+    case 'buzzcut':
       addCroppedHair(sculptor, head, mixColours(look.skin, look.hair, 0.8));
       break;
 
-    case 'Shaven':
+    case 'shaven':
       addStubble(sculptor, head, look);
       break;
 
-    case 'Bald':
+    case 'bald':
       break;
 
     default:

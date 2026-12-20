@@ -6,7 +6,6 @@ const STRIPES = 5;
 
 /** White stripes to walk over, from one side of the road to the other. */
 export default {
-  name: 'Crossing',
   category: 'scenery',
   width: 3,
   depth: 2,

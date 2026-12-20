@@ -3,9 +3,7 @@ import { addBulb, addGauge, addPipe, INVENTOR } from '../inventorShape';
 
 /** Blows bulbs out of hot glass. In state 1 it works. */
 export default {
-  name: 'Bulb oven',
   category: 'work',
-  searchWords: 'repair shop machine light glass',
   width: 1,
   depth: 1,
   stateCount: 2,

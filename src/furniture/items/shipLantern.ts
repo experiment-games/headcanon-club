@@ -30,9 +30,7 @@ const FLAMES = [
 ];
 
 export default {
-  name: "Ship's lantern",
   category: 'lights',
-  searchWords: 'pirate boat light fire candle',
   foundAt: 'treasure',
   width: 1,
   depth: 1,

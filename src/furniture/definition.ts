@@ -79,13 +79,16 @@ export interface UseContext extends FurnitureContext {
 }
 
 /** A parrot that is a part of an item, and says again what the player said. In state 1 of the item, it talks. */
-export interface Parrot {
-  name: string;
+export interface ParrotDefinition {
   /** The colour of its name. */
   colour: string;
   /** Where it sits, in tiles from the back corner of the item before rotation, and how high its head is in pixels. */
   place: Vector;
   height: number;
+}
+
+export interface Parrot extends ParrotDefinition {
+  name: string;
 }
 
 /** What happens when someone clicks an item. */
@@ -119,11 +122,9 @@ export interface SparkRoute {
 
 export type GrowthNeed = 'seeds' | 'water' | 'compost';
 
+/** The name of an item and other words that find it are in the files of the languages, by its id. */
 interface BaseDefinition {
-  name: string;
   category: Category;
-  /** Other words that find the item in the catalogue, besides its name and category. */
-  searchWords?: string;
   /** In coins. Without a price, the item is free. */
   unlockPrice?: number;
   /** Free, but players have to find it on a treasure map first. */
@@ -189,7 +190,7 @@ interface BaseDefinition {
   useTile?: Vector;
   /** For a building or a wall without an `entrance`, so that nobody can cast a spell on it. */
   isBuilding?: true;
-  parrot?: Parrot;
+  parrot?: ParrotDefinition;
   /** Whether it is someone, so that nobody can cast a spell on it. */
   isAlive?: true;
   /** Whether people on skates can slide along it. It is low, and one tile wide. */
@@ -256,4 +257,11 @@ export interface WallDefinition extends BaseDefinition {
 /** What a file in `items/` describes. */
 export type ItemDefinition = SolidDefinition | FlatDefinition | WallDefinition;
 
-export type FurnitureDefinition = ItemDefinition & { id: string };
+/** An item as it is in the catalogue. */
+export type FurnitureDefinition = ItemDefinition & {
+  id: string;
+  name: string;
+  /** Other words that find the item in the catalogue, besides its name and category. */
+  searchWords?: string;
+  parrot?: Parrot;
+};

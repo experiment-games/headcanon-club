@@ -12,7 +12,6 @@ const PILLARS: [y: number, flag: string][] = [
 ];
 
 export default {
-  name: 'Sports gate',
   category: 'scenery',
   width: 1,
   depth: 3,

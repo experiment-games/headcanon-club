@@ -3,7 +3,6 @@ import { getNightVariant } from '../buildingShape';
 import type { SolidDefinition } from '../definition';
 
 export default {
-  name: 'Street lamp',
   category: 'scenery',
   width: 1,
   depth: 1,

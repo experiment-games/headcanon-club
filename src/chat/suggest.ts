@@ -1,13 +1,16 @@
+import { ENGLISH, texts } from '../languages/texts';
 import { isWithinOneTypo, simplify } from '../text';
 import { isSaidInClub } from '../themeChoices';
 import type { BotLineKind } from './botLines';
 import { type Listener, TOPICS } from './phrases';
-import { ALIASES, FILLER_WORDS } from './searchWords';
+import { ALIASES, FILLER_WORDS, PLURAL_ENDINGS, QUESTION_WORDS } from './searchWords';
 
 export interface Phrase {
   id: string;
   topic: string;
   text: string;
+  /** Tells in every language whether it is about something that a parent left out. */
+  englishText: string;
   isQuestion: boolean;
   /** What guests answer with. */
   reply: BotLineKind;
@@ -16,6 +19,12 @@ export interface Phrase {
   simplifiedText: string;
   textWords: Set<string>;
   extraWords: Set<string>;
+}
+
+interface PhraseTexts {
+  text: string;
+  /** Other words that should find it. */
+  search?: string;
 }
 
 interface Search {
@@ -29,10 +38,19 @@ interface Search {
 /** How much of a search a phrase has to cover. */
 const MINIMUM_COVERAGE = 0.6;
 
-const QUESTION_WORDS = ['do', 'are', 'is', 'can', 'want', 'how', 'what', 'who', 'should'];
+/** A word without its ending for more than one needs at least this many letters. */
+const MINIMUM_STEM_LENGTH = 3;
 
 function removePlural(word: string): string {
-  return word.length > 3 && !FILLER_WORDS.has(word) ? word.replace(/([^s])s$/, '$1') : word;
+  if (FILLER_WORDS.has(word)) {
+    return word;
+  }
+
+  const ending = PLURAL_ENDINGS.find((possibleEnding) => word.endsWith(possibleEnding)) ?? '';
+  const stem = word.slice(0, word.length - ending.length);
+
+  // The same letter twice is a part of the word, as in "grass".
+  return stem.length >= MINIMUM_STEM_LENGTH && stem.at(-1) !== ending[0] ? stem : word;
 }
 
 function toSearchWords(text: string): string[] {
@@ -43,16 +61,22 @@ function toSearchWords(text: string): string[] {
     .map(removePlural);
 }
 
+/** The texts of every phrase, by its id. */
+const PHRASE_TEXTS: Record<string, PhraseTexts> = texts.phrases;
+const ENGLISH_TEXTS: Record<string, PhraseTexts> = ENGLISH.phrases;
+
 export const PHRASES = new Map<string, Phrase>();
 
 for (const [topic, { phrases, reply: topicReply = 'reaction', listener: topicListener }] of Object.entries(TOPICS)) {
-  for (const { id, text, search = '', reply, listener = topicListener } of phrases) {
+  for (const { id, reply, listener = topicListener } of phrases) {
+    const { text, search = '' } = PHRASE_TEXTS[id];
     const isQuestion = text.endsWith('?');
 
     PHRASES.set(id, {
       id,
       topic,
       text,
+      englishText: ENGLISH_TEXTS[id].text,
       isQuestion,
       reply: reply ?? (isQuestion ? 'answer' : topicReply),
       listener,
@@ -65,7 +89,7 @@ for (const [topic, { phrases, reply: topicReply = 'reaction', listener: topicLis
 
 /** Everything that the player can say now, about what is in the club. */
 export function listPhrases(): Phrase[] {
-  return [...PHRASES.values()].filter(({ text, topic }) => isSaidInClub(text, topic));
+  return [...PHRASES.values()].filter(({ englishText, topic }) => isSaidInClub(englishText, topic));
 }
 
 const VOCABULARY = new Set([...PHRASES.values()].flatMap((phrase) => [...phrase.textWords, ...phrase.extraWords]));

@@ -17,9 +17,7 @@ const SPIKES = [
 ];
 
 export default {
-  name: 'Crystal rock',
   category: 'work',
-  searchWords: 'wand shop magic gem stone light glow castle',
   width: 1,
   depth: 1,
   stateCount: 2,

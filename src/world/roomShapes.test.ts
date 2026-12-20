@@ -98,7 +98,6 @@ describe.each([...Object.values(ROOM_SHAPES), ...PUBLIC_SHAPES])('the floor of t
 
 describe('steps', () => {
   const shape = createShape('test', {
-    name: 'Test',
     door: [0, 0],
     tiles: ['#####', '#####'],
     levels: ['22>>0', '22000'],
@@ -126,8 +125,6 @@ describe('steps', () => {
   });
 
   it('need a level at both ends', () => {
-    expect(() => createShape('test', { name: 'Test', door: [0, 0], tiles: ['###'], levels: ['1>>'] })).toThrow(
-      'Steps need a level',
-    );
+    expect(() => createShape('test', { door: [0, 0], tiles: ['###'], levels: ['1>>'] })).toThrow('Steps need a level');
   });
 });

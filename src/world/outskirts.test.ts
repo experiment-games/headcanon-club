@@ -9,7 +9,6 @@ const OUTDOOR_SHAPES = PUBLIC_ROOMS.map(({ room }) => room.shape).filter(({ isOu
 
 /** A hill with a path over it to the front, steps down to the right, and a lake there. */
 const HILL = createShape('hill', {
-  name: 'Hill',
   door: [2, 5],
   isOutdoors: true,
   tiles: [',,==,,,,', ',,==,,,,', ',,==,,,,', ',,==,,~~', ',,==,,~~', ',,==,,~~'],
@@ -89,7 +88,6 @@ describe('the land around a hill', () => {
 
 describe('the city around the top of a tower', () => {
   const TOWER = createShape('tower', {
-    name: 'Tower',
     door: [0, 0],
     isOutdoors: true,
     tiles: ['pppppp', 'rrrrrr', 'pppppp', 'pp,,pp', 'pppppp'],

@@ -12,9 +12,7 @@ const ROOF_ANGLE = 52;
 const ROOF_LENGTH = 0.82;
 
 export default {
-  name: 'Dog house',
   category: 'pets',
-  searchWords: 'animal kennel home',
   unlockPrice: 25,
   width: 1,
   depth: 1,

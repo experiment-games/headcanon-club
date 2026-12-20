@@ -11,9 +11,7 @@ function getDanceTileColour(tile: Point, { musicOn, beat }: Surroundings): strin
 }
 
 export default {
-  name: 'Dance floor',
   category: 'fun',
-  searchWords: 'disco tile party music',
   width: 1,
   depth: 1,
   isFlat: true,

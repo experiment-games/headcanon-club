@@ -13,7 +13,6 @@ const TUBES: Record<string, string> = { '#1b1730': NEON.amber, '#a8683a': NEON.p
 
 /** The sign of the detective agency, made of tubes of light. */
 export default {
-  name: 'Neon magnifying glass',
   category: 'scenery',
   isOnWall: true,
   width: 0,

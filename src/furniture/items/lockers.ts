@@ -8,9 +8,7 @@ const DOOR_COLOURS = [COLOURS.coral, COLOURS.mustard, COLOURS.teal, '#5c8fd6'];
 const DOOR_WIDTH = 0.45;
 
 export default {
-  name: 'Lockers',
   category: 'sport',
-  searchWords: 'cupboard storage school changing',
   width: 1,
   depth: 2,
   build({ startShape, addBox, addMark }) {

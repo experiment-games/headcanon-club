@@ -26,9 +26,7 @@ const FLAME_HEIGHTS = [
 ];
 
 export default {
-  name: 'Fireplace',
   category: 'lights',
-  searchWords: 'light fire warm chimney',
   unlockPrice: 30,
   width: 1,
   depth: 2,

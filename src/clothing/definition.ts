@@ -20,10 +20,8 @@ export interface Torso {
 /** A stand in the club where something hangs, a spot on a treasure map, or an activity with clothing to collect. */
 export type FindingPlace = 'stand' | 'treasure' | 'activity';
 
+/** The name of clothing and other words that find it are in the files of the languages, by its id. */
 interface BaseGarment {
-  name: string;
-  /** Other words that find it in the Unlock panel, besides its name. */
-  searchWords?: string;
   /** Costs coins. Without this, it is free. Everything that costs coins has the same price. */
   isUnlockable?: true;
   /** The colour that it has at first, out of CLOTHING_COLOURS. Without this, it is red. */

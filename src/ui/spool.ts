@@ -1,3 +1,4 @@
+import { texts } from '../languages/texts';
 import { noteDeed } from '../quests/deeds';
 import { findItemAt } from '../rendering/drawList';
 import { getTileAt } from '../rendering/view';
@@ -141,7 +142,7 @@ export function updateSpool(isHeld: boolean): void {
 
   pickEndsButton.hidden = !isHeld;
   spoolHint.hidden = !isHeld || (spool.hasConnected && !spool.isPicking);
-  spoolHint.textContent = spool.isPicking ? 'Pick two things!' : 'Pull between two things!';
+  spoolHint.textContent = spool.isPicking ? texts.menus.pickTwoThings : texts.menus.pullBetweenTwoThings;
 }
 
 export function setUpSpool(): void {

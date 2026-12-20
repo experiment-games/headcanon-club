@@ -16,7 +16,6 @@ const CROWN: [centre: Point3D, radius: number][] = [
 ];
 
 export default {
-  name: 'Tree',
   category: 'scenery',
   width: 2,
   depth: 2,

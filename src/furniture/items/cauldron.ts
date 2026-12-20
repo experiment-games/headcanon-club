@@ -32,9 +32,7 @@ const BUBBLES = [
 const FLAME_HEIGHTS = [4, 6, 5, 7];
 
 export default {
-  name: 'Cauldron',
   category: 'scenery',
-  searchWords: 'magic pot witch wizard',
   width: 1,
   depth: 1,
   stateCount: LIQUIDS.length,

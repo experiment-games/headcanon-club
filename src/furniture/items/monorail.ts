@@ -290,7 +290,6 @@ function addRoof(shapes: ShapeBuilder, isLit: boolean): void {
 }
 
 export default {
-  name: 'Monorail',
   category: 'scenery',
   width: 4,
   depth: LENGTH,

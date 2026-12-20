@@ -1,3 +1,4 @@
+import { texts } from '../languages/texts';
 import type { MagicShape } from './shapes';
 
 export interface Spell {
@@ -13,10 +14,10 @@ export interface Spell {
 
 /** What the wand can do. */
 export const SPELLS = {
-  float: { name: 'Float', shape: 'wave', colour: '#4fd1b8', pitches: [330, 880] },
-  wake: { name: 'Wake', shape: 'bolt', colour: '#ffc94d', pitches: [220, 520] },
-  glow: { name: 'Glow', shape: 'circle', colour: '#ffb45c', pitches: [520, 1040] },
-  change: { name: 'Change', shape: 'spiral', colour: '#f08bb8', pitches: [180, 990], endsWithSparks: true },
+  float: { name: texts.spells.float, shape: 'wave', colour: '#4fd1b8', pitches: [330, 880] },
+  wake: { name: texts.spells.wake, shape: 'bolt', colour: '#ffc94d', pitches: [220, 520] },
+  glow: { name: texts.spells.glow, shape: 'circle', colour: '#ffb45c', pitches: [520, 1040] },
+  change: { name: texts.spells.change, shape: 'spiral', colour: '#f08bb8', pitches: [180, 990], endsWithSparks: true },
 } satisfies Record<string, Spell>;
 
 export type SpellId = keyof typeof SPELLS;

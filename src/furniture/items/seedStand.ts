@@ -16,9 +16,7 @@ const STRIPE_COUNT = 5;
 const STRIPE_WIDTH = 0.92 / STRIPE_COUNT;
 
 export default {
-  name: 'Seed stand',
   category: 'garden',
-  searchWords: 'flower shop market packet',
   width: 1,
   depth: 1,
   build({ startShape, addBox, addMark, addCylinder, turnParts }) {

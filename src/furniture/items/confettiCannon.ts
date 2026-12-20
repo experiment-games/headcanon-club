@@ -20,9 +20,7 @@ const LEFTOVERS = [
 
 /** Only for parties: there has never been anything but confetti in it. */
 export default {
-  name: 'Confetti cannon',
   category: 'fun',
-  searchWords: 'pirate ship party',
   foundAt: 'treasure',
   width: 1,
   depth: 1,

@@ -2,9 +2,7 @@ import { COLOURS } from '../../drawing/palette';
 import type { SolidDefinition } from '../definition';
 
 export default {
-  name: 'Barrel seat',
   category: 'seats',
-  searchWords: 'pirate ship stool chair wood',
   foundAt: 'treasure',
   width: 1,
   depth: 1,

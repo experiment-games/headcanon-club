@@ -1,3 +1,4 @@
+import { texts } from '../languages/texts';
 import { dragonNursery } from '../world/state';
 import { createCare } from './care';
 
@@ -6,9 +7,9 @@ const AWAKE = 1;
 
 export const DRAGON_NURSERY = createCare({
   id: 'dragonNursery',
-  name: 'Dragon nursery',
+  name: texts.activities.dragonNursery.name,
   icon: 'dragon',
-  countLabel: 'Happy dragons',
+  countLabel: texts.activities.dragonNursery.countLabel,
   home: dragonNursery,
   treats: [
     {

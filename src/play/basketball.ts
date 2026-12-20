@@ -1,5 +1,6 @@
 import { getCoveredTiles, rotatePoint } from '../furniture/geometry';
 import { HOOP_RING } from '../furniture/hoopShape';
+import { texts } from '../languages/texts';
 import { pickRandom } from '../random';
 import { playBlip } from '../sound';
 import type { Furniture, Point, Point3D, Vector } from '../types';
@@ -247,12 +248,12 @@ function listMarkers(): Marker[] {
 
 export const BASKETBALL: Activity = {
   id: 'basketball',
-  name: 'Basketball',
+  name: texts.activities.basketball.name,
   icon: 'basketball',
   group: 'sport',
-  hint: 'Throw on green!',
+  hint: texts.activities.basketball.hint,
   countIcon: 'basketball',
-  countLabel: 'Balls in the hoop',
+  countLabel: texts.activities.basketball.countLabel,
   home: gym,
   start: chooseSpot,
   stop,

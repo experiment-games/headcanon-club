@@ -3,7 +3,6 @@ import type { SolidDefinition } from '../definition';
 import { addBulb, addCog, addGauge, addPipe, INVENTOR } from '../inventorShape';
 
 export default {
-  name: 'Bulb lamp',
   category: 'scenery',
   width: 1,
   depth: 1,

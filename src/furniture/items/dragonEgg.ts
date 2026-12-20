@@ -18,9 +18,7 @@ const STRAW_COUNT = 14;
 
 /** An egg that wobbles now and then. It never hatches, so that nobody has to wait for it. */
 export default {
-  name: 'Dragon egg',
   category: 'pets',
-  searchWords: 'nest wobble castle magic',
   unlockPrice: 30,
   width: 1,
   depth: 1,

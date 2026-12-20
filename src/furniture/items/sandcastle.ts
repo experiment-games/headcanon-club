@@ -42,9 +42,7 @@ function addTower(
 }
 
 export default {
-  name: 'Sandcastle',
   category: 'fun',
-  searchWords: 'pirate beach sand bucket shells',
   foundAt: 'treasure',
   width: 1,
   depth: 1,

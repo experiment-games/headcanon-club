@@ -15,7 +15,6 @@ const FINDS = [
 ];
 
 export default {
-  name: 'Seashells',
   category: 'scenery',
   width: 1,
   depth: 1,

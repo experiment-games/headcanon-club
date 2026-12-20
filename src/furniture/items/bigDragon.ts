@@ -224,7 +224,6 @@ function addBody(shapes: ShapeBuilder, lift: number): void {
 }
 
 export default {
-  name: 'Big dragon',
   category: 'scenery',
   width: 3,
   depth: 4,

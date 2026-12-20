@@ -6,15 +6,13 @@ const PERCH_HEIGHT = 27;
 const PARROT = { body: '#e5493f', wings: '#3f7fe0', edge: '#ffc94d' };
 
 export default {
-  name: 'Parrot',
   category: 'pets',
-  searchWords: 'pirate bird perch animal',
   foundAt: 'treasure',
   isAlive: true,
   width: 1,
   depth: 1,
   stateCount: 2,
-  parrot: { name: 'Parrot', colour: PARROT.body, place: [0.5, 0.46], height: PERCH_HEIGHT + 26 },
+  parrot: { colour: PARROT.body, place: [0.5, 0.46], height: PERCH_HEIGHT + 26 },
   interaction: {
     use: ({ askParrot }) => askParrot(),
   },

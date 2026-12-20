@@ -133,7 +133,6 @@ function addHoop(shapes: ShapeBuilder): void {
 }
 
 export default {
-  name: 'Gym hall',
   category: 'scenery',
   width: 5,
   depth: 5,

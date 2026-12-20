@@ -28,7 +28,6 @@ function addRock({ startShape, addBox }: ShapeBuilder, { x, y, size, height }: (
 }
 
 export default {
-  name: 'Sea rocks',
   category: 'scenery',
   width: 2,
   depth: 2,

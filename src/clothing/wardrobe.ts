@@ -1,3 +1,4 @@
+import { texts } from '../languages/texts';
 import { pickRandom } from '../random';
 import { isItemInClub } from '../themeChoices';
 import type { Clothes, ClothingSlot, WornGarment } from '../types';
@@ -56,6 +57,7 @@ export interface Garment {
   id: string;
   slot: ClothingSlot;
   name: string;
+  /** Other words that find it in the Unlock panel, besides its name. */
   searchWords?: string;
   /** In coins. Without a price, it is free. */
   unlockPrice?: number;
@@ -68,6 +70,9 @@ export interface Garment {
   /** The id of the activity that it is collected with. */
   collectedWith?: string;
 }
+
+/** The name of every piece of clothing, and other words that find it, by its id. */
+const GARMENT_TEXTS: Record<string, Pick<Garment, 'name' | 'searchWords'>> = texts.clothing;
 
 export const CLOTHING_SLOTS = Object.keys(DEFINITIONS) as ClothingSlot[];
 
@@ -83,8 +88,7 @@ export const WARDROBE: Record<string, Garment> = Object.fromEntries(
         {
           id,
           slot,
-          name: definition.name,
-          searchWords: definition.searchWords,
+          ...GARMENT_TEXTS[id],
           unlockPrice: isUnlockable && GARMENT_PRICE,
           firstColour,
           firstTrim: 'firstTrim' in definition ? definition.firstTrim : undefined,
@@ -99,22 +103,22 @@ export const WARDROBE: Record<string, Garment> = Object.fromEntries(
 
 /** All clothing comes in all of these. */
 export const CLOTHING_COLOURS = [
-  { name: 'Red', colour: RED },
-  { name: 'Coral', colour: '#ff7a6b' },
-  { name: 'Yellow', colour: '#ffc94d' },
-  { name: 'Green', colour: '#6cc873' },
-  { name: 'Turquoise', colour: '#4fd1b8' },
-  { name: 'Blue', colour: '#3f7fe0' },
-  { name: 'Violet', colour: '#7b6cf6' },
-  { name: 'Pink', colour: '#e2559a' },
-  { name: 'Cream', colour: '#f6efe2' },
-  { name: 'Grey', colour: '#8d96b3' },
-  { name: 'Brown', colour: '#6b4a2f' },
-  { name: 'Dark green', colour: '#1f5c57' },
-  { name: 'Navy', colour: '#2f376b' },
-  { name: 'Purple', colour: '#4a3b6b' },
-  { name: 'Charcoal', colour: '#3a3658' },
-  { name: 'Black', colour: '#2a2740' },
+  { name: texts.clothingColours.red, colour: RED },
+  { name: texts.clothingColours.coral, colour: '#ff7a6b' },
+  { name: texts.clothingColours.yellow, colour: '#ffc94d' },
+  { name: texts.clothingColours.green, colour: '#6cc873' },
+  { name: texts.clothingColours.turquoise, colour: '#4fd1b8' },
+  { name: texts.clothingColours.blue, colour: '#3f7fe0' },
+  { name: texts.clothingColours.violet, colour: '#7b6cf6' },
+  { name: texts.clothingColours.pink, colour: '#e2559a' },
+  { name: texts.clothingColours.cream, colour: '#f6efe2' },
+  { name: texts.clothingColours.grey, colour: '#8d96b3' },
+  { name: texts.clothingColours.brown, colour: '#6b4a2f' },
+  { name: texts.clothingColours.darkGreen, colour: '#1f5c57' },
+  { name: texts.clothingColours.navy, colour: '#2f376b' },
+  { name: texts.clothingColours.purple, colour: '#4a3b6b' },
+  { name: texts.clothingColours.charcoal, colour: '#3a3658' },
+  { name: texts.clothingColours.black, colour: '#2a2740' },
 ];
 
 export function isGarment(item: object): item is Garment {

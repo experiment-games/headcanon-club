@@ -1,3 +1,4 @@
+import { fillIn, texts } from '../languages/texts';
 import { isPlaying, play } from '../play/playState';
 import { stopActivity } from '../play/runActivity';
 import {
@@ -55,11 +56,11 @@ function warn(secondsLeft: number | null): void {
 
   if (warning !== null && warning !== shownWarning) {
     const minutes = document.createElement('span');
-    minutes.textContent = `${Math.max(1, Math.ceil(secondsLeft! / 60))} min`;
+    minutes.textContent = fillIn(texts.menus.minutes, { minutes: Math.max(1, Math.ceil(secondsLeft! / 60)) });
     showBigCard({
       picture: createIcon('bell'),
-      title: 'Almost time to go!',
-      name: 'Finish what you are doing',
+      title: texts.menus.almostTimeToGo,
+      name: texts.menus.finishFirst,
       extra: minutes,
     });
   }
@@ -86,9 +87,9 @@ function closeClub(): void {
   card.className = 'card';
   card.append(
     picture,
-    createText('h2', 'That was it for today!'),
-    createText('p', 'Everything is saved. See you next time!'),
-    createButton('For parents', () => openParentScreen('time')),
+    createText('h2', texts.menus.timeIsUp),
+    createText('p', texts.menus.everythingIsSaved),
+    createButton(texts.menus.forParents, () => openParentScreen('time')),
   );
   closedScreen.replaceChildren(card);
   closedScreen.hidden = false;

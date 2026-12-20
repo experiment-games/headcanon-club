@@ -34,7 +34,6 @@ function addDisc(
 
 /** Half of it is in the ground, and grass grows around it. */
 export default {
-  name: 'Giant cog',
   category: 'scenery',
   width: 1,
   depth: 3,

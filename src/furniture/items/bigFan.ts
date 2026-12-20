@@ -10,9 +10,7 @@ const FRAME_COUNT = 3;
 const BLUE = '#4aa9d8';
 
 export default {
-  name: 'Big fan',
   category: 'machines',
-  searchWords: 'wire spark wind air cool blow',
   width: 1,
   depth: 1,
   stateCount: 2,

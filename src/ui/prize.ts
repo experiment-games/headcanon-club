@@ -1,5 +1,6 @@
 import { putOn } from '../avatar/lookParts';
 import { isGarment } from '../clothing/wardrobe';
+import { texts } from '../languages/texts';
 import { throwConfetti } from '../rendering/confetti';
 import { playFanfare } from '../sound';
 import type { Item } from '../unlocks';
@@ -19,7 +20,7 @@ interface Size {
 
 const CARD_PICTURE_SIZE: Size = { width: 130, height: 110 };
 
-const WEAR_LABEL = 'Wear it';
+const WEAR_LABEL = texts.menus.wearIt;
 
 /** A picture of furniture, or of the player with the clothing on. */
 export function createPrizePicture(item: Item, maximumSize: Size): HTMLElement {
@@ -50,7 +51,7 @@ export function celebratePrize(item: Item): void {
   playFanfare();
   showBigCard({
     picture: createPrizePicture(item, CARD_PICTURE_SIZE),
-    title: 'It is yours!',
+    title: texts.menus.itIsYours,
     name: item.name,
     ...(isGarment(item) && {
       extra: createWearLabel(),

@@ -57,7 +57,7 @@ describe('skating', () => {
   });
 
   it.each([nightCity, grounds])(
-    'slides along every rail, from the nearest end to the other one: $shape.name',
+    'slides along every rail, from the nearest end to the other one: $shape.id',
     (place) => {
       goToRoom(place);
       player.isSkating = true;

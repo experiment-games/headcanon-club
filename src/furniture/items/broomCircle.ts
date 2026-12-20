@@ -29,7 +29,6 @@ const STRAWS = [-0.55, 0, 0.55];
 
 /** Stones in a circle on the lawn around a broom, where the flights start. */
 export default {
-  name: 'Broom circle',
   category: 'scenery',
   width: 5,
   depth: 5,

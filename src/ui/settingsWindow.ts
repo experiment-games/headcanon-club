@@ -1,4 +1,6 @@
 import type { IconName } from '../drawing/icons';
+import { getLanguageName, LANGUAGES, saveLanguage } from '../languages/language';
+import { getLanguage, texts } from '../languages/texts';
 import { changeSettings, getSettings, isCalm, isDeviceCalm, LOUDEST } from '../settings';
 import { playBlip, playMusicSample, unlockAudio } from '../sound';
 import {
@@ -15,12 +17,13 @@ import { season } from '../world/season';
 import { room } from '../world/state';
 import { createIcon, getElement } from './elements';
 import { openParentScreen } from './parentScreen';
+import { restart } from './restart';
 import { startTrip } from './travelScreen';
 
 // The settings, behind the cog next to the clock. They count right away, so that players hear and see what they do. What
 // only parents decide is behind the button at the bottom.
 
-function createSettingRow(icon: IconName, name: string, control: HTMLInputElement): HTMLElement {
+function createSettingRow(icon: IconName, name: string, control: HTMLElement): HTMLElement {
   const row = document.createElement('label');
   row.className = 'setting-row';
   row.append(createIcon(icon), createText('b', name), control);
@@ -96,13 +99,30 @@ function createWholeScreenSwitch(): HTMLInputElement {
   return input;
 }
 
+/** Every language has its own name, for who can't read the one that the game is in. */
+function createLanguageSelect(): HTMLSelectElement {
+  const select = document.createElement('select');
+  select.append(...LANGUAGES.map((code) => new Option(getLanguageName(code), code)));
+  select.value = getLanguage();
+
+  select.onchange = () => {
+    if (saveLanguage(select.value)) {
+      restart();
+    } else {
+      select.value = getLanguage();
+    }
+  };
+
+  return select;
+}
+
 function showSettings(): void {
   const { music, sounds } = getSettings();
 
   const rows = [
     createSettingRow(
       'note',
-      'Music',
+      texts.menus.music,
       createVolumeSlider(music, (volume) => {
         changeSettings({ music: volume });
         playMusicSample();
@@ -110,27 +130,30 @@ function showSettings(): void {
     ),
     createSettingRow(
       'speaker',
-      'Sounds',
+      texts.menus.sounds,
       createVolumeSlider(sounds, (volume) => {
         changeSettings({ sounds: volume });
         playBlip(660, 0.1);
       }),
     ),
-    createSettingRow('snowflake', 'Snow', createSnowSwitch()),
-    createSettingRow('feather', 'Less movement', createCalmSwitch()),
+    createSettingRow('snowflake', texts.menus.snow, createSnowSwitch()),
+    createSettingRow('feather', texts.menus.lessMovement, createCalmSwitch()),
+    ...(LANGUAGES.length > 1 ? [createSettingRow('globe', texts.menus.language, createLanguageSelect())] : []),
 
     // An iPhone can't do this.
-    ...(document.fullscreenEnabled ? [createSettingRow('wholeScreen', 'Whole screen', createWholeScreenSwitch())] : []),
+    ...(document.fullscreenEnabled
+      ? [createSettingRow('wholeScreen', texts.menus.wholeScreen, createWholeScreenSwitch())]
+      : []),
   ];
 
-  const doneButton = createMainButton('Done');
+  const doneButton = createMainButton(texts.menus.done);
   showDialog(
     'settings',
     closeDialog,
-    createText('h2', 'Settings'),
+    createText('h2', texts.menus.settings),
     ...rows,
     createRow(
-      createButton('For parents', () => openParentScreen()),
+      createButton(texts.menus.forParents, () => openParentScreen()),
       doneButton,
     ),
     createBackButton(closeDialog),

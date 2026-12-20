@@ -25,7 +25,6 @@ const THREADS = [
 const THREAD_STEPS = 14;
 
 export default {
-  name: 'Case board',
   category: 'scenery',
   width: 1,
   depth: 2,

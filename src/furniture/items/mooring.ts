@@ -31,7 +31,6 @@ function drawRipple({ context }: FloorSurface, [x, y]: Vector, size: number): vo
 
 /** The water around a boat, which stays open in winter. */
 export default {
-  name: 'Mooring',
   category: 'scenery',
   width: 6,
   depth: 3,

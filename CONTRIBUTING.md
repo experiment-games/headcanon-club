@@ -7,6 +7,7 @@ How to work on the code. Read [DESIGN.md](DESIGN.md) first if a change is someth
 - `npm run dev` starts the game, and shows your changes right away. The website for parents is at `/`.
 - `npm run check` runs everything that has to pass: types, lint rules, formatting and tests.
 - `npm run format` fixes formatting and what else can be fixed by itself.
+- `npm run language nl` starts the file of a language, or gives it the same keys as the English one. See "Languages".
 - `npm run build` builds the game and the website into `dist`.
 - `npm run desktop` builds the game and opens it as a desktop app.
 - `npm run desktop:build` makes the file that people download for the system that you are on, in `dist-desktop`.
@@ -44,7 +45,7 @@ Press F2 to change the furniture, guests, ground, heights, steps and door of a p
 
 ## Furniture and clothing
 
-A new file in `src/furniture/items/` is all it takes to add furniture, and a new entry in `src/clothing/` to add clothing. The menus find it there.
+A new file in `src/furniture/items/` is all it takes to add furniture, and a new entry in `src/clothing/` to add clothing. The menus find it there. Its name goes in the files of the languages.
 
 - End a furniture file with `satisfies SolidDefinition`, `FlatDefinition` or `WallDefinition`. Only with that does the type checker look at the item.
 - Give every part that should have a line around it a `startShape()`, such as each cushion. Parts that belong together, such as a cake and its icing, go in one shape.
@@ -52,6 +53,29 @@ A new file in `src/furniture/items/` is all it takes to add furniture, and a new
 - Use `addMark` for details of a few pixels, such as eyes and buttons. A small box would be 1 pixel wide from one side and 2 from another.
 - Look at furniture from all four sides, also with someone in it and in the snow. Look at clothing on every body shape and from all sides, while walking and running, and on a seat.
 - With the highest hat on, an avatar can be at most 50 pixels high, because its sprite has a fixed size.
+
+## Languages
+
+Every text for players is in `src/languages/`, with a file for each language. `en.json` is the English one. The others have the same keys, and are named after the code of their language, such as `nl.json`.
+
+- In code, a text is `texts.menus.start`. The type checker knows every key of `en.json`.
+- Use `fillIn` for a text with values, and put the whole sentence in the file: `fillIn(texts.menus.unlockFor, { name, price })`.
+- In the page of the game, an element has a key of `menus` instead of a text: `data-text`, `data-title`, `data-label` or `data-placeholder`.
+- The texts of furniture, clothing, phrases, places and shapes of rooms have the id of the thing as their key.
+- When the meaning of an English text changes, change it in the other languages too, because no test can see that. Use another key for another meaning, also if the English word is the same.
+- Compare and look things up by id, and never by what is shown.
+- Keep the lines of guests in the same order in every language. The English ones tell which lines are about something that a parent left out, and so do the English phrases.
+- The names of guests are the same in every language, because the code finds them by name.
+- The language is chosen before the rest of the game loads, and the game starts again after a change. So lists can have texts in them.
+
+To add a language, run `npm run language` with its code, and write a translation for every empty text. The game then offers it in the settings. Run it again when `en.json` has other keys: it keeps what is translated, and adds what is missing. The game shows an empty text in English, but the tests fail until there are none.
+
+- `chat` has the words that the search in the chat needs. They are about how children type in that language, so don't translate the English ones one by one. The comments at `ChatWords` in `src/languages/texts.ts` explain them.
+- `search` and `searchWords` are other words for the same thing. Write what a child would call it, and not a translation of each word.
+- Every first name in `names` goes with every last one, also in grammar. In a language where the adjective comes last, the first names are the animals. See "Names" in DESIGN.md.
+- Look at the menus on a phone, because words can be longer than in English.
+
+The website and the editor are only in English.
 
 ## Places
 

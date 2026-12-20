@@ -1,3 +1,4 @@
+import { texts } from '../languages/texts';
 import { type MagicShape, SHAPES } from '../magic/shapes';
 import { pickRandom, randomBelow } from '../random';
 import { playBlip, playSlide } from '../sound';
@@ -204,12 +205,12 @@ function createFlyingBook(book: Book): FlyingProp {
 
 export const RUNAWAY_BOOKS: Activity = {
   id: 'runawayBooks',
-  name: 'Runaway books',
+  name: texts.activities.runawayBooks.name,
   icon: 'runawayBook',
   group: 'game',
-  hint: 'Draw the first shape!',
+  hint: texts.activities.runawayBooks.hint,
   countIcon: 'runawayBook',
-  countLabel: 'Books back home',
+  countLabel: texts.activities.runawayBooks.countLabel,
   home: castleHall,
   startsAt: 'shelf',
   start() {

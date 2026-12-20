@@ -1,3 +1,4 @@
+import { fillIn, texts } from '../languages/texts';
 import { tidyName } from '../text';
 import type { Room } from '../types';
 import { findPublicRoom } from './publicRooms';
@@ -8,7 +9,7 @@ export const MAXIMUM_ROOM_NAME_LENGTH = 20;
 
 /** What a room of the player is called for as long as they give it no name. */
 export function getNumberedName(ownRoom: Room): string {
-  return `My room ${ownRooms.indexOf(ownRoom) + 1}`;
+  return fillIn(texts.menus.numberedRoom, { number: ownRooms.indexOf(ownRoom) + 1 });
 }
 
 export function getRoomName(namedRoom: Room): string {

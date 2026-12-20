@@ -13,9 +13,7 @@ const LONGEST_TUBE = 27;
 const LENGTH_STEP = 2;
 
 export default {
-  name: 'Chime',
   category: 'machines',
-  searchWords: 'wire spark music note bell song instrument tune play',
   width: 1,
   depth: 1,
   stateCount: NOTES.length,

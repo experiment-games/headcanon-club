@@ -1,4 +1,5 @@
 import type { IconName } from '../drawing/icons';
+import { texts } from '../languages/texts';
 import { type Activity, ACTIVITY_GROUPS, type ActivityGroup } from '../play/activity';
 import { listActivities } from '../play/activityList';
 import { getBest, isChallenge, toggleHelp } from '../play/challenge';
@@ -25,7 +26,7 @@ const playPanelButton = getElement('playPanelButton');
 const playScreen = getElement('playScreen');
 const helpButton = getElement('helpButton');
 
-const STORIES_NAME = 'Your stories';
+const STORIES_NAME = texts.menus.yourStories;
 
 /** The activity that the player picks a level for, and what to do once it has started. Null while all of them are shown. */
 let levelChoice: { activity: Activity; onStart?: () => void } | null = null;
@@ -49,7 +50,7 @@ function createCount(icon: IconName, label: string, amount: number): HTMLElement
 }
 
 function createBest(activity: Activity, level: Level): HTMLElement {
-  return createCount('star', 'Your most in a row', getBest(activity, level));
+  return createCount('star', texts.menus.mostInARow, getBest(activity, level));
 }
 
 /** Shows everything that there is to play. */
@@ -184,7 +185,7 @@ function createQuestGroup(): HTMLElement | null {
   }
 
   const heading = document.createElement('h3');
-  heading.textContent = 'Quests';
+  heading.textContent = texts.menus.quests;
 
   const header = document.createElement('div');
   header.className = 'quest-header';
@@ -208,8 +209,9 @@ function getWayBack(): (() => void) | null {
 
 function updateScreen(close: () => void): void {
   const goBack = getWayBack();
-  playTitle.textContent = levelChoice?.activity.name ?? openQuest?.name ?? (isInStories ? STORIES_NAME : 'Play');
-  playPanelButton.textContent = goBack ? 'Back' : 'Done';
+  playTitle.textContent =
+    levelChoice?.activity.name ?? openQuest?.name ?? (isInStories ? STORIES_NAME : texts.menus.play);
+  playPanelButton.textContent = goBack ? texts.menus.back : texts.menus.done;
   playPanelButton.onclick = goBack ?? close;
 
   if (levelChoice) {

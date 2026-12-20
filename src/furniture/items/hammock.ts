@@ -24,9 +24,7 @@ function getClothHalfWidth(y: number): number {
 }
 
 export default {
-  name: 'Hammock',
   category: 'seats',
-  searchWords: 'pirate ship bed swing beach',
   foundAt: 'treasure',
   width: 1,
   depth: 2,

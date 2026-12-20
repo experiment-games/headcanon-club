@@ -22,9 +22,7 @@ const BOLT_ROWS = [
 
 /** Fills batteries. In state 1 it works. */
 export default {
-  name: 'Battery charger',
   category: 'work',
-  searchWords: 'robot kennel power plug',
   width: 1,
   depth: 1,
   stateCount: 2,

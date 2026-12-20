@@ -1,5 +1,6 @@
 import { putOn } from '../avatar/lookParts';
 import { isGarment } from '../clothing/wardrobe';
+import { fillIn, texts } from '../languages/texts';
 import { saveGame } from '../save';
 import { playBlip, playErrorBlip } from '../sound';
 import {
@@ -40,7 +41,7 @@ let shownState = '';
 export function createCoins(amount: number): HTMLElement {
   const coins = document.createElement('span');
   coins.className = 'icon-count';
-  coins.title = 'Coins';
+  coins.title = texts.menus.coins;
   coins.append(createIcon('coin'), String(amount));
 
   return coins;
@@ -72,11 +73,11 @@ function updateButton({ button, status }: UnlockButton, item: Item): void {
   button.style.setProperty('--filled', `${button.disabled ? 0 : progress * 100}%`);
 
   if (button.disabled) {
-    button.title = `${name} is unlocked`;
+    button.title = fillIn(texts.menus.isUnlocked, { name });
     status.replaceChildren(createIcon('check'));
   } else {
-    button.title = `Unlock ${name} for ${price} coins`;
-    status.replaceChildren(isChosen ? 'Unlock?' : createCoins(price));
+    button.title = fillIn(texts.menus.unlockFor, { name, price });
+    status.replaceChildren(isChosen ? texts.menus.reallyUnlock : createCoins(price));
   }
 
   button.setAttribute('aria-label', button.title);
@@ -139,7 +140,7 @@ export function setUpUnlockShop(): void {
   setUpCatalogueBrowser(getElement('unlockPanel'), {
     categories: [
       ...FURNITURE_CATEGORIES,
-      { id: CLOTHES_CATEGORY, name: 'Clothes', createPicture: createClothesPicture },
+      { id: CLOTHES_CATEGORY, name: texts.menus.clothes, createPicture: createClothesPicture },
     ],
     getCategoryId: (item) => (isGarment(item) ? CLOTHES_CATEGORY : item.category),
     listItems: listUnlockables,

@@ -7,9 +7,7 @@ const WICKER = '#d3a262';
 const BAND_COUNT = 5;
 
 export default {
-  name: 'Toy basket',
   category: 'pets',
-  searchWords: 'animal ball play cat dog',
   width: 1,
   depth: 1,
   build(shapes) {

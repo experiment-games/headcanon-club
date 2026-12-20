@@ -37,9 +37,7 @@ function drawBunting(wall: WallSurface): void {
 }
 
 export default {
-  name: 'Bunting',
   category: 'walls',
-  searchWords: 'flag party garland',
   unlockPrice: 10,
   isOnWall: true,
   width: 0,

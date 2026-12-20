@@ -209,7 +209,7 @@ export async function save(): Promise<void> {
     });
 
     if (!response.ok) {
-      throw new Error(`${draft.current.data.name} is not saved: ${await response.text()}`);
+      throw new Error(`${id} is not saved: ${await response.text()}`);
     }
 
     draft.savedText = text;

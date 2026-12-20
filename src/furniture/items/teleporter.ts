@@ -70,9 +70,7 @@ function addArm({ startShape, addBox, addPrism, addBall }: ShapeBuilder, side: 0
 }
 
 export default {
-  name: 'Teleporter',
   category: 'fun',
-  searchWords: 'portal beam travel door pad space science',
   width: 1,
   depth: 1,
   standingHeight: BASE_TOP,

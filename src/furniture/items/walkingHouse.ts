@@ -354,7 +354,6 @@ function addStovePipe(shapes: ShapeBuilder): void {
 }
 
 export default {
-  name: 'Walking house',
   category: 'scenery',
   isBuilding: true,
   width: 4,

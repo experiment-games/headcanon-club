@@ -18,9 +18,7 @@ function addLabel({ startShape, addBox, addMark }: ShapeBuilder, side: number): 
 }
 
 export default {
-  name: 'Oil barrel',
   category: 'work',
-  searchWords: 'robot kennel tap can',
   width: 1,
   depth: 1,
   build(shapes) {

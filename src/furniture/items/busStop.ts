@@ -5,7 +5,6 @@ import type { SolidDefinition } from '../definition';
 const BOARD = { minX: 0.44, minY: 0, maxX: 0.5, maxY: 1 };
 
 export default {
-  name: 'Bus stop',
   category: 'scenery',
   width: 1,
   depth: 1,

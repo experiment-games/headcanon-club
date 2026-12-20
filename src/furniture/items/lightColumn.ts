@@ -3,9 +3,7 @@ import { NEON } from '../cityShape';
 import type { SolidDefinition } from '../definition';
 
 export default {
-  name: 'Light column',
   category: 'lights',
-  searchWords: 'lamp neon tube city',
   width: 1,
   depth: 1,
   getLight: () => ({ z: 30, radius: 74, colour: NEON.violet, intensity: 0.8 }),

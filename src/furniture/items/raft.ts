@@ -3,7 +3,6 @@ import type { SolidDefinition } from '../definition';
 import { addRaft, RAFT_DECK } from '../raftShape';
 
 export default {
-  name: 'Raft',
   category: 'scenery',
   width: 2,
   depth: 2,

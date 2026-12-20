@@ -34,9 +34,7 @@ function addSpool({ startShape, addCylinder }: ShapeBuilder, y: number, bottom: 
 }
 
 export default {
-  name: 'Rack with wire',
   category: 'scenery',
-  searchWords: 'spool wire spark',
   givesThing: 'spool',
   width: 1,
   depth: 2,

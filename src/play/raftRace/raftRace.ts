@@ -1,5 +1,6 @@
 import { CATALOGUE } from '../../furniture/catalogue';
 import { getCoveredTiles } from '../../furniture/geometry';
+import { texts } from '../../languages/texts';
 import { getDarkness } from '../../rendering/sky';
 import { playBlip, playErrorBlip } from '../../sound';
 import type { Furniture, Point } from '../../types';
@@ -97,12 +98,12 @@ const CLOSE_UP: CloseUp = {
 
 export const RAFT_RACE: Activity = {
   id: 'raftRace',
-  name: 'Raft race',
+  name: texts.activities.raftRace.name,
   icon: 'raft',
   group: 'sport',
-  hint: 'Steer around the rocks!',
+  hint: texts.activities.raftRace.hint,
   countIcon: 'raft',
-  countLabel: 'Races won',
+  countLabel: texts.activities.raftRace.countLabel,
   home: pirateCove,
   startsAt: RAFT_TYPE,
   start: () => goToRaft(listRafts()[0]),

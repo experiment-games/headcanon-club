@@ -8,9 +8,7 @@ const LEAF_COUNT = 9;
 const LEAF_TURN = Math.PI * (3 - Math.sqrt(5));
 
 export default {
-  name: 'Monstera',
   category: 'decoration',
-  searchWords: 'plant green leaf',
   width: 1,
   depth: 1,
   build({ startShape, addCylinder, addLeaf }) {

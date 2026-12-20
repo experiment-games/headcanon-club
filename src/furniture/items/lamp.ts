@@ -3,9 +3,7 @@ import type { SolidDefinition } from '../definition';
 import { ON_OFF_SWITCH } from '../interactions';
 
 export default {
-  name: 'Floor lamp',
   category: 'lights',
-  searchWords: 'light',
   width: 1,
   depth: 1,
   stateCount: 2,

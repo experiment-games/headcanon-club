@@ -446,7 +446,6 @@ const LIT = 1;
 const LANTERN: Vector = [3.5, 2.7];
 
 export default {
-  name: 'Pirate ship',
   category: 'scenery',
   width: 9,
   depth: 4,

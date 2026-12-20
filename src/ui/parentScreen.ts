@@ -1,3 +1,4 @@
+import { fillIn, texts } from '../languages/texts';
 import { randomBelow } from '../random';
 import { putBackCopy, type SaveData } from '../save';
 import { getCode, saveChoices } from '../themeChoices';
@@ -25,7 +26,7 @@ const FACTOR_COUNTS = [7, 4];
 
 function askSum(openId: Section['id']): void {
   const [first, second] = SMALLEST_FACTORS.map((factor, i) => factor + randomBelow(FACTOR_COUNTS[i]));
-  const { field, input } = createNumberField(`How much is ${first} × ${second}?`, 4);
+  const { field, input } = createNumberField(fillIn(texts.parents.sum, { first, second }), 4);
 
   const check = () => {
     if (Number(input.value) === first * second) {
@@ -35,11 +36,16 @@ function askSum(openId: Section['id']): void {
     }
   };
 
-  showQuestion('For parents', check, field, createRow(createBackButton(closeDialog), createMainButton('Go on')));
+  showQuestion(
+    texts.menus.forParents,
+    check,
+    field,
+    createRow(createBackButton(closeDialog), createMainButton(texts.parents.goOn)),
+  );
 }
 
 function askCode(code: string, openId: Section['id']): void {
-  const { field, input } = createNumberField('Your code', 4);
+  const { field, input } = createNumberField(texts.parents.yourCode, 4);
   const message = createMessage();
 
   const check = () => {
@@ -47,19 +53,19 @@ function askCode(code: string, openId: Section['id']): void {
       showParentWindow(openId);
     } else {
       input.value = '';
-      message.textContent = 'That is another code.';
+      message.textContent = texts.parents.wrongCode;
     }
   };
 
   showQuestion(
-    'For parents',
+    texts.menus.forParents,
     check,
     field,
     message,
     createRow(
       createBackButton(closeDialog),
-      createButton('I forgot it', () => askSum(openId)),
-      createMainButton('Go on'),
+      createButton(texts.parents.forgotCode, () => askSum(openId)),
+      createMainButton(texts.parents.goOn),
     ),
   );
 }
@@ -96,18 +102,18 @@ export function showFirstChoice(startGame: Action): void {
     if (putBackCopy(copy)) {
       play();
     } else {
-      message.textContent = 'That didn’t work. Maybe nothing can be saved on this device.';
+      message.textContent = texts.parents.copyFailedAtStart;
     }
   };
 
   showQuestion(
-    'Welcome to the club!',
+    texts.parents.welcome,
     play,
-    createText('p', 'It is made for children from 6 to 9. Parents can leave something out, but they don’t have to.'),
+    createText('p', texts.parents.introduction),
     createRow(
-      createMainButton('Play'),
-      createButton('Choose what is in it', () => showFirstWindow(() => showFirstChoice(startGame), start)),
-      createButton('Put back a copy', () => pickUsableCopy(message, playCopy)),
+      createMainButton(texts.menus.play),
+      createButton(texts.parents.chooseThemes, () => showFirstWindow(() => showFirstChoice(startGame), start)),
+      createButton(texts.parents.putBackCopy, () => pickUsableCopy(message, playCopy)),
     ),
     message,
   );

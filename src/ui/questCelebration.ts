@@ -1,4 +1,5 @@
 import { showBotLine } from '../chat/bubbles';
+import { texts } from '../languages/texts';
 import { showEffect } from '../play/effects';
 import type { Quest } from '../quests/quest';
 import { pickRandom } from '../random';
@@ -33,10 +34,10 @@ function cheer(character: Character): void {
 export function celebrate(quest: Quest, progress: HTMLElement, onOpen: () => void): void {
   showBigCard({
     picture: createIcon(quest.icon),
-    title: 'Quest done!',
+    title: texts.menus.questDone,
     name: quest.name,
     extra: progress,
-    action: { label: 'Read the story', run: onOpen },
+    action: { label: texts.menus.readTheStory, run: onOpen },
   });
   throwConfetti();
   playFanfare();

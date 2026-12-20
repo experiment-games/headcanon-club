@@ -1,4 +1,5 @@
 import { showBubble } from '../chat/bubbles';
+import { fillIn, texts } from '../languages/texts';
 import { isChallenge } from '../play/challenge';
 import { type Quest, type QuestStep } from '../quests/quest';
 import { countDoneSteps, getCurrentStep, isFinished, news, startQuest } from '../quests/questProgress';
@@ -70,7 +71,7 @@ export function createQuestProgress(quest: Quest, isNews = false): HTMLElement {
   const progress = document.createElement('span');
   progress.className = 'quest-progress';
   progress.setAttribute('role', 'img');
-  progress.setAttribute('aria-label', `${doneCount} of ${quest.steps.length} done`);
+  progress.setAttribute('aria-label', fillIn(texts.menus.stepsDone, { count: doneCount, total: quest.steps.length }));
 
   for (let i = 0; i < quest.steps.length; i++) {
     const dot = document.createElement('i');
@@ -110,7 +111,7 @@ export function createQuestScreen(quest: Quest): HTMLElement[] {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'button quest-button';
-  button.textContent = "Let's go!";
+  button.textContent = texts.menus.letsGo;
   button.onclick = () => goOn(quest);
 
   return [createQuestProgress(quest), story, button];

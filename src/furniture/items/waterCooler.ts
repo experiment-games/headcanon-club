@@ -9,9 +9,7 @@ const WATER = '#62c4ea';
 const BUBBLE_HEIGHTS = [32, 35, 38, 41, null, null];
 
 export default {
-  name: 'Water cooler',
   category: 'sport',
-  searchWords: 'drink bottle office',
   width: 1,
   depth: 1,
   frameCount: BUBBLE_HEIGHTS.length,

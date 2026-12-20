@@ -2,6 +2,7 @@ import { mixColours } from '../drawing/colour';
 import { CATALOGUE } from '../furniture/catalogue';
 import type { Parrot } from '../furniture/definition';
 import { rotatePoint } from '../furniture/geometry';
+import { fillIn } from '../languages/texts';
 import { getCharacterPosition, toScreen, view } from '../rendering/view';
 import { playBlip, playSlide } from '../sound';
 import type { Character, Furniture, Vector } from '../types';
@@ -143,11 +144,7 @@ export function showPieceBubble({ type, x, y, rotation }: Furniture, parrot: Par
 
 /** Has a bot say a random line of this kind. */
 export function showBotLine(bot: Character, kind: BotLineKind): void {
-  // A function, because `replace` gives signs such as $& a meaning, and a player can have those in their name.
-  showBubble(
-    bot,
-    pickBotLine(kind, bot.name).replace('{name}', () => player.name),
-  );
+  showBubble(bot, fillIn(pickBotLine(kind, bot.name), { name: player.name }));
 }
 
 /** Floats the bubbles up, then fades and removes them. Called every frame. */

@@ -44,9 +44,7 @@ function addWand({ startShape, addBox, addBall, turnParts }: ShapeBuilder, { x, 
 
 /** Wands grow on it, with a flower at the tip. */
 export default {
-  name: 'Wand tree',
   category: 'work',
-  searchWords: 'wand shop magic plant flower castle',
   width: 1,
   depth: 1,
   stateCount: 2,

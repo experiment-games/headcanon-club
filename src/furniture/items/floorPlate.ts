@@ -15,9 +15,7 @@ const CORNERS: Vector[] = [
 const RISE = 2;
 
 export default {
-  name: 'Floor plate',
   category: 'machines',
-  searchWords: 'wire spark step walk stand switch',
   width: 1,
   depth: 1,
   stateCount: 2,

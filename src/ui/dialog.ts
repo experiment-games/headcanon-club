@@ -1,3 +1,4 @@
+import { texts } from '../languages/texts';
 import { getElement } from './elements';
 
 // Windows over everything else in the game, one at a time: the settings, and everything for parents.
@@ -29,7 +30,7 @@ export function createButton(text: string, onClick?: Action): HTMLButtonElement 
 
 /** Goes back to what was there before. The Escape key does the same. */
 export function createBackButton(onClick: Action): HTMLButtonElement {
-  const button = createButton('Back', onClick);
+  const button = createButton(texts.menus.back, onClick);
   button.dataset.back = '';
 
   return button;

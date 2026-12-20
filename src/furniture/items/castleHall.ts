@@ -93,7 +93,6 @@ function addTurret(shapes: ShapeBuilder, place: { x: number; y: number }, isLit:
 }
 
 export default {
-  name: 'Castle hall',
   category: 'scenery',
   width: 6,
   depth: 9,

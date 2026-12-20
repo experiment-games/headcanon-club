@@ -6,9 +6,7 @@ const MAT = '#4a86d8';
 const FOLDS = [0.5, 1, 1.5];
 
 export default {
-  name: 'Gym mat',
   category: 'sport',
-  searchWords: 'yoga stretch floor rug',
   width: 1,
   depth: 2,
   isFlat: true,

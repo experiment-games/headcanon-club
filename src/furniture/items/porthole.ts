@@ -42,9 +42,7 @@ function drawPixel(wall: WallSurface, pixel: number, row: number, colour: string
 
 /** A round window with the sea behind it, wherever it hangs. */
 export default {
-  name: 'Porthole',
   category: 'walls',
-  searchWords: 'pirate ship window sea fish round',
   foundAt: 'treasure',
   isOnWall: true,
   width: 0,

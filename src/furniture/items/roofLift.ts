@@ -355,7 +355,6 @@ function addGiantSkate(shapes: ShapeBuilder): void {
 
 /** The way up to the rooftops. */
 export default {
-  name: 'Rooftop lift',
   category: 'scenery',
   width: 4,
   depth: 5,

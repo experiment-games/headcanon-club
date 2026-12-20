@@ -19,9 +19,7 @@ const SHAKES = [
 ];
 
 export default {
-  name: 'Blender',
   category: 'work',
-  searchWords: 'juice bar drink mixer fruit pirate',
   width: 1,
   depth: 1,
   isCounter: true,

@@ -4,9 +4,7 @@ import type { SolidDefinition } from '../definition';
 const COVERS = ['#ffc94d', '#ff7a6b', '#4fd1b8', '#5ec8ff', '#f08bb8', '#7b6cf6'];
 
 export default {
-  name: 'Comic rack',
   category: 'work',
-  searchWords: 'book reading library magazine',
   width: 1,
   depth: 1,
   build({ startShape, addBox, addMark }) {

@@ -29,9 +29,7 @@ function addBoot({ startShape, addBox }: ShapeBuilder, y: number, z: number, col
 }
 
 export default {
-  name: 'Rack of skates',
   category: 'scenery',
-  searchWords: 'roller wheels trick',
   givesThing: 'skates',
   width: 1,
   depth: 2,

@@ -26,7 +26,6 @@ function getBrimRadius(angle: number): number {
 
 export const HATS = {
   beanie: {
-    name: 'Beanie',
     hairLimit: RIM,
 
     build(sculptor, head, colour) {
@@ -42,7 +41,6 @@ export const HATS = {
   },
 
   cap: {
-    name: 'Cap',
     hairLimit: RIM,
 
     build(sculptor, head, colour) {
@@ -62,7 +60,6 @@ export const HATS = {
   },
 
   sunHat: {
-    name: 'Sun hat',
     firstColour: '#f6efe2',
     hairLimit: RIM,
 
@@ -75,8 +72,6 @@ export const HATS = {
   },
 
   bandana: {
-    name: 'Bandana',
-    searchWords: 'pirate scarf cloth',
     foundAt: 'treasure',
     hairLimit: 0.1,
 
@@ -103,9 +98,7 @@ export const HATS = {
   },
 
   pirateHat: {
-    name: 'Pirate hat',
     firstColour: '#6b4a2f',
-    searchWords: 'captain ship tricorn',
     foundAt: 'treasure',
     hairLimit: RIM,
 
@@ -154,15 +147,12 @@ export const HATS = {
   },
 
   headband: {
-    name: 'Headband',
-
     build(sculptor, head, colour) {
       addHeadCap(sculptor, head, colour, 0.075, (height) => (height >= 0.3 && height < 0.65 ? {} : null));
     },
   },
 
   headphones: {
-    name: 'Headphones',
     firstColour: '#4fd1b8',
     hairLimit: 1.2,
 
@@ -179,9 +169,7 @@ export const HATS = {
   },
 
   brimmedHat: {
-    name: 'Brimmed hat',
     firstColour: '#6b4a2f',
-    searchWords: 'detective fedora mystery clue',
     foundAt: 'activity',
     collectedWith: 'cases',
     hairLimit: RIM,
@@ -201,8 +189,6 @@ export const HATS = {
   },
 
   noodleHat: {
-    name: 'Noodle cup',
-    searchWords: 'bowl food soup funny',
     foundAt: 'activity',
     collectedWith: 'noodles',
     hairLimit: RIM,
@@ -231,9 +217,7 @@ export const HATS = {
   },
 
   studioHeadphones: {
-    name: 'Studio headphones',
     firstColour: '#7b6cf6',
-    searchWords: 'big music glow song',
     foundAt: 'stand',
     hairLimit: 1.2,
 
@@ -252,9 +236,7 @@ export const HATS = {
   },
 
   propellerHat: {
-    name: 'Propeller hat',
     firstColour: '#ee5a5a',
-    searchWords: 'inventor fly spin helicopter funny',
     foundAt: 'activity',
     collectedWith: 'craneStacking',
     hairLimit: RIM,
@@ -296,9 +278,7 @@ export const HATS = {
   },
 
   catEars: {
-    name: 'Cat ears',
     firstColour: '#2a2740',
-    searchWords: 'kitten animal',
     isUnlockable: true,
     hairLimit: 1.2,
 
@@ -314,9 +294,7 @@ export const HATS = {
   },
 
   flowerWreath: {
-    name: 'Flower wreath',
     firstColour: '#e2559a',
-    searchWords: 'garland spring',
     isUnlockable: true,
     hairLimit: 1.2,
 
@@ -336,9 +314,7 @@ export const HATS = {
   },
 
   partyHat: {
-    name: 'Party hat',
     firstColour: '#4fd1b8',
-    searchWords: 'birthday cone',
     isUnlockable: true,
     hairLimit: 1.1,
 
@@ -355,9 +331,7 @@ export const HATS = {
   },
 
   wizardHat: {
-    name: 'Wizard hat',
     firstColour: '#7b6cf6',
-    searchWords: 'witch magic',
     isUnlockable: true,
     hairLimit: RIM,
 

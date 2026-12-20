@@ -1,3 +1,4 @@
+import { texts } from '../languages/texts';
 import { setLimits } from '../playTime';
 import { createCopy, createSaveData, putBackCopy, readCopy, saveGame, type SaveData } from '../save';
 import { getCode, isCode, isLeftOut, saveChoices } from '../themeChoices';
@@ -22,6 +23,7 @@ import {
 } from './dialog';
 import type { Choice, Section } from './parentSection';
 import { createTimeSection } from './parentTime';
+import { restart } from './restart';
 import { uiState } from './uiState';
 
 // The window where parents manage the game. It always has the same size, with its sections at a fixed spot and one of them
@@ -58,9 +60,9 @@ function createClubSection(): Choice<string[]> {
   return {
     section: {
       id: 'club',
-      name: 'Club',
+      name: texts.menus.club,
       icon: 'map',
-      content: [createText('p', 'Turn off what doesn’t suit your child, and it is gone from the game.'), cards],
+      content: [createText('p', texts.parents.themesIntroduction), cards],
     },
     getValue: () => THEMES.filter(({ id }) => !switches.get(id)!.checked).map(({ id }) => id),
   };
@@ -68,28 +70,21 @@ function createClubSection(): Choice<string[]> {
 
 /** The value is the new code, or null if there is something wrong with it, which the section then says. */
 function createCodeSection(): Choice<string | null> {
-  const { field, input } = createNumberField('Four digits', 4);
+  const { field, input } = createNumberField(texts.parents.fourDigits, 4);
   input.value = getCode() ?? '';
   const message = createMessage();
 
   return {
     section: {
       id: 'code',
-      name: 'Code',
+      name: texts.parents.code,
       icon: 'padlock',
-      content: [
-        createText(
-          'p',
-          'You need this code to get back in here. Without one, we ask you a sum that is hard for a child.',
-        ),
-        field,
-        message,
-      ],
+      content: [createText('p', texts.parents.codeIntroduction), field, message],
     },
     getValue() {
       const code = input.value.trim();
       const isRight = !code || isCode(code);
-      message.textContent = isRight ? '' : 'A code has four digits.';
+      message.textContent = isRight ? '' : texts.parents.codeNeedsFourDigits;
 
       return isRight ? code : null;
     },
@@ -103,8 +98,8 @@ function createSummary(title: string, { rooms, wallet }: SaveData): HTMLElement 
   summary.append(createText('b', title));
 
   for (const [icon, label, amount] of [
-    ['house', 'Rooms', rooms.length],
-    ['coin', 'Coins', wallet.coins],
+    ['house', texts.parents.rooms, rooms.length],
+    ['coin', texts.menus.coins, wallet.coins],
   ] as const) {
     const count = document.createElement('span');
     count.className = 'icon-count';
@@ -124,7 +119,7 @@ export function pickUsableCopy(message: HTMLElement, onPick: (copy: SaveData) =>
     if (copy) {
       onPick(copy);
     } else {
-      message.textContent = 'This file is not a copy of the game, or it is damaged.';
+      message.textContent = texts.parents.notACopy;
     }
   });
 }
@@ -135,7 +130,7 @@ function confirmCopy(copy: SaveData): void {
 
   const putBack = () => {
     if (!saveGame()) {
-      message.textContent = 'Nothing can be saved on this device now.';
+      message.textContent = texts.parents.cannotSave;
 
       return;
     }
@@ -145,7 +140,7 @@ function confirmCopy(copy: SaveData): void {
     if (putBackCopy(copy)) {
       location.reload();
     } else {
-      message.textContent = 'That didn’t work. Everything is still as it was.';
+      message.textContent = texts.parents.copyFailed;
     }
   };
 
@@ -158,13 +153,13 @@ function confirmCopy(copy: SaveData): void {
   };
 
   showQuestion(
-    'Put back this copy?',
+    texts.parents.reallyPutBack,
     putBack,
-    createText('p', 'It takes the place of everything that is in the game now.'),
-    createSummary('The copy', copy),
-    createSummary('The game now', createSaveData()),
+    createText('p', texts.parents.putBackWarning),
+    createSummary(texts.parents.theCopy, copy),
+    createSummary(texts.parents.theGameNow, createSaveData()),
     message,
-    createRow(createBackButton(goBack), createMainButton('Put it back')),
+    createRow(createBackButton(goBack), createMainButton(texts.parents.putItBack)),
   );
 }
 
@@ -174,28 +169,25 @@ function createCopySection(): Section {
 
   const keepCopy = () => {
     downloadCopy(createCopy());
-    keepMessage.textContent = 'Saved to your Downloads folder.';
+    keepMessage.textContent = texts.parents.copySaved;
   };
 
   return {
     id: 'copy',
-    name: 'Copy',
+    name: texts.parents.copy,
     icon: 'chest',
     content: [
-      createText(
-        'p',
-        'The game is only saved where you play it now: in this browser or app. If you empty that, the rooms of your child are gone.',
-      ),
+      createText('p', texts.parents.copyIntroduction),
       createSettingCard(
-        'Keep a copy',
-        'You get a file with everything in it. Keep it somewhere safe.',
-        createButton('Get the file', keepCopy),
+        texts.parents.keepCopy,
+        texts.parents.keepCopyDescription,
+        createButton(texts.parents.getFile, keepCopy),
         keepMessage,
       ),
       createSettingCard(
-        'Put back a copy',
-        'Go on with a file that you kept, also from another device.',
-        createButton('Pick a file', () => pickUsableCopy(pickMessage, confirmCopy)),
+        texts.parents.putBackCopy,
+        texts.parents.putBackDescription,
+        createButton(texts.parents.pickFile, () => pickUsableCopy(pickMessage, confirmCopy)),
         pickMessage,
       ),
     ],
@@ -234,17 +226,10 @@ function createSections(sections: Section[]): { elements: HTMLElement[]; openSec
 
   const buttons = sections.map((section) => createSectionButton(section, () => openSection(section.id)));
   const menu = document.createElement('nav');
-  menu.setAttribute('aria-label', 'For parents');
+  menu.setAttribute('aria-label', texts.menus.forParents);
   menu.append(...buttons);
 
   return { elements: [menu, body], openSection };
-}
-
-/** Starts again with the new choices, because much of the game is only made when it starts. */
-function restart(): void {
-  uiState.isRestarting = true;
-  saveGame();
-  location.reload();
 }
 
 function showWindow(
@@ -287,14 +272,14 @@ function showWindow(
     finish,
     createText('h2', title),
     ...elements,
-    createRow(createBackButton(onBack), createMainButton('Done')),
+    createRow(createBackButton(onBack), createMainButton(texts.menus.done)),
   );
   openSection(openId);
 }
 
 /** Opens the window while the game runs. */
 export function showParentWindow(openId: Section['id'] = 'club'): void {
-  showWindow(openId, 'For parents', false, closeDialog, (hasOtherClub) => {
+  showWindow(openId, texts.menus.forParents, false, closeDialog, (hasOtherClub) => {
     if (hasOtherClub) {
       restart();
     } else {
@@ -305,5 +290,5 @@ export function showParentWindow(openId: Section['id'] = 'club'): void {
 
 /** Opens it before the first game. */
 export function showFirstWindow(onBack: Action, startGame: Action): void {
-  showWindow('club', 'For parents', true, onBack, startGame);
+  showWindow('club', texts.menus.forParents, true, onBack, startGame);
 }

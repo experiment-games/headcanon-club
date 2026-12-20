@@ -1,4 +1,5 @@
 import { createRandomName, MAXIMUM_NAME_LENGTH, tidyPlayerName } from '../chat/names';
+import { texts } from '../languages/texts';
 import { saveGame } from '../save';
 import { player } from '../world/characters';
 import {
@@ -35,7 +36,13 @@ function showLookScreen(onDone: Action): void {
     onDone();
   };
 
-  showDialog('new-look', goOn, createText('h2', 'This is you!'), youPanel, createRow(createMainButton('Next')));
+  showDialog(
+    'new-look',
+    goOn,
+    createText('h2', texts.menus.thisIsYou),
+    youPanel,
+    createRow(createMainButton(texts.menus.next)),
+  );
   youPanel.hidden = false;
   showLook();
 }
@@ -50,7 +57,7 @@ function createPlayerPicture(): HTMLElement {
 function createNameInput(name: string): HTMLInputElement {
   const input = createInput(MAXIMUM_NAME_LENGTH);
   input.value = name;
-  input.setAttribute('aria-label', 'Name');
+  input.setAttribute('aria-label', texts.menus.name);
   input.enterKeyHint = 'done';
 
   return input;
@@ -58,7 +65,7 @@ function createNameInput(name: string): HTMLInputElement {
 
 function showNameScreen(firstName: string, onBack: (name: string) => void, onDone: Action): void {
   const input = createNameInput(firstName);
-  const playButton = createMainButton('Play');
+  const playButton = createMainButton(texts.menus.play);
 
   const updatePlayButton = () => {
     playButton.disabled = !tidyPlayerName(input.value);
@@ -83,12 +90,12 @@ function showNameScreen(firstName: string, onBack: (name: string) => void, onDon
   updatePlayButton();
 
   showQuestion(
-    'Choose a name',
+    texts.menus.chooseAName,
     finish,
     person,
     createRow(
       createBackButton(() => onBack(input.value)),
-      createButton('Surprise me', makeUpName),
+      createButton(texts.menus.surpriseMe, makeUpName),
       playButton,
     ),
   );

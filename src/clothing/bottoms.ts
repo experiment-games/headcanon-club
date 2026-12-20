@@ -53,22 +53,18 @@ function addTutu(
 }
 
 export const BOTTOMS = {
-  trousers: { name: 'Trousers' },
+  trousers: {},
 
   shorts: {
-    name: 'Shorts',
     getLegColours: (colour, skin) => ({ thigh: colour, shin: skin }),
   },
 
   skirt: {
-    name: 'Skirt',
     getLegColours: (colour) => ({ thigh: getLeggings(colour), shin: getLeggings(colour) }),
     addSkirt,
   },
 
   dungarees: {
-    name: 'Dungarees',
-    searchWords: 'overalls trousers',
     isUnlockable: true,
 
     addBib({ startShape, addBox, addMark }, { x, y, front, back, bottom, top }, colour) {
@@ -84,8 +80,6 @@ export const BOTTOMS = {
   },
 
   patchwork: {
-    name: 'Patchwork',
-    searchWords: 'trousers patches',
     isUnlockable: true,
 
     getLegColours: (colour, _skin, leg) =>
@@ -93,8 +87,6 @@ export const BOTTOMS = {
   },
 
   sashTrousers: {
-    name: 'Sash trousers',
-    searchWords: 'pirate sailor belt',
     firstColour: '#f6efe2',
     foundAt: 'treasure',
     getLegColours: (colour) => ({ thigh: colour, shin: shadeColour(colour, -0.12) }),
@@ -110,8 +102,6 @@ export const BOTTOMS = {
   },
 
   tutu: {
-    name: 'Tutu',
-    searchWords: 'skirt ballet dance',
     isUnlockable: true,
     getLegColours: (colour) => ({ thigh: getLeggings(colour), shin: getLeggings(colour) }),
     addSkirt: addTutu,

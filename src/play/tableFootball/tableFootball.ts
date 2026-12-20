@@ -1,5 +1,6 @@
 import { FOOSBALL_COLOURS } from '../../furniture/foosballShape';
 import { getCoveredTiles } from '../../furniture/geometry';
+import { texts } from '../../languages/texts';
 import { playBlip } from '../../sound';
 import { getDarkness, getSky } from '../../rendering/sky';
 import type { Character, Furniture, Point } from '../../types';
@@ -189,11 +190,11 @@ const CLOSE_UP: CloseUp = {
 
 export const TABLE_FOOTBALL: Activity = {
   id: 'tableFootball',
-  name: 'Table football',
+  name: texts.activities.tableFootball.name,
   icon: 'football',
   group: 'sport',
   countIcon: 'football',
-  countLabel: 'Goals',
+  countLabel: texts.activities.tableFootball.countLabel,
   home: gym,
   startsAt: TABLE_TYPE,
 

@@ -10,9 +10,7 @@ const BLOB_HEIGHTS = [
 ];
 
 export default {
-  name: 'Lava lamp',
   category: 'lights',
-  searchWords: 'light',
   unlockPrice: 15,
   width: 1,
   depth: 1,

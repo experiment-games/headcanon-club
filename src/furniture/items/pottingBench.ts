@@ -19,9 +19,7 @@ const SMALL_POTS: [y: number, colour: string][] = [
 ];
 
 export default {
-  name: 'Potting bench',
   category: 'garden',
-  searchWords: 'table tools pots',
   width: 1,
   depth: 2,
   build(shapes) {

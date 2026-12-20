@@ -5,7 +5,6 @@ import type { SolidDefinition } from '../definition';
 const STAR_POINTS = 5;
 
 export default {
-  name: 'Star keyboard stand',
   category: 'scenery',
   width: 1,
   depth: 1,

@@ -19,9 +19,7 @@ const MAPS = [
 ];
 
 export default {
-  name: 'Barrel of shovels',
   category: 'scenery',
-  searchWords: 'treasure dig pirate map',
   givesThing: 'shovel',
   width: 1,
   depth: 1,

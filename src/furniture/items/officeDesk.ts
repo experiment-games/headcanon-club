@@ -7,9 +7,7 @@ const BODY = '#4a4770';
 const TOP = 18;
 
 export default {
-  name: 'Office desk',
   category: 'tables',
-  searchWords: 'computer screen work detective city',
   width: 1,
   depth: 2,
   getLight: () => ({ z: 30, position: [0.8, 0.8], radius: 52, colour: NEON.cyan, intensity: 0.6 }),

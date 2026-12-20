@@ -1,3 +1,4 @@
+import { texts } from '../../languages/texts';
 import { getDarkness, getSky } from '../../rendering/sky';
 import { playBlip } from '../../sound';
 import type { Furniture, Point } from '../../types';
@@ -97,12 +98,12 @@ const CLOSE_UP: CloseUp = {
 
 export const BROOM_FLIGHT: Activity = {
   id: 'broomFlight',
-  name: 'Broom flight',
+  name: texts.activities.broomFlight.name,
   icon: 'broom',
   group: 'sport',
-  hint: 'Fly through the rings!',
+  hint: texts.activities.broomFlight.hint,
   countIcon: 'broom',
-  countLabel: 'Flights',
+  countLabel: texts.activities.broomFlight.countLabel,
   home: castle,
   startsAt: CIRCLE_TYPE,
   start: goToCircle,

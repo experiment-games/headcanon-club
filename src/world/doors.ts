@@ -1,5 +1,6 @@
 import { CATALOGUE } from '../furniture/catalogue';
 import { getCoveredTiles } from '../furniture/geometry';
+import { texts } from '../languages/texts';
 import type { Destination, Furniture, Point, Room } from '../types';
 import { getFacing } from './pathfinding';
 import { findPublicRoom, PUBLIC_ROOMS } from './publicRooms';
@@ -10,7 +11,7 @@ import { grounds, room } from './state';
 /** The building on the grounds that has all rooms of the player. */
 export const GUESTHOUSE = 'guesthouse';
 
-export const EXIT_NAME = 'Go outside';
+export const EXIT_NAME = texts.menus.goOutside;
 
 /** The tile in front of the door of a building or gate. Null for anything else. */
 export function getEntranceTile({ type, x, y, rotation }: Furniture): Point | null {
@@ -45,7 +46,7 @@ export function isWayOut(entrance: Furniture): boolean {
 export function getEntranceName(furniture: Furniture): string {
   const roomBehind = isWayOut(furniture) ? getExit(room).room : findRoomBehind(furniture);
 
-  return (roomBehind && findPublicRoom(roomBehind)?.name) ?? 'The Guesthouse';
+  return (roomBehind && findPublicRoom(roomBehind)?.name) ?? texts.menus.theGuesthouse;
 }
 
 /** The public room that a building leads to. Null for the one with the player's own rooms. */

@@ -5,7 +5,6 @@ const TOP = 58;
 
 /** Only stands far below the night city. */
 export default {
-  name: 'City block',
   category: 'scenery',
   width: 1,
   depth: 1,

@@ -16,9 +16,7 @@ const FLAME_HEIGHTS = [
 ];
 
 export default {
-  name: 'Candle stand',
   category: 'lights',
-  searchWords: 'light candles castle wizard',
   width: 1,
   depth: 1,
   frameCount: 3,

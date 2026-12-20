@@ -9,7 +9,6 @@ const TOP = 12;
 
 /** A fence of wood to lean on, at the edge of the water. */
 export default {
-  name: 'Low fence',
   category: 'scenery',
   width: 1,
   depth: 4,

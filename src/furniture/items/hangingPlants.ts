@@ -59,9 +59,7 @@ function drawHangingPlants(wall: WallSurface): void {
 }
 
 export default {
-  name: 'Hanging plants',
   category: 'garden',
-  searchWords: 'shelf ivy wall',
   isOnWall: true,
   width: 0,
   depth: 2,

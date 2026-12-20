@@ -15,9 +15,7 @@ const NECK = 16;
 const HALF_HEIGHT = 11;
 
 export default {
-  name: 'Hourglass',
   category: 'machines',
-  searchWords: 'wire spark wait later slow time sand',
   width: 1,
   depth: 1,
   stateCount: WAITS.length,

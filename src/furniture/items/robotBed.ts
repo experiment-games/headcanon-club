@@ -14,9 +14,7 @@ const BOLT_ROWS = [
 
 /** A bed where little robots like to rest. */
 export default {
-  name: 'Robot bed',
   category: 'pets',
-  searchWords: 'kennel charge pad sleep dusty vacuum',
   isPetSpot: true,
   blockedTiles: [],
   width: 1,

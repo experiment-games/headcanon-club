@@ -13,9 +13,7 @@ const WHEEL = { x: 0.28, y: 0.72, z: 32 };
 
 /** Winds wire into springs. In state 1 it works. */
 export default {
-  name: 'Spring winder',
   category: 'work',
-  searchWords: 'repair shop machine coil',
   width: 1,
   depth: 1,
   stateCount: 2,

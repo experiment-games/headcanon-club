@@ -1,5 +1,6 @@
 import { DANCE_COLOURS } from '../drawing/palette';
 import { CATALOGUE } from '../furniture/catalogue';
+import { texts } from '../languages/texts';
 import { pickRandom } from '../random';
 import { playBlip, playErrorBlip } from '../sound';
 import type { Point, Point3D } from '../types';
@@ -164,12 +165,12 @@ function listSights(): Point3D[] {
 
 export const DANCE_STEPS: Activity = {
   id: 'danceSteps',
-  name: 'Dance steps',
+  name: texts.activities.danceSteps.name,
   icon: 'note',
   group: 'sport',
-  hint: 'Copy the lights!',
+  hint: texts.activities.danceSteps.hint,
   countIcon: 'note',
-  countLabel: 'Dances',
+  countLabel: texts.activities.danceSteps.countLabel,
   home: clubhouse,
   needsDanceFloor: true,
   start,

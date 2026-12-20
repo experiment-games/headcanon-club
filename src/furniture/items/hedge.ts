@@ -7,7 +7,6 @@ const HEIGHT = 15;
 const LEAF_COUNT = 26;
 
 export default {
-  name: 'Hedge',
   category: 'scenery',
   width: 1,
   depth: 1,

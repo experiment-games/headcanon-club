@@ -35,9 +35,7 @@ function drawFairyLights({ context, toScreen, fill }: WallSurface, { now }: Wall
 }
 
 export default {
-  name: 'Fairy lights',
   category: 'lights',
-  searchWords: 'light string party garland',
   isOnWall: true,
   width: 0,
   depth: DEPTH,

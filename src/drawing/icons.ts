@@ -889,6 +889,17 @@ const ICONS = {
     'wkkkkkkww',
     'wwwwwwwww',
   ],
+  globe: [
+    '..iieii..',
+    '.iieeeii.',
+    'iieeeeiii',
+    'iiieeiiei',
+    'iiiieiiee',
+    'ieeiiieee',
+    'ieeeiieei',
+    '.ieeiiei.',
+    '..eiiii..',
+  ],
   speech: [
     '.wwwwwww.',
     'wwwwwwwww',

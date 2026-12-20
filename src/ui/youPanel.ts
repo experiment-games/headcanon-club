@@ -6,6 +6,7 @@ import { STANDING_STILL } from '../avatar/posture';
 import { MAXIMUM_NAME_LENGTH, tidyPlayerName } from '../chat/names';
 import { createRandomClothes } from '../clothing/wardrobe';
 import { getContext } from '../drawing/canvas';
+import { texts } from '../languages/texts';
 import { pickRandom, randomBelow } from '../random';
 import { saveGame } from '../save';
 import type { Look } from '../types';
@@ -169,7 +170,7 @@ function createThingButton(thing: ThingId, close: () => void): HTMLElement {
 /** Tells both rows of colours apart. */
 function createTrimLabel(): HTMLElement {
   const label = document.createElement('b');
-  label.textContent = 'Edges';
+  label.textContent = texts.menus.edges;
 
   return label;
 }

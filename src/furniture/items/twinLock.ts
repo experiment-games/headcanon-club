@@ -5,9 +5,7 @@ import { addPlinth, INVENTOR } from '../inventorShape';
 
 /** Opens once sparks from two different pieces came in. The first one waits for as long as it takes. */
 export default {
-  name: 'Twin lock',
   category: 'machines',
-  searchWords: 'wire spark two both together key padlock',
   width: 1,
   depth: 1,
   stateCount: 2,

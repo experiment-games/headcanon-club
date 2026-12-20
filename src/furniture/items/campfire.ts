@@ -52,7 +52,6 @@ function addFlames({ startShape, addCylinder, addMark }: ShapeBuilder, frame: nu
 }
 
 export default {
-  name: 'Campfire',
   category: 'scenery',
   width: 1,
   depth: 1,

@@ -1,9 +1,7 @@
 import type { FlatDefinition } from '../definition';
 
 export default {
-  name: 'Rug',
   category: 'decoration',
-  searchWords: 'carpet floor',
   width: 3,
   depth: 2,
   isFlat: true,

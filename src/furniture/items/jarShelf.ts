@@ -9,9 +9,7 @@ const JAR_PLACES = [0.28, 0.5, 0.72];
 const COLOURS_OF_JARS = INGREDIENT_IDS.map((id) => INGREDIENTS[id].colour);
 
 export default {
-  name: 'Jar shelf',
   category: 'decoration',
-  searchWords: 'magic bottles cupboard kitchen castle',
   unlockPrice: 10,
   width: 1,
   depth: 1,

@@ -14,7 +14,6 @@ const PILLARS: Walls[] = [
 ];
 
 export default {
-  name: 'Castle gate',
   category: 'scenery',
   width: 1,
   depth: 3,

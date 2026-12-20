@@ -14,9 +14,7 @@ const CIRCLE_RADIUS = 0.85;
 const CIRCLE_STEPS = 28;
 
 export default {
-  name: 'Basketball court',
   category: 'sport',
-  searchWords: 'floor field lines rug',
   width: 6,
   depth: 5,
   isFlat: true,

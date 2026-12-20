@@ -11,9 +11,7 @@ const SIDES: [part: SurroundingPart, y: number][] = [
 ];
 
 export default {
-  name: 'Garden bench',
   category: 'garden',
-  searchWords: 'park seat sofa chair',
   width: 1,
   depth: 2,
   seats: [

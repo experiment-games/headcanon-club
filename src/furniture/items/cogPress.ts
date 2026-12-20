@@ -11,9 +11,7 @@ const HEAD = 41;
 
 /** Presses cogs out of a sheet of brass. In state 1 it works. */
 export default {
-  name: 'Cog press',
   category: 'work',
-  searchWords: 'repair shop machine wheel',
   width: 1,
   depth: 1,
   stateCount: 2,

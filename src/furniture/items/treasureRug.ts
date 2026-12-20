@@ -33,9 +33,7 @@ function fillArea({ context, width, depth, toScreen }: FloorSurface, corners: Ve
 }
 
 export default {
-  name: 'Treasure rug',
   category: 'decoration',
-  searchWords: 'pirate carpet map floor island',
   foundAt: 'treasure',
   width: 3,
   depth: 2,

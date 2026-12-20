@@ -56,9 +56,7 @@ function drawPennants(wall: WallSurface): void {
 }
 
 export default {
-  name: 'Team banners',
   category: 'sport',
-  searchWords: 'flag pennant star wall',
   isOnWall: true,
   width: 0,
   depth: 3,

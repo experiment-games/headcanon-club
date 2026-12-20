@@ -19,6 +19,7 @@
     "desktop:build": "npm run build && electron-builder --config desktop/builder.yml --publish never",
     "test": "vitest run",
     "test:watch": "vitest",
+    "language": "node tools/language.js",
     "typecheck": "tsc",
     "lint": "eslint .",
     "format": "eslint --fix . && prettier --write .",

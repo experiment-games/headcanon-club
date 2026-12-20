@@ -3,9 +3,7 @@ import { addCounter } from '../counterShape';
 import type { SolidDefinition } from '../definition';
 
 export default {
-  name: 'Cake display',
   category: 'work',
-  searchWords: 'cafe food',
   width: 1,
   depth: 1,
   isCounter: true,

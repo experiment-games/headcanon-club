@@ -80,7 +80,7 @@ export function isItemInClub({ id, foundAt, collectedWith }: Item): boolean {
   return !gone.items.has(id) && (activity === undefined || isActivityInClub(activity));
 }
 
-/** Whether someone can say this, without talking about something that isn't there. */
+/** Whether someone can say this, without talking about something that isn't there. Needs the English text. */
 export function isSaidInClub(text: string, topic?: string): boolean {
   return !gone.words?.test(text) && (topic === undefined || !gone.topics.has(topic));
 }

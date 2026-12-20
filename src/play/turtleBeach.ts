@@ -1,3 +1,4 @@
+import { texts } from '../languages/texts';
 import { pickRandom } from '../random';
 import { playBlip, playSlide } from '../sound';
 import type { AnimalLook, Character, Furniture, Point } from '../types';
@@ -304,12 +305,12 @@ function listMarkers(): Marker[] {
 
 export const TURTLE_BEACH: Activity = {
   id: 'turtleBeach',
-  name: 'Turtle beach',
+  name: texts.activities.turtleBeach.name,
   icon: 'turtle',
   group: 'help',
-  hint: 'They follow you!',
+  hint: texts.activities.turtleBeach.hint,
   countIcon: 'heart',
-  countLabel: 'Turtles in the sea',
+  countLabel: texts.activities.turtleBeach.countLabel,
   home: pirateCove,
   startsAt: BIG_TURTLE_TYPE,
 

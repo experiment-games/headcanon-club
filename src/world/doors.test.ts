@@ -61,7 +61,7 @@ describe('the buildings and gates', () => {
     expect(roomsBehind).toHaveLength(otherRooms.length + 1);
   });
 
-  it.each(places)('can be reached from where someone comes in: $shape.name', (place) => {
+  it.each(places)('can be reached from where someone comes in: $shape.id', (place) => {
     goToRoom(place);
 
     for (const building of listEntrances()) {
@@ -143,7 +143,7 @@ describe('the place outside', () => {
 });
 
 describe('the rowing boat', () => {
-  it.each([grounds, pirateCove])('lets people step in from the jetty and out again: $shape.name', (place) => {
+  it.each([grounds, pirateCove])('lets people step in from the jetty and out again: $shape.id', (place) => {
     goToRoom(place);
     const boat = place.furniture.find(({ type }) => type === 'rowingBoat')!;
     const [tile, boardingTile] = [getEntranceTile(boat)!, getBoardingTile(boat)!];
@@ -165,7 +165,7 @@ describe('the rowing boat', () => {
 describe('the monorail', () => {
   const findStation = (place: Room) => place.furniture.find(({ type }) => type === 'monorail')!;
 
-  it.each([grounds, nightCity])('is straight ahead of the steps, with a free way to them: $shape.name', (place) => {
+  it.each([grounds, nightCity])('is straight ahead of the steps, with a free way to them: $shape.id', (place) => {
     goToRoom(place);
     const [tile, boardingTile] = [getEntranceTile(findStation(place))!, getBoardingTile(findStation(place))!];
 

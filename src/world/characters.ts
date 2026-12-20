@@ -85,7 +85,7 @@ function addGuest(properties: Partial<Character> & { name: string }, home: Room)
   const start = getPlaceData(home.shape.id as PlaceId).guests.find(([name]) => name === properties.name);
 
   if (!start) {
-    throw new Error(`${properties.name} has no place in ${home.shape.name}`);
+    throw new Error(`${properties.name} has no place in ${home.shape.id}`);
   }
 
   const [, x, y, facing] = start;

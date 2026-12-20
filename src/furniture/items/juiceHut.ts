@@ -131,7 +131,6 @@ function addLamps({ startShape, addBall }: ShapeBuilder, isLit: boolean): void {
 }
 
 export default {
-  name: 'Juice hut',
   category: 'scenery',
   width: 2,
   depth: 4,

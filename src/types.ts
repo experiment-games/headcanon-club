@@ -210,7 +210,6 @@ export type Placement = [type: string, x: number, y: number, rotation: number, s
 
 /** What a room looks like without its furniture, as it is in JSON files. */
 export interface ShapeData {
-  name: string;
   /** The tile where people come in. */
   door: Vector;
   /** See RoomShape. */
@@ -228,7 +227,6 @@ export interface ShapeData {
 
 export interface RoomShape {
   id: string;
-  name: string;
   width: number;
   depth: number;
   /** One text per y and one letter per x: a # for floor, a dot for nothing, or the letter of a kind of ground. */

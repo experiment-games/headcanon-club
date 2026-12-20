@@ -15,9 +15,7 @@ const FLAME_PLACES = [
 ];
 
 export default {
-  name: 'Fire bowl',
   category: 'lights',
-  searchWords: 'light fire flame torch castle garden',
   unlockPrice: 15,
   width: 1,
   depth: 1,

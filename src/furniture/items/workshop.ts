@@ -87,7 +87,6 @@ function addRoof(shapes: ShapeBuilder, isLit: boolean): void {
 }
 
 export default {
-  name: 'Workshop',
   category: 'scenery',
   width: 4,
   depth: 6,

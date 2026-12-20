@@ -18,9 +18,7 @@ const STRAWBERRIES = [
 ];
 
 export default {
-  name: 'Strawberries',
   category: 'work',
-  searchWords: 'juice bar fruit red drink pirate',
   width: 1,
   depth: 1,
   isCounter: true,

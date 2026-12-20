@@ -1,4 +1,5 @@
 import { CLOTHING_COLOURS, createWorn, type Garment, isRequiredSlot, listGarments } from '../clothing/wardrobe';
+import { fillIn, texts } from '../languages/texts';
 import type { ClothingSlot, Look } from '../types';
 import { isUnlocked } from '../unlocks';
 import { BODY_SHAPES } from './bodyShapes';
@@ -60,17 +61,17 @@ function createGarmentOption(garment: Garment): LookOption {
 
 function createEmptyOption(slot: ClothingSlot): LookOption {
   return {
-    name: 'None',
+    name: texts.lookParts.none,
     apply: (look) => ({ ...look, clothes: { ...look.clothes, [slot]: undefined } }),
     isChosen: ({ clothes }) => !clothes[slot],
     pictureFacing: FRONT,
   };
 }
 
-function createClothingPart(slot: ClothingSlot, name: string): LookPart {
+function createClothingPart(slot: ClothingSlot): LookPart {
   return {
     id: slot,
-    name,
+    name: texts.lookParts[slot],
     listOptions: () => [
       ...(isRequiredSlot(slot) ? [] : [createEmptyOption(slot)]),
       ...listGarments(slot).filter(isUnlocked).map(createGarmentOption),
@@ -97,11 +98,11 @@ function createClothingPart(slot: ClothingSlot, name: string): LookPart {
 export const LOOK_PARTS: LookPart[] = [
   {
     id: 'body',
-    name: 'Body',
+    name: texts.lookParts.body,
     showsWholePerson: true,
     listOptions: () =>
       BODY_SHAPES.map((_shape, body) => ({
-        name: `Shape ${body + 1}`,
+        name: fillIn(texts.lookParts.bodyShape, { number: body + 1 }),
         apply: (look) => ({ ...look, body }),
         isChosen: (look) => look.body === body,
         pictureFacing: FRONT,
@@ -112,10 +113,10 @@ export const LOOK_PARTS: LookPart[] = [
   },
   {
     id: 'hair',
-    name: 'Hair',
+    name: texts.lookParts.hair,
     listOptions: () =>
-      HAIR_STYLES.map((name, style) => ({
-        name,
+      HAIR_STYLES.map((id, style) => ({
+        name: texts.hairStyles[id],
         apply: (look) => ({ ...look, style }),
         isChosen: (look) => look.style === style,
         pictureFacing: FRONT,
@@ -124,10 +125,10 @@ export const LOOK_PARTS: LookPart[] = [
     getColour: ({ hair }) => hair,
     setColour: (look, hair) => ({ ...look, hair }),
   },
-  createClothingPart('hat', 'Hat'),
-  createClothingPart('face', 'Face'),
-  createClothingPart('top', 'Top'),
-  createClothingPart('bottoms', 'Legs'),
-  createClothingPart('shoes', 'Shoes'),
-  createClothingPart('extra', 'Extra'),
+  createClothingPart('hat'),
+  createClothingPart('face'),
+  createClothingPart('top'),
+  createClothingPart('bottoms'),
+  createClothingPart('shoes'),
+  createClothingPart('extra'),
 ];

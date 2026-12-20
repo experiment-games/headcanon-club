@@ -6,9 +6,7 @@ const SOIL = '#4f3428';
 const SLAT = '#a9824f';
 
 export default {
-  name: 'Compost bin',
   category: 'garden',
-  searchWords: 'soil earth recycling',
   width: 1,
   depth: 1,
   build({ startShape, addBox, addBall, addLeaf }) {

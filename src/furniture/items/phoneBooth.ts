@@ -77,9 +77,7 @@ function addInside({ startShape, addBox }: ShapeBuilder, colour: string): void {
 }
 
 export default {
-  name: 'Phone booth',
   category: 'fun',
-  searchWords: 'blue teleporter portal travel door box telephone cabin',
   unlockPrice: 25,
   width: 1,
   depth: 1,

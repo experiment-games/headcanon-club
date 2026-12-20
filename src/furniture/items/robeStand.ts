@@ -11,7 +11,6 @@ const ROBES = [
 const BAR_HEIGHT = 38;
 
 export default {
-  name: 'Robe stand',
   category: 'scenery',
   width: 1,
   depth: 2,

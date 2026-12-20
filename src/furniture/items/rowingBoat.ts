@@ -81,7 +81,6 @@ function addBoat(shapes: ShapeBuilder, lift: number): void {
 }
 
 export default {
-  name: 'Rowing boat',
   category: 'scenery',
   width: 4,
   depth: 2,
@@ -90,7 +89,7 @@ export default {
   boardingTile: [1, 0],
   standingHeight: FLOOR,
   stateCount: 2,
-  parrot: { name: 'Captain Kiwi', colour: PARROT.body, place: [PERCH.x, PERCH.y], height: TOP + 32 },
+  parrot: { colour: PARROT.body, place: [PERCH.x, PERCH.y], height: TOP + 32 },
   frameCount: PARROT_FRAME_COUNT,
   framesPerSecond: PARROT_FRAMES_PER_SECOND,
   build(shapes, state, frame) {

@@ -20,7 +20,6 @@ const CROWN: [centre: Point3D, radius: number][] = [
 const MARK_HEIGHTS = [6, 13, 19, 27, 33];
 
 export default {
-  name: 'Birch',
   category: 'scenery',
   width: 1,
   depth: 1,

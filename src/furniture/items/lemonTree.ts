@@ -27,9 +27,7 @@ const LEMONS: Point3D[] = [
 ];
 
 export default {
-  name: 'Lemon tree',
   category: 'garden',
-  searchWords: 'plant fruit citrus',
   unlockPrice: 15,
   width: 1,
   depth: 1,

@@ -1,3 +1,4 @@
+import { texts } from './languages/texts';
 import type { PropName } from './avatar/props';
 import type { IconName } from './drawing/icons';
 
@@ -13,11 +14,11 @@ export interface Thing {
  * ids are saved along with what is unlocked, so don't rename them, and don't use that of furniture or clothing.
  */
 export const THINGS = {
-  wand: { name: 'Wand', icon: 'wand', prop: 'wand' },
-  broom: { name: 'Broom', icon: 'broom', prop: 'broom' },
-  shovel: { name: 'Shovel', icon: 'shovel', prop: 'shovel' },
-  spool: { name: 'Wire', icon: 'spool', prop: 'spool' },
-  skates: { name: 'Skates', icon: 'skates', prop: null },
+  wand: { name: texts.things.wand, icon: 'wand', prop: 'wand' },
+  broom: { name: texts.things.broom, icon: 'broom', prop: 'broom' },
+  shovel: { name: texts.things.shovel, icon: 'shovel', prop: 'shovel' },
+  spool: { name: texts.things.spool, icon: 'spool', prop: 'spool' },
+  skates: { name: texts.things.skates, icon: 'skates', prop: null },
 } satisfies Record<string, Thing>;
 
 export type ThingId = keyof typeof THINGS;

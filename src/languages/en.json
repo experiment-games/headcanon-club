@@ -1,0 +1,3808 @@
+{
+  "menus": {
+    "chatPlaceholder": "Say something…",
+    "search": "Search…",
+    "start": "Start",
+    "drawOnSomething": "Draw on something!",
+    "connect": "Connect",
+    "fly": "Fly",
+    "dig": "Dig",
+    "treasureMap": "Treasure map",
+    "trick": "Trick",
+    "turnBack": "Turn back",
+    "help": "Help",
+    "turn": "Turn",
+    "chat": "Chat",
+    "stop": "Stop",
+    "wave": "Wave",
+    "dance": "Dance",
+    "send": "Send",
+    "build": "Build",
+    "room": "Room",
+    "you": "You",
+    "play": "Play",
+    "unlock": "Unlock",
+    "map": "Map",
+    "done": "Done",
+    "floor": "Floor",
+    "walls": "Walls",
+    "emptyRoom": "Empty room",
+    "surpriseMe": "Surprise me",
+    "roomDescription": "The place where you are. Pick a spot to walk there.",
+    "closeUpDescription": "The game, from up close.",
+    "startWithKey": "Start (Space)",
+    "turnWithKey": "Turn (R)",
+    "move": "Move",
+    "remove": "Remove",
+    "settings": "Settings",
+    "spells": "Spells",
+    "digWithKey": "Dig (D)",
+    "trickWithKey": "Do a trick (Space)",
+    "putAway": "Put away",
+    "cauldron": "Cauldron",
+    "yourSong": "Your song",
+    "shapes": "Shapes",
+    "getHelp": "Get extra help",
+    "turnGame": "Turn the game sideways",
+    "saySomething": "Say something",
+    "quest": "Quest",
+    "thingsYouCanSay": "Things you can say",
+    "close": "Close",
+    "closeTheChat": "Close the chat",
+    "findSomethingToSay": "Find something to say",
+    "tools": "Tools",
+    "searchFurniture": "Search furniture",
+    "categories": "Categories",
+    "roomName": "Name of the room",
+    "yourName": "Your name",
+    "yourThings": "Your things",
+    "lookParts": "What to change",
+    "turnAround": "Turn around",
+    "styles": "Styles",
+    "colours": "Colours",
+    "edgeColours": "Colours of the edges",
+    "searchWhatToUnlock": "Search what to unlock",
+    "keepTyping": "Keep typing…",
+    "nothingFound": "Nothing found",
+    "all": "All",
+    "stir": "Stir",
+    "minutes": "{minutes} min",
+    "almostTimeToGo": "Almost time to go!",
+    "finishFirst": "Finish what you are doing",
+    "timeIsUp": "That was it for today!",
+    "everythingIsSaved": "Everything is saved. See you next time!",
+    "forParents": "For parents",
+    "back": "Back",
+    "land": "Land",
+    "next": "Next",
+    "pickAShape": "Pick a shape",
+    "newRoom": "New room",
+    "myRooms": "My rooms",
+    "guesthouse": "Guesthouse",
+    "club": "Club",
+    "thisIsYou": "This is you!",
+    "name": "Name",
+    "chooseAName": "Choose a name",
+    "hoursAndMinutes": "{hours} h {minutes} min",
+    "coins": "Coins",
+    "yourStories": "Your stories",
+    "mostInARow": "Your most in a row",
+    "quests": "Quests",
+    "wearIt": "Wear it",
+    "itIsYours": "It is yours!",
+    "questDone": "Quest done!",
+    "readTheStory": "Read the story",
+    "stepsDone": "{count} of {total} done",
+    "letsGo": "Let's go!",
+    "reallyEmpty": "Really?",
+    "music": "Music",
+    "sounds": "Sounds",
+    "snow": "Snow",
+    "lessMovement": "Less movement",
+    "language": "Language",
+    "wholeScreen": "Whole screen",
+    "pickTwoThings": "Pick two things!",
+    "pullBetweenTwoThings": "Pull between two things!",
+    "nameOfPlayer": "{name} (you)",
+    "nameOfCustomer": "{name} (customer)",
+    "aCoin": "A coin",
+    "isUnlocked": "{name} is unlocked",
+    "unlockFor": "Unlock {name} for {price} coins",
+    "reallyUnlock": "Unlock?",
+    "clothes": "Clothes",
+    "edges": "Edges",
+    "goOutside": "Go outside",
+    "theGuesthouse": "The Guesthouse",
+    "numberedRoom": "My room {number}",
+    "happyCustomers": "Happy customers"
+  },
+  "parents": {
+    "building": "Building",
+    "lookingAround": "Looking around",
+    "insights": "Insights",
+    "lastSevenDays": "The last seven days",
+    "whatTheyDidMost": "What they did most",
+    "noInsights": "There is nothing to see yet. Come back when your child has played.",
+    "insightsStayHere": "This stays on your device. What your child says to the guests is not kept.",
+    "sum": "How much is {first} × {second}?",
+    "goOn": "Go on",
+    "yourCode": "Your code",
+    "wrongCode": "That is another code.",
+    "forgotCode": "I forgot it",
+    "copyFailedAtStart": "That didn’t work. Maybe nothing can be saved on this device.",
+    "welcome": "Welcome to the club!",
+    "introduction": "It is made for children from 6 to 9. Parents can leave something out, but they don’t have to.",
+    "chooseThemes": "Choose what is in it",
+    "putBackCopy": "Put back a copy",
+    "noLimit": "No limit",
+    "fifteenMinutes": "15 minutes",
+    "thirtyMinutes": "30 minutes",
+    "fortyFiveMinutes": "45 minutes",
+    "oneHour": "1 hour",
+    "oneAndAHalfHours": "1½ hours",
+    "twoHours": "2 hours",
+    "threeHours": "3 hours",
+    "today": "Today",
+    "played": "Played {time}",
+    "extraTime": "15 more minutes",
+    "timeLeft": "They have {time} left today.",
+    "schoolDays": "School days",
+    "weekend": "Weekend",
+    "time": "Time",
+    "timeIntroduction": "Choose how long your child can play each day. Agree on it together first.",
+    "mondayToFriday": "From Monday to Friday",
+    "saturdayAndSunday": "Saturday and Sunday",
+    "timeWarning": "They hear it ten minutes before, can finish what they are doing, and lose nothing.",
+    "themesIntroduction": "Turn off what doesn’t suit your child, and it is gone from the game.",
+    "fourDigits": "Four digits",
+    "code": "Code",
+    "codeIntroduction": "You need this code to get back in here. Without one, we ask you a sum that is hard for a child.",
+    "codeNeedsFourDigits": "A code has four digits.",
+    "rooms": "Rooms",
+    "notACopy": "This file is not a copy of the game, or it is damaged.",
+    "cannotSave": "Nothing can be saved on this device now.",
+    "copyFailed": "That didn’t work. Everything is still as it was.",
+    "reallyPutBack": "Put back this copy?",
+    "putBackWarning": "It takes the place of everything that is in the game now.",
+    "theCopy": "The copy",
+    "theGameNow": "The game now",
+    "putItBack": "Put it back",
+    "copySaved": "Saved to your Downloads folder.",
+    "copy": "Copy",
+    "copyIntroduction": "The game is only saved where you play it now: in this browser or app. If you empty that, the rooms of your child are gone.",
+    "keepCopy": "Keep a copy",
+    "keepCopyDescription": "You get a file with everything in it. Keep it somewhere safe.",
+    "getFile": "Get the file",
+    "putBackDescription": "Go on with a file that you kept, also from another device.",
+    "pickFile": "Pick a file"
+  },
+  "themes": {
+    "pirates": {
+      "name": "Pirates",
+      "description": "The Pirate Cove, treasure maps, the raft race and pirate clothes."
+    },
+    "magic": {
+      "name": "Wizards and magic",
+      "description": "The castle, wands and spells, the cauldron, flying brooms and robes."
+    },
+    "dragons": {
+      "name": "Dragons",
+      "description": "Little dragons to look after. They live at the castle, so they come with the wizards."
+    },
+    "nightCity": {
+      "name": "The night city",
+      "description": "Skates and rooftop skating, mysteries, the noodle stand and the music studio."
+    },
+    "inventors": {
+      "name": "Inventors",
+      "description": "Wires and machines, the odd machine, crane stacking, the repair shop and Dusty's little cousins."
+    },
+    "sport": {
+      "name": "Sport",
+      "description": "Basketball, hurdles and table football. Someone can lose, but never loses anything by it."
+    },
+    "fishing": {
+      "name": "Fishing",
+      "description": "Fishing in the lake. Every fish goes back into the water."
+    },
+    "arcade": {
+      "name": "Space visitors",
+      "description": "The arcade game, with visitors from space."
+    },
+    "music": {
+      "name": "Music and dancing",
+      "description": "The jukebox, the dance floor and the dance steps."
+    }
+  },
+  "places": {
+    "grounds": {
+      "name": "The Club Grounds",
+      "shortName": "Club Grounds"
+    },
+    "clubhouse": {
+      "name": "The Clubhouse",
+      "shortName": "Clubhouse"
+    },
+    "greenhouse": {
+      "name": "The Greenhouse",
+      "shortName": "Greenhouse"
+    },
+    "gym": {
+      "name": "The Gym",
+      "shortName": "Gym"
+    },
+    "shelter": {
+      "name": "The Animal Shelter",
+      "shortName": "Animal Shelter"
+    },
+    "sportsGrounds": {
+      "name": "The Sports Grounds",
+      "shortName": "Sports Grounds"
+    },
+    "castle": {
+      "name": "The Castle",
+      "shortName": "Castle"
+    },
+    "castleHall": {
+      "name": "The Castle Hall",
+      "shortName": "Castle Hall"
+    },
+    "robeTower": {
+      "name": "The Robe Tower",
+      "shortName": "Robe Tower"
+    },
+    "dragonNursery": {
+      "name": "The Dragon Nursery",
+      "shortName": "Dragon Nursery"
+    },
+    "wandShop": {
+      "name": "The Wand Shop",
+      "shortName": "Wand Shop"
+    },
+    "pirateCove": {
+      "name": "The Pirate Cove",
+      "shortName": "Pirate Cove"
+    },
+    "nightCity": {
+      "name": "The Night City",
+      "shortName": "Night City"
+    },
+    "detectiveAgency": {
+      "name": "The Detective Agency",
+      "shortName": "Detective Agency"
+    },
+    "musicStudio": {
+      "name": "The Music Studio",
+      "shortName": "Music Studio"
+    },
+    "inventorsYard": {
+      "name": "The Inventors' Yard",
+      "shortName": "Inventors' Yard"
+    },
+    "workshop": {
+      "name": "The Workshop",
+      "shortName": "Workshop"
+    },
+    "robotKennel": {
+      "name": "The Robot Kennel",
+      "shortName": "Robot Kennel"
+    }
+  },
+  "roomShapes": {
+    "small": "Small",
+    "big": "Big",
+    "long": "Long",
+    "corner": "Corner",
+    "nook": "Nook",
+    "zigzag": "Zigzag",
+    "stage": "Stage",
+    "sunken": "Sunken",
+    "terraces": "Terraces",
+    "balcony": "Balcony"
+  },
+  "floors": {
+    "oak": "Oak",
+    "checker": "Checker",
+    "mint": "Mint",
+    "slate": "Slate",
+    "walnut": "Walnut",
+    "rose": "Rose",
+    "sky": "Sky",
+    "sand": "Sand",
+    "stone": "Stone"
+  },
+  "walls": {
+    "teal": "Teal",
+    "plum": "Plum",
+    "ink": "Ink",
+    "blush": "Blush",
+    "sunny": "Sunny",
+    "sky": "Sky",
+    "moss": "Moss",
+    "cloud": "Cloud",
+    "stone": "Stone",
+    "glass": "Glass"
+  },
+  "categories": {
+    "seats": "Seats",
+    "tables": "Tables",
+    "lights": "Lights",
+    "fun": "Fun",
+    "machines": "Machines",
+    "work": "Work",
+    "decoration": "Cosy",
+    "garden": "Garden",
+    "sport": "Sport",
+    "pets": "Pets",
+    "walls": "Walls",
+    "scenery": "Scenery"
+  },
+  "furniture": {
+    "armchair": {
+      "name": "Armchair",
+      "searchWords": "comfy seat"
+    },
+    "barrelStool": {
+      "name": "Barrel seat",
+      "searchWords": "pirate ship stool chair wood"
+    },
+    "beanbag": {
+      "name": "Beanbag",
+      "searchWords": "comfy seat chair pouf"
+    },
+    "chair": {
+      "name": "Chair",
+      "searchWords": "seat"
+    },
+    "hammock": {
+      "name": "Hammock",
+      "searchWords": "pirate ship bed swing beach"
+    },
+    "sofa": {
+      "name": "Sofa",
+      "searchWords": "couch bench seat chair"
+    },
+    "stool": {
+      "name": "Stool",
+      "searchWords": "bar seat chair"
+    },
+    "barrelTable": {
+      "name": "Barrel table",
+      "searchWords": "pirate ship wood coconut"
+    },
+    "table": {
+      "name": "Café table",
+      "searchWords": "cafe dining desk"
+    },
+    "coffee": {
+      "name": "Coffee table",
+      "searchWords": "low desk"
+    },
+    "blueprintTable": {
+      "name": "Drawing table",
+      "searchWords": "desk plan blueprint inventor workshop paper"
+    },
+    "officeDesk": {
+      "name": "Office desk",
+      "searchWords": "computer screen work detective city"
+    },
+    "candleStand": {
+      "name": "Candle stand",
+      "searchWords": "light candles castle wizard"
+    },
+    "fairyLights": {
+      "name": "Fairy lights",
+      "searchWords": "light string party garland"
+    },
+    "brazier": {
+      "name": "Fire bowl",
+      "searchWords": "light fire flame torch castle garden"
+    },
+    "fireplace": {
+      "name": "Fireplace",
+      "searchWords": "light fire warm chimney"
+    },
+    "floodlight": {
+      "name": "Floodlight",
+      "searchWords": "light stadium bright sport"
+    },
+    "lamp": {
+      "name": "Floor lamp",
+      "searchWords": "light"
+    },
+    "lavaLamp": {
+      "name": "Lava lamp",
+      "searchWords": "light"
+    },
+    "lightColumn": {
+      "name": "Light column",
+      "searchWords": "lamp neon tube city"
+    },
+    "neonSign": {
+      "name": "Neon sign",
+      "searchWords": "light club letters"
+    },
+    "shipLantern": {
+      "name": "Ship's lantern",
+      "searchWords": "pirate boat light fire candle"
+    },
+    "arcade": {
+      "name": "Arcade",
+      "searchWords": "game machine play"
+    },
+    "bigSpeaker": {
+      "name": "Big speaker",
+      "searchWords": "music sound studio loud bass city"
+    },
+    "confettiCannon": {
+      "name": "Confetti cannon",
+      "searchWords": "pirate ship party"
+    },
+    "crystalBall": {
+      "name": "Crystal ball",
+      "searchWords": "magic wizard light glow"
+    },
+    "dance": {
+      "name": "Dance floor",
+      "searchWords": "disco tile party music"
+    },
+    "teddy": {
+      "name": "Giant teddy",
+      "searchWords": "bear toy plush"
+    },
+    "jukebox": {
+      "name": "Jukebox",
+      "searchWords": "music song radio party"
+    },
+    "phoneBooth": {
+      "name": "Phone booth",
+      "searchWords": "blue teleporter portal travel door box telephone cabin"
+    },
+    "piano": {
+      "name": "Piano",
+      "searchWords": "music keyboard"
+    },
+    "sandcastle": {
+      "name": "Sandcastle",
+      "searchWords": "pirate beach sand bucket shells"
+    },
+    "shipWheel": {
+      "name": "Ship's wheel",
+      "searchWords": "pirate boat steer captain"
+    },
+    "teleporter": {
+      "name": "Teleporter",
+      "searchWords": "portal beam travel door pad space science"
+    },
+    "travelTube": {
+      "name": "Travel tube",
+      "searchWords": "teleporter portal glass pipe door future air"
+    },
+    "bigFan": {
+      "name": "Big fan",
+      "searchWords": "wire spark wind air cool blow"
+    },
+    "bubbleMachine": {
+      "name": "Bubble machine",
+      "searchWords": "wire spark soap blow party"
+    },
+    "chime": {
+      "name": "Chime",
+      "searchWords": "wire spark music note bell song instrument tune play"
+    },
+    "countingCog": {
+      "name": "Counting cog",
+      "searchWords": "wire spark gear wheel three third count"
+    },
+    "floorPlate": {
+      "name": "Floor plate",
+      "searchWords": "wire spark step walk stand switch"
+    },
+    "hourglass": {
+      "name": "Hourglass",
+      "searchWords": "wire spark wait later slow time sand"
+    },
+    "lever": {
+      "name": "Lever",
+      "searchWords": "wire spark switch start pull handle"
+    },
+    "railwaySwitch": {
+      "name": "Railway switch",
+      "searchWords": "wire spark points train left right turn"
+    },
+    "secretBookcase": {
+      "name": "Secret bookcase",
+      "searchWords": "wire spark door hidden passage open shelf books"
+    },
+    "sparkClock": {
+      "name": "Tick-tock clock",
+      "searchWords": "wire spark time music beat rhythm"
+    },
+    "toyTrain": {
+      "name": "Toy train",
+      "searchWords": "wire spark railway track locomotive"
+    },
+    "twinLock": {
+      "name": "Twin lock",
+      "searchWords": "wire spark two both together key padlock"
+    },
+    "counter": {
+      "name": "Bar counter",
+      "searchWords": "cafe"
+    },
+    "batteryCharger": {
+      "name": "Battery charger",
+      "searchWords": "robot kennel power plug"
+    },
+    "blender": {
+      "name": "Blender",
+      "searchWords": "juice bar drink mixer fruit pirate"
+    },
+    "blueberryCrate": {
+      "name": "Blueberries",
+      "searchWords": "juice bar fruit blue drink pirate"
+    },
+    "shelf": {
+      "name": "Bookshelf",
+      "searchWords": "bookcase reading library"
+    },
+    "bulbOven": {
+      "name": "Bulb oven",
+      "searchWords": "repair shop machine light glass"
+    },
+    "cakeDisplay": {
+      "name": "Cake display",
+      "searchWords": "cafe food"
+    },
+    "coffeeMachine": {
+      "name": "Coffee machine",
+      "searchWords": "cafe espresso drink"
+    },
+    "cogPress": {
+      "name": "Cog press",
+      "searchWords": "repair shop machine wheel"
+    },
+    "comicRack": {
+      "name": "Comic rack",
+      "searchWords": "book reading library magazine"
+    },
+    "crystalRock": {
+      "name": "Crystal rock",
+      "searchWords": "wand shop magic gem stone light glow castle"
+    },
+    "fishCakeTray": {
+      "name": "Fish cakes",
+      "searchWords": "noodle stand ramen soup city food"
+    },
+    "greenSoupPot": {
+      "name": "Green soup",
+      "searchWords": "noodle stand ramen soup city food"
+    },
+    "starJar": {
+      "name": "Jar of stars",
+      "searchWords": "wand shop magic light glow castle"
+    },
+    "mushroomTray": {
+      "name": "Mushrooms",
+      "searchWords": "noodle stand ramen soup city food"
+    },
+    "noodleBowl": {
+      "name": "Noodle bowl",
+      "searchWords": "noodle stand ramen soup city food"
+    },
+    "oilBarrel": {
+      "name": "Oil barrel",
+      "searchWords": "robot kennel tap can"
+    },
+    "pineappleCrate": {
+      "name": "Pineapples",
+      "searchWords": "juice bar fruit yellow drink pirate"
+    },
+    "redSoupPot": {
+      "name": "Red soup",
+      "searchWords": "noodle stand ramen soup city food"
+    },
+    "eggTray": {
+      "name": "Sliced eggs",
+      "searchWords": "noodle stand ramen soup city food"
+    },
+    "springWinder": {
+      "name": "Spring winder",
+      "searchWords": "repair shop machine coil"
+    },
+    "strawberryCrate": {
+      "name": "Strawberries",
+      "searchWords": "juice bar fruit red drink pirate"
+    },
+    "thickNoodleBox": {
+      "name": "Thick noodles",
+      "searchWords": "noodle stand ramen soup city food"
+    },
+    "thinNoodleBox": {
+      "name": "Thin noodles",
+      "searchWords": "noodle stand ramen soup city food"
+    },
+    "wandTree": {
+      "name": "Wand tree",
+      "searchWords": "wand shop magic plant flower castle"
+    },
+    "anchor": {
+      "name": "Anchor",
+      "searchWords": "pirate ship boat iron"
+    },
+    "blanketChest": {
+      "name": "Blanket chest",
+      "searchWords": "box storage warm cosy bed"
+    },
+    "filingCabinet": {
+      "name": "Filing cabinet",
+      "searchWords": "office drawers papers detective"
+    },
+    "tank": {
+      "name": "Fish tank",
+      "searchWords": "aquarium animal pet water"
+    },
+    "jarShelf": {
+      "name": "Jar shelf",
+      "searchWords": "magic bottles cupboard kitchen castle"
+    },
+    "standingMirror": {
+      "name": "Mirror",
+      "searchWords": "glass dressing standing"
+    },
+    "plant": {
+      "name": "Monstera",
+      "searchWords": "plant green leaf"
+    },
+    "rug": {
+      "name": "Rug",
+      "searchWords": "carpet floor"
+    },
+    "shipInBottle": {
+      "name": "Ship in a bottle",
+      "searchWords": "pirate boat glass sail table"
+    },
+    "starRug": {
+      "name": "Star rug",
+      "searchWords": "carpet floor night sky magic"
+    },
+    "telescope": {
+      "name": "Telescope",
+      "searchWords": "pirate ship stars look spyglass"
+    },
+    "treasureChest": {
+      "name": "Treasure chest",
+      "searchWords": "pirate box beach shells"
+    },
+    "treasureRug": {
+      "name": "Treasure rug",
+      "searchWords": "pirate carpet map floor island"
+    },
+    "wandRack": {
+      "name": "Wand rack",
+      "searchWords": "magic wizard shop castle spell"
+    },
+    "compostBin": {
+      "name": "Compost bin",
+      "searchWords": "soil earth recycling"
+    },
+    "planter": {
+      "name": "Flower bed",
+      "searchWords": "planter plant tulip sunflower lavender grow"
+    },
+    "flowerPots": {
+      "name": "Flower pots",
+      "searchWords": "plant cactus geranium"
+    },
+    "fountain": {
+      "name": "Fountain",
+      "searchWords": "water statue pond"
+    },
+    "gardenBench": {
+      "name": "Garden bench",
+      "searchWords": "park seat sofa chair"
+    },
+    "gardenPath": {
+      "name": "Garden path",
+      "searchWords": "stone floor road rug"
+    },
+    "grass": {
+      "name": "Grass",
+      "searchWords": "lawn floor green rug"
+    },
+    "hangingPlants": {
+      "name": "Hanging plants",
+      "searchWords": "shelf ivy wall"
+    },
+    "lemonTree": {
+      "name": "Lemon tree",
+      "searchWords": "plant fruit citrus"
+    },
+    "palmTree": {
+      "name": "Palm tree",
+      "searchWords": "pirate island beach plant coconut"
+    },
+    "pottingBench": {
+      "name": "Potting bench",
+      "searchWords": "table tools pots"
+    },
+    "waterBarrel": {
+      "name": "Rain barrel",
+      "searchWords": "water tap"
+    },
+    "trellis": {
+      "name": "Rose trellis",
+      "searchWords": "climbing plant flower wall"
+    },
+    "seedStand": {
+      "name": "Seed stand",
+      "searchWords": "flower shop market packet"
+    },
+    "ballRack": {
+      "name": "Ball rack",
+      "searchWords": "basketball volleyball storage"
+    },
+    "court": {
+      "name": "Basketball court",
+      "searchWords": "floor field lines rug"
+    },
+    "hoop": {
+      "name": "Basketball hoop",
+      "searchWords": "basket ball net game"
+    },
+    "bleachers": {
+      "name": "Bleachers",
+      "searchWords": "grandstand seats bench audience watch stadium"
+    },
+    "trafficCone": {
+      "name": "Cone",
+      "searchWords": "traffic pylon training orange"
+    },
+    "finishLine": {
+      "name": "Finish line",
+      "searchWords": "start race checkered floor run"
+    },
+    "gymBench": {
+      "name": "Gym bench",
+      "searchWords": "seat sofa chair changing"
+    },
+    "gymMat": {
+      "name": "Gym mat",
+      "searchWords": "yoga stretch floor rug"
+    },
+    "hurdle": {
+      "name": "Hurdle",
+      "searchWords": "jump run race track"
+    },
+    "lockers": {
+      "name": "Lockers",
+      "searchWords": "cupboard storage school changing"
+    },
+    "runningTrack": {
+      "name": "Running track",
+      "searchWords": "race lane floor run athletics"
+    },
+    "foosball": {
+      "name": "Table football",
+      "searchWords": "foosball soccer game play"
+    },
+    "pennants": {
+      "name": "Team banners",
+      "searchWords": "flag pennant star wall"
+    },
+    "waterCooler": {
+      "name": "Water cooler",
+      "searchWords": "drink bottle office"
+    },
+    "catTree": {
+      "name": "Cat tree",
+      "searchWords": "animal scratch post climb tower"
+    },
+    "dogHouse": {
+      "name": "Dog house",
+      "searchWords": "animal kennel home"
+    },
+    "dragonEgg": {
+      "name": "Dragon egg",
+      "searchWords": "nest wobble castle magic"
+    },
+    "groomingTable": {
+      "name": "Grooming table",
+      "searchWords": "animal brush comb wash shampoo"
+    },
+    "parrotPerch": {
+      "name": "Parrot",
+      "searchWords": "pirate bird perch animal",
+      "parrot": "Parrot"
+    },
+    "pawRug": {
+      "name": "Paw rug",
+      "searchWords": "animal carpet floor print"
+    },
+    "petBed": {
+      "name": "Pet bed",
+      "searchWords": "animal cat dog basket sleep cushion"
+    },
+    "petBowls": {
+      "name": "Pet bowls",
+      "searchWords": "animal food water cat dog"
+    },
+    "petFoodCupboard": {
+      "name": "Pet food cupboard",
+      "searchWords": "animal cat dog kibble bowl treats"
+    },
+    "petPortraits": {
+      "name": "Pet portraits",
+      "searchWords": "animal painting picture cat dog rabbit wall"
+    },
+    "polishTable": {
+      "name": "Polish table",
+      "searchWords": "dragon scales shine clean cloth"
+    },
+    "robotBed": {
+      "name": "Robot bed",
+      "searchWords": "kennel charge pad sleep dusty vacuum"
+    },
+    "strawNest": {
+      "name": "Straw nest",
+      "searchWords": "animal dragon bed sleep hay"
+    },
+    "toyBasket": {
+      "name": "Toy basket",
+      "searchWords": "animal ball play cat dog"
+    },
+    "bunting": {
+      "name": "Bunting",
+      "searchWords": "flag party garland"
+    },
+    "castleWindow": {
+      "name": "Coloured window",
+      "searchWords": "stained glass castle church arch"
+    },
+    "crabFlag": {
+      "name": "Crab flag",
+      "searchWords": "pirate ship banner"
+    },
+    "fishingNet": {
+      "name": "Fishing net",
+      "searchWords": "pirate beach shells starfish sea"
+    },
+    "painting": {
+      "name": "Painting",
+      "searchWords": "picture art"
+    },
+    "porthole": {
+      "name": "Porthole",
+      "searchWords": "pirate ship window sea fish round"
+    },
+    "toolWall": {
+      "name": "Wall of tools",
+      "searchWords": "workshop hammer wrench board"
+    },
+    "window": {
+      "name": "Window",
+      "searchWords": "view outside"
+    },
+    "animalHouse": {
+      "name": "Animal house"
+    },
+    "shovelBarrel": {
+      "name": "Barrel of shovels",
+      "searchWords": "treasure dig pirate map"
+    },
+    "bigDragon": {
+      "name": "Big dragon"
+    },
+    "bigTurtle": {
+      "name": "Big turtle"
+    },
+    "birch": {
+      "name": "Birch"
+    },
+    "boulder": {
+      "name": "Boulder"
+    },
+    "broomCircle": {
+      "name": "Broom circle"
+    },
+    "broomShed": {
+      "name": "Broom shed"
+    },
+    "bulbLamp": {
+      "name": "Bulb lamp"
+    },
+    "busStop": {
+      "name": "Bus stop"
+    },
+    "bush": {
+      "name": "Bush"
+    },
+    "campfire": {
+      "name": "Campfire"
+    },
+    "caseBoard": {
+      "name": "Case board"
+    },
+    "castleGate": {
+      "name": "Castle gate"
+    },
+    "castleHall": {
+      "name": "Castle hall"
+    },
+    "castleTower": {
+      "name": "Castle tower"
+    },
+    "castleWall": {
+      "name": "Castle wall"
+    },
+    "cauldron": {
+      "name": "Cauldron",
+      "searchWords": "magic pot witch wizard"
+    },
+    "cityBench": {
+      "name": "City bench"
+    },
+    "cityBlock": {
+      "name": "City block"
+    },
+    "cityLamp": {
+      "name": "City lamp"
+    },
+    "cityShed": {
+      "name": "City shed"
+    },
+    "cityTower": {
+      "name": "City tower"
+    },
+    "cityWindow": {
+      "name": "City window"
+    },
+    "clubhouse": {
+      "name": "Clubhouse"
+    },
+    "coconutPalm": {
+      "name": "Coconut palm"
+    },
+    "yardCrane": {
+      "name": "Crane with a basket"
+    },
+    "crookedTower": {
+      "name": "Crooked tower"
+    },
+    "crossing": {
+      "name": "Crossing"
+    },
+    "detectiveAgency": {
+      "name": "Detective agency"
+    },
+    "dragonHouse": {
+      "name": "Dragon house"
+    },
+    "driftwoodSeat": {
+      "name": "Driftwood seat"
+    },
+    "vendingMachine": {
+      "name": "Drinks machine",
+      "searchWords": "vending soda juice"
+    },
+    "yardFence": {
+      "name": "Fence of the yard"
+    },
+    "fishingSpot": {
+      "name": "Fishing spot"
+    },
+    "giantCog": {
+      "name": "Giant cog"
+    },
+    "glasshouse": {
+      "name": "Glasshouse"
+    },
+    "guesthouse": {
+      "name": "Guesthouse"
+    },
+    "gymHall": {
+      "name": "Gym hall"
+    },
+    "headphoneStand": {
+      "name": "Headphone stand"
+    },
+    "scrapHeap": {
+      "name": "Heap of parts"
+    },
+    "hedge": {
+      "name": "Hedge"
+    },
+    "juiceHut": {
+      "name": "Juice hut"
+    },
+    "lowCastleWall": {
+      "name": "Low castle wall"
+    },
+    "lowFence": {
+      "name": "Low fence"
+    },
+    "magicCircle": {
+      "name": "Magic circle"
+    },
+    "monorail": {
+      "name": "Monorail"
+    },
+    "monorailBridge": {
+      "name": "Monorail bridge"
+    },
+    "monorailTrack": {
+      "name": "Monorail track"
+    },
+    "mooring": {
+      "name": "Mooring"
+    },
+    "musicStudio": {
+      "name": "Music studio"
+    },
+    "neonArch": {
+      "name": "Neon arch"
+    },
+    "neonMagnifier": {
+      "name": "Neon magnifying glass"
+    },
+    "neonTree": {
+      "name": "Neon tree"
+    },
+    "noodleBar": {
+      "name": "Noodle bar"
+    },
+    "oddMachine": {
+      "name": "Odd machine",
+      "searchWords": "broken cogs"
+    },
+    "pine": {
+      "name": "Pine"
+    },
+    "beachedShip": {
+      "name": "Pirate ship"
+    },
+    "skateRack": {
+      "name": "Rack of skates",
+      "searchWords": "roller wheels trick"
+    },
+    "spoolRack": {
+      "name": "Rack with wire",
+      "searchWords": "spool wire spark"
+    },
+    "raft": {
+      "name": "Raft"
+    },
+    "reeds": {
+      "name": "Reeds"
+    },
+    "robeStand": {
+      "name": "Robe stand"
+    },
+    "robotKennel": {
+      "name": "Robot kennel"
+    },
+    "roofLift": {
+      "name": "Rooftop lift"
+    },
+    "rowingBoat": {
+      "name": "Rowing boat",
+      "parrot": "Captain Kiwi"
+    },
+    "seaRocks": {
+      "name": "Sea rocks"
+    },
+    "seashells": {
+      "name": "Seashells"
+    },
+    "shopWindow": {
+      "name": "Shop window"
+    },
+    "skateRail": {
+      "name": "Skate rail"
+    },
+    "sportsGate": {
+      "name": "Sports gate"
+    },
+    "craneCabin": {
+      "name": "Stacking crane"
+    },
+    "keyboardStand": {
+      "name": "Star keyboard stand"
+    },
+    "streetLamp": {
+      "name": "Street lamp"
+    },
+    "studioDesk": {
+      "name": "Studio desk"
+    },
+    "tree": {
+      "name": "Tree"
+    },
+    "turtleNest": {
+      "name": "Turtle nest"
+    },
+    "walkingHouse": {
+      "name": "Walking house"
+    },
+    "wandShop": {
+      "name": "Wand shop"
+    },
+    "workshop": {
+      "name": "Workshop"
+    }
+  },
+  "lookParts": {
+    "body": "Body",
+    "hair": "Hair",
+    "hat": "Hat",
+    "face": "Face",
+    "top": "Top",
+    "bottoms": "Legs",
+    "shoes": "Shoes",
+    "extra": "Extra",
+    "none": "None",
+    "bodyShape": "Shape {number}"
+  },
+  "hairStyles": {
+    "short": "Short",
+    "long": "Long",
+    "mohawk": "Mohawk",
+    "bun": "Bun",
+    "curls": "Curls",
+    "buzzcut": "Buzzcut",
+    "shaven": "Shaven",
+    "bald": "Bald"
+  },
+  "skinColours": {
+    "light": "Light",
+    "beige": "Beige",
+    "tan": "Tan",
+    "brown": "Brown",
+    "darkBrown": "Dark brown"
+  },
+  "hairColours": {
+    "black": "Black",
+    "brown": "Brown",
+    "red": "Red",
+    "blond": "Blond",
+    "pink": "Pink",
+    "blue": "Blue",
+    "silver": "Silver"
+  },
+  "clothingColours": {
+    "red": "Red",
+    "coral": "Coral",
+    "yellow": "Yellow",
+    "green": "Green",
+    "turquoise": "Turquoise",
+    "blue": "Blue",
+    "violet": "Violet",
+    "pink": "Pink",
+    "cream": "Cream",
+    "grey": "Grey",
+    "brown": "Brown",
+    "darkGreen": "Dark green",
+    "navy": "Navy",
+    "purple": "Purple",
+    "charcoal": "Charcoal",
+    "black": "Black"
+  },
+  "clothing": {
+    "beanie": {
+      "name": "Beanie"
+    },
+    "cap": {
+      "name": "Cap"
+    },
+    "sunHat": {
+      "name": "Sun hat"
+    },
+    "bandana": {
+      "name": "Bandana",
+      "searchWords": "pirate scarf cloth"
+    },
+    "pirateHat": {
+      "name": "Pirate hat",
+      "searchWords": "captain ship tricorn"
+    },
+    "headband": {
+      "name": "Headband"
+    },
+    "headphones": {
+      "name": "Headphones"
+    },
+    "brimmedHat": {
+      "name": "Brimmed hat",
+      "searchWords": "detective fedora mystery clue"
+    },
+    "noodleHat": {
+      "name": "Noodle cup",
+      "searchWords": "bowl food soup funny"
+    },
+    "studioHeadphones": {
+      "name": "Studio headphones",
+      "searchWords": "big music glow song"
+    },
+    "propellerHat": {
+      "name": "Propeller hat",
+      "searchWords": "inventor fly spin helicopter funny"
+    },
+    "catEars": {
+      "name": "Cat ears",
+      "searchWords": "kitten animal"
+    },
+    "flowerWreath": {
+      "name": "Flower wreath",
+      "searchWords": "garland spring"
+    },
+    "partyHat": {
+      "name": "Party hat",
+      "searchWords": "birthday cone"
+    },
+    "wizardHat": {
+      "name": "Wizard hat",
+      "searchWords": "witch magic"
+    },
+    "glasses": {
+      "name": "Glasses"
+    },
+    "sunglasses": {
+      "name": "Sunglasses"
+    },
+    "moustache": {
+      "name": "Moustache",
+      "searchWords": "funny"
+    },
+    "starStickers": {
+      "name": "Star stickers",
+      "searchWords": "cheeks sparkle party"
+    },
+    "cinemaGlasses": {
+      "name": "3D glasses",
+      "searchWords": "film movie cinema"
+    },
+    "eyePatch": {
+      "name": "Eye patch",
+      "searchWords": "pirate"
+    },
+    "twoEyePatches": {
+      "name": "Two eye patches",
+      "searchWords": "pirate double funny"
+    },
+    "visor": {
+      "name": "Visor",
+      "searchWords": "glow robot future skate city"
+    },
+    "goggles": {
+      "name": "Goggles",
+      "searchWords": "inventor pilot workshop glasses"
+    },
+    "catMask": {
+      "name": "Cat mask",
+      "searchWords": "lucky cat festival noodles"
+    },
+    "roundGlasses": {
+      "name": "Round glasses",
+      "searchWords": "detective clue shine"
+    },
+    "clownNose": {
+      "name": "Clown nose",
+      "searchWords": "red circus funny"
+    },
+    "tshirt": {
+      "name": "T-shirt"
+    },
+    "longSleeves": {
+      "name": "Long sleeves"
+    },
+    "stripedShirt": {
+      "name": "Stripes"
+    },
+    "hoodie": {
+      "name": "Hoodie"
+    },
+    "jacket": {
+      "name": "Jacket"
+    },
+    "starJumper": {
+      "name": "Star jumper",
+      "searchWords": "sweater"
+    },
+    "rainbowJumper": {
+      "name": "Rainbow jumper",
+      "searchWords": "sweater stripes colours"
+    },
+    "dinosaurHoodie": {
+      "name": "Dinosaur",
+      "searchWords": "hoodie dino dragon spikes"
+    },
+    "spaceSuit": {
+      "name": "Space suit",
+      "searchWords": "astronaut rocket"
+    },
+    "captainCoat": {
+      "name": "Captain's coat",
+      "searchWords": "pirate jacket ship"
+    },
+    "neonJacket": {
+      "name": "Neon jacket",
+      "searchWords": "glow light city skate gloves"
+    },
+    "longCoat": {
+      "name": "Long coat",
+      "searchWords": "detective trench mystery clue"
+    },
+    "dragonJacket": {
+      "name": "Dragon jacket",
+      "searchWords": "bomber gold city noodles"
+    },
+    "robe": {
+      "name": "Robe",
+      "searchWords": "wizard witch magic gown"
+    },
+    "trousers": {
+      "name": "Trousers"
+    },
+    "shorts": {
+      "name": "Shorts"
+    },
+    "skirt": {
+      "name": "Skirt"
+    },
+    "dungarees": {
+      "name": "Dungarees",
+      "searchWords": "overalls trousers"
+    },
+    "patchwork": {
+      "name": "Patchwork",
+      "searchWords": "trousers patches"
+    },
+    "sashTrousers": {
+      "name": "Sash trousers",
+      "searchWords": "pirate sailor belt"
+    },
+    "tutu": {
+      "name": "Tutu",
+      "searchWords": "skirt ballet dance"
+    },
+    "shoes": {
+      "name": "Shoes"
+    },
+    "trainers": {
+      "name": "Trainers"
+    },
+    "boots": {
+      "name": "Boots"
+    },
+    "seaBoots": {
+      "name": "Sea boots",
+      "searchWords": "pirate high"
+    },
+    "highTops": {
+      "name": "High tops",
+      "searchWords": "glow trainers city skate"
+    },
+    "lightUpShoes": {
+      "name": "Light-up shoes",
+      "searchWords": "glow trainers"
+    },
+    "scarf": {
+      "name": "Scarf"
+    },
+    "backpack": {
+      "name": "Backpack"
+    },
+    "bowTie": {
+      "name": "Bow tie",
+      "searchWords": "party neat"
+    },
+    "satchel": {
+      "name": "Shoulder bag",
+      "searchWords": "satchel messenger"
+    },
+    "shoulderParrot": {
+      "name": "Shoulder parrot",
+      "searchWords": "pirate bird pet"
+    },
+    "starKeyboard": {
+      "name": "Star keyboard",
+      "searchWords": "music piano song guitar"
+    },
+    "toolBelt": {
+      "name": "Tool belt",
+      "searchWords": "inventor repair wrench hammer pocket"
+    },
+    "mechanicalWings": {
+      "name": "Mechanical wings",
+      "searchWords": "inventor fly gold brass machine cog"
+    },
+    "cape": {
+      "name": "Cape",
+      "searchWords": "cloak"
+    },
+    "butterflyWings": {
+      "name": "Butterfly wings",
+      "searchWords": "fairy insect"
+    }
+  },
+  "things": {
+    "wand": "Wand",
+    "broom": "Broom",
+    "shovel": "Shovel",
+    "spool": "Wire",
+    "skates": "Skates"
+  },
+  "songParts": {
+    "drums": "Drums",
+    "bass": "Bass",
+    "chords": "Chords",
+    "tune": "Tune"
+  },
+  "spells": {
+    "float": "Float",
+    "wake": "Wake",
+    "glow": "Glow",
+    "change": "Change"
+  },
+  "shapes": {
+    "across": "Line across",
+    "down": "Line down",
+    "circle": "Circle",
+    "hill": "Hill",
+    "valley": "Valley",
+    "wave": "Wave",
+    "bolt": "Lightning",
+    "spiral": "Spiral"
+  },
+  "ingredients": {
+    "feather": "Feather",
+    "lily": "Water lily",
+    "starDust": "Star dust",
+    "rainbow": "Rainbow drop",
+    "bell": "Little bell",
+    "spring": "Spring"
+  },
+  "activities": {
+    "cafe": {
+      "name": "Café"
+    },
+    "bookshop": {
+      "name": "Bookshop"
+    },
+    "wandShop": {
+      "name": "Wand shop"
+    },
+    "juiceBar": {
+      "name": "Juice bar"
+    },
+    "noodles": {
+      "name": "Noodle stand"
+    },
+    "repairShop": {
+      "name": "Repair shop"
+    },
+    "danceSteps": {
+      "name": "Dance steps",
+      "hint": "Copy the lights!",
+      "countLabel": "Dances"
+    },
+    "basketball": {
+      "name": "Basketball",
+      "hint": "Throw on green!",
+      "countLabel": "Balls in the hoop"
+    },
+    "hurdles": {
+      "name": "Hurdles",
+      "hint": "Jump on green!",
+      "countLabel": "Races won"
+    },
+    "tableFootball": {
+      "name": "Table football",
+      "countLabel": "Goals"
+    },
+    "fishing": {
+      "name": "Fishing",
+      "hint": "Pull when it bites!",
+      "countLabel": "Fish caught and let go"
+    },
+    "broomFlight": {
+      "name": "Broom flight",
+      "hint": "Fly through the rings!",
+      "countLabel": "Flights"
+    },
+    "raftRace": {
+      "name": "Raft race",
+      "hint": "Steer around the rocks!",
+      "countLabel": "Races won"
+    },
+    "rooftopRun": {
+      "name": "Rooftop skating",
+      "hint": "Jump, then turn around!",
+      "countLabel": "Rows of tricks"
+    },
+    "craneStacking": {
+      "name": "Crane stacking",
+      "hint": "Let go above it!",
+      "countLabel": "Stacks"
+    },
+    "spaceVisitors": {
+      "name": "Space visitors",
+      "countLabel": "Groups sent home"
+    },
+    "runawayBooks": {
+      "name": "Runaway books",
+      "hint": "Draw the first shape!",
+      "countLabel": "Books back home"
+    },
+    "cases": {
+      "name": "Who took it?",
+      "hint": "Who fits the clues?",
+      "countLabel": "Mysteries solved"
+    },
+    "oddMachine": {
+      "name": "Fix the machine",
+      "hint": "Which parts are missing?",
+      "countLabel": "Machines fixed"
+    },
+    "treasureMaps": {
+      "name": "Treasure maps",
+      "hint": "Dig at the X!",
+      "countLabel": "Treasures found"
+    },
+    "garden": {
+      "name": "Garden",
+      "countLabel": "Times you helped a plant"
+    },
+    "animalShelter": {
+      "name": "Animal shelter",
+      "countLabel": "Happy animals"
+    },
+    "dragonNursery": {
+      "name": "Dragon nursery",
+      "countLabel": "Happy dragons"
+    },
+    "turtleBeach": {
+      "name": "Turtle beach",
+      "hint": "They follow you!",
+      "countLabel": "Turtles in the sea"
+    },
+    "robotKennel": {
+      "name": "Robot kennel",
+      "countLabel": "Happy robots"
+    }
+  },
+  "activityGroups": {
+    "game": "Games",
+    "help": "Help",
+    "sport": "Sport",
+    "work": "Work"
+  },
+  "levels": {
+    "easy": "Easy",
+    "medium": "Medium",
+    "hard": "Hard"
+  },
+  "quests": {
+    "dustyParty": {
+      "name": "A party for Dusty",
+      "intro": "Dusty cleans for us all day. Let's throw Dusty a party!",
+      "steps": {
+        "plant": {
+          "task": "Help a plant grow",
+          "story": "First some flowers, fresh from the greenhouse."
+        },
+        "cafe": {
+          "task": "Help in the café",
+          "story": "Then something tasty. Everyone in the café wanted to know who it was for."
+        },
+        "invite": {
+          "task": "Invite Poppy",
+          "story": "Poppy said yes before you were done asking.",
+          "reply": "A party for Dusty? I'll be there!"
+        },
+        "music": {
+          "task": "Put on some music",
+          "story": "The jukebox knew just the right song."
+        },
+        "dance": {
+          "task": "Dance with Dusty",
+          "story": "Dusty went around and around. That is how Dusty dances."
+        }
+      }
+    },
+    "magicHiccups": {
+      "name": "The magic hiccups",
+      "intro": "Ember has the hiccups, and every hiccup is a spell! Can you help?",
+      "steps": {
+        "wand": {
+          "task": "Take a wand",
+          "story": "Little spells were flying all over the club. You took a wand to catch them."
+        },
+        "table": {
+          "task": "Bring the table down",
+          "story": "A table hung in the air in the Clubhouse. One wave, and it came down."
+        },
+        "bench": {
+          "task": "Calm the jumpy bench",
+          "story": "A bench hopped around the gym. It was only a bit shy."
+        },
+        "dragons": {
+          "task": "Help the little dragons",
+          "story": "Back in the nursery, everyone got something cosy."
+        },
+        "dance": {
+          "task": "Dance with Ember",
+          "story": "You danced until the hiccups were only hiccups again."
+        }
+      }
+    },
+    "fallenStar": {
+      "name": "The runaway star",
+      "intro": "One of our stars flew out of the jar! I saw it go to the lake.",
+      "steps": {
+        "broom": {
+          "task": "Take a broom",
+          "story": "Nobody can walk to the middle of a lake. Luckily there were brooms."
+        },
+        "lake": {
+          "task": "Fly over the lake",
+          "story": "From up there, you saw something shine in the water."
+        },
+        "fishing": {
+          "task": "Go fishing",
+          "story": "You let the fish go again, and it brought you the star."
+        },
+        "starDust": {
+          "task": "Cook up star dust",
+          "story": "The star was cold and pale. Star dust from the cauldron made it shine again."
+        },
+        "tell": {
+          "task": "Tell Juniper",
+          "story": "The star went back into its jar. Juniper says it waves at you now.",
+          "reply": "You found our star! Look how it shines!"
+        }
+      }
+    },
+    "captainsMap": {
+      "name": "The captain's map",
+      "intro": "The wind tore up our treasure map! Can you help me find the pieces?",
+      "steps": {
+        "parrot": {
+          "task": "Ask the parrot",
+          "story": "The parrot had seen it all. One piece went to the turtles, and one to the juice.",
+          "clue": "Turtles! Juice! Turtles! Juice! Squawk!"
+        },
+        "turtle": {
+          "task": "Help a baby turtle",
+          "story": "A little turtle wore the first piece as a hat. You got it back with a splash."
+        },
+        "juice": {
+          "task": "Mix a fruit juice",
+          "story": "The second piece was under a glass. Now the sea on the map is orange."
+        },
+        "treasure": {
+          "task": "Dig up a treasure",
+          "story": "You put the pieces together, followed the map and dug. There was a small chest!"
+        },
+        "tell": {
+          "task": "Tell Barnacle",
+          "story": "In the chest was a drawing of the whole crew, with one empty spot. Now you are in it.",
+          "reply": "A drawing of our crew! And look, they left a spot for you."
+        }
+      }
+    },
+    "wavingMachine": {
+      "name": "The machine that waves",
+      "intro": "I want to build a machine that waves at everyone! Will you help me?",
+      "steps": {
+        "wire": {
+          "task": "Take some wire",
+          "story": "Every machine starts with a good bit of wire."
+        },
+        "connect": {
+          "task": "Connect two things",
+          "story": "One wire, two ends, and a spark that jumped from here to there."
+        },
+        "fix": {
+          "task": "Fix the odd machine",
+          "story": "The odd machine knew how to count. Now yours does too."
+        },
+        "robot": {
+          "task": "Help a little robot",
+          "story": "In the kennel, the little robots showed you how they wave."
+        },
+        "tell": {
+          "task": "Tell Rivet",
+          "story": "Rivet pulled the lever. The machine thought about it, and then it waved.",
+          "reply": "It waves! It really waves! Wave back, quick!"
+        }
+      }
+    }
+  },
+  "topics": {
+    "hello": "Hello",
+    "bye": "Goodbye",
+    "reply": "Reply",
+    "kind": "Be kind",
+    "fun": "Silly",
+    "dance": "Music",
+    "room": "The room",
+    "places": "Places",
+    "play": "Play",
+    "goodGame": "Good game",
+    "sport": "Sport",
+    "fishing": "Fishing",
+    "arcade": "Arcade",
+    "animals": "Animals",
+    "dragons": "Dragons",
+    "garden": "Garden",
+    "cafe": "Café",
+    "books": "Books",
+    "style": "Style",
+    "treasure": "Treasure",
+    "nightCity": "Night city",
+    "inventors": "Inventors",
+    "quests": "Quests",
+    "magic": "Magic",
+    "dusty": "Dusty"
+  },
+  "phrases": {
+    "hi": {
+      "text": "Hi!",
+      "search": "hey hello hoi hallo yo hiya"
+    },
+    "hi_all": {
+      "text": "Hi everyone!",
+      "search": "hey hello all guys people"
+    },
+    "hey": {
+      "text": "Hey there!",
+      "search": "hi hello"
+    },
+    "morning": {
+      "text": "Good morning!"
+    },
+    "evening": {
+      "text": "Good evening!"
+    },
+    "welcome": {
+      "text": "Welcome!"
+    },
+    "welcome_back": {
+      "text": "Welcome back!"
+    },
+    "meet": {
+      "text": "Nice to meet you!"
+    },
+    "see_again": {
+      "text": "Good to see you again!"
+    },
+    "how_are": {
+      "text": "How are you?",
+      "search": "sup whats up doing"
+    },
+    "how_day": {
+      "text": "How's your day going?",
+      "search": "was"
+    },
+    "im_great": {
+      "text": "I'm doing great!",
+      "search": "good fine well"
+    },
+    "tired": {
+      "text": "I'm a bit tired today.",
+      "search": "sleepy exhausted"
+    },
+    "new_here": {
+      "text": "I'm new here!",
+      "search": "first time"
+    },
+    "you_new": {
+      "text": "Are you new here?",
+      "search": "first time"
+    },
+    "bye": {
+      "text": "Bye!",
+      "search": "cya goodbye doei later"
+    },
+    "see_you": {
+      "text": "See you later!",
+      "search": "bye cya"
+    },
+    "night": {
+      "text": "Good night!",
+      "search": "sleep"
+    },
+    "brb": {
+      "text": "Be right back!",
+      "search": "brb wait"
+    },
+    "back": {
+      "text": "I'm back!",
+      "search": "returned"
+    },
+    "go": {
+      "text": "I have to go now.",
+      "search": "gtg leave leaving bye"
+    },
+    "had_fun": {
+      "text": "That was fun, thanks!"
+    },
+    "break": {
+      "text": "Time for a break.",
+      "search": "pause rest tired"
+    },
+    "care": {
+      "text": "Take care!",
+      "search": "bye"
+    },
+    "yes": {
+      "text": "Yes!",
+      "search": "yeah yep yup ja ok sure"
+    },
+    "no": {
+      "text": "No."
+    },
+    "no_thanks": {
+      "text": "No, thanks."
+    },
+    "maybe": {
+      "text": "Maybe later.",
+      "search": "perhaps"
+    },
+    "okay": {
+      "text": "Okay!",
+      "search": "ok k alright fine"
+    },
+    "sure": {
+      "text": "Sure, why not?",
+      "search": "yes"
+    },
+    "of_course": {
+      "text": "Of course!",
+      "search": "yes definitely"
+    },
+    "dont_know": {
+      "text": "I don't know.",
+      "search": "unsure clue"
+    },
+    "not_sure": {
+      "text": "I'm not sure.",
+      "search": "unsure know"
+    },
+    "me_too": {
+      "text": "Me too!",
+      "search": "same also"
+    },
+    "agree": {
+      "text": "I agree!",
+      "search": "true right exactly"
+    },
+    "good_idea": {
+      "text": "Good idea!",
+      "search": "smart plan"
+    },
+    "not_now": {
+      "text": "Not right now.",
+      "search": "busy"
+    },
+    "think_so": {
+      "text": "I think so."
+    },
+    "dont_think": {
+      "text": "I don't think so.",
+      "search": "doubt"
+    },
+    "really": {
+      "text": "Really?",
+      "search": "seriously"
+    },
+    "confused": {
+      "text": "I don't understand.",
+      "search": "confused huh mean get"
+    },
+    "rephrase": {
+      "text": "Can you say that another way?",
+      "search": "repeat huh what again"
+    },
+    "thanks": {
+      "text": "Thank you!",
+      "search": "bedankt"
+    },
+    "youre_welcome": {
+      "text": "You're welcome!",
+      "search": "yw"
+    },
+    "no_problem": {
+      "text": "No problem!",
+      "search": "worries"
+    },
+    "sorry": {
+      "text": "Sorry!",
+      "search": "oops my bad"
+    },
+    "its_okay": {
+      "text": "That's okay!",
+      "search": "ok fine"
+    },
+    "yes_please": {
+      "text": "Yes, please!"
+    },
+    "well_done": {
+      "text": "Well done!",
+      "search": "good job congrats"
+    },
+    "team_job": {
+      "text": "Great job, everyone!",
+      "search": "team"
+    },
+    "doing_great": {
+      "text": "You're doing a great job!",
+      "search": "well good"
+    },
+    "you_can": {
+      "text": "You can do it!",
+      "search": "believe"
+    },
+    "good_luck": {
+      "text": "Good luck!"
+    },
+    "take_time": {
+      "text": "Take your time!",
+      "search": "slow rush hurry"
+    },
+    "stop": {
+      "text": "Please stop that.",
+      "search": "annoying quit dont"
+    },
+    "dislike": {
+      "text": "I don't like that.",
+      "search": "stop mean rude"
+    },
+    "be_kind": {
+      "text": "Let's all be kind.",
+      "search": "mean rude friendly"
+    },
+    "space": {
+      "text": "I'd like some space, please.",
+      "search": "go away need give leave alone"
+    },
+    "help_me": {
+      "text": "Can someone help me?",
+      "search": "stuck need"
+    },
+    "can_help": {
+      "text": "Can I help?",
+      "search": "you need"
+    },
+    "happy": {
+      "text": "I'm happy!",
+      "search": "glad yay"
+    },
+    "excited": {
+      "text": "I'm so excited!",
+      "search": "hyped"
+    },
+    "haha": {
+      "text": "Haha!",
+      "search": "funny"
+    },
+    "so_funny": {
+      "text": "That's so funny!",
+      "search": "haha hilarious"
+    },
+    "wow": {
+      "text": "Wow!",
+      "search": "whoa"
+    },
+    "oops": {
+      "text": "Oops!",
+      "search": "whoops mistake"
+    },
+    "yay": {
+      "text": "Yay!",
+      "search": "woo hooray"
+    },
+    "cool": {
+      "text": "That's cool!"
+    },
+    "surprise": {
+      "text": "What a surprise!"
+    },
+    "three_fish": {
+      "text": "I'm three fish in a coat.",
+      "search": "joke silly"
+    },
+    "robot": {
+      "text": "Beep boop. I am a robot.",
+      "search": "joke silly"
+    },
+    "sofa_did_it": {
+      "text": "The sofa started it.",
+      "search": "couch blame joke silly"
+    },
+    "lamp_knows": {
+      "text": "That lamp knows something.",
+      "search": "light joke silly"
+    },
+    "potato": {
+      "text": "I am a potato today.",
+      "search": "joke silly"
+    },
+    "entrance": {
+      "text": "That was my most dramatic entrance.",
+      "search": "joke silly"
+    },
+    "want_dance": {
+      "text": "Want to dance?",
+      "search": "dancing with me"
+    },
+    "dance_party": {
+      "text": "Let's start a dance party!",
+      "search": "dancing"
+    },
+    "love_song": {
+      "text": "I love this song!",
+      "search": "music tune track banger"
+    },
+    "not_my_song": {
+      "text": "This song isn't for me.",
+      "search": "music nice"
+    },
+    "play_music": {
+      "text": "Can someone start the jukebox?",
+      "search": "music song play put on"
+    },
+    "start_jukebox": {
+      "text": "I'll start the jukebox!",
+      "search": "music song play"
+    },
+    "one_more": {
+      "text": "One more song!",
+      "search": "another again music"
+    },
+    "moves": {
+      "text": "Great dance moves!",
+      "search": "dancing your"
+    },
+    "cant_dance": {
+      "text": "I can't dance, but I'll try!",
+      "search": "dancing"
+    },
+    "to_floor": {
+      "text": "To the dance floor!",
+      "search": "go dancing"
+    },
+    "everybody": {
+      "text": "Everybody dance!",
+      "search": "all everyone dancing"
+    },
+    "feet": {
+      "text": "My feet need a rest.",
+      "search": "tired dancing break"
+    },
+    "copy": {
+      "text": "Copy my dance!",
+      "search": "dancing moves"
+    },
+    "what_next": {
+      "text": "What should we play next?",
+      "search": "music song"
+    },
+    "try_steps": {
+      "text": "Let's try the dance steps!",
+      "search": "dancing play game"
+    },
+    "watch_lights": {
+      "text": "Watch the lights!",
+      "search": "dance steps tiles"
+    },
+    "know_steps": {
+      "text": "I know all the steps!",
+      "search": "dance dancing remember"
+    },
+    "forgot_steps": {
+      "text": "I forgot the steps!",
+      "search": "dance dancing remember"
+    },
+    "love_room": {
+      "text": "I love this room!",
+      "search": "place lobby house"
+    },
+    "your_room": {
+      "text": "I love your room!",
+      "search": "place house"
+    },
+    "who_built": {
+      "text": "Who built this?",
+      "search": "made room"
+    },
+    "i_built": {
+      "text": "I built this myself!",
+      "search": "made room"
+    },
+    "named_room": {
+      "text": "I gave my room a name!",
+      "search": "call called title"
+    },
+    "name_for_room": {
+      "text": "What should I call my room?",
+      "search": "name title idea"
+    },
+    "look": {
+      "text": "Look at this!",
+      "search": "see check"
+    },
+    "plants": {
+      "text": "The plants look great!",
+      "search": "monstera"
+    },
+    "cosy": {
+      "text": "It's so cosy in here.",
+      "search": "comfy cozy warm room"
+    },
+    "comfy_sofa": {
+      "text": "This sofa is so comfy.",
+      "search": "couch seat"
+    },
+    "rug": {
+      "text": "I love that rug!",
+      "search": "carpet"
+    },
+    "light": {
+      "text": "The light looks lovely right now.",
+      "search": "sunset sun"
+    },
+    "lamp": {
+      "text": "Can someone turn on a lamp?",
+      "search": "light dark"
+    },
+    "dark": {
+      "text": "It's getting dark.",
+      "search": "night"
+    },
+    "fish_hello": {
+      "text": "The fish say hello.",
+      "search": "tank hi"
+    },
+    "look_fish": {
+      "text": "Look at the fish!",
+      "search": "tank see"
+    },
+    "move": {
+      "text": "Should we move the furniture?",
+      "search": "sofa chair change"
+    },
+    "put_here": {
+      "text": "Let's put it here!",
+      "search": "place"
+    },
+    "more_plants": {
+      "text": "We need more plants."
+    },
+    "redecorate": {
+      "text": "Let's redecorate!",
+      "search": "build decorate paint wall floor room"
+    },
+    "colours": {
+      "text": "I like the colours!",
+      "search": "colors"
+    },
+    "try_build": {
+      "text": "Try building something!",
+      "search": "mode furniture place"
+    },
+    "seat_free": {
+      "text": "Is this seat free?",
+      "search": "can sit here chair taken"
+    },
+    "have_seat": {
+      "text": "Have a seat!",
+      "search": "sit chair down"
+    },
+    "beanbag": {
+      "text": "The beanbag is the best seat!",
+      "search": "sit chair comfy"
+    },
+    "fireplace": {
+      "text": "I love the fireplace!",
+      "search": "warm cosy"
+    },
+    "love_steps": {
+      "text": "I love the steps in here!",
+      "search": "stairs balcony terrace room"
+    },
+    "great_stage": {
+      "text": "This would make a great stage!",
+      "search": "concert podium steps room"
+    },
+    "look_around": {
+      "text": "Let's look around the club!",
+      "search": "explore walk grounds go"
+    },
+    "go_grounds": {
+      "text": "Let's go to the club grounds!",
+      "search": "outside walk"
+    },
+    "go_clubhouse": {
+      "text": "Let's go to the clubhouse!",
+      "search": "cafe arcade jukebox"
+    },
+    "go_greenhouse": {
+      "text": "Let's go to the greenhouse!",
+      "search": "garden plants flowers"
+    },
+    "go_gym": {
+      "text": "Let's go to the gym!",
+      "search": "basketball football"
+    },
+    "go_shelter": {
+      "text": "Let's go to the animal shelter!",
+      "search": "pets cats dogs rabbits"
+    },
+    "go_castle": {
+      "text": "Let's go to the castle!",
+      "search": "towers walls magic wizard gate"
+    },
+    "go_hall": {
+      "text": "Let's go to the castle hall!",
+      "search": "library books candles piano"
+    },
+    "go_robes": {
+      "text": "Let's go to the robe tower!",
+      "search": "castle crooked wizard clothes"
+    },
+    "go_nursery": {
+      "text": "Let's go to the dragon nursery!",
+      "search": "castle egg dragons"
+    },
+    "go_wand_shop": {
+      "text": "Let's go to the wand shop!",
+      "search": "castle magic wizard star flower crystal"
+    },
+    "go_sports": {
+      "text": "Let's go to the sports grounds!",
+      "search": "hurdles race track"
+    },
+    "go_cove": {
+      "text": "Let's go to the pirate cove!",
+      "search": "island beach sea boat ship palm"
+    },
+    "go_lake": {
+      "text": "Let's go to the lake!",
+      "search": "fishing water"
+    },
+    "love_beach": {
+      "text": "I love the beach!",
+      "search": "lake sand shore"
+    },
+    "what_there": {
+      "text": "What can we do there?",
+      "search": "play"
+    },
+    "how_there": {
+      "text": "How do I get there?",
+      "search": "go way lost find"
+    },
+    "on_map": {
+      "text": "It's on the map!",
+      "search": "find way lost"
+    },
+    "castle_steps": {
+      "text": "The castle is down the steps!",
+      "search": "stairs gate way find lost"
+    },
+    "teleporter": {
+      "text": "Try the teleporter!",
+      "search": "teleport portal travel"
+    },
+    "how_teleporter": {
+      "text": "How does the teleporter work?",
+      "search": "teleport portal use"
+    },
+    "love_teleporter": {
+      "text": "I love the teleporter!",
+      "search": "teleport portal beam sparkles whoosh"
+    },
+    "blue_booth": {
+      "text": "I love the blue booth!",
+      "search": "teleporter travel"
+    },
+    "glass_tube": {
+      "text": "The glass tube goes whoosh!",
+      "search": "teleporter travel air"
+    },
+    "fountain": {
+      "text": "I love the fountain!",
+      "search": "water"
+    },
+    "lake": {
+      "text": "The lake is so pretty!",
+      "search": "water view big"
+    },
+    "woods": {
+      "text": "I love the trees around the club!",
+      "search": "woods forest nature"
+    },
+    "snow": {
+      "text": "Look at all the snow!",
+      "search": "winter snowing cold white"
+    },
+    "snow_pretty": {
+      "text": "The snow is so pretty!",
+      "search": "winter white"
+    },
+    "want_play": {
+      "text": "Want to play something?",
+      "search": "game with me"
+    },
+    "lets_play": {
+      "text": "Let's play!",
+      "search": "game start"
+    },
+    "hide_seek": {
+      "text": "Let's play hide and seek!",
+      "search": "game"
+    },
+    "hide": {
+      "text": "I'll hide!"
+    },
+    "count": {
+      "text": "I'll count!",
+      "search": "seek"
+    },
+    "found": {
+      "text": "Found you!",
+      "search": "caught"
+    },
+    "my_turn": {
+      "text": "My turn!",
+      "search": "me"
+    },
+    "your_turn": {
+      "text": "Your turn!",
+      "search": "you"
+    },
+    "you_ready": {
+      "text": "Are you ready?"
+    },
+    "im_ready": {
+      "text": "I'm ready!"
+    },
+    "wait": {
+      "text": "Wait for me!",
+      "search": "slow"
+    },
+    "ready_go": {
+      "text": "Ready, set, go!",
+      "search": "start race"
+    },
+    "how_play": {
+      "text": "How do I play this?",
+      "search": "game work rules"
+    },
+    "build_together": {
+      "text": "Let's build something together!",
+      "search": "make"
+    },
+    "work_together": {
+      "text": "Let's work together!",
+      "search": "job help team"
+    },
+    "teams": {
+      "text": "Let's make teams!"
+    },
+    "guess": {
+      "text": "Guess what I am!",
+      "search": "game"
+    },
+    "good_game": {
+      "text": "Good game!",
+      "search": "well played"
+    },
+    "again": {
+      "text": "Let's play again!",
+      "search": "another game"
+    },
+    "i_won": {
+      "text": "I won!",
+      "search": "win"
+    },
+    "you_won": {
+      "text": "You won!",
+      "search": "win"
+    },
+    "i_lost": {
+      "text": "I lost, but it was fun!",
+      "search": "lose"
+    },
+    "close_one": {
+      "text": "That was close!",
+      "search": "nearly almost"
+    },
+    "good_try": {
+      "text": "Good try!",
+      "search": "nearly almost"
+    },
+    "try_again": {
+      "text": "I'll try again!",
+      "search": "another retry"
+    },
+    "i_missed": {
+      "text": "I missed!",
+      "search": "oops"
+    },
+    "tricky": {
+      "text": "This is tricky!",
+      "search": "too hard difficult"
+    },
+    "practise": {
+      "text": "I'm still practising.",
+      "search": "practice practicing learning"
+    },
+    "better": {
+      "text": "I'm getting better at this!",
+      "search": "improving learning"
+    },
+    "pick_level": {
+      "text": "Pick the level you like!",
+      "search": "easy medium hard difficulty"
+    },
+    "other_level": {
+      "text": "Let's try another level!",
+      "search": "easy medium hard difficulty"
+    },
+    "use_help": {
+      "text": "The extra help is great!",
+      "search": "hint"
+    },
+    "basketball": {
+      "text": "Want to play basketball?",
+      "search": "ball hoop game with me"
+    },
+    "table_football": {
+      "text": "Want to play table football?",
+      "search": "foosball soccer ball game with me"
+    },
+    "hurdles": {
+      "text": "Want to run the hurdles?",
+      "search": "race track jump running with me"
+    },
+    "raft_race": {
+      "text": "Want to do a raft race?",
+      "search": "rafts boat row sea pirate cove with me"
+    },
+    "great_steering": {
+      "text": "Great steering!",
+      "search": "raft race row paddle"
+    },
+    "mind_rocks": {
+      "text": "Mind the rocks!",
+      "search": "raft race careful sea"
+    },
+    "nice_shot": {
+      "text": "Nice shot!",
+      "search": "throw basketball hoop"
+    },
+    "in_hoop": {
+      "text": "Right in the hoop!",
+      "search": "basketball ball shot score"
+    },
+    "what_goal": {
+      "text": "What a goal!",
+      "search": "football score kick"
+    },
+    "nice_save": {
+      "text": "Nice save!",
+      "search": "football goal block"
+    },
+    "great_jump": {
+      "text": "Great jump!",
+      "search": "hurdles leap"
+    },
+    "on_green": {
+      "text": "Jump on green!",
+      "search": "hurdles light when"
+    },
+    "go_go": {
+      "text": "Go, go, go!",
+      "search": "run cheer race"
+    },
+    "cheering": {
+      "text": "I'm cheering for everyone!",
+      "search": "cheer team"
+    },
+    "one_more_race": {
+      "text": "One more race!",
+      "search": "another again hurdles run"
+    },
+    "go_fishing": {
+      "text": "Let's go fishing!",
+      "search": "fish lake catch"
+    },
+    "love_fishing": {
+      "text": "I love fishing!",
+      "search": "fish"
+    },
+    "fish_biting": {
+      "text": "The fish are biting!",
+      "search": "fishing"
+    },
+    "caught_fish": {
+      "text": "I caught a fish!",
+      "search": "fishing catch got one"
+    },
+    "pretty_fish": {
+      "text": "What a pretty fish!",
+      "search": "fishing catch"
+    },
+    "fish_escaped": {
+      "text": "The fish got away!",
+      "search": "fishing escaped lost"
+    },
+    "bye_fish": {
+      "text": "Bye, little fish!",
+      "search": "fishing release swim let go"
+    },
+    "fish_bread": {
+      "text": "Fish love bread!",
+      "search": "fishing bait"
+    },
+    "fish_quiet": {
+      "text": "Shh, the fish are listening.",
+      "search": "fishing quiet joke silly"
+    },
+    "arcade_free": {
+      "text": "Is the arcade free?",
+      "search": "game machine"
+    },
+    "try_arcade": {
+      "text": "I want to try the arcade!",
+      "search": "game machine play"
+    },
+    "space_visitors": {
+      "text": "Let's play Space visitors!",
+      "search": "arcade game aliens"
+    },
+    "visitors_coming": {
+      "text": "The space visitors are coming!",
+      "search": "arcade aliens"
+    },
+    "visitors_bye": {
+      "text": "Bye, space visitors!",
+      "search": "arcade aliens sent back"
+    },
+    "many_stars": {
+      "text": "So many stars!",
+      "search": "arcade space"
+    },
+    "one_more_game": {
+      "text": "One more game!",
+      "search": "arcade another again"
+    },
+    "help_animals": {
+      "text": "Let's help the animals!",
+      "search": "shelter pets feed cats dogs rabbits"
+    },
+    "cute_animals": {
+      "text": "The animals are so cute!",
+      "search": "shelter pets cats dogs rabbits bunny"
+    },
+    "fluffy_rabbit": {
+      "text": "That rabbit is so fluffy!",
+      "search": "bunny soft cute animal"
+    },
+    "hopping_rabbit": {
+      "text": "The rabbit is hopping!",
+      "search": "bunny happy jump animal"
+    },
+    "sleepy_cat": {
+      "text": "The cat looks sleepy.",
+      "search": "tired animal"
+    },
+    "playful_dog": {
+      "text": "The dog wants to play!",
+      "search": "toy animal"
+    },
+    "get_pet_food": {
+      "text": "I'll get the pet food!",
+      "search": "feed animals hungry bowl"
+    },
+    "get_brush": {
+      "text": "I'll get the brush!",
+      "search": "animals fur"
+    },
+    "get_toy": {
+      "text": "I'll get a toy!",
+      "search": "animals"
+    },
+    "happy_animal": {
+      "text": "What a happy animal!",
+      "search": "cat dog rabbit bunny pet"
+    },
+    "favourite_animal": {
+      "text": "Which animal is your favourite?",
+      "search": "favorite cat dog rabbit bunny pet"
+    },
+    "like_cats": {
+      "text": "I love cats!",
+      "search": "animal"
+    },
+    "like_dogs": {
+      "text": "I love dogs!",
+      "search": "animal"
+    },
+    "like_rabbits": {
+      "text": "I love rabbits!",
+      "search": "animal bunny"
+    },
+    "love_dragons": {
+      "text": "I love dragons!",
+      "search": "castle nursery cute"
+    },
+    "help_dragons": {
+      "text": "Let's help the little dragons!",
+      "search": "nursery feed care castle"
+    },
+    "dragon_hiccups": {
+      "text": "That dragon has the hiccups!",
+      "search": "hiccup fire flame spark nursery"
+    },
+    "big_dragon": {
+      "text": "Shh, the big dragon is asleep.",
+      "search": "sleeping quiet nursery"
+    },
+    "dragon_wings": {
+      "text": "Look at those tiny wings!",
+      "search": "dragon flap fly nursery"
+    },
+    "dragon_egg": {
+      "text": "That egg just wobbled!",
+      "search": "dragon nest eggs nursery hatch"
+    },
+    "get_cocoa": {
+      "text": "I'll get the cocoa!",
+      "search": "dragon hot chocolate warm nursery"
+    },
+    "get_blanket": {
+      "text": "I'll get a blanket!",
+      "search": "dragon warm nursery"
+    },
+    "get_polish": {
+      "text": "I'll get the polish!",
+      "search": "dragon scales shine nursery"
+    },
+    "shiny_scales": {
+      "text": "Those scales are so shiny!",
+      "search": "dragon polish nursery"
+    },
+    "help_plants": {
+      "text": "Let's help the plants!",
+      "search": "garden greenhouse gardening flowers water"
+    },
+    "needs_water": {
+      "text": "This plant needs water.",
+      "search": "garden thirsty"
+    },
+    "needs_compost": {
+      "text": "This plant needs compost.",
+      "search": "garden"
+    },
+    "get_water": {
+      "text": "I'll get the water!",
+      "search": "garden watering"
+    },
+    "get_seeds": {
+      "text": "I'll get the seeds!",
+      "search": "garden sow"
+    },
+    "get_compost": {
+      "text": "I'll get the compost!",
+      "search": "garden"
+    },
+    "growing": {
+      "text": "Look, it's growing!",
+      "search": "garden plant flower grow"
+    },
+    "in_bloom": {
+      "text": "The flowers are in bloom!",
+      "search": "garden blooming"
+    },
+    "pretty_flowers": {
+      "text": "What pretty flowers!",
+      "search": "garden"
+    },
+    "glass_walls": {
+      "text": "I love the glass walls!",
+      "search": "greenhouse windows view"
+    },
+    "pretty_clouds": {
+      "text": "Those clouds are so pretty!",
+      "search": "greenhouse glass sky watch"
+    },
+    "love_garden": {
+      "text": "I love this garden!",
+      "search": "greenhouse plants"
+    },
+    "coffee": {
+      "text": "A coffee, please!",
+      "search": "drink order"
+    },
+    "lemonade": {
+      "text": "A lemonade, please!",
+      "search": "drink order"
+    },
+    "cocoa": {
+      "text": "A hot chocolate, please!",
+      "search": "cocoa drink order"
+    },
+    "tea": {
+      "text": "A cup of tea, please!",
+      "search": "drink order"
+    },
+    "cake": {
+      "text": "A slice of cake, please!",
+      "search": "food order eat"
+    },
+    "sandwich": {
+      "text": "A sandwich, please!",
+      "search": "food order eat"
+    },
+    "juice": {
+      "text": "A fruit juice, please!",
+      "search": "drink order strawberry pineapple blueberry bar"
+    },
+    "juice_mix": {
+      "text": "Red and blue make purple!",
+      "search": "juice bar colour color mix blender"
+    },
+    "work_juice": {
+      "text": "Let's work at the juice bar!",
+      "search": "job serve help fruit pirate cove"
+    },
+    "cafe_open": {
+      "text": "Is the café open?",
+      "search": "bar"
+    },
+    "recommend": {
+      "text": "What do you recommend?",
+      "search": "menu order"
+    },
+    "looks_tasty": {
+      "text": "That looks tasty!",
+      "search": "delicious yummy yum food"
+    },
+    "delicious": {
+      "text": "That was delicious!",
+      "search": "tasty yummy yum food"
+    },
+    "thirsty": {
+      "text": "I'm thirsty.",
+      "search": "drink"
+    },
+    "hungry": {
+      "text": "I'm hungry.",
+      "search": "food eat"
+    },
+    "busy": {
+      "text": "It's busy in here today!",
+      "search": "crowded"
+    },
+    "have_customer": {
+      "text": "We have a customer!",
+      "search": "serve order work"
+    },
+    "customer_left": {
+      "text": "A customer had to go.",
+      "search": "gone patience work"
+    },
+    "next_customer": {
+      "text": "Let's help the next customer!",
+      "search": "serve another again work"
+    },
+    "love_cafe": {
+      "text": "What a lovely café!",
+      "search": "coffee bar"
+    },
+    "thanks_bram": {
+      "text": "Thank you, Bram!"
+    },
+    "coming_up": {
+      "text": "Coming right up!",
+      "search": "order serve"
+    },
+    "enjoy": {
+      "text": "Enjoy!"
+    },
+    "get_you": {
+      "text": "What can I get you?",
+      "search": "order serve"
+    },
+    "sold_out": {
+      "text": "Sorry, we're out of that.",
+      "search": "sold"
+    },
+    "work_cafe": {
+      "text": "Let's work in the café!",
+      "search": "job serve help"
+    },
+    "book_please": {
+      "text": "A book, please!",
+      "search": "read order bookshop"
+    },
+    "comic_please": {
+      "text": "A comic, please!",
+      "search": "read order bookshop"
+    },
+    "love_books": {
+      "text": "I love books!",
+      "search": "reading read story"
+    },
+    "love_comics": {
+      "text": "I love comics!",
+      "search": "reading read story"
+    },
+    "good_book": {
+      "text": "This is a good book!",
+      "search": "reading read story"
+    },
+    "funny_comic": {
+      "text": "This comic is so funny!",
+      "search": "reading read haha"
+    },
+    "which_book": {
+      "text": "Which book do you recommend?",
+      "search": "read comic story"
+    },
+    "here_book": {
+      "text": "Here's your book!",
+      "search": "serve comic"
+    },
+    "work_bookshop": {
+      "text": "Let's work in the bookshop!",
+      "search": "job serve help"
+    },
+    "outfit": {
+      "text": "Cool outfit!",
+      "search": "clothes look shirt top your"
+    },
+    "hair": {
+      "text": "Great hair!",
+      "search": "hairstyle your"
+    },
+    "haircut": {
+      "text": "Cool haircut!",
+      "search": "hairstyle mohawk buzzcut your"
+    },
+    "hat": {
+      "text": "I like your hat!",
+      "search": "beanie"
+    },
+    "my_look": {
+      "text": "What do you think of my new look?",
+      "search": "outfit clothes"
+    },
+    "new_look": {
+      "text": "Time for a new look!",
+      "search": "outfit clothes wardrobe"
+    },
+    "name": {
+      "text": "Great name!",
+      "search": "your"
+    },
+    "my_name": {
+      "text": "I chose my own name!",
+      "search": "called picked"
+    },
+    "like_my_name": {
+      "text": "Do you like my name?",
+      "search": "called"
+    },
+    "shoes": {
+      "text": "Fun shoes!",
+      "search": "boots trainers sneakers skates your"
+    },
+    "jumper": {
+      "text": "Cosy jumper!",
+      "search": "sweater hoodie jacket your"
+    },
+    "glasses": {
+      "text": "Fun glasses!",
+      "search": "your"
+    },
+    "wings": {
+      "text": "I like your wings!",
+      "search": "butterfly"
+    },
+    "cape": {
+      "text": "I like your cape!",
+      "search": "hero"
+    },
+    "robe": {
+      "text": "I like your robe!",
+      "search": "wizard gown"
+    },
+    "backpack": {
+      "text": "I like your backpack!",
+      "search": "bag"
+    },
+    "dinosaur": {
+      "text": "Rawr! I am a dinosaur.",
+      "search": "dino costume outfit silly"
+    },
+    "wizard": {
+      "text": "I am a wizard!",
+      "search": "magic costume outfit hat silly"
+    },
+    "astronaut": {
+      "text": "I am an astronaut!",
+      "search": "space suit costume outfit silly"
+    },
+    "match": {
+      "text": "We match!",
+      "search": "same outfit twins"
+    },
+    "that_colour": {
+      "text": "That colour is great!",
+      "search": "color"
+    },
+    "treasure_hunt": {
+      "text": "Let's hunt for treasure!",
+      "search": "pirate map dig shovel play"
+    },
+    "treasure_x": {
+      "text": "X marks the spot!",
+      "search": "treasure map cross pirate"
+    },
+    "treasure_found": {
+      "text": "I found a treasure!",
+      "search": "chest dig map pirate"
+    },
+    "treasure_place": {
+      "text": "Which place is on this map?",
+      "search": "treasure find lost puzzle"
+    },
+    "treasure_know": {
+      "text": "I know that place!",
+      "search": "treasure map found seen"
+    },
+    "treasure_warm": {
+      "text": "We are getting closer!",
+      "search": "treasure warm warmer near map"
+    },
+    "treasure_wiggle": {
+      "text": "My shovel is wiggling!",
+      "search": "treasure dig close map"
+    },
+    "treasure_empty": {
+      "text": "Nothing here. Keep digging!",
+      "search": "treasure hole empty dig"
+    },
+    "treasure_shovels": {
+      "text": "The shovels are by the pirate ship!",
+      "search": "treasure barrel dig get find cove island"
+    },
+    "i_pirate": {
+      "text": "I am a pirate!",
+      "search": "treasure hat patch arr ship costume"
+    },
+    "arr": {
+      "text": "Arr!",
+      "search": "pirate ahoy ship"
+    },
+    "two_patches": {
+      "text": "Who turned off the light?",
+      "search": "eye patch patches pirate dark funny"
+    },
+    "cove_pretty": {
+      "text": "This island is so pretty!",
+      "search": "pirate cove beach sea palm summer"
+    },
+    "rowing_boat": {
+      "text": "I love the little boat!",
+      "search": "rowing row sail pirate pier parrot"
+    },
+    "pirate_ship": {
+      "text": "Look at that pirate ship!",
+      "search": "boat sail mast wheel flag beach"
+    },
+    "tiny_crab": {
+      "text": "Look, a tiny crab!",
+      "search": "rock beach sea cute island"
+    },
+    "parrot": {
+      "text": "The parrot is so funny!",
+      "search": "bird boat pirate cute"
+    },
+    "parrot_says": {
+      "text": "The parrot says what I say!",
+      "search": "bird talk repeat copy pirate"
+    },
+    "help_turtles": {
+      "text": "Let's help the baby turtles!",
+      "search": "turtle beach nest eggs sea care pirate cove"
+    },
+    "cute_turtles": {
+      "text": "The little turtles are so cute!",
+      "search": "turtle beach baby sea swim"
+    },
+    "turtle_row": {
+      "text": "Look, a row of turtles!",
+      "search": "turtle beach baby line"
+    },
+    "campfire": {
+      "text": "I love the campfire!",
+      "search": "fire warm cosy beach island"
+    },
+    "ahoy": {
+      "text": "Ahoy!",
+      "search": "pirate hello arr ship"
+    },
+    "go_night_city": {
+      "text": "Let's go to the night city!",
+      "search": "monorail lights neon skate noodles"
+    },
+    "take_monorail": {
+      "text": "Let's take the monorail!",
+      "search": "train night city station ride"
+    },
+    "neon_lights": {
+      "text": "I love all the lights!",
+      "search": "neon night city glow bright"
+    },
+    "city_view": {
+      "text": "Look how small the houses are!",
+      "search": "night city view high up below down edge tower"
+    },
+    "giant_skate": {
+      "text": "Look at that giant skate!",
+      "search": "night city roof tower lift pink shoe"
+    },
+    "drum_house": {
+      "text": "That house is a drum with headphones!",
+      "search": "night city music studio building"
+    },
+    "giant_bowl": {
+      "text": "That bowl is floating!",
+      "search": "night city noodle noodles bar building screen"
+    },
+    "go_skating": {
+      "text": "Let's go skating!",
+      "search": "skate skates roller wheels rail night city"
+    },
+    "skates_rack": {
+      "text": "The skates are on the rack!",
+      "search": "skate roller get find night city"
+    },
+    "nice_trick": {
+      "text": "What a trick!",
+      "search": "skate skating jump spin rail cool wow"
+    },
+    "skate_rail": {
+      "text": "I slid all the way along the rail!",
+      "search": "skate skating slide trick fence lake"
+    },
+    "skate_roofs": {
+      "text": "Want to try rooftop skating?",
+      "search": "roof roofs skate jump lift night city play"
+    },
+    "skate_row": {
+      "text": "Six tricks in a row!",
+      "search": "rooftop skating skate done yay"
+    },
+    "skate_fell": {
+      "text": "Oops! Back on my wheels.",
+      "search": "skate skating rooftop missed wobble"
+    },
+    "solve_case": {
+      "text": "Let's find out who took it!",
+      "search": "detective agency mystery case clue who cake"
+    },
+    "clue_wrong": {
+      "text": "One of these clues is wrong!",
+      "search": "detective mystery case hard"
+    },
+    "clue_hat": {
+      "text": "I think it was the one with the hat!",
+      "search": "detective mystery case clue guess"
+    },
+    "case_done": {
+      "text": "Mystery solved!",
+      "search": "detective case clue found yay"
+    },
+    "want_noodles": {
+      "text": "Who wants noodles?",
+      "search": "noodle stand soup bowl food hungry ramen"
+    },
+    "make_noodles": {
+      "text": "I'll make the noodles!",
+      "search": "noodle stand soup bowl work cook"
+    },
+    "red_or_green": {
+      "text": "Red soup or green soup?",
+      "search": "noodles noodle stand order choose"
+    },
+    "extra_egg": {
+      "text": "With an egg on top, please!",
+      "search": "noodles noodle soup order mushroom fish"
+    },
+    "noodles_yum": {
+      "text": "Those noodles smell so good!",
+      "search": "noodle stand soup food yummy tasty"
+    },
+    "make_song": {
+      "text": "Let's make a song!",
+      "search": "music studio drums bass beat tune"
+    },
+    "my_song": {
+      "text": "I made this song!",
+      "search": "music studio jukebox beat tune listen"
+    },
+    "love_beat": {
+      "text": "This beat is so good!",
+      "search": "music studio song drums dance"
+    },
+    "cool_jacket": {
+      "text": "That jacket is so cool!",
+      "search": "neon dragon coat clothes glow"
+    },
+    "get_jacket": {
+      "text": "How did you get that jacket?",
+      "search": "neon dragon clothes collect coat"
+    },
+    "go_yard": {
+      "text": "Let's go to the inventors' yard!",
+      "search": "crane cog machine wire workshop robot"
+    },
+    "go_workshop": {
+      "text": "Let's go to the workshop!",
+      "search": "inventors yard repair cog bulb"
+    },
+    "go_kennel": {
+      "text": "Let's go to the robot kennel!",
+      "search": "inventors yard robots dusty cousins"
+    },
+    "take_crane": {
+      "text": "The crane lifts us over the fence!",
+      "search": "inventors yard basket up high ride"
+    },
+    "wire_where": {
+      "text": "Take some wire from the rack!",
+      "search": "spool spark inventors yard get find"
+    },
+    "my_machine": {
+      "text": "I built a machine!",
+      "search": "wire spark lever made invention inventor"
+    },
+    "how_machine": {
+      "text": "How does your machine work?",
+      "search": "wire spark lever invention inventor"
+    },
+    "pull_lever": {
+      "text": "Pull the lever!",
+      "search": "wire spark machine start go inventor"
+    },
+    "what_happens": {
+      "text": "What will happen now?",
+      "search": "wire spark lever machine next"
+    },
+    "spark_goes": {
+      "text": "Look at that spark go!",
+      "search": "wire lever machine watch"
+    },
+    "this_wire": {
+      "text": "What does this wire do?",
+      "search": "spark machine lever"
+    },
+    "step_plate": {
+      "text": "Step on the plate!",
+      "search": "floor wire spark machine chime"
+    },
+    "chimes_song": {
+      "text": "My chimes play a song!",
+      "search": "wire spark music bell note tune"
+    },
+    "bubbles": {
+      "text": "So many bubbles!",
+      "search": "machine soap spark"
+    },
+    "secret_shelf": {
+      "text": "The bookcase is a door!",
+      "search": "wire spark open hidden machine shelf"
+    },
+    "toy_train": {
+      "text": "I love the toy train!",
+      "search": "machine railway track"
+    },
+    "fix_machine": {
+      "text": "Let's fix the machine!",
+      "search": "odd broken parts missing cog puzzle inventors"
+    },
+    "which_part": {
+      "text": "Which part goes here?",
+      "search": "fix odd machine puzzle missing cog hourglass"
+    },
+    "it_works": {
+      "text": "It works! It really works!",
+      "search": "fix odd machine yay done hooray"
+    },
+    "machine_puff": {
+      "text": "Oops, wrong part!",
+      "search": "fix odd machine mistake try"
+    },
+    "stack_crates": {
+      "text": "Want to try crane stacking?",
+      "search": "crates boxes tower inventors yard play"
+    },
+    "crates_high": {
+      "text": "That is a high stack!",
+      "search": "crane crates boxes tower stacking"
+    },
+    "crate_fell": {
+      "text": "There goes my crate!",
+      "search": "crane stacking boxes missed oops"
+    },
+    "repair_shop": {
+      "text": "Let's work in the repair shop!",
+      "search": "workshop fix cog bulb job"
+    },
+    "cog_please": {
+      "text": "A cog, please!",
+      "search": "repair shop workshop order gear"
+    },
+    "bulb_please": {
+      "text": "A bulb, please!",
+      "search": "repair shop workshop order light lamp"
+    },
+    "spring_please": {
+      "text": "A spring, please!",
+      "search": "repair shop workshop order coil"
+    },
+    "help_robots": {
+      "text": "Let's help the little robots!",
+      "search": "kennel dusty oil battery care inventors"
+    },
+    "cute_robots": {
+      "text": "The little robots are so cute!",
+      "search": "kennel dusty beep"
+    },
+    "beep": {
+      "text": "Beep beep!",
+      "search": "robot boop kennel"
+    },
+    "walking_house": {
+      "text": "That house has legs!",
+      "search": "walking inventors yard ladder machine"
+    },
+    "giant_cog": {
+      "text": "Look at that giant cog!",
+      "search": "inventors yard gear wheel"
+    },
+    "propeller_hat": {
+      "text": "I love your propeller hat!",
+      "search": "spin clothes inventor funny"
+    },
+    "metal_wings": {
+      "text": "Those wings are so cool!",
+      "search": "mechanical gold metal clothes inventor"
+    },
+    "quest_go": {
+      "text": "Let's go on a quest!",
+      "search": "adventure story help play"
+    },
+    "quest_which": {
+      "text": "Which quest do you like most?",
+      "search": "adventure story favourite favorite"
+    },
+    "quest_stuck": {
+      "text": "What should we look for next?",
+      "search": "quest stuck search find"
+    },
+    "quest_done": {
+      "text": "We did it! Quest done!",
+      "search": "finished yay hooray story"
+    },
+    "dusty_party": {
+      "text": "Let's throw a party for Dusty!",
+      "search": "quest robot vacuum cake music"
+    },
+    "magic_hiccups": {
+      "text": "Every hiccup is a spell!",
+      "search": "quest dragon ember hiccups"
+    },
+    "captains_map": {
+      "text": "Let's find the captain's map!",
+      "search": "quest pirate pieces cove parrot"
+    },
+    "star_away": {
+      "text": "A star flew away!",
+      "search": "quest jar lake wand shop"
+    },
+    "wave_back": {
+      "text": "Let's build a machine that waves!",
+      "search": "quest inventors yard spark wire robot"
+    },
+    "magic_fun": {
+      "text": "Magic is so much fun!",
+      "search": "wand spell wizard"
+    },
+    "watch_spell": {
+      "text": "Watch this spell!",
+      "search": "magic wand cast look"
+    },
+    "it_floats": {
+      "text": "Look, it's floating!",
+      "search": "float fly flying magic spell up"
+    },
+    "make_float": {
+      "text": "Can you make something float?",
+      "search": "fly flying magic spell wand"
+    },
+    "it_is_awake": {
+      "text": "Look, it has eyes!",
+      "search": "awake wake alive blink magic spell"
+    },
+    "chair_moved": {
+      "text": "Did that chair just move?",
+      "search": "awake alive hop hopping magic furniture"
+    },
+    "it_glows": {
+      "text": "Look, it's glowing!",
+      "search": "glow light shine magic spell lamp"
+    },
+    "make_glow": {
+      "text": "Can you make something glow?",
+      "search": "light shine magic spell wand"
+    },
+    "it_changed": {
+      "text": "It turned into something else!",
+      "search": "change changed transform magic spell wand"
+    },
+    "next_look": {
+      "text": "What will it be next?",
+      "search": "change transform magic spell wand"
+    },
+    "brew_spell": {
+      "text": "Let's use the cauldron!",
+      "search": "brew potion mix magic castle spell"
+    },
+    "step_in": {
+      "text": "Step into the circle to join in!",
+      "search": "cauldron magic castle"
+    },
+    "stir_it": {
+      "text": "Time to stir!",
+      "search": "cauldron spoon mix brew"
+    },
+    "what_mix": {
+      "text": "What should we put in the cauldron?",
+      "search": "ingredients mix potion brew"
+    },
+    "i_am_frog": {
+      "text": "Ribbit! I am a frog.",
+      "search": "cauldron turned hop silly"
+    },
+    "i_glow": {
+      "text": "I am glowing!",
+      "search": "cauldron light glow star"
+    },
+    "i_bounce": {
+      "text": "I can't stop bouncing!",
+      "search": "cauldron jump hop bounce"
+    },
+    "i_jingle": {
+      "text": "I jingle when I walk!",
+      "search": "cauldron bell sound"
+    },
+    "star_wand": {
+      "text": "A star wand, please!",
+      "search": "shop order work magic"
+    },
+    "flower_wand": {
+      "text": "A flower wand, please!",
+      "search": "shop order work magic"
+    },
+    "crystal_wand": {
+      "text": "A crystal wand, please!",
+      "search": "shop order work magic"
+    },
+    "wand_tree": {
+      "text": "Wands grow on that tree!",
+      "search": "shop plant flower magic castle"
+    },
+    "wand_works": {
+      "text": "That wand works really well!",
+      "search": "shop magic spell good"
+    },
+    "castle_lovely": {
+      "text": "The castle is so pretty!",
+      "search": "tower hall library"
+    },
+    "towers": {
+      "text": "Look at all those towers!",
+      "search": "castle walls high"
+    },
+    "brooms": {
+      "text": "I love the brooms!",
+      "search": "castle broom shed"
+    },
+    "flying": {
+      "text": "Look, I'm flying!",
+      "search": "broom fly up air sky"
+    },
+    "fly_lake": {
+      "text": "Let's fly over the lake!",
+      "search": "broom flying water"
+    },
+    "broom_flight": {
+      "text": "Let's do a broom flight!",
+      "search": "fly flying rings clouds castle play"
+    },
+    "through_ring": {
+      "text": "Right through the ring!",
+      "search": "broom flight fly rings cloud"
+    },
+    "landing": {
+      "text": "What a smooth landing!",
+      "search": "broom fly flying land down"
+    },
+    "candles": {
+      "text": "I love all the candles!",
+      "search": "castle light"
+    },
+    "crystal_ball": {
+      "text": "Look at the crystal ball!",
+      "search": "castle glow magic"
+    },
+    "robes_where": {
+      "text": "The robes are in the crooked tower!",
+      "search": "castle wizard outfit clothes"
+    },
+    "wand_where": {
+      "text": "Take a wand from the rack!",
+      "search": "castle magic shop get find where"
+    },
+    "broom_where": {
+      "text": "The brooms are in the shed!",
+      "search": "castle fly flying get find where"
+    },
+    "catch_books": {
+      "text": "Let's catch the runaway books!",
+      "search": "castle library game flying"
+    },
+    "book_gone": {
+      "text": "One of the books got away!",
+      "search": "runaway flying escaped lost"
+    },
+    "book_home": {
+      "text": "Back to your shelf, book!",
+      "search": "runaway flying"
+    },
+    "draw_shape": {
+      "text": "Draw the first shape!",
+      "search": "runaway books wand how"
+    },
+    "spell_failed": {
+      "text": "My spell went poof!",
+      "search": "magic wand failed oops puff"
+    },
+    "dusty_hi": {
+      "text": "Hello, Dusty!",
+      "search": "hi hey robot vacuum"
+    },
+    "dusty_go": {
+      "text": "Go, Dusty, go!",
+      "search": "robot vacuum"
+    },
+    "dusty_job": {
+      "text": "Dusty is doing a great job.",
+      "search": "robot vacuum clean good"
+    },
+    "dusty_spot": {
+      "text": "Dusty missed a spot!",
+      "search": "robot vacuum clean dirt"
+    }
+  },
+  "welcome": ["hey, welcome to the club!", "all the doors are open"],
+  "guests": {
+    "detectiveAgency": [
+      "it is always the one with the hat. except when it is not",
+      "nobody ever takes anything bad here. it was cake again",
+      "one of these clues is wrong. I can feel it",
+      "I solved a case once. it was behind the sofa",
+      "whoever took it was planning a surprise. they always are",
+      "shh, I am thinking with my whole coat"
+    ],
+    "musicStudio": [
+      "this beat has been in my head since this morning",
+      "play the bass a bit louder. no, louder",
+      "every song starts with one good drum",
+      "I made a song about noodles. it is eight bars long",
+      "my own jukebox plays my own song now",
+      "the star keyboard makes everyone look famous"
+    ],
+    "nightCity": [
+      "I wonder where that bridge goes. nobody ever told me",
+      "look over the edge! that is a whole city down there",
+      "I did a whole turn in the air! well, most of one",
+      "follow your nose to the noodles",
+      "the lift goes up to the highest roofs of all",
+      "somebody took the cake from the agency. again",
+      "the monorail hums a little tune. listen",
+      "my song is three drums and one very brave note",
+      "there are skates for everyone on the rack",
+      "the roofs are the best way to get around"
+    ],
+    "inventorsYard": [
+      "pull the lever by the chimes. go on, pull it",
+      "that house can walk! well, it will, once it has all its legs",
+      "nobody remembers what the odd machine does. I hope it makes toast",
+      "I am building a machine that waves back",
+      "the rack with the wire is by the fence. take some",
+      "mind the cog. it was here before any of us",
+      "I once stacked nine crates. the tenth one was windy",
+      "one spark goes in, a lot of bubbles come out",
+      "my hat can fly. I just have to let go of it",
+      "step on the plate over there and listen"
+    ],
+    "workshop": [
+      "everything in here was broken once. look at it now",
+      "if it squeaks, it wants to be a different thing",
+      "I fixed the clock. now it is always teatime",
+      "there is always one spring left over. always",
+      "a bulb, a cog and a good idea. that is all you need",
+      "I labelled every drawer. the labels are in a drawer"
+    ],
+    "robotKennel": [
+      "they are all cousins of Dusty. you can see it in the eyes",
+      "Sprocket learned to say hello in beeps today",
+      "a drop of oil, and they dance all afternoon",
+      "Noodle hides in the toy basket. every single time",
+      "nobody is ever switched off in here. they just nap",
+      "give Widget a polish and you can see yourself"
+    ],
+    "general": [
+      "anyone made their own room yet? you pick the shape and colours",
+      "I made a room with a stage. the only show so far is me, dancing",
+      "the light in here at sunset is unreal",
+      "who keeps moving the sofa",
+      "someone start the jukebox!",
+      "Dusty has cleaned this spot nine times today",
+      "brb, checking on the fish",
+      "is the arcade free?",
+      "this lamp is doing a lot of work tonight",
+      "this floor matches my shoes"
+    ],
+    "grounds": [
+      "I could sit by the fountain all day",
+      "the lake is so still today",
+      "I let every fish go again. I think they like the bread",
+      "the guesthouse has room for everyone",
+      "every building here was somebody's odd idea",
+      "have you seen the animals yet? the door with the paw",
+      "the bus brought me here ages ago and I stayed",
+      "somebody on skates went along the whole fence by the lake!",
+      "I like how the windows light up in the evening",
+      "there is a wand for everyone in the castle. I have mine",
+      "somebody dug a hole here. it closed again, good as new",
+      "the pirates on the island have a whole barrel of shovels",
+      "the parrot on the boat always knows the way",
+      "the steps at the end of the road go down to the castle",
+      "I walked along the whole beach today, from the pier to the gate"
+    ],
+    "greenhouse": [
+      "it smells so good in here",
+      "I talk to the sunflowers. they are great listeners",
+      "the fountain makes me sleepy, in a nice way",
+      "that lemon tree is taller than last week",
+      "plants need friends too",
+      "I found a worm! I said hello and put it back",
+      "the trees outside look so close through the glass",
+      "I like to sit on the bench and watch the clouds go by"
+    ],
+    "gym": [
+      "I missed ten times and it was still fun",
+      "who wants to play table football?",
+      "these mats are great for lying on",
+      "those banners look so good up there",
+      "someone left a towel on the lockers",
+      "my locker is the yellow one"
+    ],
+    "shelter": [
+      "Mochi just blinked at me. best day ever",
+      "rabbits jump when they are happy, did you know?",
+      "Waffles likes everyone",
+      "this is the softest room in the club",
+      "I only came to say hi and that was an hour ago",
+      "Pixel sits in every box we get"
+    ],
+    "sportsGrounds": [
+      "one more run? I have time",
+      "first I stretch, then I run, then I nap",
+      "the trick is to look at the light",
+      "I stopped at every hurdle today and it was lovely",
+      "running back is my favourite part. or you take the teleporter",
+      "can you hear the crowd? it is mostly Kit",
+      "green means go. yellow means oops",
+      "good run! same time tomorrow? or now?"
+    ],
+    "castle": [
+      "I counted the towers. then I lost count",
+      "take a broom from the shed, they love to go out",
+      "Piper never comes down, not even for cake",
+      "the tower with the hat has robes for everyone",
+      "I always wave at the fire bowls. they wave back",
+      "you can see the club from the road up there",
+      "the hall is open. it is always open",
+      "the moat is only for looking pretty"
+    ],
+    "castleHall": [
+      "one of these books nipped my sleeve. I think it was a hug",
+      "I only came in to have a look, and now it is my favourite spot",
+      "it is always evening in here. the candles like that",
+      "I asked the crystal ball. it said hi",
+      "somebody play the piano!",
+      "sit by the fire with us",
+      "step into the circle if you want to join in",
+      "the cauldron does all the magic by itself. we only stir"
+    ],
+    "robeTower": [
+      "every colour goes with every colour. I checked",
+      "the tower is not crooked. the hill is",
+      "twirl once, and you know if it fits",
+      "take any robe you like. we never run out",
+      "the mirrors are very polite in here"
+    ],
+    "dragonNursery": [
+      "Ember hiccuped and lit my candle. thank you, Ember",
+      "she only looks asleep. she hears everything",
+      "cocoa first, then everything else",
+      "Pickle is as green as a pickle. that is the whole story",
+      "the eggs wobble when you sing",
+      "they can fly a little. mostly down"
+    ],
+    "wandShop": [
+      "take a wand from the rack. we never run out",
+      "the tree grew a new one this morning",
+      "they all do the same magic. I just like pink",
+      "somebody tried one out, and now the sofa can hop",
+      "the jar hums at night. stars do that",
+      "mind your hat, the chairs are flying again",
+      "that wand on the roof? nobody can lift it"
+    ],
+    "pirateCove": [
+      "ahoy! welcome to the island",
+      "we sailed here by mistake and never left",
+      "the ship is only resting",
+      "two eye patches. I can still smell the sea",
+      "sit by the fire with us",
+      "the crab on our sail is smiling at you",
+      "a tiny crab lives on that rock. I always wave",
+      "it is always summer here. nobody knows why",
+      "the parrot rows better than I do",
+      "say something nice to the parrot. you get it back",
+      "a raft race? I am always ready",
+      "the little turtles think you are their boat. just walk",
+      "the big turtle was here long before the ship",
+      "red and blue make purple. I have checked it nine times",
+      "the green juice is the best. or the orange one",
+      "I know every rock out there. I bumped into all of them",
+      "I buried my sandwich here somewhere",
+      "take a shovel from the barrel by the ship. we never run out"
+    ],
+    "music": ["THIS SONG", "dance floor, now", "ok this one slaps", "turn it up!"],
+    "bar": [
+      "One sparkling lemonade, coming up.",
+      "Stools are free if you want one.",
+      "We close when the sun comes up.",
+      "Mind the robot."
+    ],
+    "cheer": ["hooray!", "you did it!", "what a story!", "that was amazing!"],
+    "charmed": ["is it me, or do I look different?", "best mix yet!", "ooh, it tickles", "one more! one more!"],
+    "frog": ["ribbit!", "I have always wanted to be a frog", "do frogs have pockets?", "ribbit. I mean, hello"],
+    "float": ["whoa, up it goes!", "that is one way to clean under it", "it is flying!", "do it again!"],
+    "glow": ["ooh, so cosy", "now I can read my book", "it is like a tiny sun", "leave it on!"],
+    "change": [
+      "was that always there?",
+      "I was going to use that. never mind",
+      "now that is an upgrade",
+      "what will it be next?"
+    ],
+    "wake": ["did it just blink?", "aww, it is awake!", "it looked right at me", "good morning, you!"],
+    "reaction": ["ooh!", "aha!", "oh, okay!", "oh, really?", "good to know"],
+    "laugh": ["haha", "lol", "hehe"],
+    "boundary": ["oh, sorry!", "okay, of course", "okay, thanks for telling me"],
+    "comfort": ["that happens to me too", "that happens to the best of us", "no worries!", "it is all okay"],
+    "success": ["hooray!", "you did it!", "that is amazing!", "well done!"],
+    "thanks": ["any time!", "you are welcome!", "happy to!"],
+    "compliment": ["aw, thanks!", "that is so kind", "that made my day"],
+    "wellbeing": [
+      "really good! I saw a cloud that looked like a duck",
+      "very well, thanks for asking!",
+      "lovely! I found a good spot to sit",
+      "so good! I have a song in my head"
+    ],
+    "invitation": ["you start, I will cheer!", "ooh, I would love to watch", "I will be your biggest fan"],
+    "opinion": ["I love it!", "it is perfect", "it is so you!"],
+    "order": ["ooh, good choice", "now I want one too", "that is my favourite"],
+    "choice": ["I can never choose", "the one you like best", "ooh, that is a hard one", "I change my mind every day"],
+    "wondering": ["I was wondering that too", "good question!", "nobody ever told me", "finding out is the best part"],
+    "route": ["the map knows every place", "I always look at the map", "it is on the map, I think"],
+    "request": ["you are better at that than me", "I would love to see you do it", "ooh, can you do it?"],
+    "liking": ["me too!", "same here!", "who does not?"],
+    "admiration": ["I know, right?", "I was just thinking that", "so lovely!", "that makes me smile every time"],
+    "trip": ["ooh, have fun!", "you will love it", "say hi to everyone for me"],
+    "pretending": ["I knew it!", "wow, a real one!", "can I have your autograph?"],
+    "rest": ["a little rest sounds lovely", "sitting down is the best", "no rush, the club stays right here"],
+    "collected": ["by playing, and you can too", "everybody can get one by playing", "I got it with a game"],
+    "help": [
+      "I only know about the club. a grown-up knows a lot more",
+      "I am not the best at helping. a grown-up you trust is"
+    ],
+    "answer": ["no idea, ask Bram", "I think so?", "only on weekends", "depends who's asking"],
+    "greeting": ["hey {name}!", "hi {name}, welcome in", "oh hey {name}"],
+    "goodbye": ["see you, {name}!", "bye {name}!", "come back soon"],
+    "vacuum": ["bzzt", "*whirr*", "beep boop"],
+    "cat": ["meow", "prrrr", "mrrp?"],
+    "dog": ["woof!", "*wags tail*", "arf!"],
+    "parrot": ["Squawk!", "Land ahoy!", "A cracker, please!", "Pieces of cake!", "Pretty crab! Pretty crab!"],
+    "turtle": ["*wiggles flippers*", "*tiny wave*", "*blinks slowly*"],
+    "dragon": ["*hic*", "rawr?", "*tiny roar*", "*happy puff*"],
+    "robot": ["*beep beep*", "*happy whirr*", "*boop?*", "*blinks twice*"],
+    "rabbit": ["*wiggles nose*", "*happy hop*", "*sniff sniff*"]
+  },
+  "squawks": ["Squawk!", "Arr!", "Rraak!"],
+  "chat": {
+    "fillers": "i a an the is am are to it this that you your my me we do does so of in on at and be for with can have here there really very let want just some hot",
+    "positive": "love like liked cool awesome great amazing sick fire lit dope best pretty beautiful lovely good epic neat sweet wonderful",
+    "negative": "hate bad boring ugly awful terrible",
+    "negations": "no nope nah nee never dont doesnt didnt wont isnt arent",
+    "questions": "do are is can want how what who should",
+    "pluralEndings": "s",
+    "shorthand": {
+      "u": "you",
+      "ur": "your",
+      "r": "are",
+      "w": "with",
+      "nite": "night",
+      "wanna": "want to",
+      "gonna": "go",
+      "thx": "thank",
+      "thanks": "thank",
+      "ty": "thank",
+      "tysm": "thank",
+      "np": "not problem",
+      "gl": "nice luck",
+      "gj": "nice job",
+      "gg": "nice game",
+      "idk": "i not know",
+      "omg": "wow",
+      "lol": "haha",
+      "lmao": "haha",
+      "hihi": "haha",
+      "pls": "please",
+      "plz": "please",
+      "im": "i",
+      "ill": "i",
+      "id": "i",
+      "ive": "i",
+      "youre": "you are",
+      "were": "we",
+      "lets": "let",
+      "thats": "that",
+      "its": "it",
+      "hows": "how is",
+      "whats": "what is",
+      "cant": "not can",
+      "cannot": "not can",
+      "couch": "sofa",
+      "music": "song",
+      "colors": "colour",
+      "color": "colour"
+    }
+  },
+  "names": {
+    "first": "Adventurous Amazing Artistic Bold Brave Breezy Bright Bubbly Calm Cheerful Clever Cloudy Colourful Cosmic Cosy Crafty Creative Crimson Curious Dancing Dapper Daring Dazzling Dizzy Eager Electric Emerald Epic Fantastic Fearless Fizzy Floating Flying Frosty Funky Fuzzy Galactic Gentle Giggling Gleaming Glittery Glowing Groovy Happy Heroic Humming Incredible Indigo Inventive Invisible Jazzy Jolly Joyful Juggling Jumping Leafy Lively Lucky Lunar Mellow Merry Mighty Minty Misty Mossy Musical Nifty Nimble Orbiting Patient Peppy Pixelated Playful Plucky Polite Purple Quiet Quirky Rapid Shiny Silly Singing Skating Sleepy Snazzy Snowy Solar Sparkly Speckled Speedy Splendid Spotted Starry Stellar Striped Sunny Super Surfing Swift Thoughtful Tropical Tumbling Turbo Turquoise Twinkling Twirling Wacky Wandering Whimsical Whistling Wise Witty Zany Zesty Zippy",
+    "last": "Acorn Acrobat Aladdin Alpaca Antelope Armadillo Astronaut Avocado Axolotl Badger Biscuit Bison Bumblebee Butterfly Cactus Capybara Chameleon Cheetah Chinchilla Chipmunk Cinderella Clover Comet Detective Dinosaur Dolphin Dormouse Dragon Dragonfly Drummer Eagle Elephant Explorer Falcon Ferret Firefly Flamingo Fox Galaxy Gecko Genie Giraffe Goalkeeper Grasshopper Griffin Hamster Hedgehog Hercules Heron Hummingbird Iguana Inventor Jellyfish Jester Joker Juggler Kangaroo Kingfisher Knight Koala Kraken Ladybird Lemur Leopard Lion Llama Lobster Lynx Magician Manatee Meerkat Merlin Meteor Moose Narwhal Ninja Octopus Orca Ostrich Otter Owl Panda Parrot Pegasus Pelican Penguin Phoenix Pinocchio Pirate Planet Platypus Popcorn Porcupine Pretzel Puffin Pumpkin Quokka Rabbit Raccoon Rainbow Rapunzel Reindeer Robot Rocket Salamander Seahorse Sherlock Skater Sloth Sphinx Squirrel Stingray Striker Sunflower Surfer Swan Tapir Teapot Tiger Toucan Triceratops Turtle Unicorn Viking Volcano Waffle Wallaby Walrus Wizard Wolf Wombat Yeti Zebra"
+  }
+}

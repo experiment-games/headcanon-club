@@ -4,9 +4,7 @@ import type { SolidDefinition } from '../definition';
 const BEANBAG = '#7b6cf6';
 
 export default {
-  name: 'Beanbag',
   category: 'seats',
-  searchWords: 'comfy seat chair pouf',
   unlockPrice: 5,
   width: 1,
   depth: 1,

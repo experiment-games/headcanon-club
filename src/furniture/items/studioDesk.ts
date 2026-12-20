@@ -29,7 +29,6 @@ function addPads({ startShape, addBox }: ShapeBuilder, isPlaying: boolean, frame
 }
 
 export default {
-  name: 'Studio desk',
   category: 'scenery',
   width: 1,
   depth: 3,

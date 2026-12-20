@@ -94,7 +94,6 @@ function addEgg(shapes: ShapeBuilder): void {
 }
 
 export default {
-  name: 'Dragon house',
   category: 'scenery',
   width: 4,
   depth: 5,

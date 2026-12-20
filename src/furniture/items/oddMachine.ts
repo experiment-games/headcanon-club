@@ -38,9 +38,7 @@ function addHole({ startShape, addBox, addMark }: ShapeBuilder): void {
 }
 
 export default {
-  name: 'Odd machine',
   category: 'scenery',
-  searchWords: 'broken cogs',
   width: 2,
   depth: 4,
   height: 98,

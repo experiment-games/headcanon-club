@@ -15,7 +15,6 @@ const BRANCHES = [
 
 /** A tree of light, in a pot of dark stone. */
 export default {
-  name: 'Neon tree',
   category: 'scenery',
   width: 1,
   depth: 1,

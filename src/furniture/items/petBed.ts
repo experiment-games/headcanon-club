@@ -6,9 +6,7 @@ const FABRICS = ['#7b8fd6', '#e8827a', '#5fb8a8', '#b58ad0'];
 const CUSHION = '#f7ecd6';
 
 export default {
-  name: 'Pet bed',
   category: 'pets',
-  searchWords: 'animal cat dog basket sleep cushion',
   width: 1,
   depth: 1,
   isFlat: true,

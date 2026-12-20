@@ -5,7 +5,6 @@ const ROCK = '#9a98ac';
 const MOSS = '#5f9e58';
 
 export default {
-  name: 'Boulder',
   category: 'scenery',
   width: 1,
   depth: 1,

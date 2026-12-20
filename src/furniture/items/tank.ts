@@ -3,9 +3,7 @@ import { COLOURS } from '../../drawing/palette';
 import type { SolidDefinition } from '../definition';
 
 export default {
-  name: 'Fish tank',
   category: 'decoration',
-  searchWords: 'aquarium animal pet water',
   unlockPrice: 35,
   width: 1,
   depth: 1,

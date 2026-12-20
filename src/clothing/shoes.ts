@@ -40,16 +40,13 @@ function addShoeWithSole(
 }
 
 export const SHOES = {
-  shoes: { name: 'Shoes', build: addShoe },
+  shoes: { build: addShoe },
 
   trainers: {
-    name: 'Trainers',
     build: (sculptor, space, colour) => addShoeWithSole(sculptor, space, colour, WHITE),
   },
 
   boots: {
-    name: 'Boots',
-
     build(sculptor, space, colour) {
       const { minX, minY, maxX, maxY, ankle } = space;
       addShoe(sculptor, space, colour);
@@ -58,8 +55,6 @@ export const SHOES = {
   },
 
   seaBoots: {
-    name: 'Sea boots',
-    searchWords: 'pirate high',
     firstColour: '#6b4a2f',
     foundAt: 'treasure',
 
@@ -83,8 +78,6 @@ export const SHOES = {
   },
 
   highTops: {
-    name: 'High tops',
-    searchWords: 'glow trainers city skate',
     firstColour: '#3a3658',
     foundAt: 'activity',
     collectedWith: 'rooftopRun',
@@ -99,8 +92,6 @@ export const SHOES = {
   },
 
   lightUpShoes: {
-    name: 'Light-up shoes',
-    searchWords: 'glow trainers',
     isUnlockable: true,
     build: (sculptor, space, colour) => addShoeWithSole(sculptor, space, colour, '#8ff5ff', true),
   },

@@ -26,6 +26,6 @@ describe('hair', () => {
   });
 
   it('is only missing for someone who is bald', () => {
-    expect(HAIR_STYLES.filter((_name, style) => build(style).length === 0)).toEqual(['Bald']);
+    expect(HAIR_STYLES.filter((_name, style) => build(style).length === 0)).toEqual(['bald']);
   });
 });

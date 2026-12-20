@@ -17,9 +17,7 @@ const STARS = [
 const BOBS = [0, 1, 2, 1];
 
 export default {
-  name: 'Jar of stars',
   category: 'work',
-  searchWords: 'wand shop magic light glow castle',
   width: 1,
   depth: 1,
   stateCount: 2,

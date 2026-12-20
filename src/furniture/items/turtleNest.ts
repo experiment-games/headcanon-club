@@ -46,7 +46,6 @@ function drawPicture(context: Context2D, picture: string[], left: number, top: n
 
 /** A heap of sand with eggs in it. In state 1 it is open, with only the shells left. */
 export default {
-  name: 'Turtle nest',
   category: 'scenery',
   width: 1,
   depth: 1,

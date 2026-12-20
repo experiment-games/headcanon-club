@@ -9,7 +9,6 @@ const BOARD_COUNT = 11;
 
 /** Put together from whatever was left over: boards, sheets of metal, and a cog. */
 export default {
-  name: 'Fence of the yard',
   category: 'scenery',
   isBuilding: true,
   width: 1,

@@ -203,7 +203,7 @@ function createFloors(levels: string[]): TileFloor[][] {
 
 export function createShape(
   id: string,
-  { name, door: [doorX, doorY], tiles, levels, isOutdoors = false, isAlwaysSummer = false, landmarks = [] }: ShapeData,
+  { door: [doorX, doorY], tiles, levels, isOutdoors = false, isAlwaysSummer = false, landmarks = [] }: ShapeData,
 ): RoomShape {
   const width = tiles[0].length;
   const depth = tiles.length;
@@ -212,10 +212,10 @@ export function createShape(
   const highestFloor = Math.max(...floors.flat().map(({ height }) => height));
   const walls = isOutdoors ? [] : listWalls(tiles, floors, width, depth);
 
-  return { id, name, door, tiles, floors, highestFloor, width, depth, walls, isOutdoors, isAlwaysSummer, landmarks };
+  return { id, door, tiles, floors, highestFloor, width, depth, walls, isOutdoors, isAlwaysSummer, landmarks };
 }
 
-/** Every shape that players can choose for a room. Ids are in saved games, so don't rename them. */
+/** Every shape that players can choose for a room. Ids are in saved games and the files of the languages, so don't rename them. */
 export const ROOM_SHAPES: Record<string, RoomShape> = Object.fromEntries(
   Object.entries(SHAPE_DATA as unknown as Record<string, ShapeData>).map(([id, data]) => [id, createShape(id, data)]),
 );

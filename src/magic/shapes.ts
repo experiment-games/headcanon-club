@@ -1,4 +1,5 @@
 import type { IconName } from '../drawing/icons';
+import { texts } from '../languages/texts';
 import type { Vector } from '../types';
 
 // Recognises what a player draws with the wand. It has to work for a small child with one finger on a moving bus, so it
@@ -6,17 +7,17 @@ import type { Vector } from '../types';
 
 /** Everything that the wand can draw. The icons show how. */
 export const SHAPES = {
-  across: { name: 'Line across', icon: 'across' },
-  down: { name: 'Line down', icon: 'down' },
-  circle: { name: 'Circle', icon: 'circle' },
-  hill: { name: 'Hill', icon: 'hill' },
-  valley: { name: 'Valley', icon: 'valley' },
+  across: { name: texts.shapes.across, icon: 'across' },
+  down: { name: texts.shapes.down, icon: 'down' },
+  circle: { name: texts.shapes.circle, icon: 'circle' },
+  hill: { name: texts.shapes.hill, icon: 'hill' },
+  valley: { name: texts.shapes.valley, icon: 'valley' },
   /** Goes on sideways while it swings up and down. */
-  wave: { name: 'Wave', icon: 'wave' },
+  wave: { name: texts.shapes.wave, icon: 'wave' },
   /** Goes on downwards or upwards while it swings sideways. */
-  bolt: { name: 'Lightning', icon: 'bolt' },
+  bolt: { name: texts.shapes.bolt, icon: 'bolt' },
   /** Goes around more than once, further and further away from where it began or ended. */
-  spiral: { name: 'Spiral', icon: 'spiral' },
+  spiral: { name: texts.shapes.spiral, icon: 'spiral' },
 } satisfies Record<string, { name: string; icon: IconName }>;
 
 export type MagicShape = keyof typeof SHAPES;

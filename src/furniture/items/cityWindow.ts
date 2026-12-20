@@ -71,7 +71,6 @@ function drawTowers(wall: WallSurface): void {
 }
 
 export default {
-  name: 'City window',
   category: 'scenery',
   isOnWall: true,
   width: 0,

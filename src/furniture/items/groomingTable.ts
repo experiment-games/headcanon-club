@@ -12,9 +12,7 @@ const BOTTLES: [y: number, height: number, colour: string][] = [
 ];
 
 export default {
-  name: 'Grooming table',
   category: 'pets',
-  searchWords: 'animal brush comb wash shampoo',
   width: 1,
   depth: 1,
   build(shapes) {

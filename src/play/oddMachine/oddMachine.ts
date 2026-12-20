@@ -1,3 +1,4 @@
+import { texts } from '../../languages/texts';
 import { playBlip, playChime, playErrorBlip, playSlide } from '../../sound';
 import type { Furniture } from '../../types';
 import { clock, inventorsYard, room } from '../../world/state';
@@ -91,12 +92,12 @@ const CLOSE_UP: CloseUp = {
 
 export const ODD_MACHINE: Activity = {
   id: 'oddMachine',
-  name: 'Fix the machine',
+  name: texts.activities.oddMachine.name,
   icon: 'cog',
   group: 'game',
-  hint: 'Which parts are missing?',
+  hint: texts.activities.oddMachine.hint,
   countIcon: 'cog',
-  countLabel: 'Machines fixed',
+  countLabel: texts.activities.oddMachine.countLabel,
   home: inventorsYard,
   startsAt: MACHINE_TYPE,
   start: () => goToMachine(findMachine()),

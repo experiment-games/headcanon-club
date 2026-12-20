@@ -107,9 +107,7 @@ function drawPixel(wall: WallSurface, left: number, top: number, colour: string)
 }
 
 export default {
-  name: 'Wall of tools',
   category: 'walls',
-  searchWords: 'workshop hammer wrench board',
   width: 0,
   depth: 2,
   isOnWall: true,

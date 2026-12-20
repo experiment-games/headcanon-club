@@ -22,9 +22,7 @@ const WANDS = [
 ];
 
 export default {
-  name: 'Wand rack',
   category: 'decoration',
-  searchWords: 'magic wizard shop castle spell',
   givesThing: 'wand',
   width: 1,
   depth: 1,

@@ -1,3 +1,4 @@
+import { texts } from '../../languages/texts';
 import { createJob } from './createJob';
 import { clubhouse, nightCity, pirateCove, wandShop, workshop } from '../../world/state';
 import type { JobDefinition } from './definition';
@@ -7,7 +8,7 @@ import { tryWand } from './wandTrial';
 
 const CAFE: JobDefinition = {
   id: 'cafe',
-  name: 'Café',
+  name: texts.activities.cafe.name,
   icon: 'coffee',
   home: clubhouse,
   products: [
@@ -27,7 +28,7 @@ const CAFE: JobDefinition = {
 
 const BOOKSHOP: JobDefinition = {
   id: 'bookshop',
-  name: 'Bookshop',
+  name: texts.activities.bookshop.name,
   icon: 'book',
   home: clubhouse,
   products: [
@@ -71,7 +72,7 @@ const WANDS: JobDefinition['products'] = [
 
 const WAND_SHOP: JobDefinition = {
   id: 'wandShop',
-  name: 'Wand shop',
+  name: texts.activities.wandShop.name,
   icon: 'wand',
   home: wandShop,
   products: WANDS,
@@ -87,7 +88,7 @@ const WAND_SHOP: JobDefinition = {
 
 const JUICE_BAR: JobDefinition = {
   id: 'juiceBar',
-  name: 'Juice bar',
+  name: texts.activities.juiceBar.name,
   icon: 'orangeJuice',
   home: pirateCove,
   products: JUICES,
@@ -98,7 +99,7 @@ const JUICE_BAR: JobDefinition = {
 
 const NOODLE_STAND: JobDefinition = {
   id: 'noodles',
-  name: 'Noodle stand',
+  name: texts.activities.noodles.name,
   icon: 'noodles',
   home: nightCity,
   products: BOWL_PRODUCTS,
@@ -111,7 +112,7 @@ const NOODLE_STAND: JobDefinition = {
 /** Customers need a part for something that they want to repair. */
 const REPAIR_SHOP: JobDefinition = {
   id: 'repairShop',
-  name: 'Repair shop',
+  name: texts.activities.repairShop.name,
   icon: 'wrench',
   home: workshop,
   products: [

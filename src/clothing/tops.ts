@@ -23,18 +23,16 @@ const DRAGON_PIXEL = 0.058;
 const STAR = ['..#..', '#####', '.###.', '.#.#.'];
 
 export const TOPS = {
-  tshirt: { name: 'T-shirt' },
+  tshirt: {},
 
-  longSleeves: { name: 'Long sleeves', hasLongSleeves: true },
+  longSleeves: { hasLongSleeves: true },
 
   stripedShirt: {
-    name: 'Stripes',
     hasLongSleeves: true,
     getStripes: (colour) => [colour, getContrast(colour), colour, getContrast(colour), colour],
   },
 
   hoodie: {
-    name: 'Hoodie',
     hasLongSleeves: true,
 
     addDetails(sculptor, torso, colour) {
@@ -47,7 +45,6 @@ export const TOPS = {
   },
 
   jacket: {
-    name: 'Jacket',
     hasLongSleeves: true,
 
     addDetails({ addBox }, { x, y, front, bottom, top }) {
@@ -56,8 +53,6 @@ export const TOPS = {
   },
 
   starJumper: {
-    name: 'Star jumper',
-    searchWords: 'sweater',
     isUnlockable: true,
     hasLongSleeves: true,
 
@@ -67,16 +62,12 @@ export const TOPS = {
   },
 
   rainbowJumper: {
-    name: 'Rainbow jumper',
-    searchWords: 'sweater stripes colours',
     isUnlockable: true,
     hasLongSleeves: true,
     getStripes: () => RAINBOW,
   },
 
   dinosaurHoodie: {
-    name: 'Dinosaur',
-    searchWords: 'hoodie dino dragon spikes',
     isUnlockable: true,
     pictureFacing: 3,
     hasLongSleeves: true,
@@ -97,8 +88,6 @@ export const TOPS = {
   },
 
   spaceSuit: {
-    name: 'Space suit',
-    searchWords: 'astronaut rocket',
     isUnlockable: true,
     hasLongSleeves: true,
 
@@ -113,8 +102,6 @@ export const TOPS = {
   },
 
   captainCoat: {
-    name: "Captain's coat",
-    searchWords: 'pirate jacket ship',
     firstTrim: '#f6efe2',
     foundAt: 'treasure',
     hasLongSleeves: true,
@@ -157,8 +144,6 @@ export const TOPS = {
   },
 
   neonJacket: {
-    name: 'Neon jacket',
-    searchWords: 'glow light city skate gloves',
     firstColour: '#3a3658',
     firstTrim: '#e2559a',
     foundAt: 'activity',
@@ -189,8 +174,6 @@ export const TOPS = {
   },
 
   longCoat: {
-    name: 'Long coat',
-    searchWords: 'detective trench mystery clue',
     firstColour: '#6b4a2f',
     firstTrim: '#3a3658',
     foundAt: 'activity',
@@ -245,8 +228,6 @@ export const TOPS = {
   },
 
   dragonJacket: {
-    name: 'Dragon jacket',
-    searchWords: 'bomber gold city noodles',
     firstTrim: '#2a2740',
     foundAt: 'activity',
     collectedWith: 'noodles',
@@ -279,8 +260,6 @@ export const TOPS = {
   },
 
   robe: {
-    name: 'Robe',
-    searchWords: 'wizard witch magic gown',
     firstColour: '#2f376b',
     firstTrim: '#ffc94d',
     foundAt: 'stand',

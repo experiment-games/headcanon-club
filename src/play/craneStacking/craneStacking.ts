@@ -1,3 +1,4 @@
+import { texts } from '../../languages/texts';
 import { playBlip, playErrorBlip, playSlide } from '../../sound';
 import type { Furniture } from '../../types';
 import { clock, inventorsYard, room } from '../../world/state';
@@ -57,12 +58,12 @@ const CLOSE_UP: CloseUp = {
 
 export const CRANE_STACKING: Activity = {
   id: 'craneStacking',
-  name: 'Crane stacking',
+  name: texts.activities.craneStacking.name,
   icon: 'crane',
   group: 'sport',
-  hint: 'Let go above it!',
+  hint: texts.activities.craneStacking.hint,
   countIcon: 'crane',
-  countLabel: 'Stacks',
+  countLabel: texts.activities.craneStacking.countLabel,
   home: inventorsYard,
   startsAt: CRANE_TYPE,
   start: () => goToCrane(findCrane()),

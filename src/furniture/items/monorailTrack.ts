@@ -3,7 +3,6 @@ import { addPillar, addRail, getLitVariant, getRailLight, PILLAR_DISTANCE } from
 
 /** A piece of the rail on its pillar. It goes on where the rail of the station or of the next piece ends. */
 export default {
-  name: 'Monorail track',
   category: 'scenery',
   isBuilding: true,
   width: 2,

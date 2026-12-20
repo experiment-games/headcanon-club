@@ -1,5 +1,6 @@
 import { CATALOGUE } from '../../furniture/catalogue';
 import { getCoveredTiles } from '../../furniture/geometry';
+import { texts } from '../../languages/texts';
 import { getDarkness, getSky } from '../../rendering/sky';
 import type { Furniture, Point } from '../../types';
 import { player, walkTo } from '../../world/characters';
@@ -98,12 +99,12 @@ const CLOSE_UP: CloseUp = {
 
 export const FISHING: Activity = {
   id: 'fishing',
-  name: 'Fishing',
+  name: texts.activities.fishing.name,
   icon: 'fish',
   group: 'sport',
-  hint: 'Pull when it bites!',
+  hint: texts.activities.fishing.hint,
   countIcon: 'fish',
-  countLabel: 'Fish caught and let go',
+  countLabel: texts.activities.fishing.countLabel,
   home: grounds,
   startsAt: SPOT_TYPE,
   start: goToWater,

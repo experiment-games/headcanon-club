@@ -1,3 +1,4 @@
+import { texts } from '../../languages/texts';
 import { playBlip, playErrorBlip, playSlide } from '../../sound';
 import type { Furniture } from '../../types';
 import { player } from '../../world/characters';
@@ -91,12 +92,12 @@ const CLOSE_UP: CloseUp = {
 
 export const ROOFTOP_RUN: Activity = {
   id: 'rooftopRun',
-  name: 'Rooftop skating',
+  name: texts.activities.rooftopRun.name,
   icon: 'skates',
   group: 'sport',
-  hint: 'Jump, then turn around!',
+  hint: texts.activities.rooftopRun.hint,
   countIcon: 'star',
-  countLabel: 'Rows of tricks',
+  countLabel: texts.activities.rooftopRun.countLabel,
   home: nightCity,
   startsAt: LIFT_TYPE,
   start: () => goUp(findLift()),

@@ -71,7 +71,6 @@ function addRobotArm(shapes: ShapeBuilder, shoulder: Point3D): void {
 }
 
 export default {
-  name: 'Heap of parts',
   category: 'scenery',
   width: 2,
   depth: 2,

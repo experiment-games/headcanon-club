@@ -97,9 +97,7 @@ function addLandscape({ startShape, addBox, addBall, addCylinder }: ShapeBuilder
 }
 
 export default {
-  name: 'Toy train',
   category: 'machines',
-  searchWords: 'wire spark railway track locomotive',
   unlockPrice: 15,
   width: 2,
   depth: 3,

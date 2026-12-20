@@ -14,9 +14,7 @@ const PINEAPPLES = [
 const LEAF_ANGLES = [0, 72, 144, 216, 288];
 
 export default {
-  name: 'Pineapples',
   category: 'work',
-  searchWords: 'juice bar fruit yellow drink pirate',
   width: 1,
   depth: 1,
   isCounter: true,

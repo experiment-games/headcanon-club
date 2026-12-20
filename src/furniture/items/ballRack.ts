@@ -11,9 +11,7 @@ const SHELVES = [
 ];
 
 export default {
-  name: 'Ball rack',
   category: 'sport',
-  searchWords: 'basketball volleyball storage',
   width: 1,
   depth: 2,
   build({ startShape, addBox, addBall, addMark }) {

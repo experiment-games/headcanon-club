@@ -56,7 +56,6 @@ function addGiantWand({ startShape, addCylinder, addBox, addBall, turnParts }: S
 }
 
 export default {
-  name: 'Wand shop',
   category: 'scenery',
   width: 3,
   depth: 3,

@@ -7,7 +7,6 @@ const PILE = { x: 0.24, y: 0.76, count: 3, step: 2.5 };
 
 export default {
   ...NOODLE_STATION,
-  name: 'Noodle bowl',
   stateCount: BOWL_STATE_COUNT,
   build(shapes, state) {
     const { startShape, addBox } = shapes;

@@ -1,5 +1,6 @@
 import { CATALOGUE } from '../furniture/catalogue';
 import { getMiddle } from '../furniture/middle';
+import { texts } from '../languages/texts';
 import { play } from '../play/playState';
 import { noteDeed } from '../quests/deeds';
 import { pickRandom } from '../random';
@@ -24,8 +25,6 @@ const MAXIMUM_PARROTS = 3;
 /** The state of the furniture while its parrot talks, and how long that takes. */
 const TALKING = 1;
 const TALKING_SECONDS = 1.7;
-
-const SQUAWKS = ['Squawk!', 'Arr!', 'Rraak!'];
 
 /** Being kind and asking someone to stop is for people. From a parrot, it could sound like making fun of them. */
 const SILENT_TOPIC = 'kind';
@@ -61,7 +60,7 @@ function getDistance(parrot: Furniture): number {
 }
 
 function addSquawk({ text }: Phrase): string {
-  return `${text} ${pickRandom(SQUAWKS)}`;
+  return `${text} ${pickRandom(texts.squawks)}`;
 }
 
 function talk(parrot: Furniture, text: string): void {

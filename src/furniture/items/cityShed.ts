@@ -5,7 +5,6 @@ const TOP = 20;
 
 /** Only stands far below the night city. */
 export default {
-  name: 'City shed',
   category: 'scenery',
   width: 1,
   depth: 1,

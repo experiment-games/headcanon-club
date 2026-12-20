@@ -17,9 +17,6 @@ import { uiState } from './uiState';
 
 const studioBar = getElement('studioBar');
 
-/** The colour of each version, so that a song can be recognised by its pattern. */
-const VERSION_NAMES = ['one', 'two', 'three', 'four'];
-
 const pads: { part: SongPartId; version: number; button: HTMLButtonElement }[] = [];
 
 /** The desk that the player is at. */
@@ -85,7 +82,7 @@ function createRow(part: SongPartId): HTMLElement {
     const button = document.createElement('button');
     button.className = `pad pad-${version}`;
     button.type = 'button';
-    button.title = `${name} ${VERSION_NAMES[version - 1]}`;
+    button.title = `${name} ${version}`;
     button.setAttribute('aria-label', button.title);
     button.onclick = () => pressPad(part, version);
     pads.push({ part, version, button });

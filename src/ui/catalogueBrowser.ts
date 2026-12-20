@@ -1,6 +1,7 @@
 import { CATALOGUE } from '../furniture/catalogue';
 import { searchItems } from '../furniture/catalogueSearch';
 import { CATEGORIES, CATEGORY_IDS } from '../furniture/categories';
+import { texts } from '../languages/texts';
 import { createIcon, getChild, setPressed } from './elements';
 import { createThumbnail } from './thumbnails';
 
@@ -34,7 +35,7 @@ function createCategoryButton(category: BrowserCategory | null): HTMLElement {
   if (category) {
     button.append(category.createPicture(), category.name);
   } else {
-    button.append(createIcon('asterisk'), 'All');
+    button.append(createIcon('asterisk'), texts.menus.all);
   }
 
   return button;
@@ -64,7 +65,7 @@ export function setUpCatalogueBrowser<Item extends { name: string; searchWords?:
       : searchItems(listItems(), searchField.value, getCategoryName);
 
     items.replaceChildren(...shownItems.map(getItemButton));
-    message.textContent = shownItems.length ? '' : 'Nothing found';
+    message.textContent = shownItems.length ? '' : texts.menus.nothingFound;
   };
 
   const chooseCategory = (category: BrowserCategory | null) => {

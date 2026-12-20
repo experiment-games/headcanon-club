@@ -4,7 +4,6 @@ import type { SolidDefinition } from '../definition';
 const POLE = '#34324f';
 
 export default {
-  name: 'City lamp',
   category: 'scenery',
   width: 1,
   depth: 1,

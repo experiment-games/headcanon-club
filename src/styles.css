@@ -2352,7 +2352,7 @@ button {
 .copy-summary b {
   min-width: 120px;
 }
-.parent-window select {
+:is(.parent-window, .settings) select {
   height: 44px;
   padding: 0 10px;
   border: 2px solid #0b0920;

@@ -4,9 +4,7 @@ import type { SolidDefinition } from '../definition';
 const ORANGE = '#f07f2e';
 
 export default {
-  name: 'Cone',
   category: 'sport',
-  searchWords: 'traffic pylon training orange',
   width: 1,
   depth: 1,
   build({ startShape, addBox, addCylinder }) {

@@ -72,12 +72,9 @@ export function addBowl(shapes: ShapeBuilder, { x, y, z }: Point3D, { soup, nood
   }
 }
 
-const WORK_SEARCH = 'noodle stand ramen soup city food';
-
 /** What all workstations of the stand have in common. */
 export const NOODLE_STATION = {
   category: 'work',
-  searchWords: WORK_SEARCH,
   width: 1,
   depth: 1,
   isCounter: true,

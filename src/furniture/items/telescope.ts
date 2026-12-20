@@ -9,9 +9,7 @@ const HINGE = { x: 0.46, y: 0.5, z: 28 };
 const AIM = -66;
 
 export default {
-  name: 'Telescope',
   category: 'decoration',
-  searchWords: 'pirate ship stars look spyglass',
   foundAt: 'treasure',
   width: 1,
   depth: 1,

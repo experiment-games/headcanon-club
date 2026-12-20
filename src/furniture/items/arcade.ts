@@ -5,9 +5,7 @@ import type { SolidDefinition } from '../definition';
 const CABINET = COLOURS.plum;
 
 export default {
-  name: 'Arcade',
   category: 'fun',
-  searchWords: 'game machine play',
   width: 1,
   depth: 1,
   frameCount: 2,

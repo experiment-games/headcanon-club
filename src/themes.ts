@@ -1,3 +1,4 @@
+import { texts } from './languages/texts';
 import type { IconName } from './drawing/icons';
 import type { ThingId } from './things';
 import type { PlaceId } from './world/places';
@@ -29,8 +30,8 @@ export interface Theme {
 export const THEMES: Theme[] = [
   {
     id: 'pirates',
-    name: 'Pirates',
-    description: 'The Pirate Cove, treasure maps, the raft race and pirate clothes.',
+    name: texts.themes.pirates.name,
+    description: texts.themes.pirates.description,
     icon: 'palm',
     places: ['pirateCove'],
     activities: ['juiceBar', 'raftRace', 'treasureMaps', 'turtleBeach'],
@@ -53,8 +54,8 @@ export const THEMES: Theme[] = [
   },
   {
     id: 'magic',
-    name: 'Wizards and magic',
-    description: 'The castle, wands and spells, the cauldron, flying brooms and robes.',
+    name: texts.themes.magic.name,
+    description: texts.themes.magic.description,
     icon: 'castle',
     places: ['castle', 'castleHall', 'robeTower', 'wandShop'],
     activities: ['wandShop', 'broomFlight', 'runawayBooks'],
@@ -77,8 +78,8 @@ export const THEMES: Theme[] = [
   },
   {
     id: 'dragons',
-    name: 'Dragons',
-    description: 'Little dragons to look after. They live at the castle, so they come with the wizards.',
+    name: texts.themes.dragons.name,
+    description: texts.themes.dragons.description,
     icon: 'dragon',
     places: ['dragonNursery'],
     activities: ['dragonNursery'],
@@ -90,8 +91,8 @@ export const THEMES: Theme[] = [
   },
   {
     id: 'nightCity',
-    name: 'The night city',
-    description: 'Skates and rooftop skating, mysteries, the noodle stand and the music studio.',
+    name: texts.themes.nightCity.name,
+    description: texts.themes.nightCity.description,
     icon: 'city',
     places: ['nightCity', 'detectiveAgency', 'musicStudio'],
     activities: ['rooftopRun', 'cases', 'noodles'],
@@ -114,8 +115,8 @@ export const THEMES: Theme[] = [
   },
   {
     id: 'inventors',
-    name: 'Inventors',
-    description: "Wires and machines, the odd machine, crane stacking, the repair shop and Dusty's little cousins.",
+    name: texts.themes.inventors.name,
+    description: texts.themes.inventors.description,
     icon: 'cog',
     places: ['inventorsYard', 'workshop', 'robotKennel'],
     activities: ['craneStacking', 'oddMachine', 'repairShop', 'robotKennel'],
@@ -148,8 +149,8 @@ export const THEMES: Theme[] = [
   },
   {
     id: 'sport',
-    name: 'Sport',
-    description: 'Basketball, hurdles and table football. Someone can lose, but never loses anything by it.',
+    name: texts.themes.sport.name,
+    description: texts.themes.sport.description,
     icon: 'basketball',
     places: ['gym', 'sportsGrounds'],
     activities: ['basketball', 'hurdles', 'tableFootball'],
@@ -175,8 +176,8 @@ export const THEMES: Theme[] = [
   },
   {
     id: 'fishing',
-    name: 'Fishing',
-    description: 'Fishing in the lake. Every fish goes back into the water.',
+    name: texts.themes.fishing.name,
+    description: texts.themes.fishing.description,
     icon: 'fish',
     places: [],
     activities: ['fishing'],
@@ -187,8 +188,8 @@ export const THEMES: Theme[] = [
   },
   {
     id: 'arcade',
-    name: 'Space visitors',
-    description: 'The arcade game, with visitors from space.',
+    name: texts.themes.arcade.name,
+    description: texts.themes.arcade.description,
     icon: 'visitor',
     places: [],
     activities: ['spaceVisitors'],
@@ -199,8 +200,8 @@ export const THEMES: Theme[] = [
   },
   {
     id: 'music',
-    name: 'Music and dancing',
-    description: 'The jukebox, the dance floor and the dance steps.',
+    name: texts.themes.music.name,
+    description: texts.themes.music.description,
     icon: 'note',
     places: [],
     activities: ['danceSteps'],

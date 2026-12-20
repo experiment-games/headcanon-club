@@ -3,9 +3,7 @@ import type { SolidDefinition } from '../definition';
 import { addLegs } from '../legShape';
 
 export default {
-  name: 'Chair',
   category: 'seats',
-  searchWords: 'seat',
   width: 1,
   depth: 1,
   seats: [[0, 0]],

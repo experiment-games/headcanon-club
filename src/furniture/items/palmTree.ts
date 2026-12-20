@@ -24,9 +24,7 @@ const LEAF_COUNT = 9;
 const LEAF_LENGTH = 0.52;
 
 export default {
-  name: 'Palm tree',
   category: 'garden',
-  searchWords: 'pirate island beach plant coconut',
   foundAt: 'treasure',
   width: 1,
   depth: 1,

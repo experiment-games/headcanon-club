@@ -134,7 +134,6 @@ function addEntrance({ startShape, addBox, addCylinder, addBall }: ShapeBuilder)
 }
 
 export default {
-  name: 'Glasshouse',
   category: 'scenery',
   width: 4,
   depth: 5,

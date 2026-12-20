@@ -1,6 +1,7 @@
 import type { BotLineKind } from '../chat/botLines';
 import { takeOffMissing } from '../clothing/wardrobe';
 import type { IconName } from '../drawing/icons';
+import { texts } from '../languages/texts';
 import { isItemInClub, isPlaceInClub } from '../themeChoices';
 import { CATALOGUE } from '../furniture/catalogue';
 import type { Placement, Room } from '../types';
@@ -32,6 +33,8 @@ import {
 export interface PublicRoom {
   id: PlaceId;
   name: string;
+  /** Its name without an article, for the map. */
+  shortName: string;
   icon: IconName;
   building: string | null;
   room: Room;
@@ -63,9 +66,9 @@ const ROOMS: Record<PlaceId, Room> = {
 
 /** The places of the club. Players can do things there, but can't change them. */
 export const PUBLIC_ROOMS: PublicRoom[] = PLACE_IDS.map((id) => {
-  const { name, icon, building, smallTalk, furniture } = getPlaceData(id);
+  const { icon, building, smallTalk, furniture } = getPlaceData(id);
 
-  return { id, name, icon, building, room: ROOMS[id], smallTalk, furniture };
+  return { id, ...texts.places[id], icon, building, room: ROOMS[id], smallTalk, furniture };
 });
 
 export function findPublicRoom(room: Room): PublicRoom | undefined {

@@ -1,4 +1,5 @@
 import type { IconName } from '../drawing/icons';
+import { fillIn, texts } from '../languages/texts';
 
 /** A part of the window for parents. */
 export interface Section {
@@ -18,5 +19,7 @@ export interface Choice<Value> {
 export function formatDuration(seconds: number): string {
   const minutes = Math.round(seconds / 60);
 
-  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+  return minutes < 60
+    ? fillIn(texts.menus.minutes, { minutes })
+    : fillIn(texts.menus.hoursAndMinutes, { hours: Math.floor(minutes / 60), minutes: minutes % 60 });
 }

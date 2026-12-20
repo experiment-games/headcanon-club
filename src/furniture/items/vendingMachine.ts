@@ -5,9 +5,7 @@ import type { SolidDefinition } from '../definition';
 const BOTTLES = ['#ee6a5b', '#4fd1b8', '#ffc94d', '#7b6cf6', '#6cc873', '#f08bb8'];
 
 export default {
-  name: 'Drinks machine',
   category: 'scenery',
-  searchWords: 'vending soda juice',
   width: 1,
   depth: 1,
   getLight: () => ({ z: 24, radius: 54, colour: NEON.cyan, intensity: 0.7 }),

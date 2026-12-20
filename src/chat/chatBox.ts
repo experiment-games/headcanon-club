@@ -1,3 +1,4 @@
+import { texts } from '../languages/texts';
 import { playErrorBlip, unlockAudio } from '../sound';
 import { simplify } from '../text';
 import { createIcon, getElement } from '../ui/elements';
@@ -17,6 +18,9 @@ const popup = getElement('chatPopup');
 const popupMessage = getElement('chatPopupMessage');
 const popupPhrases = getElement('chatPopupPhrases');
 const popupTopics = getElement('chatPopupTopics');
+
+/** The title of every topic, by its key. */
+const TOPIC_TITLES: Record<string, string> = texts.topics;
 
 let shownPhrases: Phrase[] = [];
 let highlightedIndex = -1;
@@ -81,7 +85,8 @@ function createTopicButtons(): HTMLElement[] {
   const phrases = listPhrases();
   const topics = Object.entries(TOPICS).filter(([topic]) => phrases.some((phrase) => phrase.topic === topic));
 
-  return topics.map(([topic, { title }]) => {
+  return topics.map(([topic]) => {
+    const title = TOPIC_TITLES[topic];
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'button';
@@ -114,9 +119,9 @@ function updateSuggestions(): void {
   if (phrases.length) {
     openPopup('', phrases);
   } else if (hasOnlyFillerWords(text)) {
-    openPopup('Keep typing…', []);
+    openPopup(texts.menus.keepTyping, []);
   } else {
-    openPopup('Nothing found', [], createTopicButtons());
+    openPopup(texts.menus.nothingFound, [], createTopicButtons());
   }
 }
 

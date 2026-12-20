@@ -1,6 +1,7 @@
 import { showBotLine } from '../chat/bubbles';
 import { CATALOGUE } from '../furniture/catalogue';
 import { getCoveredTiles } from '../furniture/geometry';
+import { texts } from '../languages/texts';
 import {
   addIngredient,
   brew,
@@ -180,8 +181,8 @@ export function setUpCauldron(): void {
 
   stirButton.className = 'button';
   stirButton.id = 'stirButton';
-  stirButton.title = 'Stir';
-  stirButton.setAttribute('aria-label', 'Stir');
+  stirButton.title = texts.menus.stir;
+  stirButton.setAttribute('aria-label', stirButton.title);
   stirButton.append(createIcon('spoon'));
   stirButton.onclick = castFromCauldron;
   cauldronBar.append(stirButton);

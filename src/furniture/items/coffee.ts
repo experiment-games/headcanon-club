@@ -3,9 +3,7 @@ import type { SolidDefinition } from '../definition';
 import { addLegs } from '../legShape';
 
 export default {
-  name: 'Coffee table',
   category: 'tables',
-  searchWords: 'low desk',
   width: 1,
   depth: 2,
   build(shapes) {

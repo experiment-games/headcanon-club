@@ -13,8 +13,6 @@ const WING_FEATHERS = [
 
 export const EXTRAS = {
   scarf: {
-    name: 'Scarf',
-
     build({ startShape, addBox, addCylinder }, { x, y, front, top }, colour) {
       startShape(BODY_LAYER);
       addCylinder(x, y, 0.24, top - 2, top + 1, colour);
@@ -24,7 +22,6 @@ export const EXTRAS = {
   },
 
   backpack: {
-    name: 'Backpack',
     pictureFacing: 4,
 
     build({ startShape, addBox }, { x, y, front, back, bottom, top }, colour) {
@@ -41,9 +38,6 @@ export const EXTRAS = {
   },
 
   bowTie: {
-    name: 'Bow tie',
-    searchWords: 'party neat',
-
     build({ startShape, addBox, addMark }, { x, y, front, top }, colour) {
       startShape(BODY_LAYER);
 
@@ -57,9 +51,7 @@ export const EXTRAS = {
   },
 
   satchel: {
-    name: 'Shoulder bag',
     firstColour: '#6b4a2f',
-    searchWords: 'satchel messenger',
 
     build({ startShape, addBox, addMark }, { x, y, front, back, hipWidth, bottom, top }, colour) {
       const dark = shadeColour(colour, -0.25);
@@ -81,8 +73,6 @@ export const EXTRAS = {
   },
 
   shoulderParrot: {
-    name: 'Shoulder parrot',
-    searchWords: 'pirate bird pet',
     foundAt: 'treasure',
 
     build({ startShape, addBall, addBox, addMark }, { x, y, shoulderWidth, top }, colour) {
@@ -106,9 +96,7 @@ export const EXTRAS = {
   },
 
   starKeyboard: {
-    name: 'Star keyboard',
     firstColour: '#e2559a',
-    searchWords: 'music piano song guitar',
     foundAt: 'stand',
     pictureFacing: 3,
 
@@ -143,9 +131,7 @@ export const EXTRAS = {
   },
 
   toolBelt: {
-    name: 'Tool belt',
     firstColour: '#6b4a2f',
-    searchWords: 'inventor repair wrench hammer pocket',
     foundAt: 'activity',
     collectedWith: 'repairShop',
     pictureFacing: 1,
@@ -171,9 +157,7 @@ export const EXTRAS = {
   },
 
   mechanicalWings: {
-    name: 'Mechanical wings',
     firstColour: '#ffc94d',
-    searchWords: 'inventor fly gold brass machine cog',
     foundAt: 'activity',
     collectedWith: 'oddMachine',
     pictureFacing: 4,
@@ -236,8 +220,6 @@ export const EXTRAS = {
   },
 
   cape: {
-    name: 'Cape',
-    searchWords: 'cloak',
     isUnlockable: true,
     pictureFacing: 4,
 
@@ -253,9 +235,7 @@ export const EXTRAS = {
   },
 
   butterflyWings: {
-    name: 'Butterfly wings',
     firstColour: '#7b6cf6',
-    searchWords: 'fairy insect',
     isUnlockable: true,
     pictureFacing: 4,
 

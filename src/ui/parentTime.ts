@@ -1,3 +1,4 @@
+import { fillIn, texts } from '../languages/texts';
 import {
   getLimits,
   getPlayedSeconds,
@@ -15,14 +16,14 @@ import { type Choice, formatDuration } from './parentSection';
 const EXTRA_MINUTES = 15;
 
 const LIMIT_NAMES = new Map<Limit, string>([
-  [null, 'No limit'],
-  [15, '15 minutes'],
-  [30, '30 minutes'],
-  [45, '45 minutes'],
-  [60, '1 hour'],
-  [90, '1½ hours'],
-  [120, '2 hours'],
-  [180, '3 hours'],
+  [null, texts.parents.noLimit],
+  [15, texts.parents.fifteenMinutes],
+  [30, texts.parents.thirtyMinutes],
+  [45, texts.parents.fortyFiveMinutes],
+  [60, texts.parents.oneHour],
+  [90, texts.parents.oneAndAHalfHours],
+  [120, texts.parents.twoHours],
+  [180, texts.parents.threeHours],
 ]);
 
 function createLimitSelect(name: string, limit: Limit): HTMLSelectElement {
@@ -41,15 +42,20 @@ function readLimit({ value }: HTMLSelectElement): Limit {
 /** How long the child played today, with more time for who has a limit. */
 function createTodayCard(): HTMLElement {
   const message = createMessage();
-  const card = createSettingCard('Today', `Played ${formatDuration(getPlayedSeconds())}`);
+  const card = createSettingCard(
+    texts.parents.today,
+    fillIn(texts.parents.played, { time: formatDuration(getPlayedSeconds()) }),
+  );
 
   if (getSecondsLeft() === null) {
     return card;
   }
 
-  const button = createButton('15 more minutes', () => {
+  const button = createButton(texts.parents.extraTime, () => {
     giveExtraTime(EXTRA_MINUTES);
-    message.textContent = `They have ${formatDuration(getSecondsLeft() ?? 0)} left today.`;
+    message.textContent = fillIn(texts.parents.timeLeft, {
+      time: formatDuration(getSecondsLeft() ?? 0),
+    });
   });
   card.append(button, message);
 
@@ -59,20 +65,20 @@ function createTodayCard(): HTMLElement {
 /** The value is how long the child can play. Before the first game, there is nothing to tell about today. */
 export function createTimeSection(hasPlayed: boolean): Choice<Limits> {
   const { schoolDay, weekend } = getLimits();
-  const schoolDaySelect = createLimitSelect('School days', schoolDay);
-  const weekendSelect = createLimitSelect('Weekend', weekend);
+  const schoolDaySelect = createLimitSelect(texts.parents.schoolDays, schoolDay);
+  const weekendSelect = createLimitSelect(texts.parents.weekend, weekend);
 
   return {
     section: {
       id: 'time',
-      name: 'Time',
+      name: texts.parents.time,
       icon: 'bell',
       content: [
-        createText('p', 'Choose how long your child can play each day. Agree on it together first.'),
-        createSettingCard('School days', 'From Monday to Friday', schoolDaySelect),
-        createSettingCard('Weekend', 'Saturday and Sunday', weekendSelect),
+        createText('p', texts.parents.timeIntroduction),
+        createSettingCard(texts.parents.schoolDays, texts.parents.mondayToFriday, schoolDaySelect),
+        createSettingCard(texts.parents.weekend, texts.parents.saturdayAndSunday, weekendSelect),
         ...(hasPlayed ? [createTodayCard()] : []),
-        createText('p', 'They hear it ten minutes before, can finish what they are doing, and lose nothing.'),
+        createText('p', texts.parents.timeWarning),
       ],
     },
     getValue: () => ({ schoolDay: readLimit(schoolDaySelect), weekend: readLimit(weekendSelect) }),

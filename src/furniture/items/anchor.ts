@@ -10,9 +10,7 @@ const ARM_ANGLES = [72, 50, 24];
 const ARM_LENGTH = 6;
 
 export default {
-  name: 'Anchor',
   category: 'decoration',
-  searchWords: 'pirate ship boat iron',
   foundAt: 'treasure',
   width: 1,
   depth: 1,

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { getPlaceData, PLACE_IDS } from '../src/world/places';
+import { ENGLISH } from '../src/languages/texts';
+import { PLACE_IDS } from '../src/world/places';
 
 /** By their address. The parts are on both pages of the website. */
 const PAGES = Object.fromEntries(
@@ -52,7 +53,7 @@ describe('the website', () => {
   });
 
   it('names every place on the front page, apart from the grounds that all others are on', () => {
-    const names = PLACE_IDS.filter((id) => id !== 'grounds').map((id) => getPlaceData(id).name.replace(/^The /, ''));
+    const names = PLACE_IDS.filter((id) => id !== 'grounds').map((id) => ENGLISH.places[id].shortName);
 
     // A name can continue on the next line.
     const page = PAGES['/'].replace(/\s+/g, ' ');

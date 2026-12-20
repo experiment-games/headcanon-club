@@ -1,15 +1,16 @@
 import type { PropName } from '../avatar/props';
 import type { IconName } from '../drawing/icons';
 import type { Area } from '../drawing/paint';
+import { texts } from '../languages/texts';
 import type { MagicShape } from '../magic/shapes';
 import type { Character, Context2D, Furniture, Point, Point3D, Room } from '../types';
 
 /** The parts of the Play menu, in alphabetical order, which is how they are shown. */
 export const ACTIVITY_GROUPS = {
-  game: 'Games',
-  help: 'Help',
-  sport: 'Sport',
-  work: 'Work',
+  game: texts.activityGroups.game,
+  help: texts.activityGroups.help,
+  sport: texts.activityGroups.sport,
+  work: texts.activityGroups.work,
 };
 
 export type ActivityGroup = keyof typeof ACTIVITY_GROUPS;

@@ -3,9 +3,7 @@ import { createRandom } from '../../random';
 import type { SolidDefinition } from '../definition';
 
 export default {
-  name: 'Bookshelf',
   category: 'work',
-  searchWords: 'bookcase reading library',
   width: 1,
   depth: 1,
   build({ startShape, addBox, addMark }) {

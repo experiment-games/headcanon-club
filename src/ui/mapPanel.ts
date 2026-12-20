@@ -1,6 +1,7 @@
 import type { IconName } from '../drawing/icons';
 import { CATALOGUE } from '../furniture/catalogue';
 import { getFootprint } from '../furniture/geometry';
+import { texts } from '../languages/texts';
 import { listActivities } from '../play/activityList';
 import { GROUNDS_LANDMARK } from '../rendering/journeyPath';
 import { createRoomPicture } from '../rendering/roomPicture';
@@ -73,17 +74,18 @@ function showStyles(title: string, surface: Surface, buttonText: string, onButto
 }
 
 function showShapes(close: Action, isFromMap: boolean): void {
-  const showFloors = () => showStyles('Floor', 'floor', 'Done', close);
-  const showWalls = () => showStyles('Walls', 'wall', 'Next', showFloors);
+  const shapeNames: Record<string, string> = texts.roomShapes;
+  const showFloors = () => showStyles(texts.menus.floor, 'floor', texts.menus.done, close);
+  const showWalls = () => showStyles(texts.menus.walls, 'wall', texts.menus.next, showFloors);
 
   const createShapeCard = (shape: RoomShape) =>
-    createCard(createRoomPicture(createRoom(shape)), shape.name, () => {
+    createCard(createRoomPicture(createRoom(shape)), shapeNames[shape.id], () => {
       enterRoom(createOwnRoom(shape));
       showWalls();
     });
 
   const grid = createCardGrid(Object.values(ROOM_SHAPES).map(createShapeCard));
-  showScreen('Pick a shape', 'Back', () => showGuesthouse(close, isFromMap), grid);
+  showScreen(texts.menus.pickAShape, texts.menus.back, () => showGuesthouse(close, isFromMap), grid);
 }
 
 /** Shows what can be played in a room, as it is furnished now. */
@@ -118,9 +120,14 @@ export function showGuesthouse(close: Action, isFromMap = false): void {
     return card;
   });
 
-  const newRoomCard = createCard(createIcon('plus'), 'New room', () => showShapes(close, isFromMap));
+  const newRoomCard = createCard(createIcon('plus'), texts.menus.newRoom, () => showShapes(close, isFromMap));
   const goBack = isFromMap ? () => showMap(close) : close;
-  showScreen('My rooms', isFromMap ? 'Back' : 'Done', goBack, createCardGrid([...roomCards, newRoomCard]));
+  showScreen(
+    texts.menus.myRooms,
+    isFromMap ? texts.menus.back : texts.menus.done,
+    goBack,
+    createCardGrid([...roomCards, newRoomCard]),
+  );
 }
 
 /** The middle of a building or gate on the map. Null if it stands somewhere else. */
@@ -152,7 +159,7 @@ function getPinPosition(mapRoom: Room, { room: publicRoom, building }: PublicRoo
 
 function listPublicPlaces(close: Action, mapRoom: Room): Place[] {
   return listOpenRooms().map((publicRoom): Place => ({
-    name: publicRoom.name.replace('The ', ''),
+    name: publicRoom.shortName,
     icon: publicRoom.icon,
     isCurrent: findPublicRoom(room) === publicRoom,
     position: getPinPosition(mapRoom, publicRoom),
@@ -166,7 +173,7 @@ function listPublicPlaces(close: Action, mapRoom: Room): Place[] {
 /** The guesthouse, named after what the player has there. */
 function createOwnRoomsPlace(close: Action, mapRoom: Room): Place {
   return {
-    name: 'My rooms',
+    name: texts.menus.myRooms,
     icon: 'house',
     isCurrent: isOwnRoom(room),
     position: findMiddle(mapRoom, GUESTHOUSE),
@@ -233,6 +240,6 @@ export function showMap(close: Action): void {
   const ownRoomsCard = createOwnRoomsCard(ownRoomsPlace);
   const places = document.createElement('div');
   places.className = 'map-places';
-  places.append(map, createHeading('Guesthouse'), ownRoomsCard, createHeading('Club'), grid);
-  showScreen(getRoomName(mapRoom), 'Done', close, places);
+  places.append(map, createHeading(texts.menus.guesthouse), ownRoomsCard, createHeading(texts.menus.club), grid);
+  showScreen(getRoomName(mapRoom), texts.menus.done, close, places);
 }

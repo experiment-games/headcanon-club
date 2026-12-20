@@ -3,9 +3,7 @@ import { COLOURS } from '../../drawing/palette';
 import type { WallDefinition } from '../definition';
 
 export default {
-  name: 'Painting',
   category: 'walls',
-  searchWords: 'picture art',
   isOnWall: true,
   width: 0,
   depth: 2,

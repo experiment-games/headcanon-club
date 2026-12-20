@@ -44,7 +44,6 @@ function addFrond(
 
 /** A tall palm for a beach. */
 export default {
-  name: 'Coconut palm',
   category: 'scenery',
   width: 2,
   depth: 2,

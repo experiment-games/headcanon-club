@@ -20,14 +20,12 @@ function addStrap(sculptor: Sculptor, head: Point3D, colour: string): void {
 }
 
 export const FACE_WEAR = {
-  glasses: { name: 'Glasses', firstColour: '#2a2740', hasFrames: true },
+  glasses: { firstColour: '#2a2740', hasFrames: true },
 
-  sunglasses: { name: 'Sunglasses', firstColour: '#2a2740', hasFrames: true, lenses: [DARK_GLASS, DARK_GLASS] },
+  sunglasses: { firstColour: '#2a2740', hasFrames: true, lenses: [DARK_GLASS, DARK_GLASS] },
 
   moustache: {
-    name: 'Moustache',
     firstColour: '#6b4a2f',
-    searchWords: 'funny',
 
     build({ startShape, addBox }, head, colour) {
       const x = head.x + HEAD_RADII.x;
@@ -42,9 +40,7 @@ export const FACE_WEAR = {
   },
 
   starStickers: {
-    name: 'Star stickers',
     firstColour: '#ffc94d',
-    searchWords: 'cheeks sparkle party',
 
     build({ startShape, addBox }, head, colour) {
       const z = Math.round(head.z - HEAD_RADII.z * 0.45);
@@ -59,36 +55,28 @@ export const FACE_WEAR = {
   },
 
   cinemaGlasses: {
-    name: '3D glasses',
     firstColour: '#f6efe2',
-    searchWords: 'film movie cinema',
     isUnlockable: true,
     hasFrames: true,
     lenses: ['#ee5a5a', '#3fa7e0'],
   },
 
   eyePatch: {
-    name: 'Eye patch',
     firstColour: '#2a2740',
-    searchWords: 'pirate',
     foundAt: 'treasure',
     patches: [false, true],
     build: addStrap,
   },
 
   twoEyePatches: {
-    name: 'Two eye patches',
     firstColour: '#2a2740',
-    searchWords: 'pirate double funny',
     foundAt: 'treasure',
     patches: [true, true],
     build: addStrap,
   },
 
   visor: {
-    name: 'Visor',
     firstColour: '#4fd1b8',
-    searchWords: 'glow robot future skate city',
     foundAt: 'activity',
     collectedWith: 'rooftopRun',
 
@@ -102,9 +90,7 @@ export const FACE_WEAR = {
   },
 
   goggles: {
-    name: 'Goggles',
     firstColour: '#ffc94d',
-    searchWords: 'inventor pilot workshop glasses',
     foundAt: 'activity',
     collectedWith: 'oddMachine',
 
@@ -132,9 +118,7 @@ export const FACE_WEAR = {
   },
 
   catMask: {
-    name: 'Cat mask',
     firstColour: '#f6efe2',
-    searchWords: 'lucky cat festival noodles',
     foundAt: 'activity',
     collectedWith: 'noodles',
 
@@ -178,9 +162,7 @@ export const FACE_WEAR = {
   },
 
   roundGlasses: {
-    name: 'Round glasses',
     firstColour: '#ffc94d',
-    searchWords: 'detective clue shine',
     foundAt: 'activity',
     collectedWith: 'cases',
     hasFrames: true,
@@ -188,8 +170,6 @@ export const FACE_WEAR = {
   },
 
   clownNose: {
-    name: 'Clown nose',
-    searchWords: 'red circus funny',
     isUnlockable: true,
 
     build({ startShape, addBall }, head, colour) {

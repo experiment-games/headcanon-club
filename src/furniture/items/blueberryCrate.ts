@@ -12,9 +12,7 @@ const ROWS = [
 ];
 
 export default {
-  name: 'Blueberries',
   category: 'work',
-  searchWords: 'juice bar fruit blue drink pirate',
   width: 1,
   depth: 1,
   isCounter: true,

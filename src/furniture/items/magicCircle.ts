@@ -15,7 +15,6 @@ const STEPS_PER_SECOND = 3;
 
 /** Shows where the spell of the cauldron goes. Nobody gets it without stepping in here. */
 export default {
-  name: 'Magic circle',
   category: 'scenery',
   width: 5,
   depth: 5,

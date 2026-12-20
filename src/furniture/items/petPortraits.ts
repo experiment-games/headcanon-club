@@ -86,9 +86,7 @@ function drawPortrait({ context, side, toScreen, fill }: WallSurface, left: numb
 }
 
 export default {
-  name: 'Pet portraits',
   category: 'pets',
-  searchWords: 'animal painting picture cat dog rabbit wall',
   unlockPrice: 10,
   isOnWall: true,
   width: 0,

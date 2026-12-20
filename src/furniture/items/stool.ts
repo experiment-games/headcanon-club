@@ -3,9 +3,7 @@ import { COLOURS } from '../../drawing/palette';
 import type { SolidDefinition } from '../definition';
 
 export default {
-  name: 'Stool',
   category: 'seats',
-  searchWords: 'bar seat chair',
   width: 1,
   depth: 1,
   seats: [[0, 0]],

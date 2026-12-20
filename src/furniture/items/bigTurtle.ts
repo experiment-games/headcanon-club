@@ -281,7 +281,6 @@ function addLimbs(shapes: ShapeBuilder, pat: number): void {
 }
 
 export default {
-  name: 'Big turtle',
   category: 'scenery',
   width: 2,
   depth: 2,

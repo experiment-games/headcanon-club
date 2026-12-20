@@ -7,9 +7,7 @@ const STRAW = '#dcb35c';
 const STALK_COUNT = 34;
 
 export default {
-  name: 'Straw nest',
   category: 'pets',
-  searchWords: 'animal dragon bed sleep hay',
   width: 1,
   depth: 1,
   isFlat: true,

@@ -37,7 +37,6 @@ function addDoll({ startShape, addBox, addBall, addCylinder }: ShapeBuilder, dol
 }
 
 export default {
-  name: 'Shop window',
   category: 'scenery',
   width: 1,
   depth: 4,

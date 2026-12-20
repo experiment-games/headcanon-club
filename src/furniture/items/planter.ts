@@ -104,9 +104,7 @@ const GROWTH: AddPlant[] = [addSprout, addBud, addTulip, addSunflower, addLavend
 const STATE_COUNT = GROWTH.length + 1;
 
 export default {
-  name: 'Flower bed',
   category: 'garden',
-  searchWords: 'planter plant tulip sunflower lavender grow',
   width: 1,
   depth: 1,
   stateCount: STATE_COUNT,

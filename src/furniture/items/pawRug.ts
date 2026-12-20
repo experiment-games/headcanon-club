@@ -14,9 +14,7 @@ const TOES = [
 ];
 
 export default {
-  name: 'Paw rug',
   category: 'pets',
-  searchWords: 'animal carpet floor print',
   width: 2,
   depth: 2,
   isFlat: true,

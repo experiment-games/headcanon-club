@@ -36,9 +36,7 @@ function addGusts({ startShape, addBox }: ShapeBuilder, frame: number): void {
 }
 
 export default {
-  name: 'Travel tube',
   category: 'fun',
-  searchWords: 'teleporter portal glass pipe door future air',
   unlockPrice: 30,
   width: 1,
   depth: 1,

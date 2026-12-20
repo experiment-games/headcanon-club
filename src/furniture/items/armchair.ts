@@ -3,9 +3,7 @@ import type { SolidDefinition } from '../definition';
 import { addSofa } from '../sofaShape';
 
 export default {
-  name: 'Armchair',
   category: 'seats',
-  searchWords: 'comfy seat',
   width: 1,
   depth: 1,
   seats: [[0, 0]],

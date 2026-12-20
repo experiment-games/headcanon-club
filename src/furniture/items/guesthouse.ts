@@ -57,7 +57,6 @@ function addBalcony({ startShape, addBox }: ShapeBuilder): void {
 }
 
 export default {
-  name: 'Guesthouse',
   category: 'scenery',
   width: 4,
   depth: 5,

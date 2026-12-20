@@ -3,9 +3,7 @@ import type { SolidDefinition } from '../definition';
 import { addCog, INVENTOR } from '../inventorShape';
 
 export default {
-  name: 'Bubble machine',
   category: 'machines',
-  searchWords: 'wire spark soap blow party',
   width: 1,
   depth: 1,
   interaction: {

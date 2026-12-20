@@ -10,9 +10,7 @@ const BLANKETS: [y: number, colour: string, top: number][] = [
 ];
 
 export default {
-  name: 'Blanket chest',
   category: 'decoration',
-  searchWords: 'box storage warm cosy bed',
   width: 1,
   depth: 1,
   build({ startShape, addBox, addMark }) {

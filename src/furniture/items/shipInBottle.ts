@@ -9,9 +9,7 @@ const SEA = '#3f8fd0';
 const CORK = '#d9a870';
 
 export default {
-  name: 'Ship in a bottle',
   category: 'decoration',
-  searchWords: 'pirate boat glass sail table',
   foundAt: 'treasure',
   width: 1,
   depth: 1,

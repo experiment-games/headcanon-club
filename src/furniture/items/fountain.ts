@@ -13,9 +13,7 @@ const ICE = '#cdeefa';
 const ICICLE_COUNT = 12;
 
 export default {
-  name: 'Fountain',
   category: 'garden',
-  searchWords: 'water statue pond',
   unlockPrice: 50,
   width: 2,
   depth: 2,

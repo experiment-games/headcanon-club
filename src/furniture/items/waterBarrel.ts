@@ -13,9 +13,7 @@ const RIPPLES = [
 ];
 
 export default {
-  name: 'Rain barrel',
   category: 'garden',
-  searchWords: 'water tap',
   width: 1,
   depth: 1,
   frameCount: RIPPLES.length,

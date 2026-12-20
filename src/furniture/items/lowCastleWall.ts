@@ -6,7 +6,6 @@ const TOP = 13;
 
 /** For the front of a place, where a high wall would hide who is behind it. */
 export default {
-  name: 'Low castle wall',
   category: 'scenery',
   isBuilding: true,
   width: 1,

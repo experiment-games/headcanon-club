@@ -11,9 +11,7 @@ const JARS: [x: number, y: number, colour: string][] = [
 ];
 
 export default {
-  name: 'Polish table',
   category: 'pets',
-  searchWords: 'dragon scales shine clean cloth',
   width: 1,
   depth: 1,
   build(shapes) {

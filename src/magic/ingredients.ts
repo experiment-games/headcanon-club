@@ -1,4 +1,5 @@
 import type { IconName } from '../drawing/icons';
+import { texts } from '../languages/texts';
 
 export interface Ingredient {
   name: string;
@@ -13,17 +14,17 @@ export interface Ingredient {
  */
 export const INGREDIENTS = {
   /** Floats a bit above the floor. */
-  feather: { name: 'Feather', icon: 'feather', colour: '#8fd3e8' },
+  feather: { name: texts.ingredients.feather, icon: 'feather', colour: '#8fd3e8' },
   /** Turns into a frog, with the same hat on. */
-  lily: { name: 'Water lily', icon: 'lily', colour: '#6cc873' },
+  lily: { name: texts.ingredients.lily, icon: 'lily', colour: '#6cc873' },
   /** Gives off light. */
-  starDust: { name: 'Star dust', icon: 'star', colour: '#ffd76a' },
+  starDust: { name: texts.ingredients.starDust, icon: 'star', colour: '#ffd76a' },
   /** Changes colour all the time. */
-  rainbow: { name: 'Rainbow drop', icon: 'rainbow', colour: '#f08bb8' },
+  rainbow: { name: texts.ingredients.rainbow, icon: 'rainbow', colour: '#f08bb8' },
   /** Jingles with every step. */
-  bell: { name: 'Little bell', icon: 'bell', colour: '#ee8a3c' },
+  bell: { name: texts.ingredients.bell, icon: 'bell', colour: '#ee8a3c' },
   /** Can't stop bouncing. */
-  spring: { name: 'Spring', icon: 'spring', colour: '#b79cff' },
+  spring: { name: texts.ingredients.spring, icon: 'spring', colour: '#b79cff' },
 } satisfies Record<string, Ingredient>;
 
 export type IngredientId = keyof typeof INGREDIENTS;

@@ -125,9 +125,7 @@ function drawWindow(wall: WallSurface, surroundings: WallSurroundings): void {
 }
 
 export default {
-  name: 'Window',
   category: 'walls',
-  searchWords: 'view outside',
   isOnWall: true,
   width: 0,
   depth: 2.5,

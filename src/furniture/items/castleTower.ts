@@ -9,7 +9,6 @@ const TOP = 96;
 const ROOF_TOP = 148;
 
 export default {
-  name: 'Castle tower',
   category: 'scenery',
   isBuilding: true,
   width: 3,

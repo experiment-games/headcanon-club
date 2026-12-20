@@ -172,7 +172,6 @@ function addBasket(shapes: ShapeBuilder, floor: number): void {
 }
 
 export default {
-  name: 'Crane with a basket',
   category: 'scenery',
   width: 3,
   depth: 3,

@@ -1,11 +1,12 @@
+import { texts } from '../languages/texts';
 import { robotKennel } from '../world/state';
 import { createCare } from './care';
 
 export const ROBOT_KENNEL = createCare({
   id: 'robotKennel',
-  name: 'Robot kennel',
+  name: texts.activities.robotKennel.name,
   icon: 'robot',
-  countLabel: 'Happy robots',
+  countLabel: texts.activities.robotKennel.countLabel,
   home: robotKennel,
   treats: [
     {

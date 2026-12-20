@@ -58,9 +58,7 @@ function getGlassColour(column: number, height: number, { sky, darkness }: WallS
 }
 
 export default {
-  name: 'Coloured window',
   category: 'walls',
-  searchWords: 'stained glass castle church arch',
   unlockPrice: 20,
   isOnWall: true,
   width: 0,

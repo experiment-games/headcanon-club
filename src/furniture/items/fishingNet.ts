@@ -32,9 +32,7 @@ function drawPixel(wall: WallSurface, pixel: number, height: number, colour: str
 }
 
 export default {
-  name: 'Fishing net',
   category: 'walls',
-  searchWords: 'pirate beach shells starfish sea',
   foundAt: 'treasure',
   isOnWall: true,
   width: 0,

@@ -16,9 +16,7 @@ import { addLegs } from '../legShape';
 const FIELD = { minX: 0.15, minY: 0.15, width: 0.7, length: 1.7 };
 
 export default {
-  name: 'Table football',
   category: 'sport',
-  searchWords: 'foosball soccer game play',
   unlockPrice: 35,
   width: 1,
   depth: 2,

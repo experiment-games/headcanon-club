@@ -79,7 +79,6 @@ function addRoof({ startShape, addCylinder, addBall, addMark }: ShapeBuilder): v
 }
 
 export default {
-  name: 'Crooked tower',
   category: 'scenery',
   width: 3,
   depth: 3,

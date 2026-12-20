@@ -1,3 +1,4 @@
+import { texts } from '../languages/texts';
 import { showEffect } from '../play/effects';
 import { play } from '../play/playState';
 import { hunt, isPlaceShown, TREASURE_MAPS } from '../play/treasureMaps';
@@ -55,10 +56,10 @@ export function digHere(): void {
 function showMap(map: TreasureMap): void {
   const place = isPlaceShown() ? findPublicRoom(map.room) : undefined;
   mapButton.replaceChildren(createTreasureMapPicture(map), ...(place ? [createIcon(place.icon)] : []));
-  mapButton.title = place?.name ?? 'Treasure map';
+  mapButton.title = place?.name ?? texts.menus.treasureMap;
   mapButton.setAttribute('aria-label', mapButton.title);
   prize.replaceChildren(hunt.prize ? createPrizePicture(hunt.prize, PRIZE_SIZE) : createIcon('coin'));
-  prize.title = hunt.prize?.name ?? 'A coin';
+  prize.title = hunt.prize?.name ?? texts.menus.aCoin;
 }
 
 /** Called every frame. */

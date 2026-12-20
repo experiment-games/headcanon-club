@@ -153,7 +153,6 @@ function addArm(shapes: ShapeBuilder): void {
 
 /** A small crane on tracks, with the crates that it stacks. */
 export default {
-  name: 'Stacking crane',
   category: 'scenery',
   width: 2,
   depth: 3,

@@ -14,9 +14,7 @@ const TURN = 15;
 const STATE_COUNT = 3;
 
 export default {
-  name: "Ship's wheel",
   category: 'fun',
-  searchWords: 'pirate boat steer captain',
   foundAt: 'treasure',
   width: 1,
   depth: 1,

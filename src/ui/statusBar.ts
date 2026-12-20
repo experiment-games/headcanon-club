@@ -4,6 +4,7 @@ import { mixColours } from '../drawing/colour';
 import { findActivityAt } from '../play/runActivity';
 import { CATALOGUE } from '../furniture/catalogue';
 import { getFootprint } from '../furniture/geometry';
+import { fillIn, texts } from '../languages/texts';
 import { getDarkness, getSky } from '../rendering/sky';
 import { getCharacterPosition, toScreen, view } from '../rendering/view';
 import { THINGS } from '../things';
@@ -35,10 +36,10 @@ function updateClock(): void {
 
 function describeCharacter({ name, isPlayer, role }: Character): string {
   if (isPlayer) {
-    return `${name} (you)`;
+    return fillIn(texts.menus.nameOfPlayer, { name });
   }
 
-  return role === 'customer' ? `${name} (customer)` : name;
+  return role === 'customer' ? fillIn(texts.menus.nameOfCustomer, { name }) : name;
 }
 
 /** What the name tag says, and where it is in the view. */
@@ -80,7 +81,7 @@ function findTag(): Tag | null {
   }
 
   if (furniture && CATALOGUE[furniture.type].isCauldron) {
-    return createPlayTag('Cauldron', furniture);
+    return createPlayTag(texts.menus.cauldron, furniture);
   }
 
   const thing = furniture && CATALOGUE[furniture.type].givesThing;

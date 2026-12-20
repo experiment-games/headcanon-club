@@ -5,9 +5,7 @@ const GLASS = '#bfe3f2';
 const SHINE = '#eefaff';
 
 export default {
-  name: 'Mirror',
   category: 'decoration',
-  searchWords: 'glass dressing standing',
   width: 1,
   depth: 1,
   build({ startShape, addBox, addMark }) {

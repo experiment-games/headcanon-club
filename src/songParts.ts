@@ -1,3 +1,4 @@
+import { texts } from './languages/texts';
 import type { IconName } from './drawing/icons';
 
 // What a player can make a song out of. Every part has a few ready-made versions that all sound good together, so a song is
@@ -5,10 +6,10 @@ import type { IconName } from './drawing/icons';
 
 /** In the order in which the studio shows them. */
 export const SONG_PARTS = {
-  drums: { name: 'Drums', icon: 'drum' },
-  bass: { name: 'Bass', icon: 'bassGuitar' },
-  chords: { name: 'Chords', icon: 'piano' },
-  tune: { name: 'Tune', icon: 'note' },
+  drums: { name: texts.songParts.drums, icon: 'drum' },
+  bass: { name: texts.songParts.bass, icon: 'bassGuitar' },
+  chords: { name: texts.songParts.chords, icon: 'piano' },
+  tune: { name: texts.songParts.tune, icon: 'note' },
 } satisfies Record<string, { name: string; icon: IconName }>;
 
 export type SongPartId = keyof typeof SONG_PARTS;

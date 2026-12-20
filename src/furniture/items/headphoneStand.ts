@@ -24,7 +24,6 @@ function addHeadphones({ startShape, addBox, addBall }: ShapeBuilder, y: number,
 }
 
 export default {
-  name: 'Headphone stand',
   category: 'scenery',
   width: 1,
   depth: 2,

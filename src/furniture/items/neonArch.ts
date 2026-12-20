@@ -7,7 +7,6 @@ const SEGMENTS = 14;
 
 /** Three rings of light to walk under, on a low stone at each side. */
 export default {
-  name: 'Neon arch',
   category: 'scenery',
   width: 1,
   depth: 4,

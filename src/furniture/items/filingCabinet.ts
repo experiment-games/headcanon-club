@@ -6,9 +6,7 @@ const STEEL = '#6f7396';
 const DRAWERS = [3, 14, 25];
 
 export default {
-  name: 'Filing cabinet',
   category: 'decoration',
-  searchWords: 'office drawers papers detective',
   width: 1,
   depth: 1,
   build({ startShape, addBox, addMark }) {

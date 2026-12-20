@@ -14,7 +14,6 @@ import { createShape } from '../world/roomShapes';
 
 function createPlace(tiles: string[], levels = tiles.map((row) => '0'.repeat(row.length))): PlaceData {
   return {
-    name: 'Test',
     icon: 'tree',
     building: null,
     smallTalk: 'general',

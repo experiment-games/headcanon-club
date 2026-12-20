@@ -8,9 +8,7 @@ const BOARD = '#fffdf6';
 const FRAME = '#e4503f';
 
 export default {
-  name: 'Basketball hoop',
   category: 'sport',
-  searchWords: 'basket ball net game',
   width: 1,
   depth: 1,
   build(shapes) {

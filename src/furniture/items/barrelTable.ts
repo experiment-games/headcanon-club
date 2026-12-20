@@ -6,9 +6,7 @@ const TOP = 18;
 const COCONUT = '#7a4a2c';
 
 export default {
-  name: 'Barrel table',
   category: 'tables',
-  searchWords: 'pirate ship wood coconut',
   foundAt: 'treasure',
   width: 1,
   depth: 1,

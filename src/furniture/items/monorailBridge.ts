@@ -5,7 +5,6 @@ const DEPTH_BELOW = 150;
 
 /** A piece of the rail that stands over something far below, on a pillar that disappears into the haze there. */
 export default {
-  name: 'Monorail bridge',
   category: 'scenery',
   isBuilding: true,
   width: 2,

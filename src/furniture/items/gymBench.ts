@@ -3,9 +3,7 @@ import { COLOURS } from '../../drawing/palette';
 import type { SolidDefinition } from '../definition';
 
 export default {
-  name: 'Gym bench',
   category: 'sport',
-  searchWords: 'seat sofa chair changing',
   width: 1,
   depth: 2,
   seats: [

@@ -6,9 +6,7 @@ import type { SolidDefinition } from '../definition';
 const BALL_COLOURS = ['#b79cff', '#5ec8ff', '#ff9ecb'];
 
 export default {
-  name: 'Crystal ball',
   category: 'fun',
-  searchWords: 'magic wizard light glow',
   unlockPrice: 6,
   width: 1,
   depth: 1,

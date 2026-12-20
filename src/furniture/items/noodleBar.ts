@@ -362,7 +362,6 @@ function addFloatingBowl({ startShape, addCylinder, addBox, addBall, turnParts }
 }
 
 export default {
-  name: 'Noodle bar',
   category: 'scenery',
   width: 3,
   depth: LENGTH,

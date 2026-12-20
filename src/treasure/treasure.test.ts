@@ -177,7 +177,7 @@ describe('digging', () => {
     expect(['grass', 'sand']).toContain(getGround(room.shape, x, y));
     expect(canDigAt(findGround('path'))).toBe(false);
 
-    const slope: ShapeData = { name: 'Slope', door: [0, 0], tiles: [',,,'], levels: ['1>0'], isOutdoors: true };
+    const slope: ShapeData = { door: [0, 0], tiles: [',,,'], levels: ['1>0'], isOutdoors: true };
     switchRoom(createRoom(createShape('slope', slope)));
     expect([0, 1, 2].map((column) => canDigAt({ x: column, y: 0 }))).toEqual([true, false, true]);
 

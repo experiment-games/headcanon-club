@@ -69,7 +69,6 @@ function addTerrace(shapes: ShapeBuilder, start: number): void {
 }
 
 export default {
-  name: 'Clubhouse',
   category: 'scenery',
   width: 5,
   depth: 7,

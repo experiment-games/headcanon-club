@@ -39,9 +39,7 @@ function getNextState(state: number): number {
 }
 
 export default {
-  name: 'Tick-tock clock',
   category: 'machines',
-  searchWords: 'wire spark time music beat rhythm',
   width: 1,
   depth: 1,
   stateCount: STATE_COUNT,

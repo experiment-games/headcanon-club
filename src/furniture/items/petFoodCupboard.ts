@@ -9,9 +9,7 @@ const KIBBLE = '#a8683a';
 const BOWLS = [COLOURS.coral, COLOURS.mustard, '#5c8fd6'];
 
 export default {
-  name: 'Pet food cupboard',
   category: 'pets',
-  searchWords: 'animal cat dog kibble bowl treats',
   width: 1,
   depth: 1,
   build({ startShape, addBox, addCylinder, addHollowBox, addGlass, addBall, addMark }) {

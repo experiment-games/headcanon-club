@@ -2,9 +2,7 @@ import { COLOURS } from '../../drawing/palette';
 import type { SolidDefinition } from '../definition';
 
 export default {
-  name: 'Café table',
   category: 'tables',
-  searchWords: 'cafe dining desk',
   width: 1,
   depth: 1,
   build({ startShape, addCylinder, addBall }) {

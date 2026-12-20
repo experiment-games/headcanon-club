@@ -6,6 +6,7 @@ import { isPlaying } from '../play/playState';
 import { saveGame } from '../save';
 import { playSlide, unlockAudio } from '../sound';
 import type { PropName } from '../avatar/props';
+import { texts } from '../languages/texts';
 import { isThingInClub } from '../themeChoices';
 import { type ThingId, THINGS } from '../things';
 import type { Furniture } from '../types';
@@ -148,7 +149,7 @@ export function updateHand(): void {
   updateProp(isFree);
 
   flyButton.hidden = !canFly;
-  flyLabel.textContent = player.isFlying ? 'Land' : 'Fly';
+  flyLabel.textContent = player.isFlying ? texts.menus.land : texts.menus.fly;
   digButton.hidden = !canDig;
   mapsButton.hidden = !canDig;
   trickButton.hidden = !player.isSkating;

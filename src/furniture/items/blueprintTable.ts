@@ -12,9 +12,7 @@ const DARK_WOOD = '#8a5230';
 const RULER = '#ffc94d';
 
 export default {
-  name: 'Drawing table',
   category: 'tables',
-  searchWords: 'desk plan blueprint inventor workshop paper',
   width: 1,
   depth: 2,
   build(shapes) {

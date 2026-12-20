@@ -1,12 +1,13 @@
 import type { IconName } from '../drawing/icons';
+import { texts } from '../languages/texts';
 
 // How hard work, sport and games are. The player picks a level, and it stays the way it is: nothing gets easier
 // without the player knowing.
 
 export const LEVELS = {
-  easy: { name: 'Easy', icon: 'levelEasy', ease: 3 },
-  medium: { name: 'Medium', icon: 'levelMedium', ease: 1.5 },
-  hard: { name: 'Hard', icon: 'levelHard', ease: 0 },
+  easy: { name: texts.levels.easy, icon: 'levelEasy', ease: 3 },
+  medium: { name: texts.levels.medium, icon: 'levelMedium', ease: 1.5 },
+  hard: { name: texts.levels.hard, icon: 'levelHard', ease: 0 },
 } satisfies Record<string, { name: string; icon: IconName; ease: number }>;
 
 export type Level = keyof typeof LEVELS;

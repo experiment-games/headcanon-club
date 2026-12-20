@@ -4,9 +4,7 @@ import type { FlatDefinition } from '../definition';
 const SQUARES = 4;
 
 export default {
-  name: 'Finish line',
   category: 'sport',
-  searchWords: 'start race checkered floor run',
   width: 1,
   depth: 1,
   isFlat: true,

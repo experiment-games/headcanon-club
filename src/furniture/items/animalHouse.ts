@@ -99,7 +99,6 @@ function addYard({ startShape, addBox, addCylinder }: ShapeBuilder): void {
 }
 
 export default {
-  name: 'Animal house',
   category: 'scenery',
   width: 4,
   depth: 5,

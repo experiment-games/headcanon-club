@@ -7,9 +7,7 @@ const COUNT = 3;
 const TOOTH_COUNT = 9;
 
 export default {
-  name: 'Counting cog',
   category: 'machines',
-  searchWords: 'wire spark gear wheel three third count',
   width: 1,
   depth: 1,
   stateCount: COUNT,

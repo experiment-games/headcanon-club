@@ -5,9 +5,7 @@ import type { SolidDefinition } from '../definition';
 const PIANO_WOOD = '#6b3a2a';
 
 export default {
-  name: 'Piano',
   category: 'fun',
-  searchWords: 'music keyboard',
   unlockPrice: 40,
   width: 1,
   depth: 2,

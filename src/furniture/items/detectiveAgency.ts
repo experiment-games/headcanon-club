@@ -471,7 +471,6 @@ function addFireEscape(shapes: ShapeBuilder): void {
 }
 
 export default {
-  name: 'Detective agency',
   category: 'scenery',
   width: 4,
   depth: 5,

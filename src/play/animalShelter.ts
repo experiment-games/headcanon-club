@@ -1,11 +1,12 @@
+import { texts } from '../languages/texts';
 import { shelter } from '../world/state';
 import { createCare } from './care';
 
 export const ANIMAL_SHELTER = createCare({
   id: 'animalShelter',
-  name: 'Animal shelter',
+  name: texts.activities.animalShelter.name,
   icon: 'paw',
-  countLabel: 'Happy animals',
+  countLabel: texts.activities.animalShelter.countLabel,
   home: shelter,
   treats: [
     {

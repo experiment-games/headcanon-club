@@ -51,9 +51,7 @@ function drawTrellis(wall: WallSurface): void {
 }
 
 export default {
-  name: 'Rose trellis',
   category: 'garden',
-  searchWords: 'climbing plant flower wall',
   unlockPrice: 10,
   isOnWall: true,
   width: 0,

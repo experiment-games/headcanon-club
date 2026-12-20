@@ -6,9 +6,7 @@ const TEDDY = '#b27a45';
 const TEDDY_LIGHT = '#e6bf8f';
 
 export default {
-  name: 'Giant teddy',
   category: 'fun',
-  searchWords: 'bear toy plush',
   unlockPrice: 20,
   width: 1,
   depth: 1,

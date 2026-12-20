@@ -53,7 +53,6 @@ function addMouth({ startShape, addBox, addMark }: ShapeBuilder, isLit: boolean)
 }
 
 export default {
-  name: 'Robot kennel',
   category: 'scenery',
   width: 4,
   depth: 5,

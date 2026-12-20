@@ -4,7 +4,6 @@ import type { SolidDefinition } from '../definition';
 const TOP = 13;
 
 export default {
-  name: 'Skate rail',
   category: 'scenery',
   width: 1,
   depth: 5,

@@ -5,7 +5,6 @@ const WALLS = { minX: 0.2, minY: 0, maxX: 0.76, maxY: 3 };
 const TOP = 54;
 
 export default {
-  name: 'Castle wall',
   category: 'scenery',
   isBuilding: true,
   width: 1,

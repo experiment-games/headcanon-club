@@ -5,9 +5,7 @@ import type { SolidDefinition } from '../definition';
 const BODY = '#3b3862';
 
 export default {
-  name: 'Big speaker',
   category: 'fun',
-  searchWords: 'music sound studio loud bass city',
   width: 1,
   depth: 1,
   frameCount: 2,

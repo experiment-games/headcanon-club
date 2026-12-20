@@ -70,7 +70,6 @@ function drawRipple(surface: FloorSurface, now: number): void {
 }
 
 export default {
-  name: 'Fishing spot',
   category: 'scenery',
   width: 3,
   depth: 3,

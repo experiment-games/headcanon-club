@@ -123,6 +123,7 @@ Write everything that players read as a friend would say it to a child of eight.
 - Only explain what players can't see or find out by trying, in at most four words.
 - Keys go in a tooltip, such as "Turn (R)".
 - Guests don't give instructions: they invite, such as "all the doors are open".
+- All of this also goes for every translation, which says what a friend would say in that language instead of following the English words.
 
 ## Parents
 

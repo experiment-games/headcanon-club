@@ -25,7 +25,6 @@ const CRACKS = [
 ];
 
 export default {
-  name: 'Driftwood seat',
   category: 'scenery',
   width: 1,
   depth: 2,

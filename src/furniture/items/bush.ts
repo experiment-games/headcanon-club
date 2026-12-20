@@ -22,7 +22,6 @@ const BERRIES: Point3D[] = [
 ];
 
 export default {
-  name: 'Bush',
   category: 'scenery',
   width: 1,
   depth: 1,

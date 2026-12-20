@@ -8,9 +8,7 @@ const BOWLS = [
 ];
 
 export default {
-  name: 'Pet bowls',
   category: 'pets',
-  searchWords: 'animal food water cat dog',
   width: 1,
   depth: 1,
   build(shapes) {

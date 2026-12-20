@@ -16,7 +16,6 @@ const STALKS: [x: number, y: number, height: number, hasHead: boolean][] = [
 ];
 
 export default {
-  name: 'Reeds',
   category: 'scenery',
   width: 1,
   depth: 1,

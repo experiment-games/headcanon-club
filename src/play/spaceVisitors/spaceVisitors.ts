@@ -1,6 +1,7 @@
 import { CATALOGUE } from '../../furniture/catalogue';
 import { getCoveredTiles } from '../../furniture/geometry';
 import { FLOORS, WALLS } from '../../drawing/palette';
+import { texts } from '../../languages/texts';
 import { getDarkness } from '../../rendering/sky';
 import type { Furniture, Point, Room } from '../../types';
 import { player, walkTo } from '../../world/characters';
@@ -93,11 +94,11 @@ const CLOSE_UP: CloseUp = {
 
 export const SPACE_VISITORS: Activity = {
   id: 'spaceVisitors',
-  name: 'Space visitors',
+  name: texts.activities.spaceVisitors.name,
   icon: 'visitor',
   group: 'game',
   countIcon: 'visitor',
-  countLabel: 'Groups sent home',
+  countLabel: texts.activities.spaceVisitors.countLabel,
   home: clubhouse,
   isForOwnRooms: true,
   hasFurnitureFor: (candidate) => listCabinets(candidate).length > 0,

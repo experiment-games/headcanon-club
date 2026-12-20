@@ -7,9 +7,7 @@ const STRIPE_COUNT = 5;
 const STRIPE_WIDTH = 0.92 / STRIPE_COUNT;
 
 export default {
-  name: 'Hurdle',
   category: 'sport',
-  searchWords: 'jump run race track',
   width: 1,
   depth: 1,
   build({ startShape, addBox }) {

@@ -1,261 +1,16 @@
+import { ENGLISH, texts } from '../languages/texts';
 import { pickRandom } from '../random';
 import { isSaidInClub } from '../themeChoices';
 
 /** What a new player hears first, in this order. */
-export const WELCOME_LINES = ['hey, welcome to the club!', 'all the doors are open'];
+export const WELCOME_LINES = texts.welcome;
 
-/** Things bots say. "{name}" becomes the name of the player. */
-export const BOT_LINES = {
-  detectiveAgency: [
-    'it is always the one with the hat. except when it is not',
-    'nobody ever takes anything bad here. it was cake again',
-    'one of these clues is wrong. I can feel it',
-    'I solved a case once. it was behind the sofa',
-    'whoever took it was planning a surprise. they always are',
-    'shh, I am thinking with my whole coat',
-  ],
-  musicStudio: [
-    'this beat has been in my head since this morning',
-    'play the bass a bit louder. no, louder',
-    'every song starts with one good drum',
-    'I made a song about noodles. it is eight bars long',
-    'my own jukebox plays my own song now',
-    'the star keyboard makes everyone look famous',
-  ],
-  nightCity: [
-    'I wonder where that bridge goes. nobody ever told me',
-    'look over the edge! that is a whole city down there',
-    'I did a whole turn in the air! well, most of one',
-    'follow your nose to the noodles',
-    'the lift goes up to the highest roofs of all',
-    'somebody took the cake from the agency. again',
-    'the monorail hums a little tune. listen',
-    'my song is three drums and one very brave note',
-    'there are skates for everyone on the rack',
-    'the roofs are the best way to get around',
-  ],
-  inventorsYard: [
-    'pull the lever by the chimes. go on, pull it',
-    'that house can walk! well, it will, once it has all its legs',
-    'nobody remembers what the odd machine does. I hope it makes toast',
-    'I am building a machine that waves back',
-    'the rack with the wire is by the fence. take some',
-    'mind the cog. it was here before any of us',
-    'I once stacked nine crates. the tenth one was windy',
-    'one spark goes in, a lot of bubbles come out',
-    'my hat can fly. I just have to let go of it',
-    'step on the plate over there and listen',
-  ],
-  workshop: [
-    'everything in here was broken once. look at it now',
-    'if it squeaks, it wants to be a different thing',
-    'I fixed the clock. now it is always teatime',
-    'there is always one spring left over. always',
-    'a bulb, a cog and a good idea. that is all you need',
-    'I labelled every drawer. the labels are in a drawer',
-  ],
-  robotKennel: [
-    'they are all cousins of Dusty. you can see it in the eyes',
-    'Sprocket learned to say hello in beeps today',
-    'a drop of oil, and they dance all afternoon',
-    'Noodle hides in the toy basket. every single time',
-    'nobody is ever switched off in here. they just nap',
-    'give Widget a polish and you can see yourself',
-  ],
-  general: [
-    'anyone made their own room yet? you pick the shape and colours',
-    'I made a room with a stage. the only show so far is me, dancing',
-    'the light in here at sunset is unreal',
-    'who keeps moving the sofa',
-    'someone start the jukebox!',
-    'Dusty has cleaned this spot nine times today',
-    'brb, checking on the fish',
-    'is the arcade free?',
-    'this lamp is doing a lot of work tonight',
-    'this floor matches my shoes',
-  ],
-  grounds: [
-    'I could sit by the fountain all day',
-    'the lake is so still today',
-    'I let every fish go again. I think they like the bread',
-    'the guesthouse has room for everyone',
-    "every building here was somebody's odd idea",
-    'have you seen the animals yet? the door with the paw',
-    'the bus brought me here ages ago and I stayed',
-    'somebody on skates went along the whole fence by the lake!',
-    'I like how the windows light up in the evening',
-    'there is a wand for everyone in the castle. I have mine',
-    'somebody dug a hole here. it closed again, good as new',
-    'the pirates on the island have a whole barrel of shovels',
-    'the parrot on the boat always knows the way',
-    'the steps at the end of the road go down to the castle',
-    'I walked along the whole beach today, from the pier to the gate',
-  ],
-  greenhouse: [
-    'it smells so good in here',
-    'I talk to the sunflowers. they are great listeners',
-    'the fountain makes me sleepy, in a nice way',
-    'that lemon tree is taller than last week',
-    'plants need friends too',
-    'I found a worm! I said hello and put it back',
-    'the trees outside look so close through the glass',
-    'I like to sit on the bench and watch the clouds go by',
-  ],
-  gym: [
-    'I missed ten times and it was still fun',
-    'who wants to play table football?',
-    'these mats are great for lying on',
-    'those banners look so good up there',
-    'someone left a towel on the lockers',
-    'my locker is the yellow one',
-  ],
-  shelter: [
-    'Mochi just blinked at me. best day ever',
-    'rabbits jump when they are happy, did you know?',
-    'Waffles likes everyone',
-    'this is the softest room in the club',
-    'I only came to say hi and that was an hour ago',
-    'Pixel sits in every box we get',
-  ],
-  sportsGrounds: [
-    'one more run? I have time',
-    'first I stretch, then I run, then I nap',
-    'the trick is to look at the light',
-    'I stopped at every hurdle today and it was lovely',
-    'running back is my favourite part. or you take the teleporter',
-    'can you hear the crowd? it is mostly Kit',
-    'green means go. yellow means oops',
-    'good run! same time tomorrow? or now?',
-  ],
-  castle: [
-    'I counted the towers. then I lost count',
-    'take a broom from the shed, they love to go out',
-    'Piper never comes down, not even for cake',
-    'the tower with the hat has robes for everyone',
-    'I always wave at the fire bowls. they wave back',
-    'you can see the club from the road up there',
-    'the hall is open. it is always open',
-    'the moat is only for looking pretty',
-  ],
-  castleHall: [
-    'one of these books nipped my sleeve. I think it was a hug',
-    'I only came in to have a look, and now it is my favourite spot',
-    'it is always evening in here. the candles like that',
-    'I asked the crystal ball. it said hi',
-    'somebody play the piano!',
-    'sit by the fire with us',
-    'step into the circle if you want to join in',
-    'the cauldron does all the magic by itself. we only stir',
-  ],
-  robeTower: [
-    'every colour goes with every colour. I checked',
-    'the tower is not crooked. the hill is',
-    'twirl once, and you know if it fits',
-    'take any robe you like. we never run out',
-    'the mirrors are very polite in here',
-  ],
-  dragonNursery: [
-    'Ember hiccuped and lit my candle. thank you, Ember',
-    'she only looks asleep. she hears everything',
-    'cocoa first, then everything else',
-    'Pickle is as green as a pickle. that is the whole story',
-    'the eggs wobble when you sing',
-    'they can fly a little. mostly down',
-  ],
-  wandShop: [
-    'take a wand from the rack. we never run out',
-    'the tree grew a new one this morning',
-    'they all do the same magic. I just like pink',
-    'somebody tried one out, and now the sofa can hop',
-    'the jar hums at night. stars do that',
-    'mind your hat, the chairs are flying again',
-    'that wand on the roof? nobody can lift it',
-  ],
-  pirateCove: [
-    'ahoy! welcome to the island',
-    'we sailed here by mistake and never left',
-    'the ship is only resting',
-    'two eye patches. I can still smell the sea',
-    'sit by the fire with us',
-    'the crab on our sail is smiling at you',
-    'a tiny crab lives on that rock. I always wave',
-    'it is always summer here. nobody knows why',
-    'the parrot rows better than I do',
-    'say something nice to the parrot. you get it back',
-    'a raft race? I am always ready',
-    'the little turtles think you are their boat. just walk',
-    'the big turtle was here long before the ship',
-    'red and blue make purple. I have checked it nine times',
-    'the green juice is the best. or the orange one',
-    'I know every rock out there. I bumped into all of them',
-    'I buried my sandwich here somewhere',
-    'take a shovel from the barrel by the ship. we never run out',
-  ],
-  music: ['THIS SONG', 'dance floor, now', 'ok this one slaps', 'turn it up!'],
-  bar: [
-    'One sparkling lemonade, coming up.',
-    'Stools are free if you want one.',
-    'We close when the sun comes up.',
-    'Mind the robot.',
-  ],
-  cheer: ['hooray!', 'you did it!', 'what a story!', 'that was amazing!'],
-  charmed: ['is it me, or do I look different?', 'best mix yet!', 'ooh, it tickles', 'one more! one more!'],
-  frog: ['ribbit!', 'I have always wanted to be a frog', 'do frogs have pockets?', 'ribbit. I mean, hello'],
-  float: ['whoa, up it goes!', 'that is one way to clean under it', 'it is flying!', 'do it again!'],
-  glow: ['ooh, so cosy', 'now I can read my book', 'it is like a tiny sun', 'leave it on!'],
-  change: [
-    'was that always there?',
-    'I was going to use that. never mind',
-    'now that is an upgrade',
-    'what will it be next?',
-  ],
-  wake: ['did it just blink?', 'aww, it is awake!', 'it looked right at me', 'good morning, you!'],
-  // Replies to a phrase. Each has to make sense after every phrase that gets its kind, see phrases.ts.
-  reaction: ['ooh!', 'aha!', 'oh, okay!', 'oh, really?', 'good to know'],
-  laugh: ['haha', 'lol', 'hehe'],
-  boundary: ['oh, sorry!', 'okay, of course', 'okay, thanks for telling me'],
-  comfort: ['that happens to me too', 'that happens to the best of us', 'no worries!', 'it is all okay'],
-  success: ['hooray!', 'you did it!', 'that is amazing!', 'well done!'],
-  thanks: ['any time!', 'you are welcome!', 'happy to!'],
-  compliment: ['aw, thanks!', 'that is so kind', 'that made my day'],
-  wellbeing: [
-    'really good! I saw a cloud that looked like a duck',
-    'very well, thanks for asking!',
-    'lovely! I found a good spot to sit',
-    'so good! I have a song in my head',
-  ],
-  // Guests can't join a game, so they never say that they will.
-  invitation: ['you start, I will cheer!', 'ooh, I would love to watch', 'I will be your biggest fan'],
-  opinion: ['I love it!', 'it is perfect', 'it is so you!'],
-  order: ['ooh, good choice', 'now I want one too', 'that is my favourite'],
-  choice: ['I can never choose', 'the one you like best', 'ooh, that is a hard one', 'I change my mind every day'],
-  wondering: ['I was wondering that too', 'good question!', 'nobody ever told me', 'finding out is the best part'],
-  route: ['the map knows every place', 'I always look at the map', 'it is on the map, I think'],
-  // Guests can't do any of it, so they leave it to the player.
-  request: ['you are better at that than me', 'I would love to see you do it', 'ooh, can you do it?'],
-  liking: ['me too!', 'same here!', 'who does not?'],
-  admiration: ['I know, right?', 'I was just thinking that', 'so lovely!', 'that makes me smile every time'],
-  trip: ['ooh, have fun!', 'you will love it', 'say hi to everyone for me'],
-  pretending: ['I knew it!', 'wow, a real one!', 'can I have your autograph?'],
-  rest: ['a little rest sounds lovely', 'sitting down is the best', 'no rush, the club stays right here'],
-  collected: ['by playing, and you can too', 'everybody can get one by playing', 'I got it with a game'],
-  // Whoever asks for help may have a real problem, and guests can't do anything about that.
-  help: [
-    'I only know about the club. a grown-up knows a lot more',
-    'I am not the best at helping. a grown-up you trust is',
-  ],
-  answer: ['no idea, ask Bram', 'I think so?', 'only on weekends', "depends who's asking"],
-  greeting: ['hey {name}!', 'hi {name}, welcome in', 'oh hey {name}'],
-  goodbye: ['see you, {name}!', 'bye {name}!', 'come back soon'],
-  vacuum: ['bzzt', '*whirr*', 'beep boop'],
-  cat: ['meow', 'prrrr', 'mrrp?'],
-  dog: ['woof!', '*wags tail*', 'arf!'],
-  parrot: ['Squawk!', 'Land ahoy!', 'A cracker, please!', 'Pieces of cake!', 'Pretty crab! Pretty crab!'],
-  turtle: ['*wiggles flippers*', '*tiny wave*', '*blinks slowly*'],
-  dragon: ['*hic*', 'rawr?', '*tiny roar*', '*happy puff*'],
-  robot: ['*beep beep*', '*happy whirr*', '*boop?*', '*blinks twice*'],
-  rabbit: ['*wiggles nose*', '*happy hop*', '*sniff sniff*'],
-};
+/**
+ * Things bots say. "{name}" becomes the name of the player. Guests can't join a game or do what they are asked, so they never
+ * say that they will. A reply has to make sense after every phrase that gets its kind, see phrases.ts. Whoever asks for help
+ * may have a real problem, which guests can't do anything about.
+ */
+export const BOT_LINES = texts.guests;
 
 export type BotLineKind = keyof typeof BOT_LINES;
 
@@ -265,8 +20,11 @@ function isAbout(line: string, name: string): boolean {
 
 /** Picks something to say that is about what is in the club, and not about whoever says it. */
 export function pickBotLine(kind: BotLineKind, speakerName?: string): string {
+  // The English lines tell what the others are about, because those are in the same order.
+  const englishLines = ENGLISH.guests[kind];
   const lines = BOT_LINES[kind].filter(
-    (line) => isSaidInClub(line) && (speakerName === undefined || !isAbout(line, speakerName)),
+    (_line, i) =>
+      isSaidInClub(englishLines[i]) && (speakerName === undefined || !isAbout(englishLines[i], speakerName)),
   );
 
   return pickRandom(lines.length ? lines : BOT_LINES[kind]);

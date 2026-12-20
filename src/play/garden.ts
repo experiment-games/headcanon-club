@@ -1,5 +1,6 @@
 import { CATALOGUE } from '../furniture/catalogue';
 import type { GrowthNeed } from '../furniture/definition';
+import { texts } from '../languages/texts';
 import { pickRandom, randomBelow } from '../random';
 import type { Furniture } from '../types';
 import { greenhouse, room } from '../world/state';
@@ -136,11 +137,11 @@ const wishTimer = createWishTimer(addWish);
 
 export const GARDEN: Activity = {
   id: 'garden',
-  name: 'Garden',
+  name: texts.activities.garden.name,
   icon: 'flower',
   group: 'help',
   countIcon: 'flower',
-  countLabel: 'Times you helped a plant',
+  countLabel: texts.activities.garden.countLabel,
   home: greenhouse,
   start,
   stop: forgetPlants,

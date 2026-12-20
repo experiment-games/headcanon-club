@@ -31,7 +31,6 @@ function addBroom({ startShape, addCylinder }: ShapeBuilder, y: number, ribbon: 
 }
 
 export default {
-  name: 'Broom shed',
   category: 'scenery',
   isBuilding: true,
   width: 3,

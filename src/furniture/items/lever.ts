@@ -8,9 +8,7 @@ const LEAN = 32;
 
 /** Sends a spark every time, whichever way it goes. */
 export default {
-  name: 'Lever',
   category: 'machines',
-  searchWords: 'wire spark switch start pull handle',
   width: 1,
   depth: 1,
   stateCount: 2,

@@ -7,9 +7,7 @@ const TRACK = '#c95b48';
 const LINE = '#fff6e4';
 
 export default {
-  name: 'Running track',
   category: 'sport',
-  searchWords: 'race lane floor run athletics',
   width: 2,
   depth: 1,
   isFlat: true,

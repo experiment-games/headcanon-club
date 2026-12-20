@@ -1,3 +1,4 @@
+import { texts } from '../languages/texts';
 import { pickRandom } from '../random';
 import { playBlip, playErrorBlip } from '../sound';
 import type { Character, Point, Point3D } from '../types';
@@ -428,12 +429,12 @@ function jumpWithPlayer(): void {
 
 export const HURDLES: Activity = {
   id: 'hurdles',
-  name: 'Hurdles',
+  name: texts.activities.hurdles.name,
   icon: 'shoe',
   group: 'sport',
-  hint: 'Jump on green!',
+  hint: texts.activities.hurdles.hint,
   countIcon: 'shoe',
-  countLabel: 'Races won',
+  countLabel: texts.activities.hurdles.countLabel,
   home: sportsGrounds,
 
   /** The run starts at the nearest end. Bots who are not there yet come running. */

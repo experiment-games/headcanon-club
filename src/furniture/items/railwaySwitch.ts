@@ -10,9 +10,7 @@ const LAMP = 25;
 
 /** Sends the first spark one way, and the next one the other way. */
 export default {
-  name: 'Railway switch',
   category: 'machines',
-  searchWords: 'wire spark points train left right turn',
   width: 1,
   depth: 1,
   stateCount: 2,

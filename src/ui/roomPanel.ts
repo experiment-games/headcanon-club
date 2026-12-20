@@ -1,3 +1,4 @@
+import { texts } from '../languages/texts';
 import { saveGame } from '../save';
 import { playBlip } from '../sound';
 import { discardFurniture } from '../world/furnitureActions';
@@ -17,7 +18,7 @@ let isEmptyingChosen = false;
 
 function chooseEmptying(isChosen: boolean): void {
   isEmptyingChosen = isChosen;
-  emptyRoomButton.textContent = isChosen ? 'Really?' : 'Empty room';
+  emptyRoomButton.textContent = isChosen ? texts.menus.reallyEmpty : texts.menus.emptyRoom;
   emptyRoomButton.classList.toggle('chosen', isChosen);
 }
 

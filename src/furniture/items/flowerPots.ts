@@ -28,9 +28,7 @@ const FLOWER_POTS = [
 ];
 
 export default {
-  name: 'Flower pots',
   category: 'garden',
-  searchWords: 'plant cactus geranium',
   width: 1,
   depth: 1,
   build({ startShape, addCylinder, addBall, addMark }) {

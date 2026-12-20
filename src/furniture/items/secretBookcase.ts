@@ -15,9 +15,7 @@ const SHELF_WIDTH = 0.76;
 const OPEN = 1;
 
 export default {
-  name: 'Secret bookcase',
   category: 'machines',
-  searchWords: 'wire spark door hidden passage open shelf books',
   width: 1,
   depth: 1,
   stateCount: 2,

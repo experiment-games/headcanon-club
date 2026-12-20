@@ -17,7 +17,7 @@ export function findPlace(isRight: (tile: Point) => boolean): Point {
     }
   }
 
-  throw new Error(`There is no such place in ${room.shape.name}`);
+  throw new Error(`There is no such place in ${room.shape.id}`);
 }
 
 /** Whether someone can walk to a tile from where people come in. */

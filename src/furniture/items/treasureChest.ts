@@ -132,9 +132,7 @@ function addLid({ startShape, addBox }: ShapeBuilder): void {
 }
 
 export default {
-  name: 'Treasure chest',
   category: 'decoration',
-  searchWords: 'pirate box beach shells',
   foundAt: 'treasure',
   width: 1,
   depth: 1,

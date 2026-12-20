@@ -1,3 +1,4 @@
+import { texts } from '../../languages/texts';
 import type { Character } from '../../types';
 import { ownRooms, room } from '../../world/state';
 import type { Activity } from '../activity';
@@ -65,7 +66,7 @@ export function createJob(job: JobDefinition): Activity {
     icon,
     group: 'work',
     countIcon: 'happy',
-    countLabel: 'Happy customers',
+    countLabel: texts.menus.happyCustomers,
     home,
     isForOwnRooms: true,
     hasFurnitureFor: (candidate) => hasAllStations(candidate, job),

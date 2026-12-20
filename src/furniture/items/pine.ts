@@ -6,7 +6,6 @@ const NEEDLES = '#2f7d5c';
 const LAYER_COUNT = 4;
 
 export default {
-  name: 'Pine',
   category: 'scenery',
   width: 1,
   depth: 1,

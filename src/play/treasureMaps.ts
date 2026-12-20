@@ -1,4 +1,5 @@
 import type { IconName } from '../drawing/icons';
+import { texts } from '../languages/texts';
 import { pickRandom } from '../random';
 import { playBlip, playSlide } from '../sound';
 import { digging, HOLE_DISTANCE, removeHoles, updateDigging } from '../treasure/digging';
@@ -126,12 +127,12 @@ function digForTreasure(hole: Point): void {
 
 export const TREASURE_MAPS: Activity = {
   id: 'treasureMaps',
-  name: 'Treasure maps',
+  name: texts.activities.treasureMaps.name,
   icon: 'treasureMap',
   group: 'game',
-  hint: 'Dig at the X!',
+  hint: texts.activities.treasureMaps.hint,
   countIcon: 'chest',
-  countLabel: 'Treasures found',
+  countLabel: texts.activities.treasureMaps.countLabel,
   home: pirateCove,
   isEverywhere: true,
   start: takeNextMap,

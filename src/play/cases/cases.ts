@@ -1,3 +1,4 @@
+import { texts } from '../../languages/texts';
 import { playBlip, playErrorBlip, playSlide } from '../../sound';
 import type { Furniture } from '../../types';
 import { clock, detectiveAgency, room } from '../../world/state';
@@ -83,12 +84,12 @@ const CLOSE_UP: CloseUp = {
 
 export const CASES: Activity = {
   id: 'cases',
-  name: 'Who took it?',
+  name: texts.activities.cases.name,
   icon: 'magnifier',
   group: 'game',
-  hint: 'Who fits the clues?',
+  hint: texts.activities.cases.hint,
   countIcon: 'magnifier',
-  countLabel: 'Mysteries solved',
+  countLabel: texts.activities.cases.countLabel,
   home: detectiveAgency,
   startsAt: BOARD_TYPE,
   start: () => goToBoard(findBoard()),

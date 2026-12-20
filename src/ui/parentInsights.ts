@@ -1,4 +1,5 @@
 import type { IconName } from '../drawing/icons';
+import { getLanguage, texts } from '../languages/texts';
 import { ACTIVITIES } from '../play/activityList';
 import { BUILDING, listDoings, listWeek, LOOKING_AROUND } from '../playTime';
 import { createIcon } from './elements';
@@ -11,15 +12,15 @@ import { formatDuration, type Section } from './parentSection';
 /** How many things are shown of what they did. The others took too little time to matter. */
 const SHOWN_DOINGS = 6;
 
-const weekdayFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'short' });
+const weekdayFormat = new Intl.DateTimeFormat(getLanguage(), { weekday: 'short' });
 
 function describeDoing(doing: string): { name: string; icon: IconName } | undefined {
   if (doing === BUILDING) {
-    return { name: 'Building', icon: 'hammer' };
+    return { name: texts.parents.building, icon: 'hammer' };
   }
 
   if (doing === LOOKING_AROUND) {
-    return { name: 'Looking around', icon: 'map' };
+    return { name: texts.parents.lookingAround, icon: 'map' };
   }
 
   return ACTIVITIES.find(({ id }) => id === doing);
@@ -80,18 +81,18 @@ export function createInsightsSection(): Section {
 
   return {
     id: 'insights',
-    name: 'Insights',
+    name: texts.parents.insights,
     icon: 'magnifier',
     content: [
       ...(hasPlayed
         ? [
-            createText('h3', 'The last seven days'),
+            createText('h3', texts.parents.lastSevenDays),
             createWeek(),
-            createText('h3', 'What they did most'),
+            createText('h3', texts.parents.whatTheyDidMost),
             createDoings(),
           ]
-        : [createText('p', 'There is nothing to see yet. Come back when your child has played.')]),
-      createText('p', 'This stays on your device. What your child says to the guests is not kept.'),
+        : [createText('p', texts.parents.noInsights)]),
+      createText('p', texts.parents.insightsStayHere),
     ],
   };
 }

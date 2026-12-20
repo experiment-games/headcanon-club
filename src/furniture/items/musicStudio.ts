@@ -248,7 +248,6 @@ function addNotes({ startShape, addBox, addCylinder }: ShapeBuilder): void {
 }
 
 export default {
-  name: 'Music studio',
   category: 'scenery',
   width: 4,
   depth: 5,

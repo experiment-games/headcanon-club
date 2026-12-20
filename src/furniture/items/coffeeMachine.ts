@@ -5,9 +5,7 @@ import type { SolidDefinition } from '../definition';
 const CASING = '#c8453c';
 
 export default {
-  name: 'Coffee machine',
   category: 'work',
-  searchWords: 'cafe espresso drink',
   width: 1,
   depth: 1,
   isCounter: true,
