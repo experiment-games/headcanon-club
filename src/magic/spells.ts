@@ -11,7 +11,7 @@ export interface Spell {
   endsWithSparks?: true;
 }
 
-/** What the wand can do. A server would receive the id of a spell and never what was drawn, so don't rename them. */
+/** What the wand can do. */
 export const SPELLS = {
   float: { name: 'Float', shape: 'wave', colour: '#4fd1b8', pitches: [330, 880] },
   wake: { name: 'Wake', shape: 'bolt', colour: '#ffc94d', pitches: [220, 520] },

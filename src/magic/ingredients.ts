@@ -9,7 +9,7 @@ export interface Ingredient {
 
 /**
  * Everything that can go into the cauldron. Each does one thing to whoever is in the circle, and all of them work
- * together. A server would only receive these ids, so don't rename them.
+ * together.
  */
 export const INGREDIENTS = {
   /** Floats a bit above the floor. */

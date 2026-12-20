@@ -1,5 +1,5 @@
 export interface PhraseEntry {
-  /** Permanent. A server would receive the id and never the text, so don't rename or reuse it. */
+  /** How the code refers to it. */
   id: string;
   text: string;
   /** Extra words that should find this phrase. */

@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import { placeFiles } from './tools/placeFiles.js';
 
-const SITE_PAGES = ['index', 'parents', 'controls', 'clubs', 'legal'];
+const SITE_PAGES = ['index', 'parents'];
 
 function readPart(name) {
   return readFileSync(resolve(import.meta.dirname, `site/parts/${name}.html`), 'utf8');

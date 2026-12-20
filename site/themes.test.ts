@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { isValidName } from '../src/chat/names';
 import { TOPICS } from '../src/chat/phrases';
 import { PUBLIC_ROOMS } from '../src/world/publicRooms';
-import controlsPage from './controls.html?raw';
 import { FIXED_TOPICS, OPEN_PLACES, THEMES } from './themes';
 
 describe('what parents can leave out', () => {
@@ -17,12 +15,5 @@ describe('what parents can leave out', () => {
 
     expect([...topics, ...FIXED_TOPICS].filter((topic) => !(topic in TOPICS))).toEqual([]);
     expect(topics.filter((topic) => FIXED_TOPICS.includes(topic))).toEqual([]);
-  });
-
-  it('shows children with names that the game has', () => {
-    const names = [...controlsPage.matchAll(/data-name="([^"]*)"/g)].map(([, name]) => name);
-
-    expect(names.length).toBeGreaterThan(0);
-    expect(names.filter((name) => !isValidName(name))).toEqual([]);
   });
 });

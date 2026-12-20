@@ -51,8 +51,7 @@ a {
 h1,
 h2,
 h3,
-h4,
-.price {
+h4 {
   font-family: var(--display);
   font-weight: 400;
   letter-spacing: 0.02em;
@@ -415,40 +414,6 @@ figcaption p {
 .promises p {
   margin-top: 6px;
 }
-.prices {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-  margin: 32px 0 40px;
-}
-.prices article,
-.price-card {
-  display: flex;
-  flex-direction: column;
-  align-items: start;
-  padding: 24px;
-}
-.prices .button,
-.price-card .button {
-  margin-top: auto;
-}
-.prices p:last-of-type,
-.price-card p:last-of-type {
-  margin-bottom: 20px;
-}
-.price {
-  color: var(--sun);
-  font-size: calc(var(--display-size) * 3);
-}
-.price small {
-  font: 500 17px/1 var(--body);
-  letter-spacing: 0;
-  color: var(--muted);
-}
-.cost-extra {
-  color: var(--muted);
-  margin-top: 24px;
-}
 .steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -464,15 +429,13 @@ figcaption p {
 }
 
 /* For parents */
-.jump,
-.chips {
+.jump {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 20px;
 }
-.jump a,
-.chips button {
+.jump a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -485,37 +448,9 @@ figcaption p {
   text-decoration: none;
   cursor: pointer;
 }
-.chips button {
-  background: var(--ink-2);
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-.jump a:hover,
-.chips button:hover {
+.jump a:hover {
   background: #2e2958;
 }
-/* High enough for every answer, so that the page never jumps while someone types. */
-.chat-demo {
-  min-height: 690px;
-  padding: 18px;
-}
-.chat-stage {
-  position: relative;
-  display: grid;
-  place-items: end center;
-  height: 256px;
-  margin-bottom: 16px;
-  border-radius: 8px;
-  background: linear-gradient(#4db1de 62%, #4b8d4b 62% 64%, #72bb62 64%);
-}
-.chat-stage .bubble {
-  left: 50%;
-  top: 60px;
-}
-.chat-demo label {
-  color: var(--muted);
-}
-#chatTry,
-.friend-form input,
 select {
   height: 46px;
   padding: 0 12px;
@@ -525,29 +460,6 @@ select {
   border-radius: 8px;
   box-shadow: inset 0 0 0 1px var(--line);
   font: 500 16px/1 var(--body);
-}
-#chatTry {
-  width: 100%;
-}
-#chatResults {
-  display: grid;
-  gap: 4px;
-  margin-top: 8px;
-}
-#chatResults button {
-  min-height: 44px;
-  padding: 6px 12px;
-  border: 0;
-  border-radius: 7px;
-  background: var(--ink-2);
-  color: var(--paper);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-#chatResults button:hover {
-  background: var(--sun);
-  color: #1b1730;
 }
 .facts {
   display: grid;
@@ -597,20 +509,6 @@ details p {
   margin: 0 0 18px;
 }
 
-/* Parental controls */
-.controls {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  gap: 24px;
-  align-items: start;
-}
-.settings {
-  display: grid;
-  gap: 20px;
-}
-.controls .card {
-  background: var(--ink-2);
-}
 .child {
   display: flex;
   align-items: center;
@@ -619,10 +517,6 @@ details p {
 }
 .child p {
   margin-top: 6px;
-}
-.setting,
-.preview {
-  padding: 22px;
 }
 .more {
   border-bottom: 0;
@@ -636,128 +530,9 @@ details p {
 .more p {
   margin: 12px 0 0;
 }
-.setting h3 {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--sun);
-}
-.choices {
-  display: grid;
-  gap: 8px;
-  margin-top: 16px;
-}
-.choices label {
-  display: flex;
-  gap: 12px;
-  padding: 12px;
-  border-radius: 8px;
-  background: var(--ink);
-  cursor: pointer;
-}
-.choices label:has(:checked) {
-  box-shadow: inset 0 0 0 2px var(--sun);
-}
-.choices b,
-.contacts b,
-.contacts span,
-.line b {
-  display: block;
-}
-.choices input {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  margin: 3px 0 0;
-  accent-color: var(--sun);
-}
-.contacts {
-  margin: 12px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.friend-form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: 12px;
-  margin-top: 12px;
-}
-.friend-form label {
-  flex: 1 1 200px;
-}
-.friend-form input {
-  display: block;
-  width: 100%;
-  margin-top: 4px;
-}
 .link {
   color: var(--sun);
   overflow-wrap: anywhere;
-}
-.contacts li,
-.line {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
-}
-.contacts div,
-.line span {
-  flex: 1;
-}
-.contacts .button {
-  flex: none;
-}
-.line[hidden] {
-  display: none;
-}
-.line:last-child {
-  border-bottom: 0;
-}
-.line .icon {
-  width: 36px;
-  height: 36px;
-}
-.line:has(:disabled) {
-  opacity: 0.55;
-}
-.switch {
-  appearance: none;
-  position: relative;
-  flex: none;
-  width: 56px;
-  height: 32px;
-  margin: 0;
-  border: 2px solid var(--edge);
-  border-radius: 8px;
-  background: #0f0d24;
-  box-shadow: inset 0 0 0 1px #6d66a8;
-  cursor: pointer;
-}
-.switch::before {
-  content: '';
-  position: absolute;
-  left: 4px;
-  top: 4px;
-  width: 20px;
-  height: 20px;
-  border-radius: 4px;
-  background: #8d96b3;
-  transition: translate 0.12s;
-}
-.switch:checked {
-  background: var(--sun);
-}
-.switch:checked::before {
-  background: #1b1730;
-  translate: 24px;
-}
-.topic-head {
-  margin-top: 12px;
-  text-align: right;
-  color: var(--muted);
 }
 .times p {
   display: flex;
@@ -767,119 +542,7 @@ details p {
   gap: 8px;
   max-width: none;
 }
-.preview {
-  position: sticky;
-  top: 92px;
-  max-height: calc(100vh - 108px);
-  overflow-y: auto;
-}
-.preview h3 {
-  color: var(--sun);
-}
-.preview h4 {
-  margin-top: 20px;
-  color: var(--muted);
-}
-.preview p {
-  margin-top: 8px;
-  font-size: 15px;
-}
-.preview ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin: 10px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.preview li {
-  padding: 2px 9px;
-  border-radius: 6px;
-  background: var(--ink);
-  font-size: 14px;
-}
-.preview .note {
-  padding: 10px 12px;
-  border-radius: 9px;
-  background: #fffdf6;
-  color: #1b1730;
-}
 
-/* Schools and clubs */
-.diorama {
-  justify-self: center;
-}
-.plan {
-  margin: 16px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.plan li {
-  display: flex;
-  gap: 18px;
-  padding: 12px 0;
-  border-bottom: 2px solid #c39a63;
-}
-.plan b {
-  flex: none;
-  width: 62px;
-  font: 400 calc(var(--display-size) * 1.25) / 1.2 var(--display);
-}
-
-/* Terms, privacy and AI. The tab that is open has the colour of the page below it. */
-.tab-band {
-  padding-bottom: 0;
-  border-bottom: 0;
-}
-.tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 8px;
-  margin-top: 40px;
-}
-.tabs a {
-  display: flex;
-  align-items: center;
-  min-height: 52px;
-  padding: 0 20px;
-  border-radius: 10px 10px 0 0;
-  background: var(--ink);
-  color: var(--paper);
-  font: 400 calc(var(--display-size) * 1.25) / 1 var(--display);
-  text-decoration: none;
-}
-.tabs a:hover {
-  background: #2e2958;
-}
-.tabs a[aria-selected='true'] {
-  background: #efdba6;
-  color: #1b1730;
-}
-.legal {
-  /* Leaves the tabs in view for who follows a link to one of them. */
-  scroll-margin-top: 260px;
-}
-.legal h3 {
-  margin-top: 36px;
-}
-.legal li {
-  margin: 6px 0;
-}
-.legal ul {
-  margin: 12px 0 0;
-  padding-left: 22px;
-}
-.legal .changed {
-  font-size: 15px;
-}
-.legal .short {
-  margin-top: 24px;
-  padding: 20px 24px;
-}
-.legal .short h3 {
-  margin-top: 0;
-  color: var(--sun);
-}
 .scroll {
   overflow-x: auto;
 }
@@ -896,7 +559,6 @@ td {
   text-align: left;
   vertical-align: top;
 }
-
 .footer {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -913,15 +575,6 @@ td {
 }
 .footer nav a {
   padding: 6px 0;
-}
-.footer .small-print {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 4px 32px;
-  grid-column: 1 / -1;
-  padding-top: 18px;
-  border-top: 1px solid var(--line);
 }
 
 @media (min-width: 1621px) {
@@ -942,29 +595,9 @@ td {
     --width: 3240px;
   }
 }
-@media (min-width: 1300px) {
-  .showcase {
-    grid-template-columns: minmax(0, 1fr) 688px;
-    gap: 40px;
-  }
-  .diorama {
-    width: 688px;
-    height: auto;
-  }
-}
 @media (max-width: 1000px) {
-  .controls {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .preview {
-    position: static;
-    max-height: none;
-  }
   .facts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .prices {
-    grid-template-columns: minmax(0, 1fr);
   }
   .backdrop {
     --width: 3000px;
@@ -1060,29 +693,6 @@ td {
   .with-person .person {
     display: none;
   }
-  .contacts li {
-    flex-wrap: wrap;
-  }
-  .contacts div {
-    flex-basis: calc(100% - 54px);
-  }
-  .contacts canvas ~ div + .button {
-    margin-left: 54px;
-  }
-  .setting {
-    padding: 16px;
-  }
-  .tabs a {
-    flex: 1 0 100%;
-    border-radius: 10px;
-  }
-  .tabs {
-    padding-bottom: 20px;
-  }
-  .footer .small-print {
-    gap: 4px 12px;
-    font-size: 15px;
-  }
   .backdrop {
     --width: 4000px;
   }
@@ -1091,7 +701,6 @@ td {
   html {
     scroll-behavior: auto;
   }
-  .switch::before,
   .menu::before,
   .brand,
   .brand img {

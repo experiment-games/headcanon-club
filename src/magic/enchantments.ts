@@ -32,7 +32,7 @@ const TURNS = [0, 1, 0, 3];
 interface Enchantment {
   startedAt: number;
   endsAt: number;
-  /** What a piece looks like after the spell Change. A server would have to send the id of it along with the spell. */
+  /** What a piece looks like after the spell Change. */
   look?: FurnitureDefinition;
 }
 

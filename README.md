@@ -1,6 +1,6 @@
 # Headcanon Club
 
-An isometric social game in pixel art, in the style of classic hotel chat games. Players walk around the grounds of a holiday club, meet and play in its buildings, and make and furnish rooms of their own in the guesthouse. It is a singleplayer prototype: the other guests are bots.
+An isometric game in pixel art for children from 6 to 9, inspired by classic hotel chat games. Players walk around the grounds of a holiday club, meet and play in its buildings, and make and furnish rooms of their own in the guesthouse. It is for one player: the other guests are bots.
 
 ## Getting started
 
@@ -71,14 +71,16 @@ A new public room needs a JSON file there, its id in `src/world/places.ts`, and 
 | `src/unlocks.ts`   | The player's coins, and the furniture and clothing that they unlock                                                                 |
 | `src/save.ts`      | Saves the player's own rooms, look and coins in the browser                                                                         |
 
-The website around the game is in `site/`, and is at `/site/` while `npm run dev` runs. Its people, icons and chat come from the code of the game. The pictures of places in `site/pictures/` are taken from the running game, without the menus, so take them again when a place looks different.
+The website around the game is in `site/`, and is at `/site/` while `npm run dev` runs. Its people and icons come from the code of the game. The pictures of places in `site/pictures/` are taken from the running game, without the menus, so take them again when a place looks different.
 
 Tests are next to the file they test, as `*.test.ts`.
 
-Read [CONVENTIONS.md](CONVENTIONS.md) for the code style and the rules on player safety and fair business.
+Read [CONVENTIONS.md](CONVENTIONS.md) for the code style and the rules on player safety and fair play.
 
 ## Not built yet
 
-Multiplayer, accounts, and running a business.
-
-The website describes multiplayer, paying for it, parental controls and clubs for schools as if they exist. It is a mockup: its prices, promises and email address are examples. Don't publish it before they are true.
+- Choices for parents before the first game: which themes are in the club, from `site/themes.ts`. They can be skipped, and changed later with a code of four digits.
+- Keeping a copy of the rooms as a file, because a browser can lose what it saved.
+- The game and website online, for free on GitHub Pages. The website still needs an address to write to, and search engines can't find it until its `noindex` is removed.
+- Translations into a few common languages, including Dutch.
+- A desktop version with Electron, for parents who don't want to open a browser for it.

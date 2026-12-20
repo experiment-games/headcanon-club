@@ -1,6 +1,6 @@
 # Instructions for agents
 
-Headcanon Club is a browser game in TypeScript: an isometric pixel-art room where players hang out, akin to Habbo Hotel but safe for anyone. Read [CONVENTIONS.md](CONVENTIONS.md) before changing code or designing features. [README.md](README.md) shows where everything is.
+Headcanon Club is a browser game in TypeScript: an isometric pixel-art holiday club for children from 6 to 9, who play on their own among computer characters. Read [CONVENTIONS.md](CONVENTIONS.md) before changing code or designing features. [README.md](README.md) shows where everything is.
 
 ## Commands
 
@@ -11,8 +11,9 @@ Headcanon Club is a browser game in TypeScript: an isometric pixel-art room wher
 
 ## Working here
 
-- The game stays entirely singleplayer until it is fun. Don't add servers, accounts or networking yet, but don't make choices that would be unsafe in multiplayer either.
-- Check every feature against the safety and business rules in CONVENTIONS.md. If a request conflicts with them, say so instead of quietly building it.
+- The game is for one player, free and without adverts. Don't add servers, accounts or networking.
+- It gets translated later, also to Dutch. Don't build sentences for players out of separate parts, because other languages need another order.
+- Check every feature against the rules for safety and fair play in CONVENTIONS.md. If a request conflicts with them, say so instead of quietly building it.
 - When you add, change or remove something that players can do, visit, see or wear, update the chat phrases in the same change. See "Keeping topics up to date" in CONVENTIONS.md.
 - Write everything that players can read in plain, friendly words, without terms such as "click" or "tile". See "Text for players" in CONVENTIONS.md.
 - Don't edit `.github/modernize`. A VS Code extension generates it.

@@ -1,7 +1,7 @@
 import type { IconName } from './drawing/icons';
 
 // What a player can make a song out of. Every part has a few ready-made versions that all sound good together, so a song is
-// only a few numbers. A server would never receive any notes.
+// only a few numbers.
 
 /** In the order in which the studio shows them. */
 export const SONG_PARTS = {
