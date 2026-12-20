@@ -46,19 +46,19 @@ These tips are for every text in the game and on the website, in every language.
 - Guests can be playful in what they say. Texts that explain, warn or ask for a choice are plain.
 - Translate what a text means, not word by word. Then read only the translation, and check that it makes sense without the English text.
 
-## Release stage: In Pre-release Development
+## Release stage: In Production
 
-The game has no players yet. When it is released, this heading changes to **In Production**. Follow the rules for the stage the heading names.
+Children play the game, and nobody can repair what they lose. Their saves are in their browsers, in the desktop app, and in backup files that parents keep.
 
-**In Pre-release Development**
-
-- Write no backwards compatibility: no defaults for missing fields, no reading of old formats or old names, and no migrations, for saves, settings, scenarios, models or sounds alike. Write each format as it is now.
-- Make a breaking change when it keeps the code clean, and say in your reply what it breaks, for example: "Saves from before this change no longer load."
-- Keep any format version number 1, even when a change breaks it.
-
-**In Production**
-
-- Keep old saves working. They are in players' browsers.
+- Keep every old save and backup working, also the settings, the choices of parents and the playing time. A backup can be years old.
+- Give every new field in a save a default for saves without it. `isComplete` in `src/save.ts` refuses a whole save when something is missing, and the player then starts over.
+- Only raise the version number of a format when a default can't solve it. Then also convert every older version when it is read. A comment there may say which version the code is for.
+- Never rename or reuse an id that is saved, such as that of furniture, clothing, a room shape, a place, an activity, a quest or a theme. Names that players see can change.
+- Some choices are saved as a number: body shapes, hair styles, floors, walls, the states of furniture and the parts of a song. Only add new ones at the end, and never change their order or remove one.
+- Never add, remove or move a step of an existing quest. A save only has how many steps are done, so a finished quest would be open again. Make a new quest instead.
+- Never change the keys in `localStorage`, or the address and name of the desktop app. Players would start over.
+- For every change to what is saved, add a test that loads a save from before it. Never update that old save to make a test pass.
+- Ask before you make a change that takes away something that players have made, unlocked or chosen.
 
 ## Commits
 
