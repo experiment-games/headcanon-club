@@ -308,9 +308,10 @@ The grounds of a holiday club connect everything. Everyone is welcome there, so 
 
 ### Winter
 
-From December to February, snow covers everything outside. See `src/world/season.ts`. Only where a shape has `isAlwaysSummer`, such as the pirate cove, it never snows.
+In winter, snow covers everything outside: from December to February in the north, and from June to August in the south. There is none around the equator. See `src/world/season.ts`. Only where a shape has `isAlwaysSummer`, such as the pirate cove, it never snows.
 
-- It is winter at the same time everywhere in the world, because the game never asks where someone is.
+- The time zone of the device tells in which part of the world someone is, see `src/world/timeZones.ts`. Never ask for a location, and never send or save the zone.
+- Players can turn the snow on or off in the settings. That counts until the season where they are is the same, and then the game follows that again.
 - A season only changes how the game looks. Never add anything that can only be earned, unlocked or played in one.
 - Every kind of ground has a version with snow, in `src/drawing/snowyGround.ts`. Paths have to stand out from what is next to them.
 - What a game needs, such as the lanes of a track or the water to fish in, stays free of snow and ice.

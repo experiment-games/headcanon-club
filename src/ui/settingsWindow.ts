@@ -11,8 +11,11 @@ import {
   createText,
   showDialog,
 } from './dialog';
+import { season } from '../world/season';
+import { room } from '../world/state';
 import { createIcon, getElement } from './elements';
 import { openParentScreen } from './parentScreen';
+import { startTrip } from './travelScreen';
 
 // The settings, behind the cog next to the clock. They count right away, so that players hear and see what they do. What
 // only parents decide is behind the button at the bottom.
@@ -42,6 +45,21 @@ function createVolumeSlider(volume: number, onChange: (volume: number) => void):
   };
 
   return slider;
+}
+
+/** It snows or melts behind the same cover as on the way to another place, because the land takes long to paint. */
+function createSnowSwitch(): HTMLInputElement {
+  const input = createSwitch(season.isWinter);
+
+  input.onchange = () => {
+    changeSettings({ hasSnow: input.checked });
+
+    if (room.shape.isOutdoors && !room.shape.isAlwaysSummer) {
+      startTrip(room);
+    }
+  };
+
+  return input;
 }
 
 /** Lets the styles know, because they have most of what moves on top of the room. */
@@ -98,6 +116,7 @@ function showSettings(): void {
         playBlip(660, 0.1);
       }),
     ),
+    createSettingRow('snowflake', 'Snow', createSnowSwitch()),
     createSettingRow('feather', 'Less movement', createCalmSwitch()),
 
     // An iPhone can't do this.

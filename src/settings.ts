@@ -1,7 +1,8 @@
 import { setVolumes } from './sound';
+import { chooseSnow, simplifySnowChoice, type SnowChoice } from './world/season';
 
-// What players like, on this device: how loud it is, and how much moves. What parents decide is in themeChoices.ts and
-// playTime.ts instead.
+// What players like, on this device: how loud it is, whether there is snow, and how much moves. What parents decide is in
+// themeChoices.ts and playTime.ts instead.
 
 const STORAGE_KEY = 'headcanon-club.settings.v1';
 
@@ -13,13 +14,14 @@ interface Settings {
   sounds: number;
   /** Whether less moves on the screen than usual. */
   isCalm: boolean;
+  hasSnow: SnowChoice;
 }
 
 interface SettingsSave extends Settings {
   version: 1;
 }
 
-const FIRST_SETTINGS: Settings = { music: LOUDEST, sounds: LOUDEST, isCalm: false };
+const FIRST_SETTINGS: Settings = { music: LOUDEST, sounds: LOUDEST, isCalm: false, hasSnow: null };
 
 let settings = FIRST_SETTINGS;
 let calmQuery: MediaQueryList | undefined;
@@ -34,7 +36,8 @@ function getLoudness(volume: number): number {
 }
 
 function use(newSettings: Settings): void {
-  settings = newSettings;
+  settings = { ...newSettings, hasSnow: simplifySnowChoice(newSettings.hasSnow) };
+  chooseSnow(settings.hasSnow);
   setVolumes({ music: getLoudness(settings.music), sounds: getLoudness(settings.sounds) });
 }
 
@@ -66,7 +69,12 @@ export function restoreSettings(): void {
 
   use(
     save?.version === 1
-      ? { music: restoreVolume(save.music), sounds: restoreVolume(save.sounds), isCalm: save.isCalm === true }
+      ? {
+          music: restoreVolume(save.music),
+          sounds: restoreVolume(save.sounds),
+          isCalm: save.isCalm === true,
+          hasSnow: typeof save.hasSnow === 'boolean' ? save.hasSnow : null,
+        }
       : FIRST_SETTINGS,
   );
 }

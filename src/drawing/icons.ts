@@ -103,6 +103,17 @@ const ICONS = {
     '...aa..b.',
     '....a....',
   ],
+  snowflake: [
+    '...b.b...',
+    '.b..w..b.',
+    '..w.w.w..',
+    'b..www..b',
+    '.www.www.',
+    'b..www..b',
+    '..w.w.w..',
+    '.b..w..b.',
+    '...b.b...',
+  ],
   wholeScreen: [
     'ttt...ttt',
     't.......t',

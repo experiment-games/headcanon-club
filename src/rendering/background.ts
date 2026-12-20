@@ -399,6 +399,9 @@ let backgroundStart: Vector = [0, 0];
 /** The place outside that is on the background, which is kept because its land takes long to paint. */
 let paintedLandscape: RoomShape | null = null;
 
+/** Whether that one was painted with snow. */
+let hasPaintedSnow = false;
+
 function resizeCanvases({ left, right, top, bottom }: Bounds): Vector {
   backgroundStart = [left - IMAGE_MARGIN, top - IMAGE_MARGIN];
 
@@ -412,11 +415,12 @@ function resizeCanvases({ left, right, top, bottom }: Bounds): Vector {
 
 /** Everything to paint for a place outside and the land around it. Some of what stands there is in front of the place. */
 function listLandscapeSteps(shape: RoomShape): Step[] {
-  if (paintedLandscape === shape) {
+  const hasSnow = isSnowy(shape);
+
+  if (paintedLandscape === shape && hasPaintedSnow === hasSnow) {
     return [];
   }
 
-  const hasSnow = isSnowy(shape);
   let origin: Vector = [0, 0];
   const scenery = createSceneryPictures(() => origin, shape, hasSnow);
 
@@ -462,6 +466,7 @@ function listLandscapeSteps(shape: RoomShape): Step[] {
       }
 
       paintedLandscape = shape;
+      hasPaintedSnow = hasSnow;
     },
   ];
 }

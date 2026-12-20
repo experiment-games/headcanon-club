@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { changeSettings, getSettings, isCalm, LOUDEST, restoreSettings } from './settings';
 import { setVolumes } from './sound';
+import { season } from './world/season';
 
 vi.mock('./sound', () => ({ setVolumes: vi.fn() }));
 
-const FIRST_SETTINGS = { music: LOUDEST, sounds: LOUDEST, isCalm: false };
+const FIRST_SETTINGS = { music: LOUDEST, sounds: LOUDEST, isCalm: false, hasSnow: null };
+const IS_WINTER_OUTSIDE = season.isWinter;
 
 let items: Map<string, string>;
 
@@ -28,8 +30,18 @@ describe('the settings', () => {
     restoreSettings();
 
     expect(getSettings()).toEqual(changed);
-    expect(getSettings()).toEqual({ music: 0, sounds: LOUDEST, isCalm: true });
+    expect(getSettings()).toEqual({ music: 0, sounds: LOUDEST, isCalm: true, hasSnow: null });
     expect(isCalm()).toBe(true);
+  });
+
+  it('remember snow for as long as it is another season', () => {
+    changeSettings({ hasSnow: !IS_WINTER_OUTSIDE });
+    restoreSettings();
+    expect(season.isWinter).toBe(!IS_WINTER_OUTSIDE);
+
+    changeSettings({ hasSnow: IS_WINTER_OUTSIDE });
+    expect(season.isWinter).toBe(IS_WINTER_OUTSIDE);
+    expect(getSettings().hasSnow).toBeNull();
   });
 
   it('change the music without the other sounds', () => {
@@ -42,7 +54,7 @@ describe('the settings', () => {
     expect(vi.mocked(setVolumes).mock.lastCall?.[0].sounds).toBeLessThan(0.25);
   });
 
-  it.each(['nonsense', '5', '{"version":1}', '{"version":1,"music":99,"sounds":"loud","isCalm":"yes"}'])(
+  it.each(['nonsense', '5', '{"version":1}', '{"version":1,"music":99,"sounds":"loud","isCalm":"yes","hasSnow":3}'])(
     'are the usual ones when what was saved is damaged: %s',
     (text) => {
       changeSettings({ music: 1, isCalm: true });
