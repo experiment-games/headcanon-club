@@ -6,7 +6,7 @@ import { getCoveredTiles } from '../furniture/geometry';
 import type { Level } from '../play/level';
 import type { Furniture, GroundKind, Point, Room, Vector } from '../types';
 import { findPath } from '../world/pathfinding';
-import { PUBLIC_ROOMS } from '../world/publicRooms';
+import { listOpenRooms } from '../world/publicRooms';
 import { switchRoom } from '../world/room';
 import { getFloorHeight, getGround } from '../world/roomShapes';
 import { room, tileMaps } from '../world/state';
@@ -63,7 +63,9 @@ const HIDDEN_HEIGHT = 12;
 const PIXELS_PER_TILE = 16;
 
 function listPlaces(): Room[] {
-  return PUBLIC_ROOMS.map((publicRoom) => publicRoom.room).filter(({ shape }) => shape.isOutdoors);
+  return listOpenRooms()
+    .map((publicRoom) => publicRoom.room)
+    .filter(({ shape }) => shape.isOutdoors);
 }
 
 /** Looks around in another place, while the player stays where they are. */

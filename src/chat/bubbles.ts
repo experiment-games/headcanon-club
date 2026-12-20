@@ -1,5 +1,4 @@
 import { mixColours } from '../drawing/colour';
-import { pickRandom } from '../random';
 import { CATALOGUE } from '../furniture/catalogue';
 import type { Parrot } from '../furniture/definition';
 import { rotatePoint } from '../furniture/geometry';
@@ -10,7 +9,7 @@ import { getElement } from '../ui/elements';
 import { getFlyingHeight } from '../world/animation';
 import { getHeight, player } from '../world/characters';
 import { clock, room } from '../world/state';
-import { BOT_LINES, type BotLineKind } from './botLines';
+import { type BotLineKind, pickBotLine } from './botLines';
 
 const FADE_AFTER_SECONDS = 5.5;
 const REMOVE_AFTER_SECONDS = 6.3;
@@ -135,7 +134,7 @@ export function showPieceBubble({ type, x, y, rotation }: Furniture, parrot: Par
 
 /** Has a bot say a random line of this kind. */
 export function showBotLine(bot: Character, kind: BotLineKind): void {
-  showBubble(bot, pickRandom(BOT_LINES[kind]).replace('{name}', player.name));
+  showBubble(bot, pickBotLine(kind).replace('{name}', player.name));
 }
 
 /** Floats the bubbles up, then fades and removes them. */

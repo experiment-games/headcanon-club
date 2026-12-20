@@ -6,6 +6,7 @@ import { ODD_MACHINE } from '../play/oddMachine/oddMachine';
 import { ROBOT_KENNEL } from '../play/robotKennel';
 import { TREASURE_MAPS } from '../play/treasureMaps';
 import { TURTLE_BEACH } from '../play/turtleBeach';
+import { isActivityInClub, isItemInClub, isPlaceInClub } from '../themeChoices';
 import { player } from '../world/characters';
 import { getGround } from '../world/roomShapes';
 import {
@@ -29,6 +30,7 @@ import {
   finishTask,
   pickUp,
   type Quest,
+  type QuestAction,
   talkWith,
 } from './quest';
 
@@ -241,3 +243,14 @@ export const QUESTS: Quest[] = [
     ],
   },
 ];
+
+function isPossible({ room: home, activity, target }: QuestAction): boolean {
+  const isTargetThere = !target || !('type' in target) || isItemInClub({ id: target.type });
+
+  return isPlaceInClub(home.shape.id) && isTargetThere && (!activity || isActivityInClub(activity.id));
+}
+
+/** The quests that only need what is in the club. */
+export function listQuests(): Quest[] {
+  return QUESTS.filter(({ home, steps }) => isPlaceInClub(home.shape.id) && steps.every(isPossible));
+}

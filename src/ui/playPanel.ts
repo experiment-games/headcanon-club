@@ -1,12 +1,12 @@
 import type { IconName } from '../drawing/icons';
 import { type Activity, ACTIVITY_GROUPS, type ActivityGroup } from '../play/activity';
-import { ACTIVITIES } from '../play/activityList';
+import { listActivities } from '../play/activityList';
 import { getBest, isChallenge, toggleHelp } from '../play/challenge';
 import { type Level, LEVEL_NAMES, LEVELS } from '../play/level';
 import { getDoneCount, isNewTo, play } from '../play/playState';
 import { canPlayHere, startActivity, stopActivity } from '../play/runActivity';
 import type { Quest } from '../quests/quest';
-import { QUESTS } from '../quests/questList';
+import { listQuests } from '../quests/questList';
 import { isFinished } from '../quests/questProgress';
 import { saveGame } from '../save';
 import { unlockAudio } from '../sound';
@@ -138,11 +138,17 @@ function createGrid(cards: HTMLElement[]): HTMLElement {
   return grid;
 }
 
-function createGroup(activityGroup: ActivityGroup, close: () => void): HTMLElement {
+/** Null for a group that nothing in the club belongs to. */
+function createGroup(activityGroup: ActivityGroup, close: () => void): HTMLElement | null {
+  const activities = listActivities().filter((activity) => activity.group === activityGroup);
+
+  if (!activities.length) {
+    return null;
+  }
+
   const heading = document.createElement('h3');
   heading.textContent = ACTIVITY_GROUPS[activityGroup];
 
-  const activities = ACTIVITIES.filter((activity) => activity.group === activityGroup);
   const group = document.createElement('div');
   group.className = 'play-group';
   group.append(heading, createGrid(activities.map((activity) => createActivityCard(activity, close))));
@@ -165,15 +171,24 @@ function createStoriesButton(): HTMLElement {
   return button;
 }
 
-/** The quests with something left to do, with the finished ones behind a button next to the heading. */
-function createQuestGroup(): HTMLElement {
-  const openQuests = QUESTS.filter((quest) => !isFinished(quest));
+/**
+ * The quests with something left to do, with the finished ones behind a button next to the heading. Null if the club has no
+ * quests.
+ */
+function createQuestGroup(): HTMLElement | null {
+  const quests = listQuests();
+  const openQuests = quests.filter((quest) => !isFinished(quest));
+
+  if (!quests.length) {
+    return null;
+  }
+
   const heading = document.createElement('h3');
   heading.textContent = 'Quests';
 
   const header = document.createElement('div');
   header.className = 'quest-header';
-  header.append(heading, ...(openQuests.length < QUESTS.length ? [createStoriesButton()] : []));
+  header.append(heading, ...(openQuests.length < quests.length ? [createStoriesButton()] : []));
 
   const group = document.createElement('div');
   group.className = 'play-group quests';
@@ -204,10 +219,11 @@ function updateScreen(close: () => void): void {
   } else if (openQuest) {
     playScreen.replaceChildren(...createQuestScreen(openQuest));
   } else if (isInStories) {
-    playScreen.replaceChildren(createGrid(QUESTS.filter(isFinished).map(createQuestCard)));
+    playScreen.replaceChildren(createGrid(listQuests().filter(isFinished).map(createQuestCard)));
   } else {
     const groups = Object.keys(ACTIVITY_GROUPS) as ActivityGroup[];
-    playScreen.replaceChildren(createQuestGroup(), ...groups.map((group) => createGroup(group, close)));
+    const shownGroups = [createQuestGroup(), ...groups.map((group) => createGroup(group, close))];
+    playScreen.replaceChildren(...shownGroups.filter((group) => group !== null));
   }
 }
 

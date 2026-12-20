@@ -6,6 +6,7 @@ import { isPlaying } from '../play/playState';
 import { saveGame } from '../save';
 import { playSlide, unlockAudio } from '../sound';
 import type { PropName } from '../avatar/props';
+import { isThingInClub } from '../themeChoices';
 import { type ThingId, THINGS } from '../things';
 import type { Furniture } from '../types';
 import { pickUpThing } from '../unlocks';
@@ -88,7 +89,7 @@ export function putAway(): boolean {
 export function takeThingAt(source: Furniture): boolean {
   const { givesThing } = CATALOGUE[source.type];
 
-  if (!givesThing || isPlaying()) {
+  if (!givesThing || !isThingInClub(givesThing) || isPlaying()) {
     return false;
   }
 

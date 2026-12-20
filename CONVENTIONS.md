@@ -380,6 +380,13 @@ The pages in `site/` are for parents, not for children.
 - Say what can go wrong as clearly as what is safe. Never call the game completely safe, and don't promise results such as better social skills.
 - Don't make up reviews, numbers of players or approval by others.
 - Assume that parents change nothing: the game has to be right for a child as it is, and choices are extra.
-- What a parent leaves out is gone for the child, without a lock or a message about what they are missing.
-- Greetings, answers and kind phrases always stay.
-- What parents can leave out is in `site/themes.ts`. Add every new place there, and the topics about it.
+
+## What parents can leave out
+
+Parents choose which themes are in the club, see `src/themes.ts`. They are asked once, before the first game, and can go on without choosing.
+
+- What a parent leaves out is gone for the child, without a lock or a message about what they are missing. That counts for places and their buildings, quests, phrases, what guests say and wear, and everything to unlock.
+- Add everything new to its theme: places, activities, topics, things, furniture and clothing. The tests find most of what is missing, but not a phrase or a line of a guest with a new word in it, so add that to `words`.
+- Use `listOpenRooms`, `listActivities`, `listQuests`, `listPhrases` and `pickBotLine` for what players see, and not the complete lists behind them.
+- What a player already has stays saved, and comes back with the theme. What they built in their own rooms stays where it is.
+- The code and the sum only keep children out. Never use them to protect something that matters.

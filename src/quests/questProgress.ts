@@ -10,7 +10,7 @@ import type { Character, Furniture } from '../types';
 import { clock, room } from '../world/state';
 import { takeDeeds } from './deeds';
 import { findCharacter, type Quest, type QuestStep, type StepTarget } from './quest';
-import { QUESTS } from './questList';
+import { listQuests, QUESTS } from './questList';
 
 // How far the player is in every quest. All that were started go on by themselves, so there is nothing to switch between.
 
@@ -39,7 +39,7 @@ export function isFinished(quest: Quest): boolean {
 }
 
 function listCurrentSteps(): QuestStep[] {
-  return QUESTS.flatMap((quest) => getCurrentStep(quest) ?? []);
+  return listQuests().flatMap((quest) => getCurrentStep(quest) ?? []);
 }
 
 function announce(quest: Quest): void {
@@ -62,7 +62,7 @@ function finishStep(quest: Quest): void {
 
 /** Lets someone answer when the player talks to them about a quest. Null if they have nothing special to say. */
 export function talkAboutQuest({ name }: Character): string | null {
-  for (const quest of QUESTS) {
+  for (const quest of listQuests()) {
     const talk = getCurrentStep(quest)?.talk;
 
     if (talk?.name === name) {
@@ -72,7 +72,7 @@ export function talkAboutQuest({ name }: Character): string | null {
     }
   }
 
-  const newQuest = QUESTS.find((quest) => quest.giver === name && quest.home === room && !isStarted(quest));
+  const newQuest = listQuests().find((quest) => quest.giver === name && quest.home === room && !isStarted(quest));
 
   if (!newQuest) {
     return null;
@@ -121,7 +121,7 @@ function giveClues(): void {
 export function updateQuests(): void {
   const deeds = takeDeeds();
 
-  for (const quest of QUESTS) {
+  for (const quest of listQuests()) {
     const step = getCurrentStep(quest);
 
     if (step && [null, ...deeds].some((deed) => step.isDone(deed))) {
@@ -145,11 +145,13 @@ export function listQuestMarkers(): Marker[] {
     return [];
   }
 
-  const givers = QUESTS.filter((quest) => !isStarted(quest) && quest.home === room).flatMap(({ giver }): Marker[] => {
-    const target = findCharacter(giver);
+  const givers = listQuests()
+    .filter((quest) => !isStarted(quest) && quest.home === room)
+    .flatMap(({ giver }): Marker[] => {
+      const target = findCharacter(giver);
 
-    return target ? [{ target, icon: 'quest', kind: 'wish', staysInPlace: true }] : [];
-  });
+      return target ? [{ target, icon: 'quest', kind: 'wish', staysInPlace: true }] : [];
+    });
 
   const steps = listCurrentSteps().flatMap(({ room: home, target, icon }): Marker[] => {
     const found = target && home === room ? findTarget(target) : undefined;

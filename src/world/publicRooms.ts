@@ -1,5 +1,8 @@
 import type { BotLineKind } from '../chat/botLines';
+import { takeOffMissing } from '../clothing/wardrobe';
 import type { IconName } from '../drawing/icons';
+import { isItemInClub, isPlaceInClub } from '../themeChoices';
+import { CATALOGUE } from '../furniture/catalogue';
 import type { Placement, Room } from '../types';
 import { layPublicWires } from '../wires/wires';
 import { getPlaceData, PLACE_IDS, type PlaceId } from './places';
@@ -69,15 +72,34 @@ export function findPublicRoom(room: Room): PublicRoom | undefined {
   return PUBLIC_ROOMS.find((publicRoom) => publicRoom.room === room);
 }
 
-/** Puts all furniture of the public rooms in place. */
+/** The public rooms without those that a parent left out. */
+export function listOpenRooms(): PublicRoom[] {
+  return PUBLIC_ROOMS.filter(({ id }) => isPlaceInClub(id));
+}
+
+/** Whether something stands in the club. A building is gone together with the room behind it. */
+function isStanding([type]: Placement): boolean {
+  const publicRoom = PUBLIC_ROOMS.find(({ building }) => building === type);
+
+  return isItemInClub({ ...CATALOGUE[type], id: type }) && (!publicRoom || isPlaceInClub(publicRoom.id));
+}
+
+/** Gets the public rooms ready, without anything that a parent left out. */
 export function furnishPublicRooms(): void {
   const previousRoom = currentRoom;
 
-  for (const { room, furniture } of PUBLIC_ROOMS) {
+  for (const { id, room, furniture } of PUBLIC_ROOMS) {
     room.furniture = [];
+    room.shape.landmarks = getPlaceData(id).landmarks.filter(isStanding);
     switchRoom(room);
-    furniture.forEach((placement) => addFurniture(...placement));
+    furniture.filter(isStanding).forEach((placement) => addFurniture(...placement));
     layPublicWires(room);
+
+    for (const { look, isPlayer } of room.characters) {
+      if (look && !isPlayer) {
+        look.clothes = takeOffMissing(look.clothes);
+      }
+    }
   }
 
   switchRoom(previousRoom);

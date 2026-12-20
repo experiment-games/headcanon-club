@@ -1,4 +1,5 @@
 import { isWithinOneTypo, simplify } from '../text';
+import { isSaidInClub } from '../themeChoices';
 import { TOPICS } from './phrases';
 import { ALIASES, FILLER_WORDS, OFF_TOPIC_COMBINATIONS, OFF_TOPIC_WORDS } from './searchWords';
 
@@ -50,6 +51,11 @@ for (const [topic, { phrases }] of Object.entries(TOPICS)) {
       extraWords: new Set(toSearchWords(search)),
     });
   }
+}
+
+/** Everything that the player can say now, about what is in the club. */
+export function listPhrases(): Phrase[] {
+  return [...PHRASES.values()].filter(({ text, topic }) => isSaidInClub(text, topic));
 }
 
 const VOCABULARY = new Set([...PHRASES.values()].flatMap((phrase) => [...phrase.textWords, ...phrase.extraWords]));
@@ -135,7 +141,7 @@ function scorePhrase(phrase: Phrase, search: Search): number | null {
 export function findExactPhrase(text: string): Phrase | undefined {
   const simplifiedText = simplify(text);
 
-  return [...PHRASES.values()].find((phrase) => phrase.simplifiedText === simplifiedText);
+  return listPhrases().find((phrase) => phrase.simplifiedText === simplifiedText);
 }
 
 export function hasOnlyFillerWords(text: string): boolean {
@@ -185,7 +191,7 @@ export function suggestPhrases(text: string, limit = 5): Phrase[] {
   const isNegative = words.includes('not');
   const results: { phrase: Phrase; score: number }[] = [];
 
-  for (const phrase of PHRASES.values()) {
+  for (const phrase of listPhrases()) {
     const hasOppositeMeaning = isNegative && !phrase.textWords.has('not') && !phrase.extraWords.has('not');
     const score = hasOppositeMeaning ? null : scorePhrase(phrase, search);
 

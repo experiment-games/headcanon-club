@@ -1,3 +1,6 @@
+import { pickRandom } from '../random';
+import { isSaidInClub } from '../themeChoices';
+
 /** What a new player hears first, in this order. */
 export const WELCOME_LINES = ['hey, welcome to the club!', 'all the doors are open'];
 
@@ -222,3 +225,10 @@ export const BOT_LINES = {
 };
 
 export type BotLineKind = keyof typeof BOT_LINES;
+
+/** Picks something to say that is about what is in the club. */
+export function pickBotLine(kind: BotLineKind): string {
+  const lines = BOT_LINES[kind].filter((line) => isSaidInClub(line));
+
+  return pickRandom(lines.length ? lines : BOT_LINES[kind]);
+}

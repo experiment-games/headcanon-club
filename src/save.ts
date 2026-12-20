@@ -8,7 +8,7 @@ import { createPlaySave, type PlaySave, restorePlay } from './play/playState';
 import type { Furniture, Look, Room, Vector } from './types';
 import { createWalletSave, isUnlocked, isUsableWallet, restoreWallet, type WalletSave } from './unlocks';
 import { movePlayerTo, player } from './world/characters';
-import { findPublicRoom, furnishPublicRooms, PUBLIC_ROOMS } from './world/publicRooms';
+import { findPublicRoom, furnishPublicRooms, listOpenRooms } from './world/publicRooms';
 import { addFurniture, canPlace, switchRoom } from './world/room';
 import { ROOM_SHAPES } from './world/roomShapes';
 import { listRoomWires, toggleWire } from './wires/wires';
@@ -139,7 +139,7 @@ function restorePlayer({ name, look }: SaveData): void {
 function findSavedRoom(currentRoom: number | string | undefined): Room | undefined {
   return typeof currentRoom === 'number'
     ? ownRooms[currentRoom]
-    : PUBLIC_ROOMS.find(({ id }) => id === currentRoom)?.room;
+    : listOpenRooms().find(({ id }) => id === currentRoom)?.room;
 }
 
 /** Restores the player and their rooms. Without a usable save, the player starts on the grounds without any rooms. */

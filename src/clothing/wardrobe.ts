@@ -1,4 +1,5 @@
 import { pickRandom } from '../random';
+import { isItemInClub } from '../themeChoices';
 import type { Clothes, ClothingSlot, WornGarment } from '../types';
 import { BOTTOMS } from './bottoms';
 import type {
@@ -188,8 +189,16 @@ export function restoreClothes(saved: Clothes, isAvailable: (garment: Garment) =
   return clothes;
 }
 
-/** Picks something for every slot out of what is available. */
-export function createRandomClothes(isAvailable: (garment: Garment) => boolean = () => true): Clothes {
+/** Takes off what isn't in the club, and puts on something plain in the same colour where that is needed. */
+export function takeOffMissing(clothes: Clothes): Clothes {
+  const plain = wear({ tshirt: clothes.top.colour, trousers: clothes.bottoms.colour, shoes: clothes.shoes.colour });
+  const kept = Object.entries(clothes).filter(([, worn]) => isItemInClub(WARDROBE[worn.id]));
+
+  return { ...plain, ...Object.fromEntries(kept) };
+}
+
+/** Picks something for every slot out of what is available, which is everything in the club for a guest. */
+export function createRandomClothes(isAvailable: (garment: Garment) => boolean = isItemInClub): Clothes {
   const clothes = wear({});
 
   for (const slot of CLOTHING_SLOTS) {

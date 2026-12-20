@@ -1,18 +1,19 @@
 import type { IconName } from '../drawing/icons';
 import { CATALOGUE } from '../furniture/catalogue';
 import { getFootprint } from '../furniture/geometry';
-import { ACTIVITIES } from '../play/activityList';
+import { listActivities } from '../play/activityList';
 import { GROUNDS_LANDMARK } from '../rendering/journeyPath';
 import { createRoomPicture } from '../rendering/roomPicture';
 import type { Room, RoomShape, Vector } from '../types';
 import { getExit, getPlaceOutside, GUESTHOUSE } from '../world/doors';
-import { findPublicRoom, PUBLIC_ROOMS, type PublicRoom } from '../world/publicRooms';
+import { findPublicRoom, listOpenRooms, type PublicRoom } from '../world/publicRooms';
 import { createOwnRoom, getRoomName, isOwnRoom } from '../world/rooms';
 import { ROOM_SHAPES } from '../world/roomShapes';
 import { createRoom, ownRooms, room } from '../world/state';
 import { createIcon, getElement, setPressed } from './elements';
 import { enterRoom } from './enterRoom';
 import { createMapPicture, getPinPositions, type MapPosition } from './mapPicture';
+import { openParentScreen } from './parentScreen';
 import { fillStylePicker, type Surface } from './stylePicker';
 
 // The panel shows one screen at a time: the map, or the rooms of the player in the guesthouse. A new room goes from its
@@ -90,7 +91,7 @@ function createActivityIcons(playRoom: Room): HTMLElement {
   const icons = document.createElement('span');
   icons.className = 'room-activities';
 
-  for (const { name, icon, hasFurnitureFor } of ACTIVITIES) {
+  for (const { name, icon, hasFurnitureFor } of listActivities()) {
     if (hasFurnitureFor?.(playRoom)) {
       const label = document.createElement('span');
       label.title = name;
@@ -150,7 +151,7 @@ function getPinPosition(mapRoom: Room, { room: publicRoom, building }: PublicRoo
 }
 
 function listPublicPlaces(close: Action, mapRoom: Room): Place[] {
-  return PUBLIC_ROOMS.map((publicRoom): Place => ({
+  return listOpenRooms().map((publicRoom): Place => ({
     name: publicRoom.name.replace('The ', ''),
     icon: publicRoom.icon,
     isCurrent: findPublicRoom(room) === publicRoom,
@@ -211,6 +212,17 @@ function createHeading(text: string): HTMLElement {
   return heading;
 }
 
+/** The way to what parents choose. It is at the very end, because players don't need it. */
+function createParentsButton(): HTMLElement {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'button parents-button';
+  button.textContent = 'For parents';
+  button.onclick = openParentScreen;
+
+  return button;
+}
+
 /** Shows the place outside where the player is, and everything that they can go to right away. */
 export function showMap(close: Action): void {
   const mapRoom = getPlaceOutside(room);
@@ -233,5 +245,5 @@ export function showMap(close: Action): void {
   const places = document.createElement('div');
   places.className = 'map-places';
   places.append(map, createHeading('Guesthouse'), ownRoomsCard, createHeading('Club'), grid);
-  showScreen(getRoomName(mapRoom), 'Done', close, places);
+  showScreen(getRoomName(mapRoom), 'Done', close, places, createParentsButton());
 }

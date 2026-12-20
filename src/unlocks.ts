@@ -1,6 +1,7 @@
 import { type Garment, isGarment, WARDROBE } from './clothing/wardrobe';
 import { CATALOGUE, isScenery } from './furniture/catalogue';
 import type { FurnitureDefinition } from './furniture/definition';
+import { isItemInClub, isThingInClub } from './themeChoices';
 import { THING_IDS, type ThingId } from './things';
 
 export interface WalletSave {
@@ -15,10 +16,16 @@ export type Item = FurnitureDefinition | Garment;
 // Read the rules on coins in CONVENTIONS.md before adding a way to earn or spend them.
 const wallet = { coins: 0, unlocked: new Set<string>() };
 
-/** Everything that can be unlocked, cheapest first. */
+function listPriced(): Item[] {
+  return [...Object.values(CATALOGUE), ...Object.values(WARDROBE)].filter(
+    ({ unlockPrice }) => unlockPrice !== undefined,
+  );
+}
+
+/** Everything in the club that can be unlocked, cheapest first. */
 export function listUnlockables(): Item[] {
-  return [...Object.values(CATALOGUE), ...Object.values(WARDROBE)]
-    .filter(({ unlockPrice }) => unlockPrice !== undefined)
+  return listPriced()
+    .filter(isItemInClub)
     .sort((first, second) => getUnlockPrice(first) - getUnlockPrice(second));
 }
 
@@ -66,7 +73,7 @@ export function isUnlocked(item: Item): boolean {
   const isForPlayers = isGarment(item) || !isScenery(item);
   const isFree = item.unlockPrice === undefined && isForPlayers && !hasToBeFound(item);
 
-  return isFree || wallet.unlocked.has(item.id);
+  return isItemInClub(item) && (isFree || wallet.unlocked.has(item.id));
 }
 
 export function canUnlock(item: Item): boolean {
@@ -95,7 +102,7 @@ export function pickUp(item: Item): void {
 }
 
 export function hasThing(thing: ThingId): boolean {
-  return wallet.unlocked.has(thing);
+  return isThingInClub(thing) && wallet.unlocked.has(thing);
 }
 
 /** Lets the player use a thing from now on. All of them are free, and everyone can take one at any time. */
@@ -111,9 +118,9 @@ export function isUsableWallet(saved: WalletSave | undefined): saved is WalletSa
   return Number.isSafeInteger(saved?.coins) && saved!.coins >= 0 && Array.isArray(saved!.unlocked);
 }
 
-/** Restores the coins and unlocked items, or starts without any. */
+/** Restores the coins and unlocked items, also those that aren't in the club now, or starts without any. */
 export function restoreWallet(saved?: WalletSave): void {
-  const items = [...listUnlockables(), ...listFindable()];
+  const items = [...listPriced(), ...listFindable()];
   const knownIds: string[] = [...items.map(({ id }) => id), ...THING_IDS];
   wallet.coins = saved?.coins ?? 0;
   wallet.unlocked = new Set(saved?.unlocked.filter((id) => knownIds.includes(id)));

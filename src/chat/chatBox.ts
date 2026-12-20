@@ -5,7 +5,7 @@ import { smallScreen } from '../ui/smallScreen';
 import { player, togglePlayerDance, wave } from '../world/characters';
 import { TOPICS } from './phrases';
 import { playerSay } from './playerSay';
-import { findExactPhrase, hasOnlyFillerWords, type Phrase, PHRASES, suggestPhrases } from './suggest';
+import { findExactPhrase, hasOnlyFillerWords, listPhrases, type Phrase, suggestPhrases } from './suggest';
 
 // What is typed here only searches. Picking a phrase is what says something. On a small screen, the chat takes the place
 // of the other buttons while it is open.
@@ -78,7 +78,10 @@ function openPopup(message: string, phrases: Phrase[], topicButtons: HTMLElement
 }
 
 function createTopicButtons(): HTMLElement[] {
-  return Object.entries(TOPICS).map(([topic, { title }]) => {
+  const phrases = listPhrases();
+  const topics = Object.entries(TOPICS).filter(([topic]) => phrases.some((phrase) => phrase.topic === topic));
+
+  return topics.map(([topic, { title }]) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'button';
@@ -89,7 +92,7 @@ function createTopicButtons(): HTMLElement[] {
       input.focus();
       openPopup(
         title,
-        [...PHRASES.values()].filter((phrase) => phrase.topic === topic),
+        phrases.filter((phrase) => phrase.topic === topic),
       );
     };
 

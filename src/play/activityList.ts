@@ -1,3 +1,4 @@
+import { isActivityInClub } from '../themeChoices';
 import type { Activity } from './activity';
 import { ANIMAL_SHELTER } from './animalShelter';
 import { BASKETBALL } from './basketball';
@@ -43,3 +44,8 @@ export const ACTIVITIES: Activity[] = [
   TURTLE_BEACH,
   ROBOT_KENNEL,
 ];
+
+/** Everything that there is to do in the club. */
+export function listActivities(): Activity[] {
+  return ACTIVITIES.filter(({ id }) => isActivityInClub(id));
+}

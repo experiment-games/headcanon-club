@@ -66,6 +66,7 @@ A new public room needs a JSON file there, its id in `src/world/places.ts`, and 
 | `src/debug.ts`     | Commands for developers, which aren't in the built game                                                                             |
 | `src/editor/`      | The editor of the public rooms, which isn't in the built game either. `tools/placeFiles.js` saves the files                         |
 | `src/brand/`       | The logo, the icon for the tab of the browser, and the tiles of the start screen                                                    |
+| `src/themes.ts`    | Everything that parents can leave out. `src/themeChoices.ts` keeps what they chose                                                  |
 | `src/songParts.ts` | The drums, basses, chords and tunes that players make a song out of                                                                 |
 | `src/sound.ts`     | Sound effects and the jukebox song                                                                                                  |
 | `src/unlocks.ts`   | The player's coins, and the furniture and clothing that they unlock                                                                 |
@@ -79,7 +80,6 @@ Read [CONVENTIONS.md](CONVENTIONS.md) for the code style and the rules on player
 
 ## Not built yet
 
-- Choices for parents before the first game: which themes are in the club, from `site/themes.ts`. They can be skipped, and changed later with a code of four digits.
 - Keeping a copy of the rooms as a file, because a browser can lose what it saved.
 - The game and website online, for free on GitHub Pages. The website still needs an address to write to, and search engines can't find it until its `noindex` is removed.
 - Translations into a few common languages, including Dutch.

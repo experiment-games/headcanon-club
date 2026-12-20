@@ -11,6 +11,7 @@ import { renderRoom, resizeRoom } from './rendering/renderRoom';
 import { createSaveData, readSavedGame, restoreGame, type SaveData } from './save';
 import { getBeat } from './sound';
 import { updateBigCard } from './ui/bigCard';
+import { restoreChoices } from './themeChoices';
 import { setUpBuildPanel } from './ui/buildPanel';
 import { setUpCauldron, updateCauldron } from './ui/cauldron';
 import { isRoomCovered, setUpCloseUp, updateCloseUp } from './ui/closeUp';
@@ -19,6 +20,7 @@ import { getElement } from './ui/elements';
 import { setUpFurnitureTools, updateFurnitureTools } from './ui/furnitureTools';
 import { uiState } from './ui/uiState';
 import { setUpHand, updateHand } from './ui/hand';
+import { openParentScreen, setUpParentScreen, showFirstChoice } from './ui/parentScreen';
 import { setUpUnlockShop, updateUnlockShop } from './ui/unlockShop';
 import { setUpPlayPanel, showLevels, showQuest, updatePlayPanel } from './ui/playPanel';
 import { setUpQuestNews, updateQuestNews } from './ui/questScreen';
@@ -39,6 +41,9 @@ import { updateLifts } from './world/lifts';
 import { clock, grounds, room } from './world/state';
 import { getLocalHour } from './world/timeOfDay';
 import { updateSparks } from './wires/sparks';
+
+/** The address that the website uses to send parents to their choices. */
+const PARENTS_HASH = '#parents';
 
 declare global {
   interface Window {
@@ -190,15 +195,31 @@ function startGame(hotData?: SaveData): void {
 
   afterTrip(welcomePlayer);
 
+  if (location.hash === PARENTS_HASH) {
+    history.replaceState(null, '', location.pathname);
+    afterTrip(openParentScreen);
+  }
+
   // Leaves the browser a moment to show the start screen, before the work begins.
   requestAnimationFrame(() => requestAnimationFrame(runFrame));
+}
+
+/** Starts the game, after asking once what should be in it. */
+function openClub(hotData?: SaveData): void {
+  setUpParentScreen();
+
+  if (restoreChoices()) {
+    startGame(hotData);
+  } else {
+    showFirstChoice(() => startGame(hotData));
+  }
 }
 
 const hot = window.claude?.hot;
 hot?.snapshot?.(createSaveData);
 
 if (hot?.ready) {
-  hot.ready(startGame);
+  hot.ready(openClub);
 } else {
-  startGame(hot?.data);
+  openClub(hot?.data);
 }

@@ -1,5 +1,6 @@
 import type { Furniture } from '../types';
 import { removeCharm } from '../magic/charms';
+import { isActivityInClub } from '../themeChoices';
 import { player } from '../world/characters';
 import { landNow } from '../world/flying';
 import { ownRooms, room } from '../world/state';
@@ -42,7 +43,14 @@ export function startActivity(activity: Activity, level: Level = 'medium'): void
 }
 
 /** Whether the current room has everything for an activity, or the activity adds it. */
-export function canPlayHere({ home, isEverywhere, isForOwnRooms, hasFurnitureFor, prepareRoom }: Activity): boolean {
+export function canPlayHere(activity: Activity): boolean {
+  const { id, home, isEverywhere, isForOwnRooms, hasFurnitureFor, prepareRoom } = activity;
+
+  // A piece for it can still stand in a room of the player.
+  if (!isActivityInClub(id)) {
+    return false;
+  }
+
   if (home === room || (isEverywhere && room.shape.isOutdoors)) {
     return true;
   }
