@@ -25,6 +25,10 @@ const siteParts = {
 
 export default defineConfig({
   plugins: [siteParts, placeFiles()],
+  test: {
+    // Some tests play whole matches or look at every spot of a place. That takes a few seconds while all others run too.
+    testTimeout: 20_000,
+  },
   build: {
     rolldownOptions: {
       input: ['index.html', ...SITE_PAGES.map((page) => `site/${page}.html`)],
