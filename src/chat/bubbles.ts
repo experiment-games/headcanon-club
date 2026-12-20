@@ -10,6 +10,7 @@ import { getFlyingHeight } from '../world/animation';
 import { getHeight, player } from '../world/characters';
 import { clock, room } from '../world/state';
 import { type BotLineKind, pickBotLine } from './botLines';
+import { type BubbleBox, stackBubbles } from './bubbleLayout';
 
 const FADE_AFTER_SECONDS = 5.5;
 const REMOVE_AFTER_SECONDS = 6.3;
@@ -18,7 +19,7 @@ const RISE_PIXELS_PER_SECOND = 7;
 /** For the name of someone without clothes, such as an animal. */
 const DEFAULT_COLOUR = '#8d96b3';
 
-/** Space to keep free between a bubble and the sides of the screen, in CSS pixels. */
+/** Space to keep free between a bubble and the sides and top of the screen, in CSS pixels. */
 const MARGIN = 8;
 
 interface Bubble {
@@ -55,12 +56,18 @@ function createBubbleElement(speaker: Speaker, text: string): HTMLElement {
   return element;
 }
 
-/** Where the middle of a bubble is on the screen. It is above whoever said it, or as close to that as fits. */
-function getShownX({ element, x }: Bubble): number {
-  const closestToSide = element.offsetWidth / 2 + MARGIN;
+/** Where a bubble would be on the screen without any others: above whoever said it, or as close to that as fits. */
+function getBox({ element, x, y }: Bubble): BubbleBox {
+  const { offsetWidth: width, offsetHeight: height } = element;
+  const closestToSide = width / 2 + MARGIN;
   const stageWidth = view.width * view.scale;
 
-  return Math.max(closestToSide, Math.min(stageWidth - closestToSide, x + view.originX * view.scale));
+  return {
+    middle: Math.max(closestToSide, Math.min(stageWidth - closestToSide, x + view.originX * view.scale)),
+    bottom: Math.max(height + MARGIN, y + view.originY * view.scale),
+    width,
+    height,
+  };
 }
 
 /** Whether whoever said it was in the part of the room that is on the screen. */
@@ -72,18 +79,25 @@ function isSpeakerInView({ x, feetY }: Bubble): boolean {
   return column >= 0 && column <= width && row >= 0 && row <= height;
 }
 
-/** Moves older bubbles up to make room for a new one. */
-function pushOlderBubbles(newBubble: Bubble): void {
-  const newX = getShownX(newBubble);
-  const isNearby = (bubble: Bubble) =>
-    Math.abs(getShownX(bubble) - newX) < 150 && Math.abs(bubble.y - newBubble.y) < 60;
+/** Shows the bubbles where they don't overlap. This changes all the time, because the view and the bubbles move. */
+function placeBubbles(): void {
+  const shownBubbles = bubbles.filter(isSpeakerInView);
+  const boxes = shownBubbles.map(getBox);
+  const bottoms = stackBubbles(boxes);
 
   for (const bubble of bubbles) {
-    if (isNearby(bubble)) {
-      const newerBubbles = bubbles.filter((other) => other.createdAt > bubble.createdAt && isNearby(other));
-      bubble.y = Math.min(bubble.y, newBubble.y - 28 * (1 + newerBubbles.length));
-    }
+    bubble.element.style.visibility = shownBubbles.includes(bubble) ? '' : 'hidden';
   }
+
+  shownBubbles.forEach((bubble, i) => {
+    // It stays up there, also when what it made room for is gone.
+    if (bottoms[i] < boxes[i].bottom) {
+      bubble.y = bottoms[i] - view.originY * view.scale;
+    }
+
+    bubble.element.style.left = `${boxes[i].middle}px`;
+    bubble.element.style.top = `${bottoms[i]}px`;
+  });
 }
 
 function addBubble(speaker: Speaker, text: string): void {
@@ -97,11 +111,6 @@ function addBubble(speaker: Speaker, text: string): void {
   };
 
   getElement('bubbles').append(bubble.element);
-
-  if (isSpeakerInView(bubble)) {
-    pushOlderBubbles(bubble);
-  }
-
   bubbles.push(bubble);
 }
 
@@ -141,15 +150,12 @@ export function showBotLine(bot: Character, kind: BotLineKind): void {
   );
 }
 
-/** Floats the bubbles up, then fades and removes them. */
+/** Floats the bubbles up, then fades and removes them. Called every frame. */
 export function updateBubbles(seconds: number): void {
   for (const bubble of [...bubbles]) {
     const { element, createdAt } = bubble;
     const age = clock.now - createdAt;
     bubble.y -= seconds * RISE_PIXELS_PER_SECOND;
-    element.style.left = `${getShownX(bubble)}px`;
-    element.style.top = `${Math.max(22, bubble.y + view.originY * view.scale)}px`;
-    element.style.visibility = isSpeakerInView(bubble) ? '' : 'hidden';
 
     if (age > FADE_AFTER_SECONDS) {
       element.style.opacity = '0';
@@ -160,6 +166,8 @@ export function updateBubbles(seconds: number): void {
       bubbles.splice(bubbles.indexOf(bubble), 1);
     }
   }
+
+  placeBubbles();
 }
 
 export function removeAllBubbles(): void {
