@@ -21,6 +21,7 @@ const ALLOWED_PERMISSIONS = ['fullscreen'];
 /** The same as the start screen, so that the window doesn't light up before that is there. */
 const BACKGROUND_COLOUR = '#0e0c20';
 
+/** @param {string} address */
 function isOurs(address) {
   return address.startsWith(`${ORIGIN}/`);
 }

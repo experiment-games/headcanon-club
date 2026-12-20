@@ -9,6 +9,7 @@ function listFiles() {
   return readdirSync(FOLDER).filter((name) => name.endsWith('.json'));
 }
 
+/** @param {import('node:http').IncomingMessage} request */
 async function readBody(request) {
   let body = '';
 
@@ -24,8 +25,9 @@ async function readBody(request) {
 }
 
 /** Whether the game itself asks for this. Another website that is open in the browser can't send JSON without asking. */
+/** @param {import('node:http').IncomingMessage} request */
 function isFromGame({ method, headers }) {
-  const isSameHost = [`http://${headers.host}`, `https://${headers.host}`].includes(headers.origin);
+  const isSameHost = [`http://${headers.host}`, `https://${headers.host}`].includes(headers.origin ?? '');
 
   return method === 'POST' && isSameHost && headers['content-type'] === 'application/json';
 }
@@ -33,6 +35,8 @@ function isFromGame({ method, headers }) {
 /**
  * Lets the editor in src/editor/ save the files of the public rooms while developing. It can only overwrite the ones that
  * exist. The page doesn't reload for a file that it saved itself.
+ *
+ * @returns {import('vite').Plugin}
  */
 export function placeFiles() {
   /** What the editor saved last, by the path of the file. */
@@ -50,7 +54,7 @@ export function placeFiles() {
           return;
         }
 
-        const answer = (status, text) => {
+        const answer = (/** @type {number} */ status, /** @type {string} */ text) => {
           response.statusCode = status;
           response.end(text);
         };

@@ -6,20 +6,36 @@ import { createServer } from 'vite';
 // Starts the files of a language, for the game and the website, or gives them the same keys as the English ones. It then
 // says what is left to do.
 
+/** @typedef {import('../src/languages/texts.ts').TextTree} TextTree */
+
 const ROOT = resolve(import.meta.dirname, '..');
 const SHOWN_PROBLEMS = 20;
 
+/**
+ * @param {string} folder
+ * @param {string} code
+ * @returns {TextTree}
+ */
 function readTexts(folder, code) {
   const path = resolve(ROOT, folder, `${code}.json`);
 
   return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : {};
 }
 
+/**
+ * @param {string} folder
+ * @param {string} code
+ * @param {TextTree} texts
+ */
 async function writeTexts(folder, code, texts) {
   const path = resolve(ROOT, folder, `${code}.json`);
   writeFileSync(path, await format(JSON.stringify(texts), { ...(await resolveConfig(path)), filepath: path }));
 }
 
+/**
+ * @param {TextTree} tree
+ * @returns {string[]}
+ */
 function listEmpty(tree, path = '') {
   return typeof tree === 'string'
     ? tree.trim()
@@ -28,6 +44,7 @@ function listEmpty(tree, path = '') {
     : Object.entries(tree).flatMap(([key, part]) => listEmpty(part, path ? `${path}.${key}` : key));
 }
 
+/** @param {string} code */
 async function updateLanguage(code) {
   const server = await createServer({
     appType: 'custom',

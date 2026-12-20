@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
 import { placeFiles } from './tools/placeFiles.js';
 import { listSitePaths, sitePages } from './tools/sitePages.js';
 

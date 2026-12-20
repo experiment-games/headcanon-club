@@ -4,6 +4,7 @@ import { listPages, renderPage } from '../site/render.ts';
 
 const ROOT = resolve(import.meta.dirname, '..');
 
+/** @param {string} path */
 function readText(path) {
   return readFileSync(resolve(ROOT, path), 'utf8');
 }
@@ -24,6 +25,7 @@ function readLanguages() {
   );
 }
 
+/** @param {string} path */
 function findPage(path) {
   const file = path.replace(/^\//, '').replace(/(^|\/)$/, '$1index.html');
 
@@ -33,6 +35,9 @@ function findPage(path) {
 /**
  * Makes the links of a page relative, so that they work wherever the game is put, such as in a folder of GitHub Pages. Vite
  * does this for pictures, styles and scripts, but not for links.
+ *
+ * @param {string} html
+ * @param {string} path
  */
 function makeLinksRelative(html, path) {
   const root = '../'.repeat(path.split('/').length - 2) || './';
@@ -45,7 +50,11 @@ export function listSitePaths() {
   return listPages(readLanguages()).map(({ path }) => path);
 }
 
-/** Puts the website online in every language, out of the same two HTML files. */
+/**
+ * Puts the website online in every language, out of the same two HTML files.
+ *
+ * @returns {import('vite').Plugin}
+ */
 export function sitePages() {
   return {
     name: 'site-pages',

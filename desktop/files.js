@@ -1,6 +1,12 @@
 import { join, parse, resolve, sep } from 'node:path';
 
-/** The file that an address of the game stands for. Null if that is outside of the folder of the game. */
+/**
+ * The file that an address of the game stands for. Null if that is outside of the folder of the game.
+ *
+ * @param {string} folder
+ * @param {string} address
+ * @returns {string | null}
+ */
 export function findGameFile(folder, address) {
   try {
     const file = resolve(folder, `.${decodeURIComponent(new URL(address).pathname)}`);
@@ -12,7 +18,14 @@ export function findGameFile(folder, address) {
   }
 }
 
-/** A path in a folder that isn't taken yet, so that an earlier copy of the same day is never overwritten. */
+/**
+ * A path in a folder that isn't taken yet, so that an earlier copy of the same day is never overwritten.
+ *
+ * @param {string} folder
+ * @param {string} fileName
+ * @param {(path: string) => boolean} isTaken
+ * @returns {string}
+ */
 export function findFreePath(folder, fileName, isTaken) {
   const { name, ext } = parse(fileName);
   let path = join(folder, fileName);

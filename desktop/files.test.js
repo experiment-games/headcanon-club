@@ -23,7 +23,7 @@ describe('the files of the game', () => {
 describe('a copy of the game', () => {
   it('never takes the place of another one', () => {
     const taken = ['copy.json', 'copy (1).json'].map((name) => join(FOLDER, name));
-    const findPath = (name) => findFreePath(FOLDER, name, (path) => taken.includes(path));
+    const findPath = (/** @type {string} */ name) => findFreePath(FOLDER, name, (path) => taken.includes(path));
 
     expect(findPath('other.json')).toBe(join(FOLDER, 'other.json'));
     expect(findPath('copy.json')).toBe(join(FOLDER, 'copy (2).json'));
