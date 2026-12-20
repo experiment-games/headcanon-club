@@ -515,6 +515,7 @@ figcaption p {
   color: var(--muted);
 }
 #chatTry,
+.friend-form input,
 select {
   height: 46px;
   padding: 0 12px;
@@ -623,6 +624,18 @@ details p {
 .preview {
   padding: 22px;
 }
+.more {
+  border-bottom: 0;
+}
+.more > .card {
+  margin-top: 12px;
+}
+.more > .card ~ .card {
+  margin-top: 20px;
+}
+.more p {
+  margin: 12px 0 0;
+}
 .setting h3 {
   display: flex;
   align-items: center;
@@ -662,6 +675,25 @@ details p {
   margin: 12px 0 0;
   padding: 0;
   list-style: none;
+}
+.friend-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin-top: 12px;
+}
+.friend-form label {
+  flex: 1 1 200px;
+}
+.friend-form input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+}
+.link {
+  color: var(--sun);
+  overflow-wrap: anywhere;
 }
 .contacts li,
 .line {
@@ -1034,7 +1066,7 @@ td {
   .contacts div {
     flex-basis: calc(100% - 54px);
   }
-  .contacts .button {
+  .contacts canvas ~ div + .button {
     margin-left: 54px;
   }
   .setting {

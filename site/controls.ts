@@ -91,7 +91,7 @@ function showList(id: string, texts: string[]): void {
   getElement(id).replaceChildren(...entries);
 }
 
-function listApprovedNames(): string[] {
+function listFriendNames(): string[] {
   return [...contacts.querySelectorAll<HTMLElement>('li')]
     .filter((contact) => contact.querySelector('[data-action=remove]'))
     .map(({ dataset }) => dataset.name ?? '');
@@ -105,7 +105,7 @@ function describePartners(): string | null {
     return 'everyone in the club';
   }
 
-  const names = choice === 'approved' ? listApprovedNames() : [];
+  const names = choice === 'friends' ? listFriendNames() : [];
 
   return names.length ? new Intl.ListFormat('en-GB').format(names) : null;
 }
@@ -129,7 +129,11 @@ function describeRules(): string {
     : 'Everything in the club is open for you.';
   const end = getElement<HTMLSelectElement>('schoolEnd').value;
 
-  return `Your parent chose some rules for you. ${club} On school days, you can play until ${end}. You can always ask them why.`;
+  const friends = listFriendNames().length
+    ? 'Your friends have a star next to their name. Someone else can have the same name, but never the star. '
+    : '';
+
+  return `Your parent chose some rules for you. ${club} On school days, you can play until ${end}. ${friends}You can always ask them why.`;
 }
 
 function showPreview(): void {
@@ -148,6 +152,55 @@ function showPreview(): void {
   getElement('previewNote').textContent = describeRules();
 }
 
+function createContactButton(text: string, action: string): HTMLButtonElement {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'button';
+  button.dataset.action = action;
+  button.textContent = text;
+
+  return button;
+}
+
+/** An example of a link for one friend. A real one has to come from the server. */
+function createInvitationLink(): string {
+  return `headcanonclub.example/invite/${Math.random().toString(36).slice(2, 10)}`;
+}
+
+/** Makes a link to send to another parent. Whoever it was sent to tells who the friend is, because a name can't. */
+function inviteFriend(): void {
+  const note = getElement<HTMLInputElement>('friendNote');
+  const title = document.createElement('b');
+  title.textContent = note.value.trim() || 'Your invitation';
+  const link = document.createElement('strong');
+  link.className = 'link';
+  link.textContent = createInvitationLink();
+  const text = document.createElement('span');
+  text.append('Send this link to their parent: ', link, '. It works once, for seven days.');
+  const texts = document.createElement('div');
+  texts.append(title, text);
+  const invitation = document.createElement('li');
+  invitation.append(texts, createContactButton('Copy', 'copy'), createContactButton('Cancel', 'cancel'));
+  contacts.append(invitation);
+  note.value = '';
+}
+
+/** Copies the link of an invitation. It is selected too, for a browser that doesn't allow this. */
+function copyLink(contact: HTMLElement, button: HTMLButtonElement): void {
+  const link = getChild(contact, '.link');
+  getSelection()?.selectAllChildren(link);
+  navigator.clipboard?.writeText(link.textContent ?? '').then(
+    () => (button.textContent = 'Copied'),
+    () => {},
+  );
+}
+
+function acceptInvitation(contact: HTMLElement): void {
+  getChild(contact, 'span').textContent = 'Both parents said yes.';
+  contact.querySelectorAll('button').forEach((button) => button.remove());
+  contact.append(createContactButton('Remove', 'remove'));
+}
+
 function changeContact(button: HTMLButtonElement): void {
   const contact = button.closest('li');
 
@@ -155,13 +208,12 @@ function changeContact(button: HTMLButtonElement): void {
     return;
   }
 
-  if (button.dataset.action === 'remove') {
-    contact.remove();
+  if (button.dataset.action === 'copy') {
+    copyLink(contact, button);
+  } else if (button.dataset.action === 'accept') {
+    acceptInvitation(contact);
   } else {
-    getChild(contact, 'span').textContent = 'Approved by both parents';
-    button.dataset.action = 'remove';
-    button.textContent = 'Remove';
-    button.classList.remove('main');
+    contact.remove();
   }
 
   showPreview();
@@ -175,6 +227,11 @@ contacts.addEventListener('click', ({ target }) => {
   if (target instanceof HTMLButtonElement) {
     changeContact(target);
   }
+});
+
+getElement('inviteForm').addEventListener('submit', (event) => {
+  event.preventDefault();
+  inviteFriend();
 });
 
 document.addEventListener('change', showPreview);

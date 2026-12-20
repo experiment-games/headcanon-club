@@ -21,6 +21,51 @@ Assume that any player could be any age. Don't rely on age checks: the game has 
 - `playerSay` takes a phrase id, never text. A future server should only accept known ids.
 - No free text that others could see: no typed names, room names, business names or descriptions. A player's rooms are numbered instead.
 - No private messages, and no links or images from players.
+- Nothing may flash quickly, also not when a player touches it over and over, because that can make people ill.
+
+### Playing with others
+
+The game is for one player. These rules are for when others can join, and nothing may be built that makes them impossible.
+
+What parents do:
+
+- Assume that parents change nothing. The game has to be safe and fun like that, because what is too much work makes them choose whatever ends it.
+- Whatever a parent has to do is a single step, such as sending a link. Everything else is optional, and waits under "More choices".
+- From the start, children can talk to everyone in public rooms, because everyone can only use approved phrases. So the limit on repeated phrases, not seeing someone any more and reports have to work before anyone else can join.
+
+Who can visit:
+
+- A room only opens for approved friends of its owner, also if the owner can talk to everyone. Strangers never come in, also not if a parent would allow it, because that parent can't judge who walks in.
+- Friends of the same owner can be in that room together, without being approved for each other. They can say the same to each other in public rooms. That doesn't make them friends: they can't visit each other.
+- Visitors are only there while the owner is, so that two children who only know the same friend are never alone in a room. When the owner leaves, everyone goes back outside.
+- Tell parents that their child can meet friends of friends in the room of a friend.
+- Friends who met in the game can play together in public rooms.
+- Never hide visitors from each other because they aren't friends, because the owner would seem to talk to nobody.
+- When a friendship ends, so does a visit that is going on.
+
+Who someone is:
+
+- A name never tells who someone is. Others can have the same one and look the same, and even a name that nobody else has doesn't say whose child it is. So parents never approve a name, and a child that someone met in the game never shows up for approval.
+- One parent sends a link to another outside the game, and the other says yes. A link is for one child, works once and only for a few days. So a friend is whoever the parent sent it to.
+- The parent who sent the link hears who accepted it, and can remove them right away. Someone else can use a link that was passed on, which is only acceptable because friends can't say more than anyone else.
+- What a parent calls a friend, such as "Emma from school", stays on their own device. It is the real name of someone else's child, so the server never gets it.
+- In the game, friends have a sign next to their name that only the player sees. It follows the account, so nobody can pretend to be a friend by copying a name and a look.
+- Wherever a player is picked or listed, such as in a report, show the look next to the name, and use the account.
+
+In a room:
+
+- Nobody can build while there are visitors, so that moving furniture never becomes a way to talk. The owner has a friendly way to end a visit, and phrases about building together don't fit with this.
+- Furniture can form letters and symbols, and no software finds all of them. Never rely on it, and never tell parents that it does. If reports show a need, score a room for letters, digits and known symbols, together with the rooms that its teleporters lead to. Look for any longer text, because a name or a number isn't on a list of bad words. The score is about the room and never about the child, who often only writes their own name.
+- Codes that players agreed on somewhere else, such as blinking lamps, can't be stopped.
+
+Names, phrases and reports:
+
+- A name is chosen once. Only someone who is being pestered can get another one. Several players can have the same name, so friends, reports and who someone doesn't want to see belong to the account.
+- There is a limit to how often someone can repeat a phrase, because that is a way to pester others.
+- Everyone can report a player or a room, and stops seeing it right away. A report keeps what the reporter saw.
+- Software, also AI, can only sort reports and protect for the time being, by hiding a room or pausing visits. It never bans or accuses anyone. What it isn't sure about stays hidden until a person has looked, and a person decides about every report. What could be real danger goes to a person right away.
+- The website promises that no AI judges children or gets what we know about them. Don't use AI for reports unless that page says so first.
+- The server only accepts known ids and valid values, also for skin, hair and the state of furniture. It never trusts a saved game.
 
 ### Adding phrases
 
@@ -236,11 +281,11 @@ With the spool of wire, players connect things, so that one sets off another. Ev
 - Every part that a machine needs is free, or a machine would show who has more coins. Only what a machine sets off can cost coins or have to be found, such as the toy train or the confetti cannon.
 - Wires are only drawn while the player holds the spool, because they would be in the way otherwise.
 - In a public room, only the player has their wires, and those are gone once they leave. The machines that are always there have their wires in the file of the room.
-- Nothing may flash quickly, however many sparks arrive. A piece rests after each one, see `REST_SECONDS`. Only give an item `isQuick` if nothing about it changes colour or gives light.
+- Nothing may flash quickly, however many sparks arrive. A piece rests after each one, see `REST_SECONDS`, and what gives light also rests after a touch. Only give an item `isQuick` if nothing about it changes colour or gives light.
 - A spark takes time, can't go on forever, and there is a limit to how many there are in a room. So a circle of wires never harms anyone's computer.
 - A spark takes a beat of the music for four tiles, so that players can make a rhythm out of distances.
 - What a part does is in `onSpark`, in the file of the item. A touch sets such a part, and sends no spark.
-- A row of lamps could show letters. That doesn't matter while nobody else can see a room, but visiting the rooms of others needs an answer to it first.
+- A row of lamps could show letters. See "Playing with others" for who can see them.
 
 ## The inventors' yard
 
@@ -312,7 +357,7 @@ The grounds of a holiday club connect everything. Everyone is welcome there, so 
 - What a room is for, such as a café, shows from what can be played with its furniture, never from text of a player. An activity tells this with `hasFurnitureFor`.
 - Every place for players' rooms is free and as good as any other, so that a room never shows status.
 - Nothing on the grounds shows whose room is where, or who is inside. Nobody should be able to follow someone home.
-- A room of a player is where a stranger could be alone with a child. Visiting the rooms of others needs its own design for safety first.
+- A room of a player is where a stranger could be alone with a child. So only approved friends can ever visit, see "Playing with others".
 
 ### Winter
 

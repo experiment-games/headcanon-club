@@ -3,13 +3,13 @@ import { CATALOGUE } from '../furniture/catalogue';
 import { BEAT_SECONDS } from '../sound';
 import type { Furniture } from '../types';
 import { movePlayerTo, placeAt, player, updateCharacter, walkTo } from '../world/characters';
-import { discardFurniture, useFurniture } from '../world/furnitureActions';
+import { discardFurniture } from '../world/furnitureActions';
 import { addFurniture, canPlace, switchRoom } from '../world/room';
 import { ROOM_SHAPES } from '../world/roomShapes';
 import { createOwnRoom } from '../world/rooms';
 import { furnishPublicRooms } from '../world/publicRooms';
 import { clock, grounds, inventorsYard, ownRooms, room, tileMaps } from '../world/state';
-import { listSparks, MOST_SPARKS, REST_SECONDS, sendSparksOfTouch, updateSparks } from './sparks';
+import { listSparks, MOST_SPARKS, REST_SECONDS, touchByHand, updateSparks } from './sparks';
 import { canToggleWire, listWiresFrom, MOST_WIRES, toggleWire } from './wires';
 
 const FRAME_SECONDS = 1 / 60;
@@ -20,12 +20,6 @@ function runFor(seconds: number): void {
     clock.beat += FRAME_SECONDS / BEAT_SECONDS;
     updateSparks();
   }
-}
-
-/** Touches a piece like the player does. */
-function touch(furniture: Furniture): void {
-  useFurniture(furniture, player);
-  sendSparksOfTouch(furniture);
 }
 
 function addWires(...pieces: Furniture[]): void {
@@ -107,6 +101,47 @@ describe('a wire', () => {
   });
 });
 
+describe('a hand', () => {
+  it('never has a light flash quickly, also together with sparks', () => {
+    const [lever, lamp] = [addFurniture('lever', 4, 2), addFurniture('lamp', 5, 2)];
+    addWires(lever, lamp);
+    let changes = 0;
+
+    for (let i = 0; i < 60; i++) {
+      const before = lamp.state;
+      touchByHand(i % 2 ? lamp : lever);
+      runFor(0.05);
+      changes += before === lamp.state ? 0 : 1;
+    }
+
+    expect(changes).toBeGreaterThan(1);
+    expect(changes).toBeLessThanOrEqual(Math.ceil(3 / REST_SECONDS) + 1);
+  });
+
+  it('still touches a light that rests, so that nobody walks to it instead', () => {
+    const lamp = addFurniture('lamp', 5, 2);
+
+    expect([touchByHand(lamp), touchByHand(lamp)]).toEqual([true, true]);
+    expect(lamp.state).toBe(0);
+
+    runFor(REST_SECONDS + FRAME_SECONDS);
+    touchByHand(lamp);
+    expect(lamp.state).toBe(1);
+  });
+
+  it('goes through the notes of a chime as quickly as it likes', () => {
+    const chime = addFurniture('chime', 5, 2);
+    touchByHand(chime);
+    touchByHand(chime);
+
+    expect(chime.state).toBe(2);
+  });
+
+  it('does nothing with a plant', () => {
+    expect(touchByHand(addFurniture('plant', 5, 2))).toBe(false);
+  });
+});
+
 describe('a spark', () => {
   it('does what a touch does, and goes on from there', () => {
     const [lever, first, second] = [
@@ -115,7 +150,7 @@ describe('a spark', () => {
       addFurniture('lamp', 5, 2),
     ];
     addWires(lever, first, second);
-    touch(lever);
+    touchByHand(lever);
 
     expect([first.state, second.state]).toEqual([1, 1]);
     runFor(BEAT_SECONDS * 0.6);
@@ -132,7 +167,7 @@ describe('a spark', () => {
 
     for (let i = 0; i < 60; i++) {
       const before = lamp.state;
-      touch(levers[i % levers.length]);
+      touchByHand(levers[i % levers.length]);
       runFor(0.05);
       changes += before === lamp.state ? 0 : 1;
     }
@@ -145,7 +180,7 @@ describe('a spark', () => {
     const chimes = [addFurniture('chime', 2, 2), addFurniture('chime', 4, 2), addFurniture('chime', 4, 4)];
     const lever = addFurniture('lever', 2, 4);
     addWires(lever, ...chimes, chimes[0]);
-    touch(lever);
+    touchByHand(lever);
     runFor(5);
     expect(listSparks()).toHaveLength(1);
 
@@ -160,7 +195,7 @@ describe('a spark', () => {
     addWires(lever, chimes[0]);
 
     for (let i = 0; i < 40; i++) {
-      touch(lever);
+      touchByHand(lever);
       runFor(0.1);
       expect(listSparks().length).toBeLessThanOrEqual(MOST_SPARKS);
     }
@@ -169,7 +204,7 @@ describe('a spark', () => {
   it('stays behind when the player leaves', () => {
     const [lever, lamp] = [addFurniture('lever', 1, 2), addFurniture('lamp', 8, 2)];
     addWires(lever, lamp);
-    touch(lever);
+    touchByHand(lever);
     switchRoom(grounds);
     updateSparks();
 
@@ -228,7 +263,7 @@ describe('the parts of a machine', () => {
       addFurniture('lamp', 3, 2),
     ];
     addWires(lever, hourglass, lamp);
-    touch(lever);
+    touchByHand(lever);
     runFor(BEAT_SECONDS * 3.9);
     expect(lamp.state).toBe(1);
 
@@ -245,7 +280,7 @@ describe('the parts of a machine', () => {
     addWires(lever, cog, lamp);
 
     const states = Array.from({ length: 6 }, () => {
-      touch(lever);
+      touchByHand(lever);
       runFor(1);
 
       return lamp.state;
@@ -265,7 +300,7 @@ describe('the parts of a machine', () => {
     addWires(points, right);
 
     const states = Array.from({ length: 3 }, () => {
-      touch(lever);
+      touchByHand(lever);
       runFor(1);
 
       return [left.state, right.state];
@@ -289,12 +324,12 @@ describe('the parts of a machine', () => {
     addWires(second, lock);
 
     for (const lever of [first, first]) {
-      touch(lever);
+      touchByHand(lever);
       runFor(1);
       expect([lock.state, lamp.state]).toEqual([1, 1]);
     }
 
-    touch(second);
+    touchByHand(second);
     runFor(1);
     expect([lock.state, lamp.state]).toEqual([0, 0]);
   });
@@ -310,7 +345,7 @@ describe('the parts of a machine', () => {
     runFor(BEAT_SECONDS * 2.6);
     expect(cog.state).toBe(1);
 
-    touch(lever);
+    touchByHand(lever);
     runFor(BEAT_SECONDS);
     expect(clockPiece.state).toBe(2);
     const { state } = cog;
@@ -322,16 +357,16 @@ describe('the parts of a machine', () => {
     const bookcase = addFurniture('secretBookcase', 4, 4);
     expect(tileMaps.solid[4][4]).toBe(bookcase);
 
-    touch(bookcase);
+    touchByHand(bookcase);
     expect(tileMaps.solid[4][4]).toBeNull();
     expect(canPlace(CATALOGUE.lamp, 4, 4, 0)).toBe(false);
 
     placeAt(player, { x: 4, y: 4 }, 0);
-    touch(bookcase);
+    touchByHand(bookcase);
     expect(bookcase.state).toBe(1);
 
     placeAt(player, { x: 2, y: 4 }, 0);
-    touch(bookcase);
+    touchByHand(bookcase);
     expect(tileMaps.solid[4][4]).toBe(bookcase);
   });
 });

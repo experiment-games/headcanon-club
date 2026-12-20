@@ -20,14 +20,13 @@ import { saveGame } from '../save';
 import { unlockAudio } from '../sound';
 import type { AnimalLook, Character, Furniture, Point, Vector, WallPoint } from '../types';
 import { findNearestBot, player, sitOn, togglePlayerDance, walkTo, wave } from '../world/characters';
-import { useFurniture } from '../world/furnitureActions';
 import { getFacing } from '../world/pathfinding';
 import { isRiding } from '../world/lifts';
 import { findOnFloor, findOnWall, isInsideRoom } from '../world/room';
 import { hasTile } from '../world/roomShapes';
 import { slideAlong } from '../world/skating';
 import { room, tileMaps } from '../world/state';
-import { sendSparksOfTouch } from '../wires/sparks';
+import { touchByHand } from '../wires/sparks';
 import { spool } from '../wires/spoolState';
 import { cancelPlacement, deselect, putDown, rotate, selectAt, updateBuildPanel } from './buildPanel';
 import { goToCauldron } from './cauldron';
@@ -161,8 +160,7 @@ function clickFurniture(furniture: Furniture): boolean {
     return true;
   }
 
-  if (useFurniture(furniture, player)) {
-    sendSparksOfTouch(furniture);
+  if (touchByHand(furniture)) {
     saveGame();
 
     return true;

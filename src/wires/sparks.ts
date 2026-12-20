@@ -91,19 +91,41 @@ function sendSparksFrom(furniture: Furniture): void {
   sendAlong(listWiresFrom(furniture), 1);
 }
 
-/** Sends sparks from a piece that the player touched, unless a touch only sets what it does with them. */
-export function sendSparksOfTouch(furniture: Furniture): void {
-  if (!CATALOGUE[furniture.type].onSpark) {
-    sendSparksFrom(furniture);
-  }
+/** Whether a piece did something too recently to do it again. */
+function isResting(furniture: Furniture, restSeconds: number): boolean {
+  return clock.now - (lastUses.get(furniture) ?? -Infinity) < restSeconds;
 }
 
-/** Has a piece do what it does when someone touches it, if it isn't too soon. */
-function touch(furniture: Furniture): void {
-  const { interaction, isQuick } = CATALOGUE[furniture.type];
-  const rest = isQuick ? QUICK_REST_SECONDS : REST_SECONDS;
+/**
+ * Has the player touch a piece, and sends sparks from it, unless a touch only sets what it does with them. Only what gives
+ * light has to rest in between, so that a hand can quickly go through the notes of a chime. Returns false if the piece does
+ * nothing.
+ */
+export function touchByHand(furniture: Furniture): boolean {
+  const { getLight, onSpark } = CATALOGUE[furniture.type];
 
-  if (interaction && clock.now - (lastUses.get(furniture) ?? -Infinity) >= rest) {
+  if (getLight && isResting(furniture, REST_SECONDS)) {
+    return true;
+  }
+
+  if (!useFurniture(furniture, player)) {
+    return false;
+  }
+
+  lastUses.set(furniture, clock.now);
+
+  if (!onSpark) {
+    sendSparksFrom(furniture);
+  }
+
+  return true;
+}
+
+/** Has a spark do what a touch does, if it isn't too soon. */
+function touchBySpark(furniture: Furniture): void {
+  const { interaction, isQuick } = CATALOGUE[furniture.type];
+
+  if (interaction && !isResting(furniture, isQuick ? QUICK_REST_SECONDS : REST_SECONDS)) {
     lastUses.set(furniture, clock.now);
     useFurniture(furniture, player);
   }
@@ -117,7 +139,7 @@ function arrive({ wire: { from, to }, passed }: Spark): void {
   arrivals.set(to, { from, at: clock.now });
 
   if (!onSpark) {
-    touch(to);
+    touchBySpark(to);
     sendAlong(wires, passed + 1);
 
     return;
