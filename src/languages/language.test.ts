@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { findLanguage, getLanguageName, LANGUAGES, loadLanguage, saveLanguage } from './language';
+import { saveLanguage } from './choice';
+import { findLanguage, getLanguageName, LANGUAGES, loadLanguage } from './language';
 import { ENGLISH, getLanguage, texts } from './texts';
 
 afterEach(() => vi.unstubAllGlobals());

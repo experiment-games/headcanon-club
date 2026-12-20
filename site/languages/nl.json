@@ -1,0 +1,189 @@
+{
+  "shared": {
+    "language": "Nederlands",
+    "languages": "Talen",
+    "website": "Website",
+    "allPages": "Alle pagina’s",
+    "play": "Speel gratis",
+    "forParents": "Voor ouders",
+    "whatThereIsToDo": "Wat er te doen is",
+    "tagline": "Een vakantieclub in je browser, waar iedereen welkom is.",
+    "madeFor": "Gemaakt voor kinderen van 6 tot en met 9 jaar. Gratis, zonder accounts of reclame.",
+    "sourceCode": "Broncode",
+    "fontLicenses": "Licenties van lettertypen"
+  },
+  "front": {
+    "description": "Een gratis spel in je browser voor kinderen van 6 tot en met 9 jaar. Geen andere mensen, geen reclame, geen account en niets te koop.",
+    "picture": "Het plein van de club, boven het meer. Iemand danst bij de fontein, anderen zitten op de bankjes en iemand zwaait vanaf de steiger.",
+    "title": "Een club waar je kind kan spelen, zonder de gebruikelijke zorgen",
+    "introduction": "Voor kinderen van 6 tot en met 9 jaar. Er zijn geen vreemden, want alle anderen in de club zijn computerfiguren. Geen reclame, geen account en niets te koop.",
+    "explore": {
+      "title": "Een hele club om te ontdekken",
+      "text": "Schenk koffie, zorg voor een draakje, doe een vlottenrace of ga gewoon bij de fontein zitten. Er raakt niets op, en niemand hoeft zich te haasten, behalve wie zelf een uitdaging kiest."
+    },
+    "places": {
+      "clubhouse": "Werk in het café of de boekwinkel, en dans als de jukebox speelt.",
+      "shelter": "Katten, honden en konijnen die graag worden geborsteld, eten krijgen en spelen.",
+      "greenhouse": "Zaai, geef water en wacht op de bloemen. Ze verwelken nooit.",
+      "gym": "Gooi ballen in de basket, of speel tafelvoetbal.",
+      "dragonNursery": "Chocolademelk, dekens en een poetsbeurt voor draken met de hik.",
+      "wandShop": "Help iedereen aan een toverstok die ze mooi vinden.",
+      "robeTower": "Pas een lange mantel, voor de spiegel.",
+      "detectiveAgency": "De taart is weg! Zoek uit bij wie de aanwijzingen passen.",
+      "musicStudio": "Maak een liedje, en speel het af in je eigen kamer.",
+      "workshop": "Maak de onderdelen die mensen nodig hebben voor een reparatie.",
+      "robotKennel": "Olie, batterijen en een poetsbeurt voor robotjes.",
+      "guesthouse": "Eigen kamers, om te vullen met wat je leuk vindt.",
+      "pirateCove": "Volg een schatkaart, graaf onder de palmbomen en vaar met een vlot om het hardst tussen de rotsen door.",
+      "castle": "Vlieg op een bezem over de torens, teken spreuken met een toverstok en vang de ontsnapte boeken in de kasteelzaal.",
+      "nightCity": "Hier is het altijd avond. Skate over de daken, kook noedels en los een raadsel op.",
+      "inventorsYard": "Verbind draden om de machines te wekken, en stapel kisten met een kraan.",
+      "sportsGrounds": "Spring over de horden, en probeer als eerste bij de finish te zijn."
+    },
+    "more": { "title": "En nog meer…", "text": "Achter elke deur is iets te doen.", "comeIn": "Kom binnen!" },
+    "further": {
+      "title": "Vijf plekken verder weg",
+      "text": "Neem de roeiboot, de monorail of de kraan met een mand. Of kies een plek op de kaart, en je bent er meteen."
+    },
+    "looks": {
+      "title": "Kom zoals je wilt",
+      "text": "Elke lichaamsvorm, huidskleur en haarstijl is er vanaf het begin, met genoeg kleren om je meteen te verkleden. De rest krijgen kinderen door te spelen, nooit met geld."
+    },
+    "promises": {
+      "title": "Wat we ouders beloven",
+      "people": {
+        "title": "Geen andere mensen",
+        "text": "Je kind speelt alleen. De gasten zijn computerfiguren, met zinnen die van tevoren zijn geschreven."
+      },
+      "money": {
+        "title": "Niets te koop",
+        "text": "Munten krijg je door te spelen. Je kunt ze niet kopen of kwijtraken."
+      },
+      "adverts": { "title": "Geen reclame", "text": "Niemand betaalt ons om je kind iets te laten zien." },
+      "privacy": {
+        "title": "Er wordt niets naar ons gestuurd",
+        "text": "Wat je kind maakt, blijft in je eigen browser."
+      },
+      "more": "Lees meer voor ouders"
+    },
+    "free": {
+      "title": "Het is gratis",
+      "text": "De hele club, zo lang als je kind wil. Je hoeft niets te installeren, en later ook niets te betalen."
+    }
+  },
+  "parents": {
+    "pageTitle": "Voor ouders - Headcanon Club",
+    "description": "Wat ouders moeten weten: wie er in de club zijn, wat er mis kan gaan en wat in je eigen browser blijft.",
+    "title": "Wat je moet weten voordat je kind speelt",
+    "introduction": "De club is gemaakt voor kinderen van 6 tot en met 9 jaar, die in hun eentje spelen. Je hoeft niets in te stellen.",
+    "onThisPage": {
+      "label": "Op deze pagina",
+      "guests": "Wie er zijn",
+      "time": "Tijd",
+      "risks": "Wat er mis kan gaan",
+      "privacy": "Privacy",
+      "questions": "Vragen"
+    },
+    "guests": {
+      "title": "Wie er in de club zijn",
+      "strangers": {
+        "title": "Geen vreemden",
+        "text": "Je kind is er de enige echte persoon. Niemand kan erbij komen, meekijken of iets sturen."
+      },
+      "script": {
+        "title": "Gasten met een script",
+        "text": "Alle gasten zijn computerfiguren. Ze zeggen alleen zinnen die van tevoren zijn geschreven."
+      },
+      "phrases": {
+        "title": "Kant-en-klare zinnen",
+        "text": "Je kind kiest wat het tegen ze zegt. Wat je kind typt, dient alleen om die zinnen te doorzoeken."
+      },
+      "links": {
+        "title": "Niets leidt naar buiten",
+        "text": "Er is geen reclame, en er staan geen links naar andere websites in het spel."
+      }
+    },
+    "time": {
+      "title": "Stoppen is prima",
+      "text": "Veel spellen straffen een kind als het wegblijft. Hier gebeurt er niets terwijl je kind weg is.",
+      "rewards": {
+        "title": "Geen dagelijkse beloningen",
+        "text": "Een dag, een week of een zomer overslaan kost niets."
+      },
+      "suffering": {
+        "title": "Niets heeft eronder te lijden",
+        "text": "Planten verwelken niet, en dieren worden niet verdrietig en krijgen geen honger."
+      },
+      "offers": {
+        "title": "Niets raakt op",
+        "text": "Alles om voor te sparen blijft er, voor hetzelfde aantal munten."
+      },
+      "rankings": {
+        "title": "Geen blijvende ranglijsten",
+        "text": "De beste score van je kind is alleen voor je kind zelf."
+      }
+    },
+    "risks": {
+      "title": "Wat er toch mis kan gaan",
+      "whatHelps": "Wat helpt:",
+      "lost": {
+        "title": "De kamers raken kwijt",
+        "text": "Alles wordt bewaard in de browser op dit apparaat. Als je die browser leegmaakt, is alles weg.",
+        "help": "bewaar af en toe een kopie, met “Voor ouders” in de instellingen, achter het tandwiel. Het is een bestand dat je kunt terugzetten, ook op een ander apparaat."
+      },
+      "losing": {
+        "title": "Verliezen doet pijn",
+        "text": "Sommige spellen zijn een echte uitdaging, en je kind kan verliezen. In een winkel kunnen klanten het wachten opgeven.",
+        "help": "door te verliezen raakt je kind nooit iets kwijt, en het kiest zelf het niveau."
+      },
+      "stopping": {
+        "title": "Je kind wil niet stoppen",
+        "text": "Het spel heeft geen einde, en er is altijd nog iets te doen.",
+        "help": "spreek samen een tijd af. Je kunt ook instellen hoelang je kind per dag kan spelen. Je kind hoort het tien minuten van tevoren, en raakt niets kwijt."
+      },
+      "friends": {
+        "title": "Een gast voelt als een vriend",
+        "text": "De gasten zijn aardig, maar ze kunnen niet luisteren. Ze merken het niet als er iets mis is.",
+        "help": "vraag af en toe wat er in de club is gebeurd, en wie je kind daar heeft ontmoet."
+      }
+    },
+    "privacy": {
+      "title": "Wat we over je kind weten",
+      "nothing": "Niets. Je kind typt een naam voor het spel, en die mag verzonnen zijn. Die naam, het uiterlijk, de kamers en de munten blijven in je eigen browser. We hebben geen accounts en geen cookies, en we tellen niet wie er speelt. Het spel kijkt naar de klok en de tijdzone van je apparaat, zodat het donker wordt en sneeuwt wanneer dat bij jou ook zo is. Ook dat blijft daar.",
+      "address": "Het bedrijf dat deze pagina’s online houdt, kan het internetadres zien van iedereen die ze opent, net als bij elke website.",
+      "notAsked": "Wat we niet vragen",
+      "name": "De echte naam, leeftijd of foto van je kind",
+      "home": "Waar je kind woont of naar welke school het gaat",
+      "camera": "De microfoon, camera of locatie van je kind",
+      "email": "Je e-mailadres"
+    },
+    "questions": {
+      "title": "Vragen van ouders",
+      "reading": {
+        "question": "Wat moet mijn kind al kunnen?",
+        "answer": "Een beetje lezen. De woorden in het spel zijn kort en eenvoudig, en bij de meeste dingen laat een plaatje zien wat ze doen. Het spel is er in het Engels, Nederlands, Duits, Spaans en Braziliaans-Portugees. Het volgt de taal van je apparaat, en je kunt een andere kiezen in de instellingen."
+      },
+      "themes": {
+        "question": "Kan ik iets weglaten?",
+        "answer": "Ja. Je kunt piraten, magie, sport en meer uitzetten, en dan zijn ze weg uit het spel. Het hoeft niet: alles is gemaakt voor deze leeftijd.",
+        "link": "Kies wat er in de club zit"
+      },
+      "insights": {
+        "question": "Kan ik zien wat mijn kind doet?",
+        "answer": "Je kunt zien hoelang je kind deze week heeft gespeeld en wat het het meest heeft gedaan, zodat je iets hebt om naar te vragen. Dat blijft op je apparaat. Wat je kind tegen de gasten zegt, wordt niet bewaard. Het is wel zo eerlijk om je kind te vertellen dat je dit kunt zien."
+      },
+      "playing": {
+        "question": "Mag ik ook spelen?",
+        "answer": "Ja, graag zelfs! Dat is de beste manier om te zien wat je kind te zien krijgt."
+      },
+      "free": {
+        "question": "Waarom is het gratis?",
+        "answer": "Omdat een spel dat geld verdient aan kinderen het meest verdient als ze niet kunnen stoppen, of als ze zich buitengesloten voelen. Zoiets wilden we niet maken."
+      },
+      "ai": {
+        "question": "Is het gemaakt met AI?",
+        "answer": "De code, de tekeningen en de teksten zijn gemaakt met hulp van AI. In het spel zelf zit geen AI, en je kind praat er nooit mee."
+      }
+    }
+  }
+}

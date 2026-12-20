@@ -1,17 +1,42 @@
 import { describe, expect, it } from 'vitest';
-import { ENGLISH } from '../src/languages/texts';
+import frontPage from '../index.html?raw';
+import parentsPage from '../parents.html?raw';
+import gamePage from '../play/index.html?raw';
+import { ENGLISH, type TextTree } from '../src/languages/texts';
 import { PLACE_IDS } from '../src/world/places';
+import footer from './parts/footer.html?raw';
+import header from './parts/header.html?raw';
+import { listPages, renderPage } from './render';
 
-/** By their address. The parts are on both pages of the website. */
-const PAGES = Object.fromEntries(
-  Object.entries(
-    import.meta.glob<string>(['../*.html', '../play/*.html', './parts/*.html'], {
-      query: '?raw',
-      import: 'default',
-      eager: true,
-    }),
-  ).map(([file, page]) => [file.replace(/^\.\.?/, '').replace(/index\.html$/, ''), page]),
+function readFolder(files: Record<string, TextTree>): Record<string, TextTree> {
+  return Object.fromEntries(
+    Object.entries(files).map(([file, texts]) => [file.slice(file.lastIndexOf('/') + 1, -'.json'.length), texts]),
+  );
+}
+
+const SITE_TEXTS = readFolder(
+  import.meta.glob<TextTree>('./languages/*.json', { import: 'default', eager: true }),
+) as Record<string, Record<string, TextTree>>;
+const GAME_TEXTS = readFolder(
+  import.meta.glob<TextTree>('../src/languages/*.json', { import: 'default', eager: true }),
 );
+
+const LANGUAGES = Object.fromEntries(
+  Object.entries(SITE_TEXTS).map(([code, texts]) => [code, { ...texts, game: GAME_TEXTS[code] }]),
+);
+
+const FILES_WITH_KEYS: Record<string, string> = { 'index.html': frontPage, 'parents.html': parentsPage };
+
+/** By their address, with the header and footer. */
+const PAGES: Record<string, string> = {
+  '/play/': gamePage,
+  ...Object.fromEntries(
+    listPages(LANGUAGES).map((page) => [
+      `/${page.path}`.replace(/index\.html$/, ''),
+      renderPage(FILES_WITH_KEYS[page.file], page, LANGUAGES, { header, footer }),
+    ]),
+  ),
+};
 
 const PICTURES = Object.keys(import.meta.glob('./pictures/*.png')).map((file) => file.replace('.', '/site'));
 
@@ -59,5 +84,28 @@ describe('the website', () => {
     const page = PAGES['/'].replace(/\s+/g, ' ');
 
     expect(names.filter((name) => !page.includes(name))).toEqual([]);
+  });
+
+  it('is in every language of the game', () => {
+    expect(Object.keys(SITE_TEXTS).sort()).toEqual(Object.keys(GAME_TEXTS).sort());
+  });
+
+  it.each(Object.entries(SITE_TEXTS))('has the same keys in %s as in English', (_code, texts) => {
+    const listKeys = (tree: TextTree, path = ''): string[] =>
+      typeof tree === 'string'
+        ? [tree.trim() ? path : `${path} is empty`]
+        : Object.entries(tree).flatMap(([key, part]) => listKeys(part, `${path}.${key}`));
+
+    expect(listKeys(texts).sort()).toEqual(listKeys(SITE_TEXTS.en).sort());
+  });
+
+  it.each(Object.keys(SITE_TEXTS))('stays in the language %s, and leads to all others', (code) => {
+    const folder = code === 'en' ? '/' : `/${code}/`;
+    const page = PAGES[`${folder}parents.html`];
+
+    expect(page).toContain(`<html lang="${code}">`);
+    expect(page).toContain(`<a aria-current="page" href="${folder}parents.html"`);
+    expect(page).not.toContain('{{');
+    expect(listMatches(page, /hreflang="([^"]*)"/g).sort()).toEqual(Object.keys(SITE_TEXTS).sort());
   });
 });

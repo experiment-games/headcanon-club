@@ -1,9 +1,11 @@
-/** Turns text into lower case, without accents and punctuation. Letters that are two in one become both. */
+/** Turns text into lower case, without accents and punctuation. Letters that are two in one become both, and
+ * the places where a long word may break are gone. */
 export function simplify(text: string): string {
   return text
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f'’]/g, '')
+    .replaceAll('\u00ad', '')
     .replaceAll('ß', 'ss')
     .replaceAll('œ', 'oe')
     .replaceAll('æ', 'ae')

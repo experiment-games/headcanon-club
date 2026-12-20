@@ -1,13 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ code }}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Headcanon Club</title>
-    <meta
-      name="description"
-      content="A free game in your browser for children from 6 to 9. No other people, no adverts, no account and nothing to buy."
-    />
+    <meta name="description" content="{{ front.description }}" />
     <link rel="icon" type="image/png" href="/src/brand/icon.png" />
     <link rel="stylesheet" href="/site/site.css" />
   </head>
@@ -16,130 +13,119 @@
     <main>
       <section class="hero">
         <div class="scene">
-          <img
-            src="/site/pictures/hero.png"
-            width="810"
-            height="375"
-            alt="The square of the club, above the lake. Someone dances by the fountain, others sit on the benches, and someone waves from the pier."
-          />
-          <span class="bubble" style="left: 69.3%; top: 38%">Let's go to the pirate cove!</span>
-          <span class="bubble" style="left: 41.6%; top: 32%">I like your wings!</span>
-          <span class="bubble" style="left: 63.3%; top: 58.5%">Wait for me!</span>
+          <img src="/site/pictures/hero.png" width="810" height="375" alt="{{ front.picture }}" />
+          <span class="bubble" style="left: 69.3%; top: 38%">{{ game.phrases.go_cove.text }}</span>
+          <span class="bubble" style="left: 41.6%; top: 32%">{{ game.phrases.wings.text }}</span>
+          <span class="bubble" style="left: 63.3%; top: 58.5%">{{ game.phrases.wait.text }}</span>
         </div>
         <div class="hero-text card">
-          <h1>A club where your child can play, without the usual worries</h1>
-          <p>
-            For children from 6 to 9. There are no strangers, because everyone else in the club is a computer character.
-            No adverts, no account, and nothing to buy.
-          </p>
+          <h1>{{ front.title }}</h1>
+          <p>{{ front.introduction }}</p>
           <p class="actions">
-            <a class="button main" href="/play/">Play free</a>
-            <a class="button" href="/parents.html">For parents</a>
+            <a class="button main" href="/play/">{{ shared.play }}</a>
+            <a class="button" href="/parents.html">{{ shared.forParents }}</a>
           </p>
         </div>
       </section>
 
       <section class="band sky with-street">
         <div class="inner">
-          <h2>A whole club to explore</h2>
-          <p class="lead">
-            Serve coffee, look after a little dragon, race a raft or just sit by the fountain. Nothing runs out, and
-            nobody has to hurry unless they pick a challenge.
-          </p>
+          <h2>{{ front.explore.title }}</h2>
+          <p class="lead">{{ front.explore.text }}</p>
           <div class="places">
             <figure>
               <img src="/site/pictures/clubhouse.png" width="344" height="254" alt="" loading="lazy" />
               <figcaption>
-                <h3>The Clubhouse</h3>
-                <p>Work in the café or the bookshop, and dance when the jukebox plays.</p>
+                <h3>{{ game.places.clubhouse.name }}</h3>
+                <p>{{ front.places.clubhouse }}</p>
               </figcaption>
             </figure>
             <figure>
               <img src="/site/pictures/shelter.png" width="360" height="230" alt="" loading="lazy" />
               <figcaption>
-                <h3>The Animal Shelter</h3>
-                <p>Cats, dogs and rabbits that like to be brushed, fed and played with.</p>
+                <h3>{{ game.places.shelter.name }}</h3>
+                <p>{{ front.places.shelter }}</p>
               </figcaption>
             </figure>
             <figure>
               <img src="/site/pictures/greenhouse.png" width="362" height="229" alt="" loading="lazy" />
               <figcaption>
-                <h3>The Greenhouse</h3>
-                <p>Sow, water and wait for the flowers. They never wilt.</p>
+                <h3>{{ game.places.greenhouse.name }}</h3>
+                <p>{{ front.places.greenhouse }}</p>
               </figcaption>
             </figure>
             <figure>
               <img src="/site/pictures/gym.png" width="344" height="254" alt="" loading="lazy" />
               <figcaption>
-                <h3>The Gym</h3>
-                <p>Throw some hoops, or play table football.</p>
+                <h3>{{ game.places.gym.name }}</h3>
+                <p>{{ front.places.gym }}</p>
               </figcaption>
             </figure>
             <figure>
               <img src="/site/pictures/dragon-nursery.png" width="360" height="230" alt="" loading="lazy" />
               <figcaption>
-                <h3>The Dragon Nursery</h3>
-                <p>Cocoa, blankets and polish for dragons with the hiccups.</p>
+                <h3>{{ game.places.dragonNursery.name }}</h3>
+                <p>{{ front.places.dragonNursery }}</p>
               </figcaption>
             </figure>
             <figure>
               <img src="/site/pictures/wand-shop.png" width="360" height="222" alt="" loading="lazy" />
               <figcaption>
-                <h3>The Wand Shop</h3>
-                <p>Help everyone find a wand that they like the look of.</p>
+                <h3>{{ game.places.wandShop.name }}</h3>
+                <p>{{ front.places.wandShop }}</p>
               </figcaption>
             </figure>
           </div>
           <div class="more-places">
-            <h2>And more…</h2>
-            <p class="lead">There is something to do behind every door.</p>
+            <h2>{{ front.more.title }}</h2>
+            <p class="lead">{{ front.more.text }}</p>
           </div>
           <ul class="street">
             <li>
               <div class="house">
                 <img src="/site/pictures/house-robe-tower.png" width="77" height="175" alt="" loading="lazy" />
                 <canvas class="person small" data-person="wizard" data-pose="wave" aria-hidden="true"></canvas>
-                <span class="bubble">Come in!</span>
+                <span class="bubble">{{ front.more.comeIn }}</span>
               </div>
-              <h3>The Robe Tower</h3>
-              <p>Try on a long robe, in front of the mirror.</p>
+              <h3>{{ game.places.robeTower.name }}</h3>
+              <p>{{ front.places.robeTower }}</p>
             </li>
             <li>
               <div class="house">
                 <img src="/site/pictures/house-detective-agency.png" width="139" height="216" alt="" loading="lazy" />
               </div>
-              <h3>The Detective Agency</h3>
-              <p>The cake is gone! Find out who fits the clues.</p>
+              <h3>{{ game.places.detectiveAgency.name }}</h3>
+              <p>{{ front.places.detectiveAgency }}</p>
             </li>
             <li>
               <div class="house">
                 <img src="/site/pictures/house-music-studio.png" width="131" height="159" alt="" loading="lazy" />
                 <canvas class="person small" data-person="dancer" aria-hidden="true"></canvas>
               </div>
-              <h3>The Music Studio</h3>
-              <p>Make a song, and play it in your own room.</p>
+              <h3>{{ game.places.musicStudio.name }}</h3>
+              <p>{{ front.places.musicStudio }}</p>
             </li>
             <li>
               <div class="house">
                 <img src="/site/pictures/house-workshop.png" width="145" height="178" alt="" loading="lazy" />
               </div>
-              <h3>The Workshop</h3>
-              <p>Make the parts that people need for a repair.</p>
+              <h3>{{ game.places.workshop.name }}</h3>
+              <p>{{ front.places.workshop }}</p>
             </li>
             <li>
               <div class="house">
                 <img src="/site/pictures/house-robot-kennel.png" width="116" height="157" alt="" loading="lazy" />
                 <canvas class="person small" data-person="dinosaur" data-pose="wave" aria-hidden="true"></canvas>
               </div>
-              <h3>The Robot Kennel</h3>
-              <p>Oil, batteries and polish for little robots.</p>
+              <h3>{{ game.places.robotKennel.name }}</h3>
+              <p>{{ front.places.robotKennel }}</p>
             </li>
             <li>
               <div class="house">
                 <img src="/site/pictures/house-guesthouse.png" width="134" height="171" alt="" loading="lazy" />
               </div>
-              <h3>The Guesthouse</h3>
-              <p>Rooms of your own, to fill with what you like.</p>
+              <h3>{{ game.menus.theGuesthouse }}</h3>
+              <p>{{ front.places.guesthouse }}</p>
             </li>
           </ul>
         </div>
@@ -147,19 +133,16 @@
 
       <section class="band sand">
         <div class="inner">
-          <h2>Five places further away</h2>
-          <p class="lead">
-            Take the rowing boat, the monorail or the crane with a basket. Or pick a place on the map, and you are there
-            right away.
-          </p>
+          <h2>{{ front.further.title }}</h2>
+          <p class="lead">{{ front.further.text }}</p>
           <div class="wide-places">
             <figure>
               <div class="framed">
                 <img src="/site/pictures/pirate-cove.png" width="576" height="340" alt="" loading="lazy" />
               </div>
               <figcaption>
-                <h3>The Pirate Cove</h3>
-                <p>Follow a treasure map, dig under the palm trees and race a raft between the rocks.</p>
+                <h3>{{ game.places.pirateCove.name }}</h3>
+                <p>{{ front.places.pirateCove }}</p>
               </figcaption>
             </figure>
             <figure>
@@ -167,11 +150,8 @@
                 <img src="/site/pictures/castle-grounds.png" width="576" height="340" alt="" loading="lazy" />
               </div>
               <figcaption>
-                <h3>The Castle</h3>
-                <p>
-                  Fly over the towers on a broom, draw spells with a wand, and catch the runaway books in the Castle
-                  Hall.
-                </p>
+                <h3>{{ game.places.castle.name }}</h3>
+                <p>{{ front.places.castle }}</p>
               </figcaption>
             </figure>
             <figure class="widest">
@@ -179,8 +159,8 @@
                 <img src="/site/pictures/night-city.png" width="1196" height="540" alt="" loading="lazy" />
               </div>
               <figcaption class="card">
-                <h3>The Night City</h3>
-                <p>It is always evening here. Skate over the roofs, cook noodles and solve a mystery.</p>
+                <h3>{{ game.places.nightCity.name }}</h3>
+                <p>{{ front.places.nightCity }}</p>
               </figcaption>
             </figure>
             <figure>
@@ -188,8 +168,8 @@
                 <img src="/site/pictures/inventors-yard.png" width="576" height="340" alt="" loading="lazy" />
               </div>
               <figcaption>
-                <h3>The Inventors' Yard</h3>
-                <p>Connect wires to wake up the machines, and stack crates with a crane.</p>
+                <h3>{{ game.places.inventorsYard.name }}</h3>
+                <p>{{ front.places.inventorsYard }}</p>
               </figcaption>
             </figure>
             <figure>
@@ -197,8 +177,8 @@
                 <img src="/site/pictures/sports-grounds.png" width="576" height="340" alt="" loading="lazy" />
               </div>
               <figcaption>
-                <h3>The Sports Grounds</h3>
-                <p>Jump over the hurdles, and try to be the first one at the finish.</p>
+                <h3>{{ game.places.sportsGrounds.name }}</h3>
+                <p>{{ front.places.sportsGrounds }}</p>
               </figcaption>
             </figure>
           </div>
@@ -207,11 +187,8 @@
 
       <section class="band grass">
         <div class="inner">
-          <h2>Come as you like</h2>
-          <p class="lead">
-            Every body shape, skin and hairstyle is there from the start, with enough clothing to dress up right away.
-            Children get the rest by playing, never with money.
-          </p>
+          <h2>{{ front.looks.title }}</h2>
+          <p class="lead">{{ front.looks.text }}</p>
           <div class="crowd">
             <canvas class="person" data-person="dinosaur" aria-hidden="true"></canvas>
             <canvas class="person" data-person="wizard" data-pose="wave" aria-hidden="true"></canvas>
@@ -227,39 +204,39 @@
 
       <section class="band ink">
         <div class="inner">
-          <h2>What we promise parents</h2>
+          <h2>{{ front.promises.title }}</h2>
           <ul class="promises">
             <li>
               <i data-icon="person"></i>
               <div>
-                <h3>No other people</h3>
-                <p>Your child plays alone. The guests are computer characters, with lines that were written before.</p>
+                <h3>{{ front.promises.people.title }}</h3>
+                <p>{{ front.promises.people.text }}</p>
               </div>
             </li>
             <li>
               <i data-icon="coin"></i>
               <div>
-                <h3>Nothing to buy</h3>
-                <p>Coins come from playing. They can't be bought or lost.</p>
+                <h3>{{ front.promises.money.title }}</h3>
+                <p>{{ front.promises.money.text }}</p>
               </div>
             </li>
             <li>
               <i data-icon="cross"></i>
               <div>
-                <h3>No adverts</h3>
-                <p>Nobody pays us to show your child something.</p>
+                <h3>{{ front.promises.adverts.title }}</h3>
+                <p>{{ front.promises.adverts.text }}</p>
               </div>
             </li>
             <li>
               <i data-icon="padlock"></i>
               <div>
-                <h3>Nothing is sent to us</h3>
-                <p>What your child makes stays in your own browser.</p>
+                <h3>{{ front.promises.privacy.title }}</h3>
+                <p>{{ front.promises.privacy.text }}</p>
               </div>
             </li>
           </ul>
           <p class="actions">
-            <a class="button main" href="/parents.html">Read more for parents</a>
+            <a class="button main" href="/parents.html">{{ front.promises.more }}</a>
           </p>
         </div>
       </section>
@@ -267,11 +244,9 @@
       <section class="band night">
         <img class="backdrop" src="/site/pictures/castle-night.png" width="1000" height="480" alt="" loading="lazy" />
         <div class="inner">
-          <h2>It's free</h2>
-          <p class="lead">
-            The whole club, for as long as your child likes. There is nothing to install, and nothing to pay for later.
-          </p>
-          <p class="actions"><a class="button main" href="/play/">Play free</a></p>
+          <h2>{{ front.free.title }}</h2>
+          <p class="lead">{{ front.free.text }}</p>
+          <p class="actions"><a class="button main" href="/play/">{{ shared.play }}</a></p>
         </div>
       </section>
     </main>

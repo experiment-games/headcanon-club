@@ -1,13 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ code }}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>For parents - Headcanon Club</title>
-    <meta
-      name="description"
-      content="What parents should know: who is in the club, what can go wrong, and what stays in your own browser."
-    />
+    <title>{{ parents.pageTitle }}</title>
+    <meta name="description" content="{{ parents.description }}" />
     <link rel="icon" type="image/png" href="/src/brand/icon.png" />
     <link rel="stylesheet" href="/site/site.css" />
   </head>
@@ -17,16 +14,14 @@
       <section class="band sky title-band">
         <div class="inner with-person">
           <div>
-            <h1>What to know before your child plays</h1>
-            <p class="lead">
-              The club is made for children from 6 to 9, who play on their own. You don't have to set anything up.
-            </p>
-            <nav class="jump" aria-label="On this page">
-              <a href="#guests">Who is there</a>
-              <a href="#time">Time</a>
-              <a href="#risks">What can go wrong</a>
-              <a href="#privacy">Privacy</a>
-              <a href="#questions">Questions</a>
+            <h1>{{ parents.title }}</h1>
+            <p class="lead">{{ parents.introduction }}</p>
+            <nav class="jump" aria-label="{{ parents.onThisPage.label }}">
+              <a href="#guests">{{ parents.onThisPage.guests }}</a>
+              <a href="#time">{{ parents.onThisPage.time }}</a>
+              <a href="#risks">{{ parents.onThisPage.risks }}</a>
+              <a href="#privacy">{{ parents.onThisPage.privacy }}</a>
+              <a href="#questions">{{ parents.onThisPage.questions }}</a>
             </nav>
           </div>
           <canvas class="person large" data-person="dinosaur" data-pose="wave" aria-hidden="true"></canvas>
@@ -35,23 +30,23 @@
 
       <section class="band grass" id="guests">
         <div class="inner">
-          <h2>Who is in the club</h2>
+          <h2>{{ parents.guests.title }}</h2>
           <div class="facts">
             <div>
-              <h3>No strangers</h3>
-              <p>Your child is the only real person there. Nobody can join, watch or send something.</p>
+              <h3>{{ parents.guests.strangers.title }}</h3>
+              <p>{{ parents.guests.strangers.text }}</p>
             </div>
             <div>
-              <h3>Guests with a script</h3>
-              <p>All guests are computer characters. They only say lines that were written before.</p>
+              <h3>{{ parents.guests.script.title }}</h3>
+              <p>{{ parents.guests.script.text }}</p>
             </div>
             <div>
-              <h3>Ready-made phrases</h3>
-              <p>Your child picks what to say to them. What they type only searches those phrases.</p>
+              <h3>{{ parents.guests.phrases.title }}</h3>
+              <p>{{ parents.guests.phrases.text }}</p>
             </div>
             <div>
-              <h3>Nothing leads away</h3>
-              <p>There are no adverts, and no links to other websites in the game.</p>
+              <h3>{{ parents.guests.links.title }}</h3>
+              <p>{{ parents.guests.links.text }}</p>
             </div>
           </div>
         </div>
@@ -59,24 +54,24 @@
 
       <section class="band sky" id="time">
         <div class="inner">
-          <h2>It's fine to stop</h2>
-          <p class="lead">Many games punish a child for staying away. Here, nothing happens while they are gone.</p>
+          <h2>{{ parents.time.title }}</h2>
+          <p class="lead">{{ parents.time.text }}</p>
           <div class="facts">
             <div>
-              <h3>No daily rewards</h3>
-              <p>Missing a day, a week or a summer costs nothing.</p>
+              <h3>{{ parents.time.rewards.title }}</h3>
+              <p>{{ parents.time.rewards.text }}</p>
             </div>
             <div>
-              <h3>Nothing suffers</h3>
-              <p>Plants don't wilt, and animals don't get sad or hungry.</p>
+              <h3>{{ parents.time.suffering.title }}</h3>
+              <p>{{ parents.time.suffering.text }}</p>
             </div>
             <div>
-              <h3>Nothing runs out</h3>
-              <p>Everything to save up for stays, for the same number of coins.</p>
+              <h3>{{ parents.time.offers.title }}</h3>
+              <p>{{ parents.time.offers.text }}</p>
             </div>
             <div>
-              <h3>No lasting rankings</h3>
-              <p>Their best score is only for themselves.</p>
+              <h3>{{ parents.time.rankings.title }}</h3>
+              <p>{{ parents.time.rankings.text }}</p>
             </div>
           </div>
         </div>
@@ -84,33 +79,27 @@
 
       <section class="band ink" id="risks">
         <div class="inner">
-          <h2>What can still go wrong</h2>
+          <h2>{{ parents.risks.title }}</h2>
           <div class="table">
             <div>
-              <h3>Their rooms get lost</h3>
-              <p>Everything is saved in the browser on this device. If you empty that browser, it is all gone.</p>
-              <p>
-                <b>What helps:</b> keep a copy now and then, with "For parents" in the settings, behind the cog. It is a
-                file that you can put back, also on another device.
-              </p>
+              <h3>{{ parents.risks.lost.title }}</h3>
+              <p>{{ parents.risks.lost.text }}</p>
+              <p><b>{{ parents.risks.whatHelps }}</b> {{ parents.risks.lost.help }}</p>
             </div>
             <div>
-              <h3>Losing hurts</h3>
-              <p>Some games are a real challenge, and your child can lose. In a shop, customers can give up waiting.</p>
-              <p><b>What helps:</b> losing never takes anything away, and they pick the level themselves.</p>
+              <h3>{{ parents.risks.losing.title }}</h3>
+              <p>{{ parents.risks.losing.text }}</p>
+              <p><b>{{ parents.risks.whatHelps }}</b> {{ parents.risks.losing.help }}</p>
             </div>
             <div>
-              <h3>They don't want to stop</h3>
-              <p>The game has no end, and there is always something left to do.</p>
-              <p>
-                <b>What helps:</b> agree on a time together. You can also set how long they can play each day. They hear
-                it ten minutes before, and lose nothing.
-              </p>
+              <h3>{{ parents.risks.stopping.title }}</h3>
+              <p>{{ parents.risks.stopping.text }}</p>
+              <p><b>{{ parents.risks.whatHelps }}</b> {{ parents.risks.stopping.help }}</p>
             </div>
             <div>
-              <h3>A guest feels like a friend</h3>
-              <p>The guests are kind, but they can't listen. They don't notice when something is wrong.</p>
-              <p><b>What helps:</b> ask now and then what happened in the club, and who they met.</p>
+              <h3>{{ parents.risks.friends.title }}</h3>
+              <p>{{ parents.risks.friends.text }}</p>
+              <p><b>{{ parents.risks.whatHelps }}</b> {{ parents.risks.friends.help }}</p>
             </div>
           </div>
         </div>
@@ -119,25 +108,17 @@
       <section class="band grass" id="privacy">
         <div class="inner halves top">
           <div>
-            <h2>What we know about your child</h2>
-            <p>
-              Nothing. Your child types a name for the game, which can be a made-up one. That name, their look, rooms
-              and coins stay in your own browser. We have no accounts and no cookies, and we don't count who plays. The
-              game looks at the clock and time zone of your device, so that it gets dark and snows when it does for you.
-              That stays there too.
-            </p>
-            <p>
-              The company that keeps these pages online can see the internet address of whoever opens them, as with
-              every website.
-            </p>
+            <h2>{{ parents.privacy.title }}</h2>
+            <p>{{ parents.privacy.nothing }}</p>
+            <p>{{ parents.privacy.address }}</p>
           </div>
           <div>
-            <h2>What we don't ask</h2>
+            <h2>{{ parents.privacy.notAsked }}</h2>
             <ul class="never">
-              <li><i data-icon="cross"></i>Their real name, age or photo</li>
-              <li><i data-icon="cross"></i>Where they live or which school they go to</li>
-              <li><i data-icon="cross"></i>Their microphone, camera or location</li>
-              <li><i data-icon="cross"></i>Your email address</li>
+              <li><i data-icon="cross"></i>{{ parents.privacy.name }}</li>
+              <li><i data-icon="cross"></i>{{ parents.privacy.home }}</li>
+              <li><i data-icon="cross"></i>{{ parents.privacy.camera }}</li>
+              <li><i data-icon="cross"></i>{{ parents.privacy.email }}</li>
             </ul>
           </div>
         </div>
@@ -145,49 +126,34 @@
 
       <section class="band sand" id="questions">
         <div class="inner narrow">
-          <h2>Questions that parents ask</h2>
+          <h2>{{ parents.questions.title }}</h2>
           <details open>
-            <summary>What does my child need to be able to do?</summary>
+            <summary>{{ parents.questions.reading.question }}</summary>
+            <p>{{ parents.questions.reading.answer }}</p>
+          </details>
+          <details>
+            <summary>{{ parents.questions.themes.question }}</summary>
             <p>
-              Read a little, in English. The words in the game are short and plain, and most things show what they do
-              with a picture.
+              {{ parents.questions.themes.answer }} <a href="/play/#parents">{{ parents.questions.themes.link }}</a>
             </p>
           </details>
           <details>
-            <summary>Can I leave something out?</summary>
-            <p>
-              Yes. You can turn off pirates, magic, sport and more, and they are gone from the game. You don't have to:
-              all of it is made for this age.
-              <a href="/play/#parents">Choose what is in the club</a>
-            </p>
+            <summary>{{ parents.questions.insights.question }}</summary>
+            <p>{{ parents.questions.insights.answer }}</p>
           </details>
           <details>
-            <summary>Can I see what my child does?</summary>
-            <p>
-              You can see how long they played this week and what they did most, so that you have something to ask
-              about. It stays on your device. What they say to the guests is not kept. It's fair to tell your child that
-              you can see this.
-            </p>
+            <summary>{{ parents.questions.playing.question }}</summary>
+            <p>{{ parents.questions.playing.answer }}</p>
           </details>
           <details>
-            <summary>Can I play too?</summary>
-            <p>Yes, please do! That is the best way to see what your child will see.</p>
+            <summary>{{ parents.questions.free.question }}</summary>
+            <p>{{ parents.questions.free.answer }}</p>
           </details>
           <details>
-            <summary>Why is it free?</summary>
-            <p>
-              Because a game that earns money with children earns most when they can't stop, or when they feel left out.
-              We didn't want to make that.
-            </p>
+            <summary>{{ parents.questions.ai.question }}</summary>
+            <p>{{ parents.questions.ai.answer }}</p>
           </details>
-          <details>
-            <summary>Was it made with AI?</summary>
-            <p>
-              The code, the drawings and the words are made with the help of AI. There is no AI in the game itself, and
-              your child never talks to one.
-            </p>
-          </details>
-          <p class="actions"><a class="button main" href="/play/">Play free</a></p>
+          <p class="actions"><a class="button main" href="/play/">{{ shared.play }}</a></p>
         </div>
       </section>
     </main>

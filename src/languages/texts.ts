@@ -35,6 +35,10 @@ export let texts: Texts = ENGLISH;
 
 let language = ENGLISH_CODE;
 
+/** Where a translation lets a long word go on at the next line, such as "Reparatur|laden". It only shows up there. */
+const BREAK_MARK = '|';
+const SOFT_HYPHEN = '\u00ad';
+
 function isGroup(tree: TextTree | undefined): tree is Record<string, TextTree> {
   return typeof tree === 'object' && !Array.isArray(tree);
 }
@@ -51,7 +55,7 @@ function complete(source: TextTree, translated: TextTree | undefined): TextTree 
     return Object.fromEntries(Object.entries(source).map(([key, part]) => [key, complete(part, group[key])]));
   }
 
-  return (typeof translated === 'string' && translated) || source;
+  return typeof translated === 'string' && translated ? translated.replaceAll(BREAK_MARK, SOFT_HYPHEN) : source;
 }
 
 /** Chooses the language. It has to happen before the rest of the game loads, because many lists are only made once. */

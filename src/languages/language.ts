@@ -1,14 +1,8 @@
+import { readLanguage } from './choice';
 import { ENGLISH_CODE, setLanguage, type Texts } from './texts';
 
 // Which language the game is in: the one that the player picked, or else the first one of the device that there is. Every
 // file next to this one is a language. English is always there, and of the others only the one that is needed gets loaded.
-
-const STORAGE_KEY = 'headcanon-club.language.v1';
-
-interface LanguageSave {
-  version: 1;
-  code: string;
-}
 
 type LanguageFiles = Record<string, () => Promise<Texts>>;
 
@@ -46,34 +40,10 @@ export function findLanguage(wanted: readonly string[], available: readonly stri
   return ENGLISH_CODE;
 }
 
-function readChosenLanguage(): string | null {
-  try {
-    const save = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as LanguageSave | null;
-
-    return save?.version === 1 && LANGUAGES.includes(save.code) ? save.code : null;
-  } catch {
-    // What was saved is damaged, or storage is blocked.
-    return null;
-  }
-}
-
-/** Keeps the choice of a player. It counts from the next time that the game starts. Returns whether it worked. */
-export function saveLanguage(code: string): boolean {
-  const save: LanguageSave = { version: 1, code };
-
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(save));
-
-    return true;
-  } catch {
-    // Storage can be full or blocked.
-    return false;
-  }
-}
-
 /** Gets the language ready. Nothing else of the game may load before this is done. */
 export async function loadLanguage(): Promise<void> {
-  const code = readChosenLanguage() ?? findLanguage(navigator.languages, LANGUAGES);
+  const chosen = readLanguage();
+  const code = findLanguage(chosen === null ? navigator.languages : [chosen, ...navigator.languages], LANGUAGES);
 
   if (code === ENGLISH_CODE) {
     return;

@@ -3,13 +3,32 @@ import { resolve } from 'node:path';
 import { format, resolveConfig } from 'prettier';
 import { createServer } from 'vite';
 
-// Starts the file of a language, or gives it the same keys as the English one. It then says what is left to do.
+// Starts the files of a language, for the game and the website, or gives them the same keys as the English ones. It then
+// says what is left to do.
 
+const ROOT = resolve(import.meta.dirname, '..');
 const SHOWN_PROBLEMS = 20;
 
+function readTexts(folder, code) {
+  const path = resolve(ROOT, folder, `${code}.json`);
+
+  return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : {};
+}
+
+async function writeTexts(folder, code, texts) {
+  const path = resolve(ROOT, folder, `${code}.json`);
+  writeFileSync(path, await format(JSON.stringify(texts), { ...(await resolveConfig(path)), filepath: path }));
+}
+
+function listEmpty(tree, path = '') {
+  return typeof tree === 'string'
+    ? tree.trim()
+      ? []
+      : [`${path} is missing`]
+    : Object.entries(tree).flatMap(([key, part]) => listEmpty(part, path ? `${path}.${key}` : key));
+}
+
 async function updateLanguage(code) {
-  const path = resolve(import.meta.dirname, `../src/languages/${code}.json`);
-  const old = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : {};
   const server = await createServer({
     appType: 'custom',
     server: { middlewareMode: true, ws: false },
@@ -17,15 +36,21 @@ async function updateLanguage(code) {
   });
 
   try {
-    const { fillFile } = await server.ssrLoadModule('/src/languages/fillFile.ts');
+    const { fillFile, fillTree } = await server.ssrLoadModule('/src/languages/fillFile.ts');
     const { findTranslationProblems } = await server.ssrLoadModule('/src/languages/problems.ts');
     const { MAXIMUM_NAME_LENGTH } = await server.ssrLoadModule('/src/chat/names.ts');
-    const translation = fillFile(old);
-    const text = await format(JSON.stringify(translation), { ...(await resolveConfig(path)), filepath: path });
-    writeFileSync(path, text);
+    const game = fillFile(readTexts('src/languages', code));
+    const site = fillTree(readTexts('site/languages', 'en'), readTexts('site/languages', code));
+    await writeTexts('src/languages', code, game);
+    await writeTexts('site/languages', code, site);
 
-    const problems = findTranslationProblems(translation, MAXIMUM_NAME_LENGTH);
-    console.log([...problems.slice(0, SHOWN_PROBLEMS), `${path} has ${problems.length} problems.`].join('\n'));
+    const problems = [
+      ...findTranslationProblems(game, MAXIMUM_NAME_LENGTH),
+      ...listEmpty(site).map((problem) => `website: ${problem}`),
+    ];
+    console.log(
+      [...problems.slice(0, SHOWN_PROBLEMS), `There are ${problems.length} problems in "${code}".`].join('\n'),
+    );
   } finally {
     await server.close();
   }

@@ -1,0 +1,196 @@
+{
+  "shared": {
+    "language": "English",
+    "languages": "Languages",
+    "website": "Website",
+    "allPages": "All pages",
+    "play": "Play free",
+    "forParents": "For parents",
+    "whatThereIsToDo": "What there is to do",
+    "tagline": "A holiday club in your browser, where everyone is welcome.",
+    "madeFor": "Made for children from 6 to 9. Free, without accounts or adverts.",
+    "sourceCode": "Source code",
+    "fontLicenses": "Font licenses"
+  },
+  "front": {
+    "description": "A free game in your browser for children from 6 to 9. No other people, no adverts, no account and nothing to buy.",
+    "picture": "The square of the club, above the lake. Someone dances by the fountain, others sit on the benches, and someone waves from the pier.",
+    "title": "A club where your child can play, without the usual worries",
+    "introduction": "For children from 6 to 9. There are no strangers, because everyone else in the club is a computer character. No adverts, no account, and nothing to buy.",
+    "explore": {
+      "title": "A whole club to explore",
+      "text": "Serve coffee, look after a little dragon, race a raft or just sit by the fountain. Nothing runs out, and nobody has to hurry unless they pick a challenge."
+    },
+    "places": {
+      "clubhouse": "Work in the café or the bookshop, and dance when the jukebox plays.",
+      "shelter": "Cats, dogs and rabbits that like to be brushed, fed and played with.",
+      "greenhouse": "Sow, water and wait for the flowers. They never wilt.",
+      "gym": "Throw some hoops, or play table football.",
+      "dragonNursery": "Cocoa, blankets and polish for dragons with the hiccups.",
+      "wandShop": "Help everyone find a wand that they like the look of.",
+      "robeTower": "Try on a long robe, in front of the mirror.",
+      "detectiveAgency": "The cake is gone! Find out who fits the clues.",
+      "musicStudio": "Make a song, and play it in your own room.",
+      "workshop": "Make the parts that people need for a repair.",
+      "robotKennel": "Oil, batteries and polish for little robots.",
+      "guesthouse": "Rooms of your own, to fill with what you like.",
+      "pirateCove": "Follow a treasure map, dig under the palm trees and race a raft between the rocks.",
+      "castle": "Fly over the towers on a broom, draw spells with a wand, and catch the runaway books in the Castle Hall.",
+      "nightCity": "It is always evening here. Skate over the roofs, cook noodles and solve a mystery.",
+      "inventorsYard": "Connect wires to wake up the machines, and stack crates with a crane.",
+      "sportsGrounds": "Jump over the hurdles, and try to be the first one at the finish."
+    },
+    "more": {
+      "title": "And more…",
+      "text": "There is something to do behind every door.",
+      "comeIn": "Come in!"
+    },
+    "further": {
+      "title": "Five places further away",
+      "text": "Take the rowing boat, the monorail or the crane with a basket. Or pick a place on the map, and you are there right away."
+    },
+    "looks": {
+      "title": "Come as you like",
+      "text": "Every body shape, skin and hairstyle is there from the start, with enough clothing to dress up right away. Children get the rest by playing, never with money."
+    },
+    "promises": {
+      "title": "What we promise parents",
+      "people": {
+        "title": "No other people",
+        "text": "Your child plays alone. The guests are computer characters, with lines that were written before."
+      },
+      "money": {
+        "title": "Nothing to buy",
+        "text": "Coins come from playing. They can't be bought or lost."
+      },
+      "adverts": {
+        "title": "No adverts",
+        "text": "Nobody pays us to show your child something."
+      },
+      "privacy": {
+        "title": "Nothing is sent to us",
+        "text": "What your child makes stays in your own browser."
+      },
+      "more": "Read more for parents"
+    },
+    "free": {
+      "title": "It's free",
+      "text": "The whole club, for as long as your child likes. There is nothing to install, and nothing to pay for later."
+    }
+  },
+  "parents": {
+    "pageTitle": "For parents - Headcanon Club",
+    "description": "What parents should know: who is in the club, what can go wrong, and what stays in your own browser.",
+    "title": "What to know before your child plays",
+    "introduction": "The club is made for children from 6 to 9, who play on their own. You don't have to set anything up.",
+    "onThisPage": {
+      "label": "On this page",
+      "guests": "Who is there",
+      "time": "Time",
+      "risks": "What can go wrong",
+      "privacy": "Privacy",
+      "questions": "Questions"
+    },
+    "guests": {
+      "title": "Who is in the club",
+      "strangers": {
+        "title": "No strangers",
+        "text": "Your child is the only real person there. Nobody can join, watch or send something."
+      },
+      "script": {
+        "title": "Guests with a script",
+        "text": "All guests are computer characters. They only say lines that were written before."
+      },
+      "phrases": {
+        "title": "Ready-made phrases",
+        "text": "Your child picks what to say to them. What they type only searches those phrases."
+      },
+      "links": {
+        "title": "Nothing leads away",
+        "text": "There are no adverts, and no links to other websites in the game."
+      }
+    },
+    "time": {
+      "title": "It's fine to stop",
+      "text": "Many games punish a child for staying away. Here, nothing happens while they are gone.",
+      "rewards": {
+        "title": "No daily rewards",
+        "text": "Missing a day, a week or a summer costs nothing."
+      },
+      "suffering": {
+        "title": "Nothing suffers",
+        "text": "Plants don't wilt, and animals don't get sad or hungry."
+      },
+      "offers": {
+        "title": "Nothing runs out",
+        "text": "Everything to save up for stays, for the same number of coins."
+      },
+      "rankings": {
+        "title": "No lasting rankings",
+        "text": "Their best score is only for themselves."
+      }
+    },
+    "risks": {
+      "title": "What can still go wrong",
+      "whatHelps": "What helps:",
+      "lost": {
+        "title": "Their rooms get lost",
+        "text": "Everything is saved in the browser on this device. If you empty that browser, it is all gone.",
+        "help": "keep a copy now and then, with \"For parents\" in the settings, behind the cog. It is a file that you can put back, also on another device."
+      },
+      "losing": {
+        "title": "Losing hurts",
+        "text": "Some games are a real challenge, and your child can lose. In a shop, customers can give up waiting.",
+        "help": "losing never takes anything away, and they pick the level themselves."
+      },
+      "stopping": {
+        "title": "They don't want to stop",
+        "text": "The game has no end, and there is always something left to do.",
+        "help": "agree on a time together. You can also set how long they can play each day. They hear it ten minutes before, and lose nothing."
+      },
+      "friends": {
+        "title": "A guest feels like a friend",
+        "text": "The guests are kind, but they can't listen. They don't notice when something is wrong.",
+        "help": "ask now and then what happened in the club, and who they met."
+      }
+    },
+    "privacy": {
+      "title": "What we know about your child",
+      "nothing": "Nothing. Your child types a name for the game, which can be a made-up one. That name, their look, rooms and coins stay in your own browser. We have no accounts and no cookies, and we don't count who plays. The game looks at the clock and time zone of your device, so that it gets dark and snows when it does for you. That stays there too.",
+      "address": "The company that keeps these pages online can see the internet address of whoever opens them, as with every website.",
+      "notAsked": "What we don't ask",
+      "name": "Their real name, age or photo",
+      "home": "Where they live or which school they go to",
+      "camera": "Their microphone, camera or location",
+      "email": "Your email address"
+    },
+    "questions": {
+      "title": "Questions that parents ask",
+      "reading": {
+        "question": "What does my child need to be able to do?",
+        "answer": "Read a little. The words in the game are short and plain, and most things show what they do with a picture. The game is in English, Dutch, German, Spanish and Brazilian Portuguese. It follows the language of your device, and you can pick another one in its settings."
+      },
+      "themes": {
+        "question": "Can I leave something out?",
+        "answer": "Yes. You can turn off pirates, magic, sport and more, and they are gone from the game. You don't have to: all of it is made for this age.",
+        "link": "Choose what is in the club"
+      },
+      "insights": {
+        "question": "Can I see what my child does?",
+        "answer": "You can see how long they played this week and what they did most, so that you have something to ask about. It stays on your device. What they say to the guests is not kept. It's fair to tell your child that you can see this."
+      },
+      "playing": {
+        "question": "Can I play too?",
+        "answer": "Yes, please do! That is the best way to see what your child will see."
+      },
+      "free": {
+        "question": "Why is it free?",
+        "answer": "Because a game that earns money with children earns most when they can't stop, or when they feel left out. We didn't want to make that."
+      },
+      "ai": {
+        "question": "Was it made with AI?",
+        "answer": "The code, the drawings and the words are made with the help of AI. There is no AI in the game itself, and your child never talks to one."
+      }
+    }
+  }
+}

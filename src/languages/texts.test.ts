@@ -17,6 +17,7 @@ function createTexts(): Texts {
   const file = fillFile({});
   file.furniture.sofa.name = 'Größe Bank';
   file.places.castle = { name: 'Het kasteel', shortName: 'Kasteel' };
+  file.furniture.wandRack.name = 'Tover|stokken|rek';
   file.phrases.love_song.text = 'Mooi liedje!';
   file.phrases.not_my_song.text = 'Geen mooi liedje.';
   file.phrases.treasure_hunt.text = 'Zullen we graven!';
@@ -66,6 +67,12 @@ describe('the game in another language', () => {
     const found = game.searchItems(Object.values(game.CATALOGUE), 'grosse', () => '');
 
     expect(found.map(({ id }) => id)).toEqual(['sofa']);
+  });
+
+  it('finds a long word that may break, and never shows the mark for that', () => {
+    const found = game.searchItems(Object.values(game.CATALOGUE), 'toverstokkenrek', () => '');
+
+    expect(found.map(({ name }) => name)).toEqual(['Tover\u00adstokken\u00adrek']);
   });
 
   it('has English for what is not translated yet', () => {

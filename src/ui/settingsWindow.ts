@@ -1,5 +1,6 @@
 import type { IconName } from '../drawing/icons';
-import { getLanguageName, LANGUAGES, saveLanguage } from '../languages/language';
+import { saveLanguage } from '../languages/choice';
+import { getLanguageName, LANGUAGES } from '../languages/language';
 import { getLanguage, texts } from '../languages/texts';
 import { changeSettings, getSettings, isCalm, isDeviceCalm, LOUDEST } from '../settings';
 import { playBlip, playMusicSample, unlockAudio } from '../sound';

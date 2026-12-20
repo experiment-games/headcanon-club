@@ -2,18 +2,18 @@
   <div class="inner footer">
     <div>
       <img src="/src/brand/logo.png" width="246" height="88" alt="Headcanon Club" />
-      <p>A holiday club in your browser, where everyone is welcome.</p>
+      <p>{{ shared.tagline }}</p>
     </div>
-    <nav aria-label="All pages">
-      <a href="/play/">Play free</a>
-      <a href="/">What there is to do</a>
-      <a href="/parents.html">For parents</a>
+    <nav aria-label="{{ shared.allPages }}">
+      <a href="/play/">{{ shared.play }}</a>
+      <a href="/">{{ shared.whatThereIsToDo }}</a>
+      <a href="/parents.html">{{ shared.forParents }}</a>
     </nav>
     <div>
-      <p>Made for children from 6 to 9. Free, without accounts or adverts.</p>
+      <p>{{ shared.madeFor }}</p>
       <p class="legal">
-        <a href="https://github.com/luttje/headcanon-club">Source code</a>
-        <a href="/font-licenses.txt">Font licenses</a>
+        <a href="https://github.com/luttje/headcanon-club">{{ shared.sourceCode }}</a>
+        <a href="/font-licenses.txt">{{ shared.fontLicenses }}</a>
       </p>
     </div>
   </div>

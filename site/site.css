@@ -291,6 +291,49 @@ figure {
 .site-header nav a[aria-current] {
   color: var(--sun);
 }
+/* The other languages open below the button, over the page. */
+.languages {
+  position: relative;
+}
+.languages summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 16px;
+  list-style: none;
+  cursor: pointer;
+}
+.languages summary::-webkit-details-marker {
+  display: none;
+}
+.languages summary:hover,
+.languages[open] summary {
+  background: #2e2958;
+}
+.languages .card {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  top: calc(100% + 8px);
+  display: grid;
+  width: max-content;
+  padding: 8px;
+}
+.languages .card a {
+  padding: 10px 14px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 16px;
+}
+.languages .card a:hover {
+  background: #2e2958;
+}
+.languages .card a[aria-current] {
+  color: var(--sun);
+}
 .title-band {
   padding-top: 190px;
 }
@@ -574,16 +617,16 @@ select {
   width: 18px;
   height: 18px;
 }
-details {
+.narrow details {
   border-bottom: 2px solid #c39a63;
 }
-summary {
+.narrow summary {
   padding: 16px 0;
   font-weight: 700;
   font-size: 19px;
   cursor: pointer;
 }
-details p {
+.narrow details p {
   margin: 0 0 18px;
 }
 
@@ -718,6 +761,12 @@ td {
   }
   .menu .button {
     margin-left: auto;
+  }
+  /* Next to the lowest line of the logo, so that the menu itself has enough space in every language. */
+  .languages {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 12px);
   }
   .title-band {
     padding-top: 48px;

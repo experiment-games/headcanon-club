@@ -1,7 +1,7 @@
 import { ENGLISH, type Texts, type TextTree } from './texts';
 
 /** Keeps what is translated, adds an empty text for what isn't, and leaves out what is no longer in the game. */
-function fillTree(source: TextTree, old: TextTree | undefined): TextTree {
+export function fillTree(source: TextTree, old: TextTree | undefined): TextTree {
   if (typeof source === 'string') {
     return typeof old === 'string' ? old : '';
   }

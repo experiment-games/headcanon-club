@@ -1,0 +1,189 @@
+{
+  "shared": {
+    "language": "Deutsch",
+    "languages": "Sprachen",
+    "website": "Website",
+    "allPages": "Alle Seiten",
+    "play": "Gratis spielen",
+    "forParents": "Für Eltern",
+    "whatThereIsToDo": "Was es zu tun gibt",
+    "tagline": "Ein Ferienclub in deinem Browser, in dem alle willkommen sind.",
+    "madeFor": "Für Kinder von 6 bis 9 gemacht. Kostenlos, ohne Konto und ohne Werbung.",
+    "sourceCode": "Quellcode",
+    "fontLicenses": "Schriftlizenzen"
+  },
+  "front": {
+    "description": "Ein kostenloses Browserspiel für Kinder von 6 bis 9. Keine anderen Menschen, keine Werbung, kein Konto und nichts zu kaufen.",
+    "picture": "Der Platz des Clubs, oberhalb vom See. Jemand tanzt am Springbrunnen, andere sitzen auf den Bänken, und jemand winkt vom Steg.",
+    "title": "Ein Club, in dem dein Kind ohne die üblichen Sorgen spielen kann",
+    "introduction": "Für Kinder von 6 bis 9. Es gibt keine Fremden, denn alle anderen im Club sind Computerfiguren. Keine Werbung, kein Konto und nichts zu kaufen.",
+    "explore": {
+      "title": "Ein ganzer Club zum Entdecken",
+      "text": "Kaffee servieren, sich um einen kleinen Drachen kümmern, ein Floßrennen fahren oder einfach am Springbrunnen sitzen. Nichts läuft ab, und niemand muss sich beeilen, außer man sucht sich eine Herausforderung aus."
+    },
+    "places": {
+      "clubhouse": "Im Café oder im Buchladen arbeiten und tanzen, wenn die Jukebox spielt.",
+      "shelter": "Katzen, Hunde und Kaninchen, die gern gebürstet und gefüttert werden und gern spielen.",
+      "greenhouse": "Säen, gießen und auf die Blumen warten. Sie verwelken nie.",
+      "gym": "Ein paar Körbe werfen oder Tischkicker spielen.",
+      "dragonNursery": "Kakao, Decken und Politur für Drachen mit Schluckauf.",
+      "wandShop": "Allen helfen, einen Zauberstab zu finden, der ihnen gefällt.",
+      "robeTower": "Vor dem Spiegel einen langen Umhang anprobieren.",
+      "detectiveAgency": "Der Kuchen ist weg! Finde heraus, auf wen die Hinweise passen.",
+      "musicStudio": "Ein Lied machen und es im eigenen Zimmer abspielen.",
+      "workshop": "Die Teile herstellen, die für eine Reparatur gebraucht werden.",
+      "robotKennel": "Öl, Akkus und Politur für kleine Roboter.",
+      "guesthouse": "Eigene Zimmer, die man einrichten kann, wie man mag.",
+      "pirateCove": "Einer Schatzkarte folgen, unter den Palmen graben und mit dem Floß zwischen den Felsen um die Wette fahren.",
+      "castle": "Auf einem Besen über die Türme fliegen, mit dem Zauberstab Zauber zeichnen und im Burgsaal die entwischten Bücher fangen.",
+      "nightCity": "Hier ist immer Abend. Über die Dächer skaten, Nudeln kochen und ein Rätsel lösen.",
+      "inventorsYard": "Kabel verbinden, um die Maschinen aufzuwecken, und mit einem Kran Kisten stapeln.",
+      "sportsGrounds": "Über die Hürden springen und versuchen, als Erstes im Ziel zu sein."
+    },
+    "more": { "title": "Und noch mehr …", "text": "Hinter jeder Tür gibt es etwas zu tun.", "comeIn": "Komm rein!" },
+    "further": {
+      "title": "Fünf Orte, die weiter weg sind",
+      "text": "Nimm das Ruderboot, die Schwebebahn oder den Kran mit Korb. Oder such dir einen Ort auf der Karte aus, dann bist du sofort da."
+    },
+    "looks": {
+      "title": "Komm, wie du magst",
+      "text": "Alle Körperformen, Hautfarben und Frisuren sind von Anfang an da, mit genug Kleidung, um sich gleich zu verkleiden. Den Rest bekommen Kinder durchs Spielen, nie für Geld."
+    },
+    "promises": {
+      "title": "Was wir Eltern versprechen",
+      "people": {
+        "title": "Keine anderen Menschen",
+        "text": "Dein Kind spielt allein. Die Gäste sind Computerfiguren, und was sie sagen, wurde vorher geschrieben."
+      },
+      "money": {
+        "title": "Nichts zu kaufen",
+        "text": "Münzen bekommt man durchs Spielen. Man kann sie weder kaufen noch verlieren."
+      },
+      "adverts": { "title": "Keine Werbung", "text": "Niemand bezahlt uns dafür, deinem Kind etwas zu zeigen." },
+      "privacy": {
+        "title": "Nichts wird an uns geschickt",
+        "text": "Was dein Kind macht und baut, bleibt in deinem eigenen Browser."
+      },
+      "more": "Mehr für Eltern"
+    },
+    "free": {
+      "title": "Es ist kostenlos",
+      "text": "Der ganze Club, so lange dein Kind mag. Man muss nichts installieren und auch später nichts bezahlen."
+    }
+  },
+  "parents": {
+    "pageTitle": "Für Eltern - Headcanon Club",
+    "description": "Was Eltern wissen sollten: wer im Club ist, was schiefgehen kann und was in deinem eigenen Browser bleibt.",
+    "title": "Gut zu wissen, bevor dein Kind spielt",
+    "introduction": "Der Club ist für Kinder von 6 bis 9 gemacht, die allein spielen. Du musst nichts einstellen.",
+    "onThisPage": {
+      "label": "Auf dieser Seite",
+      "guests": "Wer da ist",
+      "time": "Zeit",
+      "risks": "Was schiefgehen kann",
+      "privacy": "Datenschutz",
+      "questions": "Fragen"
+    },
+    "guests": {
+      "title": "Wer im Club ist",
+      "strangers": {
+        "title": "Keine Fremden",
+        "text": "Dein Kind ist dort der einzige echte Mensch. Niemand kann dazukommen, zuschauen oder etwas schicken."
+      },
+      "script": {
+        "title": "Gäste mit festem Text",
+        "text": "Alle Gäste sind Computerfiguren. Sie sagen nur Sätze, die vorher geschrieben wurden."
+      },
+      "phrases": {
+        "title": "Fertige Sätze",
+        "text": "Dein Kind sucht sich aus, was es zu ihnen sagt. Was es eintippt, durchsucht nur diese Sätze."
+      },
+      "links": {
+        "title": "Nichts führt woandershin",
+        "text": "Im Spiel gibt es keine Werbung und keine Links zu anderen Websites."
+      }
+    },
+    "time": {
+      "title": "Aufhören ist in Ordnung",
+      "text": "Viele Spiele bestrafen ein Kind, wenn es wegbleibt. Hier passiert nichts, während es weg ist.",
+      "rewards": {
+        "title": "Keine täglichen Belohnungen",
+        "text": "Einen Tag, eine Woche oder einen Sommer zu verpassen, kostet nichts."
+      },
+      "suffering": {
+        "title": "Nichts leidet",
+        "text": "Pflanzen verwelken nicht, und Tiere werden nicht traurig oder hungrig."
+      },
+      "offers": {
+        "title": "Nichts läuft ab",
+        "text": "Alles, worauf man sparen kann, bleibt da und kostet immer gleich viele Münzen."
+      },
+      "rankings": {
+        "title": "Keine dauerhaften Ranglisten",
+        "text": "Das beste Ergebnis deines Kindes ist nur für es selbst."
+      }
+    },
+    "risks": {
+      "title": "Was trotzdem schiefgehen kann",
+      "whatHelps": "Was hilft:",
+      "lost": {
+        "title": "Die Zimmer gehen verloren",
+        "text": "Alles ist im Browser auf diesem Gerät gespeichert. Wenn du die Daten dieses Browsers löschst, ist alles weg.",
+        "help": "Hebe ab und zu eine Kopie auf, mit „Für Eltern“ in den Einstellungen, hinter dem Zahnrad. Das ist eine Datei, die du wieder zurückholen kannst, auch auf einem anderen Gerät."
+      },
+      "losing": {
+        "title": "Verlieren tut weh",
+        "text": "Manche Spiele sind eine echte Herausforderung, und dein Kind kann verlieren. In einem Laden kann es der Kundschaft zu lange dauern, und sie geht.",
+        "help": "Beim Verlieren wird nie etwas weggenommen, und dein Kind sucht sich das Level selbst aus."
+      },
+      "stopping": {
+        "title": "Dein Kind will nicht aufhören",
+        "text": "Das Spiel hat kein Ende, und es gibt immer noch etwas zu tun.",
+        "help": "Macht zusammen eine Zeit aus. Du kannst auch einstellen, wie lange dein Kind am Tag spielen kann. Es erfährt es zehn Minuten vorher und verliert nichts."
+      },
+      "friends": {
+        "title": "Ein Gast fühlt sich an wie ein Freund",
+        "text": "Die Gäste sind nett, aber sie können nicht zuhören. Sie merken nicht, wenn etwas nicht stimmt.",
+        "help": "Frag ab und zu, was im Club passiert ist und wen dein Kind getroffen hat."
+      }
+    },
+    "privacy": {
+      "title": "Was wir über dein Kind wissen",
+      "nothing": "Nichts. Dein Kind tippt einen Namen für das Spiel ein, der auch ausgedacht sein kann. Dieser Name, das Aussehen, die Zimmer und die Münzen bleiben in deinem eigenen Browser. Wir haben keine Konten und keine Cookies, und wir zählen nicht, wer spielt. Das Spiel schaut auf die Uhr und die Zeitzone deines Geräts, damit es dort dunkel wird und schneit, wenn es das bei euch tut. Auch das bleibt dort.",
+      "address": "Die Firma, die diese Seiten online hält, kann die Internetadresse von allen sehen, die sie öffnen, wie bei jeder Website.",
+      "notAsked": "Wonach wir nicht fragen",
+      "name": "Echter Name, Alter oder Foto deines Kindes",
+      "home": "Wo dein Kind wohnt oder zur Schule geht",
+      "camera": "Mikrofon, Kamera oder Standort",
+      "email": "Deine E-Mail-Adresse"
+    },
+    "questions": {
+      "title": "Fragen, die Eltern stellen",
+      "reading": {
+        "question": "Was muss mein Kind schon können?",
+        "answer": "Ein bisschen lesen. Die Texte im Spiel sind kurz und einfach, und die meisten Dinge zeigen mit einem Bild, was sie tun. Das Spiel gibt es auf Englisch, Niederländisch, Deutsch, Spanisch und brasilianischem Portugiesisch. Es richtet sich nach der Sprache deines Geräts, und in den Einstellungen kannst du eine andere aussuchen."
+      },
+      "themes": {
+        "question": "Kann ich etwas weglassen?",
+        "answer": "Ja. Du kannst Piraten, Magie, Sport und mehr ausschalten, dann kommen sie im Spiel nicht mehr vor. Du musst das nicht tun: Alles ist für dieses Alter gemacht.",
+        "link": "Aussuchen, was im Club ist"
+      },
+      "insights": {
+        "question": "Kann ich sehen, was mein Kind macht?",
+        "answer": "Du kannst sehen, wie lange es diese Woche gespielt hat und was es am meisten gemacht hat, damit du etwas zum Nachfragen hast. Das bleibt auf deinem Gerät. Was dein Kind zu den Gästen sagt, wird nicht gespeichert. Es ist fair, deinem Kind zu sagen, dass du das sehen kannst."
+      },
+      "playing": {
+        "question": "Kann ich auch spielen?",
+        "answer": "Ja, sehr gern! So siehst du am besten, was dein Kind sehen wird."
+      },
+      "free": {
+        "question": "Warum ist es kostenlos?",
+        "answer": "Weil ein Spiel, das mit Kindern Geld verdient, am meisten verdient, wenn sie nicht aufhören können oder sich ausgeschlossen fühlen. So etwas wollten wir nicht machen."
+      },
+      "ai": {
+        "question": "Wurde es mit KI gemacht?",
+        "answer": "Der Code, die Zeichnungen und die Texte sind mit Hilfe von KI entstanden. Im Spiel selbst gibt es keine KI, und dein Kind spricht nie mit einer."
+      }
+    }
+  }
+}

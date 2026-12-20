@@ -1,0 +1,180 @@
+{
+  "shared": {
+    "language": "Português (Brasil)",
+    "languages": "Idiomas",
+    "website": "Site",
+    "allPages": "Todas as páginas",
+    "play": "Jogar grátis",
+    "forParents": "Para os pais",
+    "whatThereIsToDo": "O que dá para fazer",
+    "tagline": "Um clube de férias no seu navegador, onde há lugar para todo mundo.",
+    "madeFor": "Feito para crianças de 6 a 9 anos. Grátis, sem contas nem anúncios.",
+    "sourceCode": "Código-fonte",
+    "fontLicenses": "Licenças das fontes"
+  },
+  "front": {
+    "description": "Um jogo grátis no navegador para crianças de 6 a 9 anos. Sem outras pessoas, sem anúncios, sem conta e sem nada para comprar.",
+    "picture": "A praça do clube, acima do lago. Alguém dança perto do chafariz, outros estão sentados nos bancos, e alguém acena do píer.",
+    "title": "Um clube onde a criança pode brincar, sem as preocupações de sempre",
+    "introduction": "Para crianças de 6 a 9 anos. Não há estranhos, porque todos os outros no clube são personagens do computador. Sem anúncios, sem conta e sem nada para comprar.",
+    "explore": {
+      "title": "Um clube inteiro para explorar",
+      "text": "Servir café, cuidar de um dragãozinho, apostar uma corrida de jangada ou só sentar perto do chafariz. Nada se esgota, e ninguém precisa ter pressa, a não ser que escolha um desafio."
+    },
+    "places": {
+      "clubhouse": "Trabalhe no café ou na livraria, e dance quando a jukebox tocar.",
+      "shelter": "Gatos, cachorros e coelhos que gostam de escova, comida e brincadeira.",
+      "greenhouse": "Plante, regue e espere as flores. Elas nunca murcham.",
+      "gym": "Faça umas cestas ou jogue pebolim.",
+      "dragonNursery": "Chocolate quente, cobertores e polimento para dragões com soluço.",
+      "wandShop": "Ajude cada cliente a achar uma varinha que seja a sua cara.",
+      "robeTower": "Experimente uma túnica comprida na frente do espelho.",
+      "detectiveAgency": "O bolo sumiu! Descubra quem combina com as pistas.",
+      "musicStudio": "Faça uma música e toque no seu próprio quarto.",
+      "workshop": "Faça as peças de que as pessoas precisam para um conserto.",
+      "robotKennel": "Óleo, pilhas e polimento para robozinhos.",
+      "guesthouse": "Quartos só seus, para encher com o que você gosta.",
+      "pirateCove": "Siga um mapa do tesouro, cave debaixo das palmeiras e aposte uma corrida de jangada entre as pedras.",
+      "castle": "Voe de vassoura sobre as torres, desenhe feitiços com uma varinha e pegue os livros fujões no Salão do Castelo.",
+      "nightCity": "Aqui é sempre noite. Ande de patins pelos telhados, prepare macarrão e resolva um mistério.",
+      "inventorsYard": "Ligue fios para acordar as máquinas e empilhe caixas com um guindaste.",
+      "sportsGrounds": "Pule as barreiras e tente chegar em primeiro lugar."
+    },
+    "more": { "title": "E tem mais…", "text": "Atrás de cada porta há algo para fazer.", "comeIn": "Pode entrar!" },
+    "further": {
+      "title": "Cinco lugares mais distantes",
+      "text": "Vá de barco a remo, de monotrilho ou no guindaste com cesto. Ou escolha um lugar no mapa e chegue lá na hora."
+    },
+    "looks": {
+      "title": "Venha do seu jeito",
+      "text": "Todas as formas de corpo, peles e penteados estão lá desde o começo, com roupas suficientes para se vestir na hora. O resto as crianças conseguem jogando, nunca com dinheiro."
+    },
+    "promises": {
+      "title": "O que prometemos aos pais",
+      "people": {
+        "title": "Sem outras pessoas",
+        "text": "A criança joga sem mais ninguém. Os outros são personagens do computador, com falas escritas antes."
+      },
+      "money": {
+        "title": "Nada para comprar",
+        "text": "As moedas se ganham jogando. Não dá para comprá-las nem perdê-las."
+      },
+      "adverts": { "title": "Sem anúncios", "text": "Ninguém nos paga para mostrar algo à criança." },
+      "privacy": { "title": "Nada é enviado para nós", "text": "O que a criança cria fica no seu próprio navegador." },
+      "more": "Leia mais para os pais"
+    },
+    "free": {
+      "title": "É grátis",
+      "text": "O clube inteiro, por quanto tempo a criança quiser. Não há nada para instalar, nem nada para pagar depois."
+    }
+  },
+  "parents": {
+    "pageTitle": "Para os pais - Headcanon Club",
+    "description": "O que os pais devem saber: quem está no clube, o que pode dar errado e o que fica no seu próprio navegador.",
+    "title": "O que saber antes de a criança jogar",
+    "introduction": "O clube é feito para crianças de 6 a 9 anos, que jogam por conta própria. Você não precisa configurar nada.",
+    "onThisPage": {
+      "label": "Nesta página",
+      "guests": "Quem está lá",
+      "time": "Tempo",
+      "risks": "O que pode dar errado",
+      "privacy": "Privacidade",
+      "questions": "Perguntas"
+    },
+    "guests": {
+      "title": "Quem está no clube",
+      "strangers": {
+        "title": "Sem estranhos",
+        "text": "A criança é a única pessoa de verdade lá. Ninguém pode entrar, assistir ou enviar algo."
+      },
+      "script": {
+        "title": "Personagens com roteiro",
+        "text": "Todos os outros são personagens do computador. Eles só dizem falas que foram escritas antes."
+      },
+      "phrases": {
+        "title": "Frases prontas",
+        "text": "A criança escolhe o que dizer a eles. O que ela digita só serve para buscar essas frases."
+      },
+      "links": { "title": "Nada leva para fora", "text": "Não há anúncios nem links para outros sites no jogo." }
+    },
+    "time": {
+      "title": "Tudo bem parar",
+      "text": "Muitos jogos castigam a criança que fica longe. Aqui, nada acontece enquanto ela não está.",
+      "rewards": {
+        "title": "Sem prêmios diários",
+        "text": "Ficar fora um dia, uma semana ou as férias inteiras não custa nada."
+      },
+      "suffering": {
+        "title": "Nada sofre",
+        "text": "As plantas não murcham, e os animais não ficam tristes nem com fome."
+      },
+      "offers": {
+        "title": "Nada se esgota",
+        "text": "Tudo o que dá para conseguir juntando moedas continua lá, pelo mesmo número de moedas."
+      },
+      "rankings": { "title": "Sem rankings permanentes", "text": "O recorde da criança é só para ela mesma." }
+    },
+    "risks": {
+      "title": "O que ainda pode dar errado",
+      "whatHelps": "O que ajuda:",
+      "lost": {
+        "title": "Os quartos se perdem",
+        "text": "Tudo fica salvo no navegador deste aparelho. Se você limpar os dados desse navegador, tudo some.",
+        "help": "guardar uma cópia de vez em quando, em “Para os pais”, nos ajustes, atrás da engrenagem. É um arquivo que você pode recuperar, também em outro aparelho."
+      },
+      "losing": {
+        "title": "Perder dói",
+        "text": "Alguns jogos são um desafio de verdade, e a criança pode perder. Em uma loja, clientes podem desistir de esperar.",
+        "help": "perder nunca tira nada da criança, e é ela quem escolhe a dificuldade."
+      },
+      "stopping": {
+        "title": "A criança não quer parar",
+        "text": "O jogo não tem fim, e sempre sobra alguma coisa para fazer.",
+        "help": "combinar um tempo com a criança. Você também pode definir quanto a criança pode jogar por dia. O aviso aparece dez minutos antes, e nada se perde."
+      },
+      "friends": {
+        "title": "Um personagem parece um amigo",
+        "text": "Os personagens são gentis, mas não sabem escutar. Eles não percebem quando algo está errado.",
+        "help": "perguntar de vez em quando o que aconteceu no clube e quem a criança conheceu."
+      }
+    },
+    "privacy": {
+      "title": "O que sabemos sobre a criança",
+      "nothing": "Nada. A criança digita um nome para o jogo, que pode ser inventado. Esse nome, a aparência, os quartos e as moedas ficam no seu próprio navegador. Não temos contas nem cookies, e não contamos quem joga. O jogo consulta o relógio e o fuso horário do seu aparelho, para que escureça e neve quando isso acontece aí. Isso também fica aí.",
+      "address": "A empresa que mantém estas páginas no ar pode ver o endereço de internet de quem as abre, como em qualquer site.",
+      "notAsked": "O que não perguntamos",
+      "name": "O nome verdadeiro, a idade ou uma foto da criança",
+      "home": "Onde ela mora ou em que escola estuda",
+      "camera": "O microfone, a câmera ou a localização dela",
+      "email": "O seu endereço de e-mail"
+    },
+    "questions": {
+      "title": "Perguntas que os pais fazem",
+      "reading": {
+        "question": "O que a criança precisa saber fazer?",
+        "answer": "Ler um pouco. As palavras do jogo são curtas e simples, e a maioria das coisas mostra com uma imagem o que faz. O jogo está em inglês, holandês, alemão, espanhol e português do Brasil. Ele segue o idioma do seu aparelho, e você pode escolher outro nos ajustes."
+      },
+      "themes": {
+        "question": "Posso deixar algo de fora?",
+        "answer": "Sim. Você pode desligar piratas, magia, esportes e mais, e eles somem do jogo. Mas não é preciso: tudo é feito para esta idade.",
+        "link": "Escolher o que há no clube"
+      },
+      "insights": {
+        "question": "Posso ver o que a criança faz?",
+        "answer": "Você pode ver quanto tempo ela jogou nesta semana e o que mais fez, para ter sobre o que perguntar. Isso fica no seu aparelho. O que ela diz aos personagens não é guardado. É justo contar à criança que você pode ver isso."
+      },
+      "playing": {
+        "question": "Posso jogar também?",
+        "answer": "Sim, jogue mesmo! É o melhor jeito de ver o que a criança vai ver."
+      },
+      "free": {
+        "question": "Por que é grátis?",
+        "answer": "Porque um jogo que ganha dinheiro com crianças ganha mais quando elas não conseguem parar, ou quando se sentem deixadas de lado. Não queríamos fazer isso."
+      },
+      "ai": {
+        "question": "Foi feito com IA?",
+        "answer": "O código, os desenhos e os textos são feitos com a ajuda de IA. Não há IA no jogo em si, e a criança nunca conversa com uma."
+      }
+    }
+  }
+}

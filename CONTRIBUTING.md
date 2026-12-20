@@ -73,9 +73,14 @@ To add a language, run `npm run language` with its code, and write a translation
 - `chat` has the words that the search in the chat needs. They are about how children type in that language, so don't translate the English ones one by one. The comments at `ChatWords` in `src/languages/texts.ts` explain them.
 - `search` and `searchWords` are other words for the same thing. Write what a child would call it, and not a translation of each word.
 - Every first name in `names` goes with every last one, also in grammar. In a language where the adjective comes last, the first names are the animals. See "Names" in DESIGN.md.
-- Look at the menus on a phone, because words can be longer than in English.
+- Look at the menus on a phone, because words can be longer than in English. Put a `|` in the name of a thing or place where a long word may go on at the next line, such as `Reparatur|laden`. A hyphen shows up there, but only when it is needed.
 
-The website and the editor are only in English.
+The website has its own files in `site/languages/`, for the same languages. `npm run language` fills those in too.
+
+- `index.html` and `parents.html` have keys instead of texts, such as `{{ front.title }}`. A key that starts with `game.` is a text of the game, so that places have the same name in both.
+- Every language gets pages of its own out of them, such as `/nl/parents.html`. Link to the English address, and the link leads to the page in the right language by itself.
+
+The editor is only in English.
 
 ## Places
 

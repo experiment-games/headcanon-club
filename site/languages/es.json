@@ -1,0 +1,180 @@
+{
+  "shared": {
+    "language": "Español",
+    "languages": "Idiomas",
+    "website": "Sitio web",
+    "allPages": "Todas las páginas",
+    "play": "Jugar gratis",
+    "forParents": "Para familias",
+    "whatThereIsToDo": "Qué se puede hacer",
+    "tagline": "Un club de vacaciones en tu navegador, abierto a todo el mundo.",
+    "madeFor": "Hecho para peques de 6 a 9 años. Gratis, sin cuentas ni anuncios.",
+    "sourceCode": "Código fuente",
+    "fontLicenses": "Licencias de las fuentes"
+  },
+  "front": {
+    "description": "Un juego gratis en tu navegador para peques de 6 a 9 años. Sin otras personas, sin anuncios, sin cuenta y sin nada que comprar.",
+    "picture": "La plaza del club, sobre el lago. Alguien baila junto a la fuente, hay gente sentada en los bancos y alguien saluda desde el muelle.",
+    "title": "Un club donde tu peque puede jugar, sin las preocupaciones de siempre",
+    "introduction": "Para peques de 6 a 9 años. No hay gente desconocida, porque el resto del club son personajes controlados por el juego. Sin anuncios, sin cuenta y sin nada que comprar.",
+    "explore": {
+      "title": "Todo un club por explorar",
+      "text": "Servir café, cuidar a un dragoncito, correr en balsa o simplemente sentarse junto a la fuente. Nada se acaba, y nadie tiene que darse prisa, a menos que elija un reto."
+    },
+    "places": {
+      "clubhouse": "Trabaja en el café o en la librería, y baila cuando suene la máquina de música.",
+      "shelter": "Gatos, perros y conejos a los que les gusta que los cepillen, les den de comer y jueguen con ellos.",
+      "greenhouse": "Siembra, riega y espera a que salgan las flores. Nunca se marchitan.",
+      "gym": "Lanza a canasta o juega al fútbol de mesa.",
+      "dragonNursery": "Chocolate caliente, mantas y abrillantador para dragones con hipo.",
+      "wandShop": "Ayuda a cada cliente a encontrar una varita que le guste.",
+      "robeTower": "Pruébate una túnica larga delante del espejo.",
+      "detectiveAgency": "¡El pastel no está! Descubre quién encaja con las pistas.",
+      "musicStudio": "Haz una canción y ponla en tu propio cuarto.",
+      "workshop": "Haz las piezas que hacen falta para una reparación.",
+      "robotKennel": "Aceite, baterías y brillo para robotitos.",
+      "guesthouse": "Cuartos propios, para llenarlos con lo que más te guste.",
+      "pirateCove": "Sigue un mapa del tesoro, cava bajo las palmeras y corre en balsa entre las rocas.",
+      "castle": "Vuela en escoba sobre las torres, dibuja hechizos con una varita y atrapa los libros a la fuga en el salón del castillo.",
+      "nightCity": "Aquí siempre es de noche. Patina por las azoteas, prepara fideos y resuelve un misterio.",
+      "inventorsYard": "Conecta cables para despertar a las máquinas y apila cajas con una grúa.",
+      "sportsGrounds": "Salta las vallas e intenta llegar a la meta antes que nadie."
+    },
+    "more": { "title": "Y más…", "text": "Detrás de cada puerta hay algo que hacer.", "comeIn": "¡Adelante!" },
+    "further": {
+      "title": "Cinco lugares más lejanos",
+      "text": "Toma la barca de remos, el monorraíl o la grúa con cesta. O elige un lugar en el mapa y llegas al instante."
+    },
+    "looks": {
+      "title": "Ven como quieras",
+      "text": "Todas las formas de cuerpo, pieles y peinados están desde el principio, con ropa suficiente para vestirse enseguida. El resto se consigue jugando, nunca con dinero."
+    },
+    "promises": {
+      "title": "Lo que prometemos a las familias",
+      "people": {
+        "title": "Sin otras personas",
+        "text": "Tu peque juega a solas. Los invitados son personajes controlados por el juego, con frases escritas de antemano."
+      },
+      "money": {
+        "title": "Nada que comprar",
+        "text": "Las monedas se consiguen jugando. No se pueden comprar ni perder."
+      },
+      "adverts": { "title": "Sin anuncios", "text": "Nadie nos paga por enseñarle algo a tu peque." },
+      "privacy": { "title": "No se nos envía nada", "text": "Lo que crea tu peque se queda en tu propio navegador." },
+      "more": "Más información para familias"
+    },
+    "free": {
+      "title": "Es gratis",
+      "text": "Todo el club, durante todo el tiempo que tu peque quiera. No hay nada que instalar ni nada que pagar más adelante."
+    }
+  },
+  "parents": {
+    "pageTitle": "Para familias - Headcanon Club",
+    "description": "Lo que conviene saber: quién está en el club, qué puede salir mal y qué se queda en tu propio navegador.",
+    "title": "Qué saber antes de que juegue tu peque",
+    "introduction": "El club está hecho para peques de 6 a 9 años que juegan por su cuenta. No tienes que configurar nada.",
+    "onThisPage": {
+      "label": "En esta página",
+      "guests": "Quién está ahí",
+      "time": "Tiempo",
+      "risks": "Qué puede salir mal",
+      "privacy": "Privacidad",
+      "questions": "Preguntas"
+    },
+    "guests": {
+      "title": "Quién está en el club",
+      "strangers": {
+        "title": "Nadie desconocido",
+        "text": "Tu peque es la única persona real que hay. Nadie puede entrar, mirar ni enviar nada."
+      },
+      "script": {
+        "title": "Invitados con guion",
+        "text": "Todos los invitados son personajes controlados por el juego. Solo dicen frases escritas de antemano."
+      },
+      "phrases": {
+        "title": "Frases ya preparadas",
+        "text": "Tu peque elige qué decirles. Lo que escribe solo sirve para buscar entre esas frases."
+      },
+      "links": {
+        "title": "Nada lleva a otro sitio",
+        "text": "En el juego no hay anuncios ni enlaces a otros sitios web."
+      }
+    },
+    "time": {
+      "title": "Se puede parar sin problema",
+      "text": "Muchos juegos castigan a los peques por no entrar. Aquí no pasa nada mientras no están.",
+      "rewards": { "title": "Sin premios diarios", "text": "Faltar un día, una semana o un verano no cuesta nada." },
+      "suffering": {
+        "title": "Nada sufre",
+        "text": "Las plantas no se marchitan, y los animales no se ponen tristes ni pasan hambre."
+      },
+      "offers": {
+        "title": "Nada se acaba",
+        "text": "Todo aquello para lo que se puede ahorrar sigue ahí, por el mismo número de monedas."
+      },
+      "rankings": { "title": "Sin clasificaciones que duren", "text": "Su mejor resultado es solo para sus ojos." }
+    },
+    "risks": {
+      "title": "Qué puede salir mal de todos modos",
+      "whatHelps": "Qué ayuda:",
+      "lost": {
+        "title": "Se pierden sus cuartos",
+        "text": "Todo se guarda en el navegador de este dispositivo. Si borras los datos de ese navegador, desaparece todo.",
+        "help": "guardar una copia de vez en cuando, con «Para familias» en los ajustes, detrás del engranaje. Es un archivo que puedes recuperar, también en otro dispositivo."
+      },
+      "losing": {
+        "title": "Perder duele",
+        "text": "Algunos juegos son un reto de verdad, y tu peque puede perder. En una tienda, los clientes pueden cansarse de esperar.",
+        "help": "perder nunca le quita nada, y el nivel lo elige tu peque."
+      },
+      "stopping": {
+        "title": "No quiere parar",
+        "text": "El juego no tiene final, y siempre queda algo por hacer.",
+        "help": "acordar un tiempo en familia. También puedes fijar cuánto puede jugar cada día. El juego le avisa diez minutos antes, y no pierde nada."
+      },
+      "friends": {
+        "title": "Siente amistad por un invitado",
+        "text": "Los invitados son amables, pero no pueden escuchar. No se dan cuenta cuando algo va mal.",
+        "help": "preguntar de vez en cuando qué pasó en el club y a quién conoció."
+      }
+    },
+    "privacy": {
+      "title": "Qué sabemos de tu peque",
+      "nothing": "Nada. Tu peque escribe un nombre para el juego, que puede ser inventado. Ese nombre, su aspecto, sus cuartos y sus monedas se quedan en tu propio navegador. No tenemos cuentas ni cookies, y no llevamos la cuenta de quién juega. El juego mira el reloj y la zona horaria de tu dispositivo, para que anochezca y nieve a la vez que para ti. Eso también se queda ahí.",
+      "address": "La empresa que mantiene estas páginas en línea puede ver la dirección de internet de quien las abre, como en cualquier sitio web.",
+      "notAsked": "Lo que no pedimos",
+      "name": "Su nombre real, su edad o su foto",
+      "home": "Dónde vive o a qué escuela va",
+      "camera": "Su micrófono, su cámara o su ubicación",
+      "email": "Tu dirección de correo electrónico"
+    },
+    "questions": {
+      "title": "Preguntas de las familias",
+      "reading": {
+        "question": "¿Qué tiene que saber hacer mi peque?",
+        "answer": "Leer un poco. Las palabras del juego son cortas y sencillas, y casi todo muestra con un dibujo lo que hace. El juego está en inglés, neerlandés, alemán, español y portugués de Brasil. Usa el idioma de tu dispositivo, y puedes elegir otro en los ajustes."
+      },
+      "themes": {
+        "question": "¿Puedo quitar algo?",
+        "answer": "Sí. Puedes desactivar los piratas, la magia, el deporte y más, y desaparecen del juego. No hace falta: todo está hecho para esta edad.",
+        "link": "Elige qué hay en el club"
+      },
+      "insights": {
+        "question": "¿Puedo ver lo que hace mi peque?",
+        "answer": "Puedes ver cuánto jugó esta semana y qué fue lo que más hizo, para que tengas algo que preguntarle. Se queda en tu dispositivo. Lo que dice a los invitados no se guarda. Es justo contarle a tu peque que puedes ver esto."
+      },
+      "playing": {
+        "question": "¿Puedo jugar yo también?",
+        "answer": "Sí, ¡hazlo! Es la mejor manera de ver lo que verá tu peque."
+      },
+      "free": {
+        "question": "¿Por qué es gratis?",
+        "answer": "Porque un juego que gana dinero con la infancia gana más cuando no se puede dejar de jugar, o cuando alguien siente que se queda fuera. No queríamos hacer eso."
+      },
+      "ai": {
+        "question": "¿Se hizo con IA?",
+        "answer": "El código, los dibujos y los textos están hechos con ayuda de IA. En el juego en sí no hay IA, y tu peque nunca habla con una."
+      }
+    }
+  }
+}
