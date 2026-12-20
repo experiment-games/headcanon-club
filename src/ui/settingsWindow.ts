@@ -1,7 +1,8 @@
+import { version } from '../../package.json';
 import type { IconName } from '../drawing/icons';
 import { saveLanguage } from '../languages/choice';
 import { getLanguageName, LANGUAGES } from '../languages/language';
-import { getLanguage, texts } from '../languages/texts';
+import { fillIn, getLanguage, texts } from '../languages/texts';
 import { changeSettings, getSettings, isCalm, isDeviceCalm, LOUDEST } from '../settings';
 import { playBlip, playMusicSample, unlockAudio } from '../sound';
 import {
@@ -158,6 +159,9 @@ function showSettings(): void {
       doneButton,
     ),
     createBackButton(closeDialog),
+
+    // For who tells us about a problem, because the app can be older than the website.
+    createText('p', fillIn(texts.menus.version, { version })),
   );
   doneButton.focus({ preventScroll: true });
 }

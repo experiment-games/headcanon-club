@@ -35,6 +35,7 @@
     "move": "Umstellen",
     "remove": "Wegnehmen",
     "settings": "Einstellungen",
+    "version": "Version {version}",
     "spells": "Zauber",
     "digWithKey": "Graben (D)",
     "trickWithKey": "Mach einen Trick (Leertaste)",

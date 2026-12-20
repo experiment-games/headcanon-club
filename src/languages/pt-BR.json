@@ -35,6 +35,7 @@
     "move": "Mudar de lugar",
     "remove": "Tirar",
     "settings": "Ajustes",
+    "version": "Versão {version}",
     "spells": "Feitiços",
     "digWithKey": "Cavar (D)",
     "trickWithKey": "Fazer uma manobra (Espaço)",

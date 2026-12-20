@@ -35,6 +35,7 @@
     "move": "Verplaatsen",
     "remove": "Weghalen",
     "settings": "Instellingen",
+    "version": "Versie {version}",
     "spells": "Spreuken",
     "digWithKey": "Graven (D)",
     "trickWithKey": "Doe een truc (Spatie)",

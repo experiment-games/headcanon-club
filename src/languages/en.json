@@ -35,6 +35,7 @@
     "move": "Move",
     "remove": "Remove",
     "settings": "Settings",
+    "version": "Version {version}",
     "spells": "Spells",
     "digWithKey": "Dig (D)",
     "trickWithKey": "Do a trick (Space)",
