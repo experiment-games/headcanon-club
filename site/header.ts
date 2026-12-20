@@ -1,5 +1,4 @@
 import { getChild } from '../src/ui/elements';
-import { sharpenPictures } from './sharpen';
 
 // At the top of a page, the logo is large and only the menu has a panel behind it. Further down, the logo is small and
 // the panel reaches behind it. The styles say what both look like, and how the header gets from one to the other.
@@ -9,7 +8,6 @@ const SHRINK_AT = 24;
 const GROW_AT = 8;
 
 const header = getChild(document.body, '.site-header');
-const brand = getChild(header, '.brand');
 let isSmall = false;
 
 function followScroll(): void {
@@ -18,11 +16,8 @@ function followScroll(): void {
   if (shouldBeSmall !== isSmall) {
     isSmall = shouldBeSmall;
     header.classList.toggle('small', isSmall);
-    // Without an animation, the logo has its new size right away.
-    sharpenPictures(brand);
   }
 }
 
-brand.addEventListener('transitionend', () => sharpenPictures(brand));
 addEventListener('scroll', followScroll, { passive: true });
 followScroll();

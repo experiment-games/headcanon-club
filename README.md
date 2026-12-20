@@ -1,4 +1,4 @@
-# Headcanon Club
+# ![Headcanon Club](src/brand/logo.svg)
 
 ![The player waves at the guests by the fountain of the club and says "Hi everyone!". Buildings stand around it, and the menu is at the bottom of the screen.](.github/screenshot.png)
 

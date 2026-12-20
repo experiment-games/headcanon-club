@@ -6,6 +6,9 @@ import { getContext } from '../src/drawing/canvas';
 
 type Picture = HTMLImageElement | HTMLCanvasElement;
 
+/** The logo in the header isn't one of them, because it has outlines instead of pixels. */
+const PICTURES = 'img:not(.brand img), canvas';
+
 /** How far from a whole number a size can be without anyone seeing it. */
 const TOLERANCE = 0.01;
 
@@ -75,7 +78,7 @@ function sharpen(picture: Picture): void {
 
 /** Sharpens every picture inside an element. Those that still have to load follow when they have. */
 export function sharpenPictures(parent: ParentNode): void {
-  for (const picture of parent.querySelectorAll<Picture>('img, canvas')) {
+  for (const picture of parent.querySelectorAll<Picture>(PICTURES)) {
     if (picture instanceof HTMLCanvasElement || (picture.complete && picture.naturalWidth)) {
       sharpen(picture);
     } else {
