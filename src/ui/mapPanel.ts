@@ -5,11 +5,11 @@ import { ACTIVITIES } from '../play/activityList';
 import { GROUNDS_LANDMARK } from '../rendering/journeyPath';
 import { createRoomPicture } from '../rendering/roomPicture';
 import type { Room, RoomShape, Vector } from '../types';
-import { GUESTHOUSE } from '../world/doors';
-import { findPublicRoom, PUBLIC_ROOMS } from '../world/publicRooms';
+import { getExit, getPlaceOutside, GUESTHOUSE } from '../world/doors';
+import { findPublicRoom, PUBLIC_ROOMS, type PublicRoom } from '../world/publicRooms';
 import { createOwnRoom, getRoomName, isOwnRoom } from '../world/rooms';
 import { ROOM_SHAPES } from '../world/roomShapes';
-import { createRoom, grounds, ownRooms, room } from '../world/state';
+import { createRoom, ownRooms, room } from '../world/state';
 import { createIcon, getElement, setPressed } from './elements';
 import { enterRoom } from './enterRoom';
 import { createMapPicture, getPinPositions, type MapPosition } from './mapPicture';
@@ -26,7 +26,7 @@ interface Place {
   name: string;
   icon: IconName;
   isCurrent: boolean;
-  /** Where its pin is on the grounds, in tiles. Null for a place that is further away, behind a gate. */
+  /** Where its pin is on the map, in tiles. Null for a place that is somewhere else. */
   position: Vector | null;
   go: Action;
 }
@@ -122,9 +122,9 @@ export function showGuesthouse(close: Action, isFromMap = false): void {
   showScreen('My rooms', isFromMap ? 'Back' : 'Done', goBack, createCardGrid([...roomCards, newRoomCard]));
 }
 
-/** The middle of a building on the grounds. The grounds themselves have none, so they get the fountain on the square. */
-function getPinPosition(type = GROUNDS_LANDMARK): Vector | null {
-  const building = grounds.furniture.find((furniture) => furniture.type === type);
+/** The middle of a building or gate on the map. Null if it stands somewhere else. */
+function findMiddle(mapRoom: Room, type: string | null): Vector | null {
+  const building = mapRoom.furniture.find((furniture) => furniture.type === type);
 
   if (!building) {
     return null;
@@ -135,12 +135,26 @@ function getPinPosition(type = GROUNDS_LANDMARK): Vector | null {
   return [building.x + size.width / 2, building.y + size.depth / 2];
 }
 
-function listPublicPlaces(close: Action): Place[] {
+/**
+ * Where a public room is on the map. The place that the map shows is at its fountain, or in the middle if it has none. The
+ * place that its gate leads back to is at that gate.
+ */
+function getPinPosition(mapRoom: Room, { room: publicRoom, building }: PublicRoom): Vector | null {
+  if (publicRoom === mapRoom) {
+    return findMiddle(mapRoom, GROUNDS_LANDMARK) ?? [mapRoom.shape.width / 2, mapRoom.shape.depth / 2];
+  }
+
+  const gate = findPublicRoom(mapRoom)?.building ?? null;
+
+  return findMiddle(mapRoom, gate && getExit(mapRoom).room === publicRoom ? gate : building);
+}
+
+function listPublicPlaces(close: Action, mapRoom: Room): Place[] {
   return PUBLIC_ROOMS.map((publicRoom): Place => ({
     name: publicRoom.name.replace('The ', ''),
     icon: publicRoom.icon,
     isCurrent: findPublicRoom(room) === publicRoom,
-    position: getPinPosition(publicRoom.building ?? undefined),
+    position: getPinPosition(mapRoom, publicRoom),
     go() {
       enterRoom(publicRoom.room);
       close();
@@ -149,12 +163,12 @@ function listPublicPlaces(close: Action): Place[] {
 }
 
 /** The guesthouse, named after what the player has there. */
-function createOwnRoomsPlace(close: Action): Place {
+function createOwnRoomsPlace(close: Action, mapRoom: Room): Place {
   return {
     name: 'My rooms',
     icon: 'house',
     isCurrent: isOwnRoom(room),
-    position: getPinPosition(GUESTHOUSE),
+    position: findMiddle(mapRoom, GUESTHOUSE),
     go: () => showGuesthouse(close, true),
   };
 }
@@ -197,17 +211,21 @@ function createHeading(text: string): HTMLElement {
   return heading;
 }
 
-/** Shows the grounds, with everything that the player can go to right away. */
+/** Shows the place outside where the player is, and everything that they can go to right away. */
 export function showMap(close: Action): void {
-  const publicPlaces = listPublicPlaces(close);
-  const ownRoomsPlace = createOwnRoomsPlace(close);
+  const mapRoom = getPlaceOutside(room);
+  const publicPlaces = listPublicPlaces(close, mapRoom);
+  const ownRoomsPlace = createOwnRoomsPlace(close, mapRoom);
   const map = document.createElement('div');
   map.className = 'map';
   map.setAttribute('aria-hidden', 'true');
   const pinnedPlaces = [...publicPlaces, ownRoomsPlace].filter(({ position }) => position);
-  const pinPositions = getPinPositions(pinnedPlaces.map(({ position }) => position!));
+  const pinPositions = getPinPositions(
+    mapRoom.shape,
+    pinnedPlaces.map(({ position }) => position!),
+  );
   const pins = pinnedPlaces.map((place, i) => createPin(place, pinPositions[i]));
-  map.append(createMapPicture(), ...pins);
+  map.append(createMapPicture(mapRoom.shape), ...pins);
 
   const grid = createCardGrid(publicPlaces.map(createPlaceCard));
   grid.classList.add('places');
@@ -215,5 +233,5 @@ export function showMap(close: Action): void {
   const places = document.createElement('div');
   places.className = 'map-places';
   places.append(map, createHeading('Guesthouse'), ownRoomsCard, createHeading('Club'), grid);
-  showScreen('Map', 'Done', close, places);
+  showScreen(getRoomName(mapRoom), 'Done', close, places);
 }

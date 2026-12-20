@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Vector } from '../types';
+import { grounds } from '../world/state';
 import { getPinPositions } from './mapPicture';
 
 /** The picture is twice as wide as it is high, so distances down count for half. */
 function getDistances(points: Vector[]): number[] {
-  const pins = getPinPositions(points);
+  const pins = getPinPositions(grounds.shape, points);
 
   return pins.flatMap((pin, i) =>
     pins.slice(i + 1).map((other) => Math.hypot(other.left - pin.left, (other.top - pin.top) / 2)),
@@ -13,8 +14,8 @@ function getDistances(points: Vector[]): number[] {
 
 describe('the pins on the map', () => {
   it('stay where they are if there is space between them', () => {
-    const [near] = getPinPositions([[5, 5]]);
-    const [same] = getPinPositions([
+    const [near] = getPinPositions(grounds.shape, [[5, 5]]);
+    const [same] = getPinPositions(grounds.shape, [
       [5, 5],
       [30, 30],
     ]);

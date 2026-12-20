@@ -69,6 +69,11 @@ function findBuilding(leftRoom: Room): { building: Furniture; place: Room } | nu
   return null;
 }
 
+/** The place outside that a room is in, which is the room itself if it is one. */
+export function getPlaceOutside(innerRoom: Room): Room {
+  return innerRoom.shape.isOutdoors ? innerRoom : getExit(innerRoom).room;
+}
+
 /** Where someone who leaves a room comes out: in front of its building. */
 export function getExit(leftRoom: Room): Destination {
   const found = findBuilding(leftRoom);

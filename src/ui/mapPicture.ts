@@ -1,12 +1,11 @@
 import { getContext } from '../drawing/canvas';
 import { getGroundStyles } from '../drawing/snowyGround';
 import { isSnowy } from '../rendering/surroundings';
-import type { Vector } from '../types';
+import type { RoomShape, Vector } from '../types';
 import { getGround } from '../world/roomShapes';
-import { grounds } from '../world/state';
 
-// A small picture of the grounds. It is seen from the same side as the grounds themselves, so that everything is where
-// the player expects it.
+// A small picture of a place outside. It is seen from the same side as the place itself, so that everything is where the
+// player expects it.
 
 /** Half the size of a tile in the picture, in pixels. */
 const HALF_WIDTH = 2;
@@ -25,11 +24,10 @@ export interface MapPosition {
 }
 
 /**
- * Where the pins for points of the grounds are in the picture. Those that would cover each other move apart, only as far
- * as needed.
+ * Where the pins for points of a place are in its picture. Those that would cover each other move apart, only as far as
+ * needed.
  */
-export function getPinPositions(points: Vector[]): MapPosition[] {
-  const { width, depth } = grounds.shape;
+export function getPinPositions({ width, depth }: RoomShape, points: Vector[]): MapPosition[] {
   const size = width + depth;
   const aspect = HALF_HEIGHT / HALF_WIDTH;
   const pins = points.map(([x, y]) => ({ x: (x - y + depth) / size, y: ((x + y) / size) * aspect }));
@@ -51,17 +49,17 @@ export function getPinPositions(points: Vector[]): MapPosition[] {
   return pins.map(({ x, y }) => ({ left: x, top: y / aspect }));
 }
 
-export function createMapPicture(): HTMLCanvasElement {
+export function createMapPicture(shape: RoomShape): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
-  const { width, depth } = grounds.shape;
+  const { width, depth } = shape;
   canvas.width = (width + depth) * HALF_WIDTH;
   canvas.height = (width + depth) * HALF_HEIGHT;
   const context = getContext(canvas);
-  const styles = getGroundStyles(isSnowy(grounds.shape));
+  const styles = getGroundStyles(isSnowy(shape));
 
   for (let y = 0; y < depth; y++) {
     for (let x = 0; x < width; x++) {
-      const ground = getGround(grounds.shape, x, y);
+      const ground = getGround(shape, x, y);
 
       if (ground) {
         context.fillStyle = styles[ground].colour;

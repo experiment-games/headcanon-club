@@ -307,6 +307,7 @@ The grounds of a holiday club connect everything. Everyone is welcome there, so 
 - Every public room has a building or gate outside, on the grounds or in an area behind one of their gates, such as the castle. Its door leads back to there. A room where it is always the same time of day has a `fixedHour`. The player's own rooms are all in the guesthouse.
 - A theme such as magic gets an area of its own, with a gate on the grounds and several buildings to go into. High walls stand at the back of it and low ones at the front, so that they never hide anyone. The pirate cove is an island, so its gate is the rowing boat at the pier.
 - The Map and the Play menu go everywhere right away. Never make walking the only way to get somewhere.
+- The Map shows the place outside where the player is, or the one around the building that they are in. Its list has every place, wherever they are.
 - The Map keeps the guesthouse, where players make rooms, apart from the places that everyone shares.
 - What a room is for, such as a café, shows from what can be played with its furniture, never from text of a player. An activity tells this with `hasFurnitureFor`.
 - Every place for players' rooms is free and as good as any other, so that a room never shows status.

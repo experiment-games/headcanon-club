@@ -1,7 +1,15 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { CATALOGUE } from '../furniture/catalogue';
 import type { Room } from '../types';
-import { findRoomBehind, getBoardingTile, getEntranceName, getEntranceTile, getExit, isWayOut } from './doors';
+import {
+  findRoomBehind,
+  getBoardingTile,
+  getEntranceName,
+  getEntranceTile,
+  getExit,
+  getPlaceOutside,
+  isWayOut,
+} from './doors';
 import { findPath, getFacing } from './pathfinding';
 import { furnishPublicRooms, PUBLIC_ROOMS } from './publicRooms';
 import { createOwnRoom, goToRoom, travelTo } from './rooms';
@@ -119,6 +127,18 @@ describe('leaving a room', () => {
     goToRoom(sportsGrounds);
 
     expect(listEntrances().map(getEntranceTile)).toEqual([sportsGrounds.shape.door]);
+  });
+});
+
+describe('the place outside', () => {
+  it.each(PUBLIC_ROOMS)('is the one around $name, or that place itself', ({ room: publicRoom }) => {
+    const expected = publicRoom.shape.isOutdoors ? publicRoom : getPlaceOf(publicRoom);
+
+    expect(getPlaceOutside(publicRoom)).toBe(expected);
+  });
+
+  it('is the grounds for a room of the player', () => {
+    expect(getPlaceOutside(createOwnRoom(ROOM_SHAPES.small))).toBe(grounds);
   });
 });
 
