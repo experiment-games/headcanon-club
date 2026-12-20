@@ -8,7 +8,7 @@ import { updateActivities } from './play/runActivity';
 import { TREASURE_MAPS } from './play/treasureMaps';
 import { updateQuests } from './quests/questProgress';
 import { renderRoom, resizeRoom } from './rendering/renderRoom';
-import { createSaveData, readSavedGame, restoreGame, type SaveData } from './save';
+import { readSavedGame, restoreGame } from './save';
 import { getBeat } from './sound';
 import { updateBigCard } from './ui/bigCard';
 import { restoreSettings } from './settings';
@@ -48,19 +48,6 @@ import { updateSparks } from './wires/sparks';
 
 /** The address that the website uses to send parents to their choices. */
 const PARENTS_HASH = '#parents';
-
-declare global {
-  interface Window {
-    /** Only there when the game is hosted as a Claude artifact. Keeps the game when the page is replaced. */
-    claude?: {
-      hot?: {
-        data?: SaveData;
-        snapshot?: (createData: () => SaveData) => void;
-        ready?: (start: (data?: SaveData) => void) => void;
-      };
-    };
-  }
-}
 
 /** Longest step in game time, so that nothing jumps after the tab was in the background. */
 const MAXIMUM_FRAME_SECONDS = 0.05;
@@ -185,8 +172,8 @@ function fitRoomToStage(): void {
   new ResizeObserver(resizeRoom).observe(getElement('stage'));
 }
 
-function startGame(hotData?: SaveData): void {
-  restoreGame(hotData?.rooms ? hotData : readSavedGame());
+function startGame(): void {
+  restoreGame(readSavedGame());
 
   startFirstTrip([
     setUpBuildPanel,
@@ -220,24 +207,17 @@ function startGame(hotData?: SaveData): void {
 }
 
 /** Starts the game, after asking once what should be in it. */
-function openClub(hotData?: SaveData): void {
+function openClub(): void {
   restoreSettings();
   setUpDialog();
   setUpSettings();
   setUpClosingTime();
 
   if (restoreChoices()) {
-    startGame(hotData);
+    startGame();
   } else {
-    showFirstChoice(() => startGame(hotData));
+    showFirstChoice(startGame);
   }
 }
 
-const hot = window.claude?.hot;
-hot?.snapshot?.(createSaveData);
-
-if (hot?.ready) {
-  hot.ready(openClub);
-} else {
-  openClub(hot?.data);
-}
+openClub();
