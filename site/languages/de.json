@@ -6,7 +6,7 @@
     "allPages": "Alle Seiten",
     "play": "Gratis spielen",
     "forParents": "Für Eltern",
-    "app": "App für deinen Computer",
+    "app": "Für den Computer herunterladen",
     "whatThereIsToDo": "Was es zu tun gibt",
     "tagline": "Ein Ferienclub in deinem Browser, in dem alle willkommen sind.",
     "madeFor": "Für Kinder von 6 bis 9 gemacht. Kostenlos, ohne Konto und ohne Werbung.",
@@ -20,20 +20,20 @@
     "introduction": "Für Kinder von 6 bis 9. Es gibt keine Fremden, denn alle anderen im Club sind Computerfiguren. Keine Werbung, kein Konto und nichts zu kaufen.",
     "explore": {
       "title": "Ein ganzer Club zum Entdecken",
-      "text": "Kaffee servieren, sich um einen kleinen Drachen kümmern, ein Floßrennen fahren oder einfach am Springbrunnen sitzen. Nichts läuft ab, und niemand muss sich beeilen, außer man sucht sich eine Herausforderung aus."
+      "text": "Kaffee servieren, sich um einen kleinen Drachen kümmern, ein Floßrennen fahren oder einfach am Springbrunnen sitzen. Dein Kind muss sich nie beeilen, außer bei Herausforderungen, die es sich selbst aussucht."
     },
     "places": {
       "clubhouse": "Im Café oder im Buchladen arbeiten und tanzen, wenn die Jukebox spielt.",
       "shelter": "Katzen, Hunde und Kaninchen, die gern gebürstet und gefüttert werden und gern spielen.",
       "greenhouse": "Säen, gießen und auf die Blumen warten. Sie verwelken nie.",
       "gym": "Ein paar Körbe werfen oder Tischkicker spielen.",
-      "dragonNursery": "Kakao, Decken und Politur für Drachen mit Schluckauf.",
+      "dragonNursery": "Drachen mit Schluckauf Kakao und Decken geben und sie polieren.",
       "wandShop": "Allen helfen, einen Zauberstab zu finden, der ihnen gefällt.",
       "robeTower": "Vor dem Spiegel einen langen Umhang anprobieren.",
       "detectiveAgency": "Der Kuchen ist weg! Finde heraus, auf wen die Hinweise passen.",
       "musicStudio": "Ein Lied machen und es im eigenen Zimmer abspielen.",
       "workshop": "Die Teile herstellen, die für eine Reparatur gebraucht werden.",
-      "robotKennel": "Öl, Akkus und Politur für kleine Roboter.",
+      "robotKennel": "Kleinen Robotern Öl und Akkus geben und sie polieren.",
       "guesthouse": "Eigene Zimmer, die man einrichten kann, wie man mag.",
       "pirateCove": "Einer Schatzkarte folgen, unter den Palmen graben und mit dem Floß zwischen den Felsen um die Wette fahren.",
       "castle": "Auf einem Besen über die Türme fliegen, mit dem Zauberstab Zauber zeichnen und im Burgsaal die entwischten Bücher fangen.",
@@ -47,8 +47,8 @@
       "text": "Nimm das Ruderboot, die Schwebebahn oder den Kran mit Korb. Oder such dir einen Ort auf der Karte aus, dann bist du sofort da."
     },
     "looks": {
-      "title": "Komm, wie du magst",
-      "text": "Alle Körperformen, Hautfarben und Frisuren sind von Anfang an da, mit genug Kleidung, um sich gleich zu verkleiden. Den Rest bekommen Kinder durchs Spielen, nie für Geld."
+      "title": "Gestalte deine eigene Figur",
+      "text": "Alle Körperformen, Hautfarben und Frisuren sind von Anfang an da, mit viel Kleidung zum Aussuchen. Die übrige Kleidung verdienen sich Kinder durchs Spielen, nie mit Geld."
     },
     "promises": {
       "title": "Was wir Eltern versprechen",
@@ -79,11 +79,11 @@
     "introduction": "Der Club ist für Kinder von 6 bis 9 gemacht, die allein spielen. Du musst nichts einstellen.",
     "onThisPage": {
       "label": "Auf dieser Seite",
-      "guests": "Wer da ist",
-      "time": "Zeit",
+      "guests": "Wer im Club ist",
+      "time": "Spielzeit",
       "risks": "Was schiefgehen kann",
       "privacy": "Datenschutz",
-      "download": "Die App",
+      "download": "Download",
       "questions": "Fragen"
     },
     "guests": {
@@ -93,110 +93,110 @@
         "text": "Dein Kind ist dort der einzige echte Mensch. Niemand kann dazukommen, zuschauen oder etwas schicken."
       },
       "script": {
-        "title": "Gäste mit festem Text",
-        "text": "Alle Gäste sind Computerfiguren. Sie sagen nur Sätze, die vorher geschrieben wurden."
+        "title": "Gäste sind Computerfiguren",
+        "text": "Alles, was sie sagen, wurde vorher geschrieben."
       },
       "phrases": {
         "title": "Fertige Sätze",
-        "text": "Dein Kind sucht sich aus, was es zu ihnen sagt. Was es eintippt, durchsucht nur diese Sätze."
+        "text": "Was dein Kind zu den Gästen sagt, sucht es aus einer Liste aus. Tippen dient nur dazu, in dieser Liste zu suchen."
       },
       "links": {
-        "title": "Nichts führt woandershin",
-        "text": "Im Spiel gibt es keine Werbung und keine Links zu anderen Websites."
+        "title": "Keine Links zu anderen Websites",
+        "text": "Dein Kind kann vom Spiel aus nicht auf eine andere Website kommen. Es gibt auch keine Werbung."
       }
     },
     "time": {
-      "title": "Aufhören ist in Ordnung",
-      "text": "Viele Spiele bestrafen ein Kind, wenn es wegbleibt. Hier passiert nichts, während es weg ist.",
+      "title": "Dein Kind kann jederzeit aufhören",
+      "text": "Viele Spiele bestrafen Kinder, wenn sie eine Weile nicht spielen. In diesem Spiel verpasst dein Kind dann nichts.",
       "rewards": {
         "title": "Keine täglichen Belohnungen",
-        "text": "Einen Tag, eine Woche oder einen Sommer zu verpassen, kostet nichts."
+        "text": "Es gibt keine Belohnung dafür, jeden Tag zu spielen. Dein Kind kann also einen Tag, eine Woche oder einen ganzen Sommer auslassen."
       },
       "suffering": {
-        "title": "Nichts leidet",
-        "text": "Pflanzen verwelken nicht, und Tiere werden nicht traurig oder hungrig."
+        "title": "Pflanzen und Tieren geht es gut",
+        "text": "Pflanzen verwelken nicht, und Tiere werden nicht traurig oder hungrig, wenn dein Kind nicht da ist."
       },
       "offers": {
-        "title": "Nichts läuft ab",
-        "text": "Alles, worauf man sparen kann, bleibt da und kostet immer gleich viele Münzen."
+        "title": "Keine befristeten Angebote",
+        "text": "Alles, wofür dein Kind Münzen sparen kann, bleibt verfügbar, und der Preis ändert sich nie."
       },
       "rankings": {
         "title": "Keine dauerhaften Ranglisten",
-        "text": "Das beste Ergebnis deines Kindes ist nur für es selbst."
+        "text": "Nur dein Kind sieht sein bestes Ergebnis."
       }
     },
     "risks": {
       "title": "Was trotzdem schiefgehen kann",
       "whatHelps": "Was hilft:",
       "lost": {
-        "title": "Die Zimmer gehen verloren",
-        "text": "Alles ist auf diesem Gerät gespeichert, im Browser oder in der App, in der dein Kind spielt. Wenn du dort alle Daten löschst, ist alles weg.",
-        "help": "Hebe ab und zu eine Kopie auf, mit „Für Eltern“ in den Einstellungen, hinter dem Zahnrad. Das ist eine Datei, die du wieder zurückholen kannst, auch auf einem anderen Gerät."
+        "title": "Der Spielstand kann verloren gehen",
+        "text": "Das Spiel wird nur auf diesem Gerät gespeichert, im Browser oder in der App, in der dein Kind spielt. Wenn du die Daten dieses Browsers oder dieser App löschst, verliert dein Kind seine Zimmer und Münzen.",
+        "help": "Sichere den Spielstand ab und zu. Öffne im Spiel mit dem Zahnrad die Einstellungen, wähle „Für Eltern“ und dann „Kopie“. Du bekommst eine Datei, mit der du das Spiel wiederherstellen kannst, auch auf einem anderen Gerät."
       },
       "losing": {
-        "title": "Verlieren tut weh",
-        "text": "Manche Spiele sind eine echte Herausforderung, und dein Kind kann verlieren. In einem Laden kann es der Kundschaft zu lange dauern, und sie geht.",
-        "help": "Beim Verlieren wird nie etwas weggenommen, und dein Kind sucht sich das Level selbst aus."
+        "title": "Verlieren kann enttäuschen",
+        "text": "Manche Spiele sind schwierig, und dein Kind kann verlieren. In den Läden kann die Kundschaft gehen, wenn sie zu lange warten muss.",
+        "help": "Dein Kind sucht sich selbst aus, wie schwierig ein Spiel ist, und verliert nie Münzen oder Sachen."
       },
       "stopping": {
         "title": "Dein Kind will nicht aufhören",
         "text": "Das Spiel hat kein Ende, und es gibt immer noch etwas zu tun.",
-        "help": "Macht zusammen eine Zeit aus. Du kannst auch einstellen, wie lange dein Kind am Tag spielen kann. Es erfährt es zehn Minuten vorher und verliert nichts."
+        "help": "Macht zusammen eine Zeit aus. Du kannst auch einstellen, wie lange dein Kind am Tag spielen kann. Das Spiel sagt zehn Minuten vorher Bescheid, und alles wird gespeichert."
       },
       "friends": {
-        "title": "Ein Gast fühlt sich an wie ein Freund",
-        "text": "Die Gäste sind nett, aber sie können nicht zuhören. Sie merken nicht, wenn etwas nicht stimmt.",
+        "title": "Dein Kind sieht einen Gast vielleicht als echten Freund",
+        "text": "Die Gäste sind nett, aber sie sind keine echten Menschen. Sie merken nicht, wenn dein Kind traurig ist oder Hilfe braucht.",
         "help": "Frag ab und zu, was im Club passiert ist und wen dein Kind getroffen hat."
       }
     },
     "privacy": {
       "title": "Was wir über dein Kind wissen",
-      "nothing": "Nichts. Dein Kind tippt einen Namen für das Spiel ein, der auch ausgedacht sein kann. Dieser Name, das Aussehen, die Zimmer und die Münzen bleiben auf deinem eigenen Gerät. Wir haben keine Konten und keine Cookies, und wir zählen nicht, wer spielt. Das Spiel schaut auf die Uhr und die Zeitzone deines Geräts, damit es dort dunkel wird und schneit, wenn es das bei euch tut. Auch das bleibt dort.",
+      "nothing": "Nichts. Dein Kind tippt einen Namen für das Spiel ein, der auch ausgedacht sein kann. Dieser Name, das Aussehen, die Zimmer und die Münzen bleiben auf deinem eigenen Gerät. Wir haben keine Konten und keine Cookies, und wir zählen nicht, wer spielt. Das Spiel nutzt die Uhr und die Zeitzone deines Geräts, damit es im Spiel Abend oder Winter ist, wenn es das auch bei euch ist. Auch das wird nicht an uns geschickt.",
       "address": "Die Firma, die diese Seiten und die App online hält, kann die Internetadresse von allen sehen, die sie öffnen oder herunterladen, wie bei jeder Website.",
       "notAsked": "Wonach wir nicht fragen",
       "name": "Echter Name, Alter oder Foto deines Kindes",
       "home": "Wo dein Kind wohnt oder zur Schule geht",
-      "camera": "Mikrofon, Kamera oder Standort",
+      "camera": "Zugriff auf Mikrofon, Kamera oder Standort",
       "email": "Deine E-Mail-Adresse"
     },
     "download": {
-      "title": "Als App auf deinem Computer",
-      "text": "Dasselbe Spiel in einem eigenen Fenster. Es geht auch ohne Internet.",
+      "title": "Das Spiel für den Computer herunterladen",
+      "text": "Dasselbe Spiel wie auf dieser Website, aber als App. Es geht auch ohne Internet.",
       "windows": {
         "button": "Für Windows herunterladen",
-        "text": "Öffne die Datei. Wähle bei der Warnung „Weitere Informationen“ und dann „Trotzdem ausführen“."
+        "text": "Öffne die heruntergeladene Datei. Wähle bei der Warnung „Weitere Informationen“ und dann „Trotzdem ausführen“."
       },
       "mac": {
         "button": "Für Mac herunterladen",
-        "text": "Öffne die Datei, zieh das Spiel zu deinen Programmen und öffne es dort. Schließ die Warnung. Geh dann in den Systemeinstellungen zu „Datenschutz und Sicherheit“ und wähle „Dennoch öffnen“."
+        "text": "Öffne die heruntergeladene Datei und zieh das Spiel in den Ordner mit deinen Programmen. Öffne das Spiel aus diesem Ordner und schließ die Warnung. Öffne dann die Systemeinstellungen, geh zu „Datenschutz und Sicherheit“ und wähle „Dennoch öffnen“."
       },
       "linux": {
         "button": "Für Linux herunterladen",
-        "text": "Erlaube in den Eigenschaften der Datei, dass sie als Programm ausgeführt wird. Öffne sie dann."
+        "text": "Öffne die Eigenschaften der heruntergeladenen Datei und erlaube, dass sie als Programm ausgeführt wird. Öffne dann die Datei."
       },
       "open": {
-        "question": "Wie öffne ich die App, und warum warnt mich mein Computer?",
-        "answer": "Beim ersten Mal warnt dich dein Computer, weil er nicht weiß, wer die App gemacht hat. Um das zu ändern, müssten wir jedes Jahr bezahlen. Mach nur weiter, wenn du die App von dieser Seite heruntergeladen hast."
+        "question": "Wie installiere ich die App, und warum bekomme ich eine Warnung?",
+        "answer": "Windows und Mac zeigen beim ersten Mal eine Warnung, weil wir nicht als Entwickler bei Microsoft oder Apple registriert sind. Das kostet jedes Jahr Geld, und dieses Spiel verdient keins. Ignoriere die Warnung nur, wenn du die App von dieser Seite heruntergeladen hast."
       },
       "rooms": {
-        "question": "Kommen die Zimmer meines Kindes mit?",
-        "answer": "Nicht von selbst. Die App und dein Browser speichern jeweils ihr eigenes Spiel. Zum Umziehen hebst du mit „Für Eltern“ in den Einstellungen eine Kopie auf und holst sie im anderen wieder zurück."
+        "question": "Teilen sich die Website und die App denselben Spielstand?",
+        "answer": "Nein, die Website und die App haben jeweils einen eigenen Spielstand. Du kannst ihn mit einer Datei übertragen. Zum Beispiel von der Website in die App: Öffne auf der Website die Einstellungen des Spiels, wähle „Für Eltern“ und „Kopie“ und speichere die Datei mit „Eine Kopie aufheben“. Öffne dann „Kopie“ in der App und wähle diese Datei bei „Eine Kopie zurückholen“. Sie ersetzt das Spiel, das in der App gespeichert war."
       },
       "newer": {
-        "question": "Wie bekomme ich eine neuere Version?",
-        "answer": "Die App geht nie online, auch nicht, um nach einer neueren Version zu schauen. Die neueste findest du hier. Installiere sie über die alte, dann bleiben die Zimmer deines Kindes da."
+        "question": "Wie aktualisiere ich die App?",
+        "answer": "Die App geht nie online und kann sich deshalb nicht selbst aktualisieren. Lade die neueste Version von dieser Seite herunter und installiere sie genauso. Du musst die alte Version nicht vorher entfernen, und der Spielstand bleibt erhalten."
       }
     },
     "questions": {
       "title": "Fragen, die Eltern stellen",
       "reading": {
-        "question": "Was muss mein Kind schon können?",
-        "answer": "Ein bisschen lesen. Die Texte im Spiel sind kurz und einfach, und die meisten Dinge zeigen mit einem Bild, was sie tun. Das Spiel gibt es auf Englisch, Niederländisch, Deutsch, Spanisch und brasilianischem Portugiesisch. Es richtet sich nach der Sprache deines Geräts, und in den Einstellungen kannst du eine andere aussuchen."
+        "question": "Muss mein Kind lesen können?",
+        "answer": "Ja, ein bisschen. Die Texte im Spiel sind kurz und einfach, und die meisten Dinge zeigen mit einem Bild, was sie tun. Das Spiel gibt es auf Englisch, Niederländisch, Deutsch, Spanisch und brasilianischem Portugiesisch. Es richtet sich nach der Sprache deines Geräts, und in den Einstellungen kannst du eine andere aussuchen."
       },
       "themes": {
-        "question": "Kann ich etwas weglassen?",
-        "answer": "Ja. Du kannst Piraten, Magie, Sport und mehr ausschalten, dann kommen sie im Spiel nicht mehr vor. Du musst das nicht tun: Alles ist für dieses Alter gemacht.",
-        "link": "Aussuchen, was im Club ist"
+        "question": "Kann ich Teile des Spiels ausschalten?",
+        "answer": "Ja. Du kannst Themen wie Piraten, Magie und Sport ausschalten, dann sieht dein Kind sie im Spiel nicht mehr. Du musst das nicht tun: Alles ist für dieses Alter gemacht.",
+        "link": "Themen auswählen"
       },
       "insights": {
         "question": "Kann ich sehen, was mein Kind macht?",

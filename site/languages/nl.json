@@ -6,7 +6,7 @@
     "allPages": "Alle pagina’s",
     "play": "Speel gratis",
     "forParents": "Voor ouders",
-    "app": "App voor je computer",
+    "app": "Download voor je computer",
     "whatThereIsToDo": "Wat er te doen is",
     "tagline": "Een vakantieclub in je browser, waar iedereen welkom is.",
     "madeFor": "Gemaakt voor kinderen van 6 tot en met 9 jaar. Gratis, zonder accounts of reclame.",
@@ -20,20 +20,20 @@
     "introduction": "Voor kinderen van 6 tot en met 9 jaar. Er zijn geen vreemden, want alle anderen in de club zijn computerfiguren. Geen reclame, geen account en niets te koop.",
     "explore": {
       "title": "Een hele club om te ontdekken",
-      "text": "Schenk koffie, zorg voor een draakje, doe een vlottenrace of ga gewoon bij de fontein zitten. Er raakt niets op, en niemand hoeft zich te haasten, behalve wie zelf een uitdaging kiest."
+      "text": "Schenk koffie, zorg voor een draakje, doe een vlottenrace of ga gewoon bij de fontein zitten. Je kind hoeft zich nooit te haasten, behalve bij uitdagingen die het zelf kiest."
     },
     "places": {
       "clubhouse": "Werk in het café of de boekwinkel, en dans als de jukebox speelt.",
       "shelter": "Katten, honden en konijnen die graag worden geborsteld, eten krijgen en spelen.",
       "greenhouse": "Zaai, geef water en wacht op de bloemen. Ze verwelken nooit.",
       "gym": "Gooi ballen in de basket, of speel tafelvoetbal.",
-      "dragonNursery": "Chocolademelk, dekens en een poetsbeurt voor draken met de hik.",
+      "dragonNursery": "Geef draken met de hik chocolademelk, dekens en een poetsbeurt.",
       "wandShop": "Help iedereen aan een toverstok die ze mooi vinden.",
       "robeTower": "Pas een lange mantel, voor de spiegel.",
       "detectiveAgency": "De taart is weg! Zoek uit bij wie de aanwijzingen passen.",
       "musicStudio": "Maak een liedje, en speel het af in je eigen kamer.",
       "workshop": "Maak de onderdelen die mensen nodig hebben voor een reparatie.",
-      "robotKennel": "Olie, batterijen en een poetsbeurt voor robotjes.",
+      "robotKennel": "Geef robotjes olie, batterijen en een poetsbeurt.",
       "guesthouse": "Eigen kamers, om te vullen met wat je leuk vindt.",
       "pirateCove": "Volg een schatkaart, graaf onder de palmbomen en vaar met een vlot om het hardst tussen de rotsen door.",
       "castle": "Vlieg op een bezem over de torens, teken spreuken met een toverstok en vang de ontsnapte boeken in de kasteelzaal.",
@@ -47,8 +47,8 @@
       "text": "Neem de roeiboot, de monorail of de kraan met een mand. Of kies een plek op de kaart, en je bent er meteen."
     },
     "looks": {
-      "title": "Kom zoals je wilt",
-      "text": "Elke lichaamsvorm, huidskleur en haarstijl is er vanaf het begin, met genoeg kleren om je meteen te verkleden. De rest krijgen kinderen door te spelen, nooit met geld."
+      "title": "Maak je eigen figuur",
+      "text": "Alle lichaamsvormen, huidskleuren en kapsels zijn er vanaf het begin, met genoeg kleren om uit te kiezen. De andere kleren verdienen kinderen door te spelen, nooit met geld."
     },
     "promises": {
       "title": "Wat we ouders beloven",
@@ -79,11 +79,11 @@
     "introduction": "De club is gemaakt voor kinderen van 6 tot en met 9 jaar, die in hun eentje spelen. Je hoeft niets in te stellen.",
     "onThisPage": {
       "label": "Op deze pagina",
-      "guests": "Wie er zijn",
-      "time": "Tijd",
+      "guests": "Wie er in de club zijn",
+      "time": "Speeltijd",
       "risks": "Wat er mis kan gaan",
       "privacy": "Privacy",
-      "download": "De app",
+      "download": "Download",
       "questions": "Vragen"
     },
     "guests": {
@@ -93,110 +93,110 @@
         "text": "Je kind is er de enige echte persoon. Niemand kan erbij komen, meekijken of iets sturen."
       },
       "script": {
-        "title": "Gasten met een script",
-        "text": "Alle gasten zijn computerfiguren. Ze zeggen alleen zinnen die van tevoren zijn geschreven."
+        "title": "Gasten zijn computerfiguren",
+        "text": "Alles wat ze zeggen, is van tevoren geschreven."
       },
       "phrases": {
         "title": "Kant-en-klare zinnen",
-        "text": "Je kind kiest wat het tegen ze zegt. Wat je kind typt, dient alleen om die zinnen te doorzoeken."
+        "text": "Je kind kiest uit een lijst wat het tegen de gasten zegt. Typen is alleen om in die lijst te zoeken."
       },
       "links": {
-        "title": "Niets leidt naar buiten",
-        "text": "Er is geen reclame, en er staan geen links naar andere websites in het spel."
+        "title": "Geen links naar andere websites",
+        "text": "Je kind kan vanuit het spel niet op een andere website komen. Er is ook geen reclame."
       }
     },
     "time": {
-      "title": "Stoppen is prima",
-      "text": "Veel spellen straffen een kind als het wegblijft. Hier gebeurt er niets terwijl je kind weg is.",
+      "title": "Je kind kan altijd stoppen",
+      "text": "Veel spellen straffen kinderen als ze een tijdje niet spelen. In dit spel mist je kind dan niets.",
       "rewards": {
         "title": "Geen dagelijkse beloningen",
-        "text": "Een dag, een week of een zomer overslaan kost niets."
+        "text": "Er is geen beloning voor elke dag spelen, dus je kind kan gerust een dag, een week of een hele zomer overslaan."
       },
       "suffering": {
-        "title": "Niets heeft eronder te lijden",
-        "text": "Planten verwelken niet, en dieren worden niet verdrietig en krijgen geen honger."
+        "title": "Planten en dieren blijven gezond",
+        "text": "Planten verwelken niet, en dieren worden niet verdrietig en krijgen geen honger als je kind er niet is."
       },
       "offers": {
-        "title": "Niets raakt op",
-        "text": "Alles om voor te sparen blijft er, voor hetzelfde aantal munten."
+        "title": "Geen tijdelijke aanbiedingen",
+        "text": "Alles waar je kind munten voor kan sparen, blijft beschikbaar, en de prijs verandert nooit."
       },
       "rankings": {
         "title": "Geen blijvende ranglijsten",
-        "text": "De beste score van je kind is alleen voor je kind zelf."
+        "text": "Alleen je kind ziet de eigen beste score."
       }
     },
     "risks": {
       "title": "Wat er toch mis kan gaan",
       "whatHelps": "Wat helpt:",
       "lost": {
-        "title": "De kamers raken kwijt",
-        "text": "Alles wordt bewaard op dit apparaat, in de browser of de app waarin je kind speelt. Als je die leegmaakt, is alles weg.",
-        "help": "bewaar af en toe een kopie, met “Voor ouders” in de instellingen, achter het tandwiel. Het is een bestand dat je kunt terugzetten, ook op een ander apparaat."
+        "title": "Het bewaarde spel kan verloren gaan",
+        "text": "Het spel wordt alleen op dit apparaat bewaard, in de browser of app waarin je kind speelt. Als je de gegevens van die browser of app wist, is je kind de kamers en munten kwijt.",
+        "help": "maak af en toe een reservekopie. Open in het spel de instellingen met het tandwiel, kies “Voor ouders” en dan “Kopie”. Je krijgt een bestand waarmee je het spel kunt herstellen, ook op een ander apparaat."
       },
       "losing": {
-        "title": "Verliezen doet pijn",
-        "text": "Sommige spellen zijn een echte uitdaging, en je kind kan verliezen. In een winkel kunnen klanten het wachten opgeven.",
-        "help": "door te verliezen raakt je kind nooit iets kwijt, en het kiest zelf het niveau."
+        "title": "Verliezen kan tegenvallen",
+        "text": "Sommige spellen zijn moeilijk, en je kind kan verliezen. In de winkels kunnen klanten weggaan als ze te lang moeten wachten.",
+        "help": "je kind kiest zelf hoe moeilijk een spel is, en raakt nooit munten of spullen kwijt."
       },
       "stopping": {
         "title": "Je kind wil niet stoppen",
         "text": "Het spel heeft geen einde, en er is altijd nog iets te doen.",
-        "help": "spreek samen een tijd af. Je kunt ook instellen hoelang je kind per dag kan spelen. Je kind hoort het tien minuten van tevoren, en raakt niets kwijt."
+        "help": "spreek samen een tijd af. Je kunt ook instellen hoelang je kind per dag kan spelen. Het spel waarschuwt tien minuten voordat de tijd om is, en alles wordt bewaard."
       },
       "friends": {
-        "title": "Een gast voelt als een vriend",
-        "text": "De gasten zijn aardig, maar ze kunnen niet luisteren. Ze merken het niet als er iets mis is.",
+        "title": "Je kind kan een gast als een echte vriend zien",
+        "text": "De gasten zijn aardig, maar het zijn geen echte mensen. Ze merken het niet als je kind verdrietig is of hulp nodig heeft.",
         "help": "vraag af en toe wat er in de club is gebeurd, en wie je kind daar heeft ontmoet."
       }
     },
     "privacy": {
       "title": "Wat we over je kind weten",
-      "nothing": "Niets. Je kind typt een naam voor het spel, en die mag verzonnen zijn. Die naam, het uiterlijk, de kamers en de munten blijven op je eigen apparaat. We hebben geen accounts en geen cookies, en we tellen niet wie er speelt. Het spel kijkt naar de klok en de tijdzone van je apparaat, zodat het donker wordt en sneeuwt wanneer dat bij jou ook zo is. Ook dat blijft daar.",
+      "nothing": "Niets. Je kind typt een naam voor het spel, en die mag verzonnen zijn. Die naam, het uiterlijk, de kamers en de munten blijven op je eigen apparaat. We hebben geen accounts en geen cookies, en we tellen niet wie er speelt. Het spel gebruikt de klok en de tijdzone van je apparaat, zodat het in het spel avond of winter is wanneer het dat bij jou ook is. Ook dat wordt niet naar ons gestuurd.",
       "address": "Het bedrijf dat deze pagina’s en de app online houdt, kan het internetadres zien van iedereen die ze opent of downloadt, net als bij elke website.",
       "notAsked": "Wat we niet vragen",
       "name": "De echte naam, leeftijd of foto van je kind",
       "home": "Waar je kind woont of naar welke school het gaat",
-      "camera": "De microfoon, camera of locatie van je kind",
+      "camera": "Toegang tot de microfoon, camera of locatie",
       "email": "Je e-mailadres"
     },
     "download": {
-      "title": "Als app op je computer",
-      "text": "Hetzelfde spel, in een eigen venster. Het werkt ook zonder internet.",
+      "title": "Download het spel voor je computer",
+      "text": "Hetzelfde spel als op deze website, maar dan als app. Het werkt ook zonder internet.",
       "windows": {
         "button": "Download voor Windows",
-        "text": "Open het bestand. Kies bij de waarschuwing “Meer informatie” en daarna “Toch uitvoeren”."
+        "text": "Open het gedownloade bestand. Kies bij de waarschuwing “Meer informatie” en daarna “Toch uitvoeren”."
       },
       "mac": {
         "button": "Download voor Mac",
-        "text": "Open het bestand, sleep het spel naar je apps en open het daar. Sluit de waarschuwing. Ga dan in de systeeminstellingen naar “Privacy en beveiliging”, en kies “Open toch”."
+        "text": "Open het gedownloade bestand en sleep het spel naar je map met apps. Open het spel vanuit die map, en sluit de waarschuwing. Open dan Systeeminstellingen, ga naar “Privacy en beveiliging” en kies “Open toch”."
       },
       "linux": {
         "button": "Download voor Linux",
-        "text": "Sta in de eigenschappen van het bestand toe dat het als programma wordt uitgevoerd. Open het daarna."
+        "text": "Open de eigenschappen van het gedownloade bestand, en sta toe dat het als programma wordt uitgevoerd. Open daarna het bestand."
       },
       "open": {
-        "question": "Hoe open ik de app, en waarom waarschuwt mijn computer me?",
-        "answer": "Je computer waarschuwt je de eerste keer, omdat die niet weet wie de app heeft gemaakt. Om dat te veranderen, zouden we elk jaar moeten betalen. Ga alleen verder als je de app van deze pagina hebt gedownload."
+        "question": "Hoe installeer ik de app, en waarom krijg ik een waarschuwing?",
+        "answer": "Windows en Mac tonen de eerste keer een waarschuwing, omdat we niet als ontwikkelaar zijn geregistreerd bij Microsoft of Apple. Dat kost elk jaar geld, en dit spel verdient niets. Negeer de waarschuwing alleen als je de app van deze pagina hebt gedownload."
       },
       "rooms": {
-        "question": "Gaan de kamers van mijn kind mee?",
-        "answer": "Niet vanzelf. De app en je browser bewaren elk hun eigen spel. Wil je overstappen, bewaar dan een kopie met “Voor ouders” in de instellingen, en zet die in de andere terug."
+        "question": "Delen de website en de app hetzelfde bewaarde spel?",
+        "answer": "Nee, de website en de app hebben elk hun eigen bewaarde spel. Je kunt het overzetten met een bestand. Bijvoorbeeld van de website naar de app: open op de website de instellingen van het spel, kies “Voor ouders” en “Kopie”, en bewaar het bestand met “Een kopie bewaren”. Open dan “Kopie” in de app, en kies dat bestand bij “Kopie terugzetten”. Het vervangt het spel dat in de app was bewaard."
       },
       "newer": {
-        "question": "Hoe krijg ik een nieuwere versie?",
-        "answer": "De app gaat nooit online, ook niet om te kijken of er een nieuwere versie is. De nieuwste vind je hier. Installeer die over de oude heen, dan blijven de kamers van je kind staan."
+        "question": "Hoe werk ik de app bij?",
+        "answer": "De app gaat nooit online, en kan zichzelf dus niet bijwerken. Download de nieuwste versie van deze pagina, en installeer die op dezelfde manier. Je hoeft de oude versie niet eerst te verwijderen, en het bewaarde spel blijft."
       }
     },
     "questions": {
       "title": "Vragen van ouders",
       "reading": {
-        "question": "Wat moet mijn kind al kunnen?",
-        "answer": "Een beetje lezen. De woorden in het spel zijn kort en eenvoudig, en bij de meeste dingen laat een plaatje zien wat ze doen. Het spel is er in het Engels, Nederlands, Duits, Spaans en Braziliaans-Portugees. Het volgt de taal van je apparaat, en je kunt een andere kiezen in de instellingen."
+        "question": "Moet mijn kind kunnen lezen?",
+        "answer": "Ja, een beetje. De woorden in het spel zijn kort en eenvoudig, en bij de meeste dingen laat een plaatje zien wat ze doen. Het spel is er in het Engels, Nederlands, Duits, Spaans en Braziliaans-Portugees. Het volgt de taal van je apparaat, en je kunt een andere kiezen in de instellingen."
       },
       "themes": {
-        "question": "Kan ik iets weglaten?",
-        "answer": "Ja. Je kunt piraten, magie, sport en meer uitzetten, en dan zijn ze weg uit het spel. Het hoeft niet: alles is gemaakt voor deze leeftijd.",
-        "link": "Kies wat er in de club zit"
+        "question": "Kan ik delen van het spel uitzetten?",
+        "answer": "Ja. Je kunt thema’s zoals piraten, magie en sport uitzetten, en dan ziet je kind ze niet meer in het spel. Het hoeft niet: alles is gemaakt voor deze leeftijd.",
+        "link": "Kies de thema’s"
       },
       "insights": {
         "question": "Kan ik zien wat mijn kind doet?",

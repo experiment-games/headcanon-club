@@ -6,7 +6,7 @@
     "allPages": "All pages",
     "play": "Play free",
     "forParents": "For parents",
-    "app": "App for your computer",
+    "app": "Download for your computer",
     "whatThereIsToDo": "What there is to do",
     "tagline": "A holiday club in your browser, where everyone is welcome.",
     "madeFor": "Made for children from 6 to 9. Free, without accounts or adverts.",
@@ -20,20 +20,20 @@
     "introduction": "For children from 6 to 9. There are no strangers, because everyone else in the club is a computer character. No adverts, no account, and nothing to buy.",
     "explore": {
       "title": "A whole club to explore",
-      "text": "Serve coffee, look after a little dragon, race a raft or just sit by the fountain. Nothing runs out, and nobody has to hurry unless they pick a challenge."
+      "text": "Serve coffee, look after a little dragon, race a raft or just sit by the fountain. Your child never has to hurry, except in the challenges that they choose themselves."
     },
     "places": {
       "clubhouse": "Work in the café or the bookshop, and dance when the jukebox plays.",
       "shelter": "Cats, dogs and rabbits that like to be brushed, fed and played with.",
       "greenhouse": "Sow, water and wait for the flowers. They never wilt.",
       "gym": "Throw some hoops, or play table football.",
-      "dragonNursery": "Cocoa, blankets and polish for dragons with the hiccups.",
+      "dragonNursery": "Give cocoa, blankets and a polish to dragons with the hiccups.",
       "wandShop": "Help everyone find a wand that they like the look of.",
       "robeTower": "Try on a long robe, in front of the mirror.",
       "detectiveAgency": "The cake is gone! Find out who fits the clues.",
       "musicStudio": "Make a song, and play it in your own room.",
       "workshop": "Make the parts that people need for a repair.",
-      "robotKennel": "Oil, batteries and polish for little robots.",
+      "robotKennel": "Give little robots oil, batteries and a polish.",
       "guesthouse": "Rooms of your own, to fill with what you like.",
       "pirateCove": "Follow a treasure map, dig under the palm trees and race a raft between the rocks.",
       "castle": "Fly over the towers on a broom, draw spells with a wand, and catch the runaway books in the Castle Hall.",
@@ -51,14 +51,14 @@
       "text": "Take the rowing boat, the monorail or the crane with a basket. Or pick a place on the map, and you are there right away."
     },
     "looks": {
-      "title": "Come as you like",
-      "text": "Every body shape, skin and hairstyle is there from the start, with enough clothing to dress up right away. Children get the rest by playing, never with money."
+      "title": "Create your own character",
+      "text": "All body shapes, skin colours and hairstyles are there from the start, with plenty of clothing. Children earn the rest of the clothing by playing, never with money."
     },
     "promises": {
       "title": "What we promise parents",
       "people": {
         "title": "No other people",
-        "text": "Your child plays alone. The guests are computer characters, with lines that were written before."
+        "text": "Your child plays alone. The guests are computer characters, and everything they say was written in advance."
       },
       "money": {
         "title": "Nothing to buy",
@@ -86,11 +86,11 @@
     "introduction": "The club is made for children from 6 to 9, who play on their own. You don't have to set anything up.",
     "onThisPage": {
       "label": "On this page",
-      "guests": "Who is there",
-      "time": "Time",
+      "guests": "Who is in the club",
+      "time": "Playing time",
       "risks": "What can go wrong",
       "privacy": "Privacy",
-      "download": "The app",
+      "download": "Download",
       "questions": "Questions"
     },
     "guests": {
@@ -100,110 +100,110 @@
         "text": "Your child is the only real person there. Nobody can join, watch or send something."
       },
       "script": {
-        "title": "Guests with a script",
-        "text": "All guests are computer characters. They only say lines that were written before."
+        "title": "Guests are computer characters",
+        "text": "Everything that they say was written in advance."
       },
       "phrases": {
         "title": "Ready-made phrases",
-        "text": "Your child picks what to say to them. What they type only searches those phrases."
+        "text": "Your child chooses what to say to the guests from a list. Typing is only for searching that list."
       },
       "links": {
-        "title": "Nothing leads away",
-        "text": "There are no adverts, and no links to other websites in the game."
+        "title": "No links to other websites",
+        "text": "Your child can't get to another website from the game. There are no adverts either."
       }
     },
     "time": {
-      "title": "It's fine to stop",
-      "text": "Many games punish a child for staying away. Here, nothing happens while they are gone.",
+      "title": "Your child can stop at any time",
+      "text": "Many games punish children for not playing for a while. In this game, your child misses nothing.",
       "rewards": {
         "title": "No daily rewards",
-        "text": "Missing a day, a week or a summer costs nothing."
+        "text": "There is no reward for playing every day, so your child can skip a day, a week or a whole summer."
       },
       "suffering": {
-        "title": "Nothing suffers",
-        "text": "Plants don't wilt, and animals don't get sad or hungry."
+        "title": "Plants and animals stay well",
+        "text": "Plants don't wilt, and animals don't get sad or hungry while your child is away."
       },
       "offers": {
-        "title": "Nothing runs out",
-        "text": "Everything to save up for stays, for the same number of coins."
+        "title": "No limited offers",
+        "text": "Everything that your child can save coins for stays available, and the price never changes."
       },
       "rankings": {
-        "title": "No lasting rankings",
-        "text": "Their best score is only for themselves."
+        "title": "No permanent rankings",
+        "text": "Only your child sees their best score."
       }
     },
     "risks": {
       "title": "What can still go wrong",
       "whatHelps": "What helps:",
       "lost": {
-        "title": "Their rooms get lost",
-        "text": "Everything is saved on this device, in the browser or the app where your child plays. If you empty that, it is all gone.",
-        "help": "keep a copy now and then, with \"For parents\" in the settings, behind the cog. It is a file that you can put back, also on another device."
+        "title": "The saved game can get lost",
+        "text": "The game is only saved on this device, in the browser or app where your child plays. If you clear the data of that browser or app, your child loses their rooms and coins.",
+        "help": "save a backup now and then. Open the settings with the cog in the game, choose \"For parents\", and then \"Copy\". You get a file that you can use to restore the game, also on another device."
       },
       "losing": {
-        "title": "Losing hurts",
-        "text": "Some games are a real challenge, and your child can lose. In a shop, customers can give up waiting.",
-        "help": "losing never takes anything away, and they pick the level themselves."
+        "title": "Losing can be disappointing",
+        "text": "Some games are difficult, and your child can lose. In the shops, customers can leave if they have to wait too long.",
+        "help": "your child chooses how difficult a game is, and never loses coins or things."
       },
       "stopping": {
-        "title": "They don't want to stop",
+        "title": "Your child doesn't want to stop",
         "text": "The game has no end, and there is always something left to do.",
-        "help": "agree on a time together. You can also set how long they can play each day. They hear it ten minutes before, and lose nothing."
+        "help": "agree on a time together. You can also set how long your child can play each day. The game warns them ten minutes before the time is up, and everything is saved."
       },
       "friends": {
-        "title": "A guest feels like a friend",
-        "text": "The guests are kind, but they can't listen. They don't notice when something is wrong.",
+        "title": "Your child may see a guest as a real friend",
+        "text": "The guests are kind, but they are not real people. They don't notice when your child is sad or needs help.",
         "help": "ask now and then what happened in the club, and who they met."
       }
     },
     "privacy": {
       "title": "What we know about your child",
-      "nothing": "Nothing. Your child types a name for the game, which can be a made-up one. That name, their look, rooms and coins stay on your own device. We have no accounts and no cookies, and we don't count who plays. The game looks at the clock and time zone of your device, so that it gets dark and snows when it does for you. That stays there too.",
+      "nothing": "Nothing. Your child types a name for the game, which can be a made-up one. That name, their look, rooms and coins stay on your own device. We have no accounts and no cookies, and we don't count who plays. The game uses the clock and time zone of your device, so that it is evening or winter in the game when it is for you. That isn't sent to us either.",
       "address": "The company that keeps these pages and the app online can see the internet address of whoever opens or downloads them, as with every website.",
       "notAsked": "What we don't ask",
       "name": "Their real name, age or photo",
       "home": "Where they live or which school they go to",
-      "camera": "Their microphone, camera or location",
+      "camera": "Access to the microphone, camera or location",
       "email": "Your email address"
     },
     "download": {
-      "title": "As an app on your computer",
-      "text": "The same game, in a window of its own. It also works without internet.",
+      "title": "Download the game for your computer",
+      "text": "The same game as on this website, but as an app. It also works without internet.",
       "windows": {
         "button": "Download for Windows",
-        "text": "Open the file. At the warning, choose \"More info\" and then \"Run anyway\"."
+        "text": "Open the downloaded file. When the warning appears, choose \"More info\" and then \"Run anyway\"."
       },
       "mac": {
         "button": "Download for Mac",
-        "text": "Open the file, drag the game to your applications and open it there. Close the warning. Then go to \"Privacy & Security\" in the system settings, and choose \"Open Anyway\"."
+        "text": "Open the downloaded file and drag the game to your Applications folder. Open the game from that folder, and close the warning. Then open System Settings, go to \"Privacy & Security\" and choose \"Open Anyway\"."
       },
       "linux": {
         "button": "Download for Linux",
-        "text": "In the properties of the file, allow it to run as a program. Then open it."
+        "text": "Open the properties of the downloaded file, and allow it to run as a program. Then open the file."
       },
       "open": {
-        "question": "How do I open it, and why does my computer warn me?",
-        "answer": "Your computer warns you the first time, because it doesn't know who made the app. To change that, we would have to pay every year. Only go on if you downloaded the app from this page."
+        "question": "How do I install the app, and why do I get a warning?",
+        "answer": "Windows and Mac show a warning the first time, because we are not registered as a developer with Microsoft or Apple. That costs money every year, and this game doesn't earn any. Only ignore the warning if you downloaded the app from this page."
       },
       "rooms": {
-        "question": "Do the rooms of my child come along?",
-        "answer": "Not by themselves. The app and your browser each save their own game. To move to the other one, keep a copy with \"For parents\" in the settings, and put it back there."
+        "question": "Is the saved game shared between the website and the app?",
+        "answer": "No, the website and the app each have their own saved game. You can transfer it with a file. For example, to go from the website to the app: open the settings of the game on the website, choose \"For parents\" and \"Copy\", and save the file with \"Keep a copy\". Then open \"Copy\" in the app, and choose that file at \"Put back a copy\". It replaces the game that was saved in the app."
       },
       "newer": {
-        "question": "How do I get a newer version?",
-        "answer": "The app never goes online, also not to look for a newer version. You find the newest one here. Install it over the old one, and the rooms of your child stay."
+        "question": "How do I update the app?",
+        "answer": "The app never goes online, so it can't update itself. Download the newest version from this page, and install it in the same way. You don't have to remove the old version first, and the saved game stays."
       }
     },
     "questions": {
       "title": "Questions that parents ask",
       "reading": {
-        "question": "What does my child need to be able to do?",
-        "answer": "Read a little. The words in the game are short and plain, and most things show what they do with a picture. The game is in English, Dutch, German, Spanish and Brazilian Portuguese. It follows the language of your device, and you can pick another one in its settings."
+        "question": "Does my child need to be able to read?",
+        "answer": "Yes, a little. The words in the game are short and simple, and pictures show what most things do. The game is in English, Dutch, German, Spanish and Brazilian Portuguese. It follows the language of your device, and you can pick another one in its settings."
       },
       "themes": {
-        "question": "Can I leave something out?",
-        "answer": "Yes. You can turn off pirates, magic, sport and more, and they are gone from the game. You don't have to: all of it is made for this age.",
-        "link": "Choose what is in the club"
+        "question": "Can I turn off parts of the game?",
+        "answer": "Yes. You can turn off themes such as pirates, magic and sport, and your child no longer sees them in the game. You don't have to: everything is made for this age.",
+        "link": "Choose the themes"
       },
       "insights": {
         "question": "Can I see what my child does?",
@@ -215,7 +215,7 @@
       },
       "free": {
         "question": "Why is it free?",
-        "answer": "Because a game that earns money with children earns most when they can't stop, or when they feel left out. We didn't want to make that."
+        "answer": "Because games that earn money with children earn the most when children can't stop playing, or when they feel left out. We didn't want to make a game like that."
       },
       "ai": {
         "question": "Was it made with AI?",
