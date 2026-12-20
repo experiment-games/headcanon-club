@@ -12,7 +12,7 @@
   gap: 10px;
   user-select: none;
 }
-#stage.editing :is(#toolbar, #clock, #roomInfo, #handBar, #playBar, #digBar, #questNote, #cauldronBar, #bubbles) {
+#stage.editing :is(#toolbar, #clock, #placeName, #handBar, #playBar, #digBar, #questNote, #cauldronBar, #bubbles) {
   visibility: hidden;
 }
 #stage.editing #roomCanvas {

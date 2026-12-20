@@ -12,7 +12,6 @@ import { getFlyingHeight } from '../world/animation';
 import { getHeight, player } from '../world/characters';
 import { EXIT_NAME, getEntranceName, getEntranceTile } from '../world/doors';
 import { findOnFloor } from '../world/room';
-import { getRoomName } from '../world/rooms';
 import { clock, getHourHere, room } from '../world/state';
 import { formatHour } from '../world/timeOfDay';
 import { getElement, setPressed } from './elements';
@@ -129,8 +128,6 @@ export function updateStatusBar(): void {
     return;
   }
 
-  const guestCount = room.characters.filter((character) => character.kind === 'avatar').length;
-  getElement('roomInfo').textContent = `${getRoomName(room)} · ${guestCount} here`;
   updateClock();
   framesUntilUpdate = FRAMES_BETWEEN_UPDATES - 1;
 }

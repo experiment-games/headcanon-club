@@ -8,6 +8,7 @@ import { runSteps, type Step } from '../rendering/steps';
 import { getCharacterPosition, view } from '../rendering/view';
 import { getContext } from '../drawing/canvas';
 import type { Room, Vector } from '../types';
+import { play } from '../play/playState';
 import { isCalm } from '../settings';
 import { player } from '../world/characters';
 import { getRoomName } from '../world/rooms';
@@ -35,10 +36,13 @@ const STILL_SECONDS = 0.7;
 const NAME_MARGIN = 10;
 const NAME_SPACE = 64;
 
+/** How long the name stays after the player arrives, in seconds. After that, the map shows where they are. */
+const NAME_SECONDS = 3.5;
+
 const screen = getElement('travelScreen');
 const canvas = getElement<HTMLCanvasElement>('travelCanvas');
 const context = getContext(canvas);
-const nameLabel = getElement('travelName');
+const nameLabel = getElement('placeName');
 const toolbar = getElement('toolbar');
 
 type Phase = 'closing' | 'covered' | 'opening';
@@ -54,6 +58,8 @@ interface Trip {
   /** What to do before getting the room ready. */
   firstSteps: Step[];
   isStart: boolean;
+  /** Whether the player comes to another place. The same one is also covered when its snow comes or goes. */
+  isToOtherRoom: boolean;
   /** Null until the old room is covered. */
   steps: Step[] | null;
   doneCount: number;
@@ -64,6 +70,9 @@ interface Trip {
 }
 
 let trip: Trip | null = null;
+
+/** How long the name is still there, in seconds. It is 0 on the way to a place. */
+let nameSecondsLeft = 0;
 
 const visitedRooms = new WeakSet<Room>();
 const arrivalActions: (() => void)[] = [];
@@ -98,12 +107,39 @@ function createTrip(phase: Phase, scale: number): Trip {
     journey: null,
     firstSteps: [],
     isStart: false,
+    isToOtherRoom: true,
     steps: null,
     doneCount: 0,
     age: 0,
     walked: 0,
     arrivedAt: null,
   };
+}
+
+/** Shows the name of the place, with its top at this height at most. It stays where it is if it is already there. */
+function showName(top: number): void {
+  if (!nameLabel.classList.contains('shown')) {
+    nameLabel.style.top = `${Math.min(top, toolbar.offsetTop - NAME_SPACE)}px`;
+    nameLabel.classList.add('shown');
+  }
+}
+
+function removeName(): void {
+  nameLabel.classList.remove('shown', 'leaving');
+  nameSecondsLeft = 0;
+}
+
+/** Lets the name go after a while, or right away for an activity, which has its own things to look at. */
+function updateName(seconds: number): void {
+  if (nameSecondsLeft === 0) {
+    return;
+  }
+
+  nameSecondsLeft = play.activity ? 0 : Math.max(0, nameSecondsLeft - seconds);
+
+  if (nameSecondsLeft === 0) {
+    nameLabel.classList.replace('shown', 'leaving');
+  }
 }
 
 /** Keeps the picture of the room that the player leaves on the screen, and starts to cover it. */
@@ -118,6 +154,7 @@ function coverRoom(): Trip {
 export function startFirstTrip(firstSteps: Step[]): void {
   trip = { ...createTrip('covered', START_SCALE), firstSteps, isStart: true };
   context.drawImage(trip.floor, 0, 0);
+  nameLabel.textContent = getRoomName(room);
   uncoverFloor();
 }
 
@@ -138,6 +175,7 @@ export function startTrip(destination: Room): void {
     journey,
     firstSteps,
     isStart: false,
+    isToOtherRoom: destination !== room,
     steps: null,
     doneCount: 0,
     age: 0,
@@ -145,8 +183,8 @@ export function startTrip(destination: Room): void {
     arrivedAt: null,
   });
   setPhase(trip, trip.phase);
+  removeName();
   nameLabel.textContent = getRoomName(destination);
-  nameLabel.classList.remove('shown');
 }
 
 /** Does something once the player can see where they are, which is now if they aren't on their way. */
@@ -185,10 +223,7 @@ function drawJourney(currentTrip: Trip, journey: Journey, isWalking: boolean): v
     age: isStill ? Infinity : age,
   });
 
-  if (!nameLabel.classList.contains('shown')) {
-    nameLabel.style.top = `${Math.min(bottom * scale + NAME_MARGIN, toolbar.offsetTop - NAME_SPACE)}px`;
-    nameLabel.classList.add('shown');
-  }
+  showName(bottom * scale + NAME_MARGIN);
 }
 
 function drawCovered(currentTrip: Trip, isWalking: boolean): void {
@@ -228,10 +263,17 @@ function isAtDoor(currentTrip: Trip): boolean {
 }
 
 function openRoom(currentTrip: Trip): void {
-  const { scale } = currentTrip;
+  const { scale, isToOtherRoom } = currentTrip;
   visitedRooms.add(room);
   setPhase(currentTrip, 'opening');
-  nameLabel.classList.remove('shown');
+
+  if (isToOtherRoom && !play.activity) {
+    showName(Infinity);
+    nameSecondsLeft = NAME_SECONDS;
+  } else {
+    removeName();
+  }
+
   currentTrip.ripple = createRipple(canvas.width, canvas.height, getPlayerPosition(scale), true);
 
   if (currentTrip.isStart) {
@@ -275,7 +317,7 @@ function refit(currentTrip: Trip): void {
 
   fitCanvas(currentTrip.scale);
   currentTrip.floor = createRippleFloor(canvas.width, canvas.height);
-  nameLabel.classList.remove('shown');
+  removeName();
   setPhase(currentTrip, 'covered');
 }
 
@@ -287,6 +329,8 @@ function hasOtherSize({ scale }: Trip): boolean {
 
 /** Goes on with the trip, if there is one. Returns whether the room can't be seen yet. Called every frame. */
 export function updateTravelScreen(seconds: number): boolean {
+  updateName(seconds);
+
   if (trip && hasOtherSize(trip)) {
     refit(trip);
   }

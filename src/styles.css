@@ -203,7 +203,9 @@ button {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
-#travelName {
+/* The name of a place, on the way there and for a moment after. Its outline is like that of the logo, so that it can be
+   read on any ground. On a card, it would look like a button. */
+#placeName {
   position: absolute;
   left: 0;
   right: 0;
@@ -211,11 +213,32 @@ button {
   font: 400 calc(var(--display-size) * 2) / 1 var(--display);
   color: var(--sun);
   text-align: center;
+  text-shadow:
+    -2px -2px #0b0920,
+    0 -2px #0b0920,
+    2px -2px #0b0920,
+    -2px 0 #0b0920,
+    2px 0 #0b0920,
+    -2px 2px #0b0920,
+    0 2px #0b0920,
+    2px 2px #0b0920,
+    -2px 4px #0b0920,
+    0 4px #0b0920,
+    2px 4px #0b0920;
   opacity: 0;
+  pointer-events: none;
 }
-#travelName.shown {
+#placeName.shown {
   opacity: 1;
   animation: rise 0.4s ease-out;
+}
+#placeName.leaving {
+  animation: fade-out 0.4s steps(6);
+}
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
 }
 @keyframes rise {
   from {
@@ -264,8 +287,7 @@ button {
 .arriving #brand img {
   visibility: hidden;
 }
-.arriving > :is(#toolbar, #clock),
-.arriving #roomInfo {
+.arriving > :is(#toolbar, #clock) {
   animation: fade-in 0.4s steps(6);
 }
 #startLogo {
@@ -401,7 +423,6 @@ button {
   top: 16px;
   display: flex;
   align-items: center;
-  gap: 10px;
   height: 46px;
 }
 #brand h1 {
@@ -410,11 +431,6 @@ button {
 #brand img {
   display: block;
   image-rendering: pixelated;
-}
-#roomInfo {
-  padding: 4px 10px;
-  color: var(--muted);
-  font-size: 13px;
 }
 #clock {
   right: 16px;
@@ -1043,11 +1059,6 @@ button {
   #youPanel .panel-header {
     grid-template-columns: auto 1fr 1fr auto;
     gap: 8px;
-  }
-}
-@media (max-width: 760px) {
-  #roomInfo {
-    display: none;
   }
 }
 /* On a small screen, the chat bar takes the place of the buttons while it is open. */
@@ -1827,9 +1838,6 @@ button {
 
 /* On a low screen, next to the title instead of over the room. */
 @media (max-height: 500px) and (min-width: 740px) {
-  #roomInfo {
-    display: none;
-  }
   #playBar {
     left: 155px;
     right: 132px;
