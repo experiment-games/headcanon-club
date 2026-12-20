@@ -6,13 +6,13 @@ import { createPlaySave, play, restorePlay } from '../play/playState';
 import { startActivity, stopActivity } from '../play/runActivity';
 import { THING_IDS } from '../things';
 import { getCoins, pickUpThing, restoreWallet } from '../unlocks';
-import { placeAt, player } from '../world/characters';
+import { findGuest, placeAt, player } from '../world/characters';
 import { findPublicRoom, furnishPublicRooms } from '../world/publicRooms';
 import { findPlace, isSurroundedBy } from '../world/findPlace';
 import { goToRoom } from '../world/rooms';
 import { castleHall, clock, clubhouse, grounds, room } from '../world/state';
 import { noteDeed, takeDeeds } from './deeds';
-import { findCharacter, type Quest, type QuestStep } from './quest';
+import { type Quest, type QuestStep } from './quest';
 import { QUESTS } from './questList';
 import {
   countDoneSteps,
@@ -30,7 +30,7 @@ function findPiece(wantedType: string) {
 }
 
 function danceWith(name: string): void {
-  const { x, y } = findCharacter(name)!;
+  const { x, y } = findGuest(name)!;
   placeAt(player, { x, y });
   player.gesture = 'dance';
 }
@@ -43,7 +43,7 @@ function perform(step: QuestStep): void {
   if (activity) {
     noteDeed({ kind: 'task', activityId: activity.id });
   } else if (talk) {
-    expect(talkAboutQuest(findCharacter(talk.name)!)).toBe(talk.reply);
+    expect(talkAboutQuest(findGuest(talk.name)!)).toBe(talk.reply);
   } else if (clue && target && 'type' in target) {
     noteDeed({ kind: 'parrot', furniture: findPiece(target.type) });
   } else if (straySpell && target && 'type' in target) {
@@ -91,7 +91,7 @@ beforeEach(() => {
 describe.each(QUESTS)('$name', (quest: Quest) => {
   it('starts when the player talks to who asks for help', () => {
     goToRoom(quest.home);
-    const giver = findCharacter(quest.giver)!;
+    const giver = findGuest(quest.giver)!;
     expect(listQuestMarkers()).toContainEqual(expect.objectContaining({ target: giver, icon: 'quest' }));
 
     expect(talkAboutQuest(giver)).toBe(quest.intro);
@@ -127,7 +127,7 @@ describe.each(QUESTS)('$name', (quest: Quest) => {
       goToRoom(home);
 
       expect(findPublicRoom(home)).toBeDefined();
-      expect(!target || ('name' in target ? findCharacter(target.name) : findPiece(target.type))).toBeTruthy();
+      expect(!target || ('name' in target ? findGuest(target.name) : findPiece(target.type))).toBeTruthy();
     }
   });
 

@@ -7,7 +7,7 @@ import { view } from '../rendering/view';
 import { projectPoint } from '../drawing/pixels';
 import type { Point } from '../types';
 import { uiState } from '../ui/uiState';
-import { placeAt } from '../world/characters';
+import { findGuest, placeAt } from '../world/characters';
 import { getPlaceData, type PlaceData, type PlaceId } from '../world/places';
 import { findPublicRoom, type PublicRoom } from '../world/publicRooms';
 import { createFurniture, rebuildTileMaps } from '../world/room';
@@ -106,7 +106,7 @@ export function showData(): void {
   rememberFurnitureOrder();
 
   for (const [name, x, y, facing] of data.guests) {
-    const guest = room.characters.find((character) => character.name === name);
+    const guest = findGuest(name);
 
     if (guest) {
       placeAt(guest, { x, y }, facing);

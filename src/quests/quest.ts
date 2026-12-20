@@ -4,9 +4,9 @@ import type { IngredientId } from '../magic/ingredients';
 import type { SpellId } from '../magic/spells';
 import type { Activity } from '../play/activity';
 import { type ThingId, THINGS } from '../things';
-import type { Character, Room } from '../types';
+import type { Room } from '../types';
 import { hasThing } from '../unlocks';
-import { player } from '../world/characters';
+import { findGuest, player } from '../world/characters';
 import { room } from '../world/state';
 import type { Deed } from './deeds';
 
@@ -53,10 +53,6 @@ export interface QuestStep extends QuestAction {
 
 /** How close to someone the player dances with them, in tiles. */
 const DANCE_DISTANCE = 3.5;
-
-export function findCharacter(name: string): Character | undefined {
-  return room.characters.find((character) => character.name === name);
-}
 
 export function talkWith(name: string, home: Room, reply: string): QuestAction {
   return { room: home, target: { name }, talk: { name, reply }, isDone: () => false };
@@ -105,7 +101,7 @@ export function danceWith(name: string, home: Room): QuestAction {
     room: home,
     target: { name },
     isDone() {
-      const partner = room === home ? findCharacter(name) : undefined;
+      const partner = room === home ? findGuest(name) : undefined;
       const distance = partner ? Math.hypot(partner.x - player.x, partner.y - player.y) : Infinity;
 
       return player.gesture === 'dance' && distance < DANCE_DISTANCE;

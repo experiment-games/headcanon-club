@@ -8,6 +8,11 @@ export function simplify(text: string): string {
     .trim();
 }
 
+/** Takes extra spaces out of a name that a player wrote, and makes it fit. */
+export function tidyName(text: string, maximumLength: number): string {
+  return text.replaceAll(/\s+/g, ' ').trim().slice(0, maximumLength).trim();
+}
+
 /** Whether two words differ by at most one missing, extra, wrong or swapped letter. */
 export function isWithinOneTypo(word: string, other: string): boolean {
   let start = 0;

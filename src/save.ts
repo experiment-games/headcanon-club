@@ -1,6 +1,6 @@
 import { BODY_SHAPES } from './avatar/bodyShapes';
 import { HAIR_STYLES, LOOK_COLOURS } from './avatar/looks';
-import { createRandomName, isValidName } from './chat/names';
+import { tidyPlayerName } from './chat/names';
 import { restoreClothes } from './clothing/wardrobe';
 import { FLOORS, WALLS } from './drawing/palette';
 import { CATALOGUE, isScenery } from './furniture/catalogue';
@@ -35,6 +35,7 @@ interface RoomSave {
 /** The stored format. */
 export interface SaveData {
   version: 1;
+  /** Empty for someone who is still choosing who they are. */
   name: string;
   look: Look;
   /** The player's own rooms. Public rooms are always the same. */
@@ -98,6 +99,7 @@ function isIndex(value: number, list: readonly unknown[]): boolean {
 function isComplete(saveData: SaveData | null): saveData is SaveData {
   return (
     saveData?.version === 1 &&
+    typeof saveData.name === 'string' &&
     Array.isArray(saveData.rooms) &&
     saveData.rooms.every(
       (saved) =>
@@ -159,10 +161,7 @@ function restoreLook({ body, skin, hair, style, clothes }: Look): Look {
 /** Needs the wallet, to know which clothes are unlocked. */
 function restorePlayer({ name, look }: SaveData): void {
   Object.assign(player.look, restoreLook(look));
-
-  if (isValidName(name)) {
-    player.name = name;
-  }
+  player.name = tidyPlayerName(name);
 }
 
 function findSavedRoom(currentRoom: number | string | undefined): Room | undefined {
@@ -187,11 +186,6 @@ export function restoreGame(saveData: SaveData | null): void {
 
   if (usableSave) {
     restorePlayer(usableSave);
-  }
-
-  if (!isValidName(player.name)) {
-    player.name = createRandomName();
-    saveGame();
   }
 }
 

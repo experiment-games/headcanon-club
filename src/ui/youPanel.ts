@@ -3,7 +3,7 @@ import { BODY_SHAPES } from '../avatar/bodyShapes';
 import { HAIR_STYLES, LOOK_COLOURS } from '../avatar/looks';
 import { type ColourOption, LOOK_PARTS, type LookOption, type LookPart, type LookPartId } from '../avatar/lookParts';
 import { STANDING_STILL } from '../avatar/posture';
-import { createRandomName, FIRST_NAMES, LAST_NAMES } from '../chat/names';
+import { MAXIMUM_NAME_LENGTH, tidyPlayerName } from '../chat/names';
 import { createRandomClothes } from '../clothing/wardrobe';
 import { getContext } from '../drawing/canvas';
 import { pickRandom, randomBelow } from '../random';
@@ -15,10 +15,10 @@ import { player } from '../world/characters';
 import { createIcon, getElement, setPressed } from './elements';
 import { getHeldThing, holdThing } from './hand';
 import { createLookPicture, drawLookPicture, type PictureSize } from './lookPicture';
+import { setUpNameField } from './nameField';
 
 const lookPreview = getElement<HTMLCanvasElement>('lookPreview');
-const firstNameSelect = getElement<HTMLSelectElement>('firstNameSelect');
-const lastNameSelect = getElement<HTMLSelectElement>('lastNameSelect');
+const nameField = getElement<HTMLInputElement>('playerNameField');
 const thingButtons = getElement('thingButtons');
 const lookParts = getElement('lookParts');
 const lookOptions = getElement('lookOptions');
@@ -191,22 +191,14 @@ export function choosePart(id: LookPartId): void {
   chosenPart = LOOK_PARTS.find((part) => part.id === id) ?? chosenPart;
 }
 
-/** Shows how the player looks, with everything that is unlocked by now. */
+/** Shows who the player is, with everything that is unlocked by now. */
 export function showLook(): void {
+  nameField.value = player.name;
   showChoices();
   updateLook();
 }
 
-function showName(): void {
-  const [firstName, lastName] = player.name.split(' ');
-  firstNameSelect.value = firstName;
-  lastNameSelect.value = lastName;
-}
-
 function randomiseLook(): void {
-  player.name = createRandomName();
-  showName();
-
   changeLook({
     body: randomBelow(BODY_SHAPES.length),
     skin: pickRandom(LOOK_COLOURS.skin).colour,
@@ -216,21 +208,19 @@ function randomiseLook(): void {
   });
 }
 
-function setUpNameSelect(select: HTMLSelectElement, names: string[]): void {
-  select.append(...names.map((name) => new Option(name, name)));
-
-  select.onchange = () => {
-    player.name = `${firstNameSelect.value} ${lastNameSelect.value}`;
-    saveGame();
-  };
+/** Without any letters, the player keeps the name that they had. */
+function renamePlayer(text: string): void {
+  player.name = tidyPlayerName(text) || player.name;
 }
 
 export function setUpYouPanel(close: () => void): void {
   thingButtons.append(...THING_IDS.map((thing) => createThingButton(thing, close)));
   lookParts.append(...LOOK_PARTS.map(createPartButton));
-  setUpNameSelect(firstNameSelect, FIRST_NAMES);
-  setUpNameSelect(lastNameSelect, LAST_NAMES);
-  showName();
+  setUpNameField(nameField, MAXIMUM_NAME_LENGTH, renamePlayer);
+
+  nameField.onblur = () => {
+    nameField.value = player.name;
+  };
 
   getElement('randomiseButton').onclick = randomiseLook;
 

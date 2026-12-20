@@ -134,7 +134,11 @@ export function showPieceBubble({ type, x, y, rotation }: Furniture, parrot: Par
 
 /** Has a bot say a random line of this kind. */
 export function showBotLine(bot: Character, kind: BotLineKind): void {
-  showBubble(bot, pickBotLine(kind).replace('{name}', player.name));
+  // A function, because `replace` gives signs such as $& a meaning, and a player can have those in their name.
+  showBubble(
+    bot,
+    pickBotLine(kind).replace('{name}', () => player.name),
+  );
 }
 
 /** Floats the bubbles up, then fades and removes them. */

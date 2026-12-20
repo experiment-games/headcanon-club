@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { mika, player, sitOn, togglePlayerDance, updateCharacter, walkTo, wave } from './characters';
+import { findGuest, mika, player, poppy, sitOn, togglePlayerDance, updateCharacter, walkTo, wave } from './characters';
 import { addFurniture, rebuildTileMaps } from './room';
 import { room } from './state';
 
@@ -21,6 +21,14 @@ beforeEach(() => {
     goal: null,
     seat: null,
     gesture: null,
+  });
+});
+
+describe('findGuest', () => {
+  it('finds the guest when the player has the same name', () => {
+    player.name = poppy.name;
+
+    expect(findGuest(poppy.name)).toBe(poppy);
   });
 });
 

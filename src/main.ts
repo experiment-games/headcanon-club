@@ -23,6 +23,7 @@ import { setUpFurnitureTools, updateFurnitureTools } from './ui/furnitureTools';
 import { uiState } from './ui/uiState';
 import { setUpHand, updateHand } from './ui/hand';
 import { setUpDialog } from './ui/dialog';
+import { isNewPlayer, showNewPlayer } from './ui/newPlayer';
 import { openParentScreen, showFirstChoice } from './ui/parentScreen';
 import { setUpUnlockShop, updateUnlockShop } from './ui/unlockShop';
 import { setUpPlayPanel, showLevels, showQuest, updatePlayPanel } from './ui/playPanel';
@@ -173,13 +174,10 @@ function fitRoomToStage(): void {
 }
 
 function startGame(): void {
-  restoreGame(readSavedGame());
-
   startFirstTrip([
     setUpBuildPanel,
     setUpRoomPanel,
     setUpFurnitureTools,
-    () => setUpYouPanel(() => setMode(null)),
     setUpSidePanel,
     setUpPlayPanel,
     () => setUpQuestNews(showQuest),
@@ -206,6 +204,18 @@ function startGame(): void {
   requestAnimationFrame(() => requestAnimationFrame(runFrame));
 }
 
+/** Lets a new player choose who they are before the game starts. */
+function letPlayerIn(): void {
+  restoreGame(readSavedGame());
+  setUpYouPanel(() => setMode(null));
+
+  if (isNewPlayer()) {
+    showNewPlayer(startGame);
+  } else {
+    startGame();
+  }
+}
+
 /** Starts the game, after asking once what should be in it. */
 function openClub(): void {
   restoreSettings();
@@ -214,9 +224,9 @@ function openClub(): void {
   setUpClosingTime();
 
   if (restoreChoices()) {
-    startGame();
+    letPlayerIn();
   } else {
-    showFirstChoice(startGame);
+    showFirstChoice(letPlayerIn);
   }
 }
 

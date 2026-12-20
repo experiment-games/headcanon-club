@@ -415,6 +415,8 @@ export const TOPICS: Record<string, Topic> = {
       { id: 'my_look', text: 'What do you think of my new look?', search: 'outfit clothes' },
       { id: 'new_look', text: 'Time for a new look!', search: 'outfit clothes wardrobe' },
       { id: 'name', text: 'Great name!', search: 'your' },
+      { id: 'my_name', text: 'I chose my own name!', search: 'called picked' },
+      { id: 'like_my_name', text: 'Do you like my name?', search: 'called' },
       { id: 'shoes', text: 'Fun shoes!', search: 'boots trainers sneakers skates your' },
       { id: 'jumper', text: 'Cosy jumper!', search: 'sweater hoodie jacket your' },
       { id: 'glasses', text: 'Fun glasses!', search: 'your' },

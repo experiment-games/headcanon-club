@@ -23,6 +23,10 @@ Players talk by picking a phrase, because the guests only understand those. What
 
 ## Names
 
+- Players write their own name and those of their rooms, and nobody else ever sees them. Never refuse one or say something about it. Who can't write yet can get a made-up name.
+
+The names that we make up:
+
 - No real people, and no characters that belong to someone, such as superheroes. Characters from old folk tales and myths are fine.
 - Every first word goes with every second word, so none of them may be rude next to another.
 

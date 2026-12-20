@@ -51,11 +51,17 @@ export function createRow(...buttons: HTMLElement[]): HTMLElement {
   return row;
 }
 
-export function createNumberField(label: string, length: number): { field: HTMLElement; input: HTMLInputElement } {
+export function createInput(maximumLength: number): HTMLInputElement {
   const input = document.createElement('input');
-  input.inputMode = 'numeric';
-  input.maxLength = length;
+  input.maxLength = maximumLength;
   input.autocomplete = 'off';
+
+  return input;
+}
+
+export function createNumberField(label: string, length: number): { field: HTMLElement; input: HTMLInputElement } {
+  const input = createInput(length);
+  input.inputMode = 'numeric';
   const field = document.createElement('label');
   field.className = 'dialog-field';
   field.append(createText('b', label), input);

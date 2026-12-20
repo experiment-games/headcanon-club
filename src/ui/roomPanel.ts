@@ -4,6 +4,7 @@ import { discardFurniture } from '../world/furnitureActions';
 import { getNumberedName, MAXIMUM_ROOM_NAME_LENGTH, renameRoom } from '../world/roomNames';
 import { room } from '../world/state';
 import { getElement } from './elements';
+import { setUpNameField } from './nameField';
 import { fillStylePicker, updateStylePicker } from './stylePicker';
 
 const nameField = getElement<HTMLInputElement>('roomNameField');
@@ -35,24 +36,8 @@ function emptyRoom(): void {
   saveGame();
 }
 
-function setUpNameField(): void {
-  nameField.maxLength = MAXIMUM_ROOM_NAME_LENGTH;
-
-  // Saved with every letter, because the panel can close while the player is still in the field.
-  nameField.oninput = () => {
-    renameRoom(room, nameField.value);
-    saveGame();
-  };
-
-  nameField.onkeydown = ({ key }) => {
-    if (key === 'Enter') {
-      nameField.blur();
-    }
-  };
-}
-
 export function setUpRoomPanel(): void {
-  setUpNameField();
+  setUpNameField(nameField, MAXIMUM_ROOM_NAME_LENGTH, (name) => renameRoom(room, name));
   fillStylePicker(floorStyles, 'floor');
   fillStylePicker(wallStyles, 'wall');
 

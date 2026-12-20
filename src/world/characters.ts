@@ -75,6 +75,11 @@ export function removeCharacter(character: Character): void {
   room.characters = room.characters.filter((other) => other !== character);
 }
 
+/** Finds someone in the current room. The player can have the same name as a guest, so it never finds them. */
+export function findGuest(name: string): Character | undefined {
+  return room.characters.find((character) => !character.isPlayer && character.name === name);
+}
+
 /** Adds someone who always stays in a public room. The file of that room has the place where they start. */
 function addGuest(properties: Partial<Character> & { name: string }, home: Room): Character {
   const start = getPlaceData(home.shape.id as PlaceId).guests.find(([name]) => name === properties.name);
@@ -88,9 +93,9 @@ function addGuest(properties: Partial<Character> & { name: string }, home: Room)
   return addCharacter({ ...properties, x, y, facing }, home);
 }
 
-// The player starts on the grounds.
+// The player starts on the grounds. They have no name until they choose one.
 export const player = addCharacter({
-  name: 'Guest',
+  name: '',
   ...grounds.shape.door,
   isPlayer: true,
   look: {

@@ -135,7 +135,7 @@
               <h2>Room</h2>
               <input
                 id="roomNameField"
-                class="room-name-field"
+                class="name-field"
                 autocomplete="off"
                 enterkeyhint="done"
                 aria-label="Name of the room"
@@ -151,9 +151,14 @@
           <section id="youPanel">
             <div class="panel-header">
               <h2>You</h2>
-              <select id="firstNameSelect" class="name-select" aria-label="First part of your name"></select>
-              <select id="lastNameSelect" class="name-select" aria-label="Second part of your name"></select>
-              <button class="button" id="closeYouButton">Done</button>
+              <input
+                id="playerNameField"
+                class="name-field"
+                autocomplete="off"
+                enterkeyhint="done"
+                aria-label="Your name"
+              />
+              <button class="button" id="closeYouButton" type="button">Done</button>
             </div>
             <div id="youChoices">
               <div id="thingButtons" role="group" aria-label="Your things"></div>
@@ -161,7 +166,7 @@
             </div>
             <div id="lookPerson">
               <div id="lookStage"><canvas id="lookPreview" width="40" height="60" title="Turn around"></canvas></div>
-              <button class="button" id="randomiseButton">Surprise me</button>
+              <button class="button" id="randomiseButton" type="button">Surprise me</button>
             </div>
             <div class="catalogue" id="lookOptions" role="group" aria-label="Styles"></div>
             <div class="row" id="lookColours" role="group" aria-label="Colours"></div>

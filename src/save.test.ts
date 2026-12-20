@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { isValidName } from './chat/names';
+import { MAXIMUM_NAME_LENGTH } from './chat/names';
 import { wear } from './clothing/wardrobe';
 import { createCopy, createSaveData, putBackCopy, readCopy, readSavedGame, restoreGame, type SaveData } from './save';
 import { player } from './world/characters';
@@ -7,7 +7,7 @@ import { grounds, gym, ownRooms, room } from './world/state';
 
 const saveData: SaveData = {
   version: 1,
-  name: 'Sleepy Otter',
+  name: 'Zoë 2',
   look: {
     body: 3,
     skin: '#c98d63',
@@ -118,6 +118,7 @@ describe('restoreGame', () => {
 
   it.each([
     { version: undefined },
+    { name: undefined },
     { rooms: undefined },
     { look: undefined },
     { look: { ...saveData.look, clothes: undefined } },
@@ -160,12 +161,17 @@ describe('restoreGame', () => {
     expect([ownRooms[0].floor, ownRooms[0].wall]).toEqual([0, 0]);
   });
 
-  it('replaces a name that is not in the lists', () => {
-    player.name = 'Guest';
-    restoreGame({ ...saveData, name: 'call 0612345' });
+  it('makes a name fit that is too long', () => {
+    restoreGame({ ...saveData, name: 'a'.repeat(999) });
 
-    expect(player.name).not.toContain('06');
-    expect(isValidName(player.name)).toBe(true);
+    expect(player.name).toHaveLength(MAXIMUM_NAME_LENGTH);
+  });
+
+  it('keeps the look of someone who has no name yet', () => {
+    restoreGame({ ...saveData, name: '' });
+
+    expect(player.name).toBe('');
+    expect(player.look).toEqual(saveData.look);
   });
 });
 
@@ -233,11 +239,5 @@ describe('a copy of the game', () => {
 
     expect(putBackCopy(saveData)).toBe(false);
     expect(createSaveData()).toEqual(before);
-  });
-});
-
-describe('isValidName', () => {
-  it.each(['Sleepy', 'Otter Sleepy', 'Sleepy Otter 06', 'sleepy otter', '', undefined])('refuses "%s"', (name) => {
-    expect(isValidName(name)).toBe(false);
   });
 });

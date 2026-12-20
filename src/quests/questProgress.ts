@@ -7,9 +7,10 @@ import { giveCoin } from '../play/completeTask';
 import { isPlaying, play } from '../play/playState';
 import { saveGame } from '../save';
 import type { Character, Furniture } from '../types';
+import { findGuest } from '../world/characters';
 import { clock, room } from '../world/state';
 import { takeDeeds } from './deeds';
-import { findCharacter, type Quest, type QuestStep, type StepTarget } from './quest';
+import { type Quest, type QuestStep, type StepTarget } from './quest';
 import { listQuests, QUESTS } from './questList';
 
 // How far the player is in every quest. All that were started go on by themselves, so there is nothing to switch between.
@@ -88,7 +89,7 @@ function findPiece(type: string): Furniture | undefined {
 }
 
 function findTarget(target: StepTarget): Character | Furniture | undefined {
-  return 'name' in target ? findCharacter(target.name) : findPiece(target.type);
+  return 'name' in target ? findGuest(target.name) : findPiece(target.type);
 }
 
 /** Keeps the stray spells of quests in this room going. */
@@ -148,7 +149,7 @@ export function listQuestMarkers(): Marker[] {
   const givers = listQuests()
     .filter((quest) => !isStarted(quest) && quest.home === room)
     .flatMap(({ giver }): Marker[] => {
-      const target = findCharacter(giver);
+      const target = findGuest(giver);
 
       return target ? [{ target, icon: 'quest', kind: 'wish', staysInPlace: true }] : [];
     });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createRandomName, FIRST_NAMES, isValidName, LAST_NAMES } from './names';
+import { FIRST_NAMES, LAST_NAMES, MAXIMUM_NAME_LENGTH, tidyPlayerName } from './names';
 
 describe.each([
   ['first names', FIRST_NAMES],
@@ -16,13 +16,25 @@ describe.each([
   });
 });
 
-describe('isValidName', () => {
-  it('accepts a random name', () => {
-    expect(isValidName(createRandomName())).toBe(true);
+describe('tidyPlayerName', () => {
+  it.each([
+    ['  Noor  ', 'Noor'],
+    ['Super   Sam', 'Super Sam'],
+    ['Zoë 2', 'Zoë 2'],
+    ['   ', ''],
+  ])('makes "%s" into "%s"', (text, name) => {
+    expect(tidyPlayerName(text)).toBe(name);
   });
 
-  it('refuses words that are not in the lists', () => {
-    expect(isValidName('Brave Stranger')).toBe(false);
-    expect(isValidName('Brave Fox Fox')).toBe(false);
+  it('makes a long name fit', () => {
+    expect(tidyPlayerName('a'.repeat(99))).toHaveLength(MAXIMUM_NAME_LENGTH);
+  });
+
+  it('keeps every made-up name whole', () => {
+    const longestName = [FIRST_NAMES, LAST_NAMES]
+      .map((names) => names.reduce((longest, name) => (name.length > longest.length ? name : longest)))
+      .join(' ');
+
+    expect(tidyPlayerName(longestName)).toBe(longestName);
   });
 });

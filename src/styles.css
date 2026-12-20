@@ -659,7 +659,7 @@ button {
 }
 /* Below the title, where it gets all of the width. */
 .search-field,
-.room-name-field {
+.name-field {
   order: 1;
   width: 100%;
   min-width: 0;
@@ -671,7 +671,7 @@ button {
   box-shadow: inset 0 0 0 1px var(--line);
 }
 .search-field::placeholder,
-.room-name-field::placeholder {
+.name-field::placeholder {
   color: #7d77a6;
 }
 .catalogue-message:empty {
@@ -799,7 +799,7 @@ button {
   outline-offset: 1px;
 }
 /* The player stays next to what they can pick, so that they see themselves while the list scrolls. */
-#sidePanel > #youPanel:not([hidden]) {
+#youPanel:not([hidden]) {
   flex: 1 1 0;
   min-height: 0;
   display: grid;
@@ -813,8 +813,6 @@ button {
 }
 #youPanel .panel-header {
   grid-area: header;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
 }
 #youChoices {
   grid-area: choices;
@@ -896,19 +894,6 @@ button {
 :is(#lookColours, #lookTrims):empty {
   display: none;
 }
-/* Below the title, like a search. */
-.name-select {
-  order: 1;
-  min-width: 0;
-  font: inherit;
-  color: inherit;
-  background: #0f0d24;
-  border: 2px solid #0b0920;
-  border-radius: 8px;
-  padding: 0 8px;
-  height: 34px;
-  box-shadow: inset 0 0 0 1px var(--line);
-}
 /* Without enough space between the clock and the toolbar, the panel covers them. */
 @media (max-width: 960px) {
   #sidePanel,
@@ -922,23 +907,23 @@ button {
     visibility: hidden;
   }
   /* The search is next to the title and the categories are in one row, to leave more space for the list. */
-  :is(#buildPanel, #unlockPanel, #roomPanel) .panel-header {
+  :is(#buildPanel, #unlockPanel, #roomPanel, #youPanel) .panel-header {
     flex-wrap: nowrap;
     gap: 10px;
   }
   #sidePanel {
     gap: 10px;
   }
-  #sidePanel > #youPanel:not([hidden]) {
+  #youPanel:not([hidden]) {
     grid-template-rows: auto auto minmax(0, 1fr) auto auto;
     row-gap: 10px;
   }
   .search-field,
-  .room-name-field {
+  .name-field {
     order: 0;
     flex: 1;
   }
-  #sidePanel .categories,
+  :is(#sidePanel, .new-look) .categories,
   :is(#lookColours, #lookTrims) {
     display: flex;
     flex-wrap: nowrap;
@@ -967,7 +952,7 @@ button {
     width: 32px;
     height: 32px;
   }
-  #sidePanel .categories button {
+  :is(#sidePanel, .new-look) .categories button {
     flex: none;
     width: 62px;
     height: 55px;
@@ -996,7 +981,7 @@ button {
     height: 55px;
     padding: 0;
   }
-  #sidePanel #lookParts {
+  #youPanel #lookParts {
     flex: 1;
     min-width: 0;
   }
@@ -1054,15 +1039,6 @@ button {
   #playScreen,
   #mapScreen {
     flex: 0 1 auto;
-  }
-  .name-select {
-    order: 0;
-    padding: 0 4px;
-    font-size: 13px;
-  }
-  #youPanel .panel-header {
-    grid-template-columns: auto 1fr 1fr auto;
-    gap: 8px;
   }
 }
 /* On a small screen, the chat bar takes the place of the buttons while it is open. */
@@ -2061,7 +2037,7 @@ button {
   background: var(--sun);
   color: #1b1730;
 }
-#dialog .main:hover {
+#dialog .main:hover:enabled {
   background: #ffdb84;
 }
 .dialog-question {
@@ -2082,7 +2058,7 @@ button {
   margin-top: 20px;
   font-size: 16px;
 }
-.dialog-field input {
+:is(.dialog-field, .new-name) input {
   width: 96px;
   height: 44px;
   padding: 0 12px;
@@ -2091,6 +2067,62 @@ button {
   background: #0f0d24;
   box-shadow: inset 0 0 0 1px var(--line);
   font-size: 18px;
+}
+/* The You panel in a window of its own, before the game starts. Only the list in it scrolls. The space below the title is
+   that of the header in the panel, which is hidden here. */
+.new-look {
+  display: flex;
+  flex-direction: column;
+  width: min(640px, 100%);
+  height: min(680px, 100%);
+  padding: 16px;
+}
+.new-look .panel-header {
+  display: none;
+}
+.new-look .dialog-buttons {
+  flex: none;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+#dialog #randomiseButton {
+  padding: 0 4px;
+}
+/* A phone that is held sideways has no space for a row with only a button. */
+@media (max-height: 500px) {
+  .new-look {
+    display: grid;
+    grid-template: 'title buttons' auto 'panel panel' minmax(0, 1fr) / 1fr auto;
+    align-items: center;
+  }
+  .new-look #youPanel {
+    grid-area: 2 / 1 / 3 / 3;
+    height: 100%;
+  }
+  .new-look .dialog-buttons {
+    grid-area: buttons;
+    margin: 0;
+  }
+  #dialog:has(.new-look) {
+    padding: 8px;
+  }
+  #dialog #randomiseButton {
+    min-height: 36px;
+  }
+}
+.new-name {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+}
+.new-name canvas {
+  flex: none;
+  image-rendering: pixelated;
+}
+.new-name input {
+  flex: 1;
+  width: 0;
 }
 /* Lets the room through, so that players see what they change. */
 #dialog:has(.settings) {

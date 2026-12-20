@@ -14,7 +14,7 @@ import { getElement } from '../ui/elements';
 import { setMode } from '../ui/sidePanel';
 import { uiState } from '../ui/uiState';
 import { landNow } from '../world/flying';
-import { placeAt, player, removeCharacter } from '../world/characters';
+import { findGuest, placeAt, player, removeCharacter } from '../world/characters';
 import { isPassable } from '../world/pathfinding';
 import type { PlaceId } from '../world/places';
 import { findPublicRoom, PUBLIC_ROOMS } from '../world/publicRooms';
@@ -232,7 +232,7 @@ function findGuestAt(tile: Point): Character | undefined {
 }
 
 function putGuest(name: string, { x, y }: Point): void {
-  const guest = room.characters.find((character) => character.name === name);
+  const guest = findGuest(name);
   const isTaken = room.characters.some((other) => other !== guest && other.x === x && other.y === y);
 
   if (!guest || isTaken || !isPassable(x, y, guest.isFlying)) {

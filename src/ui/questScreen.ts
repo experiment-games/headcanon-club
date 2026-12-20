@@ -1,7 +1,8 @@
 import { showBubble } from '../chat/bubbles';
 import { isChallenge } from '../play/challenge';
-import { findCharacter, type Quest, type QuestStep } from '../quests/quest';
+import { type Quest, type QuestStep } from '../quests/quest';
 import { countDoneSteps, getCurrentStep, isFinished, news, startQuest } from '../quests/questProgress';
+import { findGuest } from '../world/characters';
 import { clock } from '../world/state';
 import { createIcon, getElement } from './elements';
 import { enterRoom } from './enterRoom';
@@ -53,7 +54,7 @@ function goOn(quest: Quest): void {
   setMode(null);
 
   const askForHelp = () => {
-    const giver = findCharacter(quest.giver);
+    const giver = findGuest(quest.giver);
 
     if (giver) {
       showBubble(giver, quest.intro);

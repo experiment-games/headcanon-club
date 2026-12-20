@@ -1,3 +1,4 @@
+import { tidyName } from '../text';
 import type { Room } from '../types';
 import { findPublicRoom } from './publicRooms';
 import { ownRooms } from './state';
@@ -16,5 +17,5 @@ export function getRoomName(namedRoom: Room): string {
 
 /** Gives a room of the player a name. One without any letters takes the name away again. */
 export function renameRoom(ownRoom: Room, name: string): void {
-  ownRoom.name = name.replaceAll(/\s+/g, ' ').trim().slice(0, MAXIMUM_ROOM_NAME_LENGTH).trim();
+  ownRoom.name = tidyName(name, MAXIMUM_ROOM_NAME_LENGTH);
 }

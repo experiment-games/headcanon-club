@@ -1,7 +1,11 @@
 import { pickRandom } from '../random';
+import { tidyName } from '../text';
 
-// A name is two picked words, because many players can't write well yet.
-// See "Names" in DESIGN.md for what can be in these lists. Names are in saved games.
+// Players write their own name. The names made here are for guests, and for players who want one that is made up.
+// See "Names" in DESIGN.md for what can be in these lists.
+
+/** Fits every name that is made here. */
+export const MAXIMUM_NAME_LENGTH = 24;
 
 const FIRST_NAMES_TEXT = `
   Adventurous Amazing Artistic Bold Brave Breezy Bright Bubbly Calm Cheerful Clever Cloudy
@@ -38,8 +42,7 @@ export function createRandomName(): string {
   return `${pickRandom(FIRST_NAMES)} ${pickRandom(LAST_NAMES)}`;
 }
 
-export function isValidName(name: unknown): boolean {
-  const [firstName, lastName, ...otherWords] = String(name).split(' ');
-
-  return FIRST_NAMES.includes(firstName) && LAST_NAMES.includes(lastName) && otherWords.length === 0;
+/** What a player is called after writing this. Empty if there is nothing in it. */
+export function tidyPlayerName(text: string): string {
+  return tidyName(text, MAXIMUM_NAME_LENGTH);
 }
