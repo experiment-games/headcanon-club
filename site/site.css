@@ -570,6 +570,12 @@ td {
 .footer img + p {
   margin-top: 10px;
 }
+.footer .legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin-top: 10px;
+}
 .footer nav {
   display: grid;
 }

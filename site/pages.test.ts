@@ -13,6 +13,9 @@ const PAGES = Object.fromEntries(
 
 const PICTURES = Object.keys(import.meta.glob('./pictures/*.png')).map((file) => file.replace('.', '/site'));
 
+/** Files that go online as they are. */
+const FILES = Object.keys(import.meta.glob('../public/*')).map((file) => file.replace('../public', ''));
+
 /** What the game does with the part of an address behind the #. */
 const GAME_HASHES = ['parents'];
 
@@ -20,8 +23,12 @@ function listMatches(page: string, pattern: RegExp): string[] {
   return [...page.matchAll(pattern)].map(([, match]) => match);
 }
 
-/** Whether a link to a page leads somewhere, also within that page. */
+/** Whether a link to a page or a file leads somewhere, also within that page. */
 function isWorkingLink(link: string): boolean {
+  if (FILES.includes(link)) {
+    return true;
+  }
+
   const [address, id] = link.split('#');
   const page = PAGES[address];
 

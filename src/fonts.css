@@ -1,4 +1,5 @@
-/* The fonts are part of the game, so that no other company sees who opens it. */
+/* The fonts are part of the game, so that no other company sees who opens it. Their licenses have to go online with
+   them, and are in public/font-licenses.txt. */
 @import '@fontsource/jersey-10/400.css';
 @import '@fontsource/figtree/500.css';
 @import '@fontsource/figtree/700.css';

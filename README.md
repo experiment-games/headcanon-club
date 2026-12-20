@@ -24,3 +24,9 @@ This opens the game, and shows your changes right away. The website for parents 
 - `npm run build` builds the game and the website into `dist`.
 
 Read [CONVENTIONS.md](CONVENTIONS.md) before you change something. Everything that is pushed to `main` goes online.
+
+## License
+
+Headcanon Club is licensed under the [GNU Affero General Public License, version 3](LICENSE) (AGPL-3.0-only).
+
+The fonts, Figtree and Jersey 10, are not part of that: they have the [SIL Open Font License 1.1](public/font-licenses.txt).
