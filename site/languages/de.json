@@ -15,10 +15,10 @@
   },
   "front": {
     "pageTitle": "Headcanon Club - Ein kostenloses Spiel für Kinder von 6 bis 9",
-    "description": "Ein kostenloses Browserspiel für Kinder von 6 bis 9. Keine anderen Menschen, keine Werbung, kein Konto und nichts zu kaufen.",
+    "description": "Ein kostenloses Browserspiel für Kinder von 6 bis 9. Keine anderen Menschen, keine Werbung, kein Konto und nichts für echtes Geld zu kaufen.",
     "picture": "Der Platz des Clubs, oberhalb vom See. Jemand tanzt am Springbrunnen, andere sitzen auf den Bänken, und jemand winkt vom Steg.",
     "title": "Ein Club, in dem dein Kind ohne die üblichen Sorgen spielen kann",
-    "introduction": "Für Kinder von 6 bis 9. Es gibt keine Fremden, denn alle anderen im Club sind Computerfiguren. Keine Werbung, kein Konto und nichts zu kaufen.",
+    "introduction": "Für Kinder von 6 bis 9. Es gibt keine Fremden, denn alle anderen im Club sind Computerfiguren. Keine Werbung, kein Konto und nichts für echtes Geld zu kaufen.",
     "explore": {
       "title": "Ein ganzer Club zum Entdecken",
       "text": "Kaffee servieren, sich um einen kleinen Drachen kümmern, ein Floßrennen fahren oder einfach am Springbrunnen sitzen. Dein Kind muss sich nie beeilen, außer bei Herausforderungen, die es sich selbst aussucht."
@@ -193,6 +193,10 @@
       "reading": {
         "question": "Muss mein Kind lesen können?",
         "answer": "Ja, ein bisschen. Die Texte im Spiel sind kurz und einfach, und die meisten Dinge zeigen mit einem Bild, was sie tun. Das Spiel gibt es auf Englisch, Niederländisch, Deutsch, Spanisch und brasilianischem Portugiesisch. Es richtet sich nach der Sprache deines Geräts, und in den Einstellungen kannst du eine andere aussuchen."
+      },
+      "habbo": {
+        "question": "Ist Headcanon Club wie Habbo Hotel?",
+        "answer": "In manchem schon. Headcanon Club ist von Hotelspielen wie Habbo inspiriert: Man läuft herum, redet mit den anderen Gästen, sucht sich Kleidung aus und richtet eigene Zimmer ein. Aber Habbo ist für Menschen ab 13, die dort andere echte Menschen treffen. Headcanon Club ist für Kinder von 6 bis 9 gemacht. Dein Kind ist der einzige echte Mensch im Club, und es gibt nichts für echtes Geld zu kaufen."
       },
       "themes": {
         "question": "Kann ich Teile des Spiels ausschalten?",

@@ -15,10 +15,10 @@
   },
   "front": {
     "pageTitle": "Headcanon Club - Um jogo grátis para crianças de 6 a 9 anos",
-    "description": "Um jogo grátis no navegador para crianças de 6 a 9 anos. Sem outras pessoas, sem anúncios, sem conta e sem nada para comprar.",
+    "description": "Um jogo grátis no navegador para crianças de 6 a 9 anos. Sem outras pessoas, sem anúncios, sem conta e sem nada para comprar com dinheiro de verdade.",
     "picture": "A praça do clube, acima do lago. Alguém dança perto do chafariz, outros estão sentados nos bancos, e alguém acena do píer.",
     "title": "Um clube onde a criança pode brincar, sem as preocupações de sempre",
-    "introduction": "Para crianças de 6 a 9 anos. Não há estranhos, porque todos os outros no clube são personagens do computador. Sem anúncios, sem conta e sem nada para comprar.",
+    "introduction": "Para crianças de 6 a 9 anos. Não há estranhos, porque todos os outros no clube são personagens do computador. Sem anúncios, sem conta e sem nada para comprar com dinheiro de verdade.",
     "explore": {
       "title": "Um clube inteiro para explorar",
       "text": "Servir café, cuidar de um dragãozinho, apostar uma corrida de jangada ou só sentar perto do chafariz. A criança nunca precisa ter pressa, a não ser nos desafios que ela mesma escolher."
@@ -190,6 +190,10 @@
       "reading": {
         "question": "A criança precisa saber ler?",
         "answer": "Sim, um pouco. As palavras do jogo são curtas e simples, e a maioria das coisas mostra com uma imagem o que faz. O jogo está em inglês, holandês, alemão, espanhol e português do Brasil. Ele segue o idioma do seu aparelho, e você pode escolher outro nos ajustes."
+      },
+      "habbo": {
+        "question": "O Headcanon Club é parecido com o Habbo Hotel?",
+        "answer": "Em algumas coisas, sim. O Headcanon Club foi inspirado em jogos de hotel como o Habbo: você anda por aí, conversa com os outros, escolhe suas roupas e decora seus próprios quartos. Mas o Habbo é para quem tem 13 anos ou mais, e lá se encontram outras pessoas de verdade. O Headcanon Club foi feito para crianças de 6 a 9 anos. A criança é a única pessoa de verdade no clube, e não há nada para comprar com dinheiro de verdade."
       },
       "themes": {
         "question": "Posso desligar partes do jogo?",
