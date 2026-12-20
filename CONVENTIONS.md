@@ -391,4 +391,6 @@ Parents choose which themes are in the club, see `src/themes.ts`. They are asked
 - Use `listOpenRooms`, `listActivities`, `listQuests`, `listPhrases` and `pickBotLine` for what players see, and not the complete lists behind them.
 - What a player already has stays saved, and comes back with the theme. What they built in their own rooms stays where it is.
 - The code and the sum only keep children out. Never use them to protect something that matters.
-- The window for parents is in `src/ui/parentWindow.ts`, and always has the same size. Something new for parents, such as play time, gets a section of its own there. Only what is in a section scrolls, never the sections or the buttons below it.
+- When the time of a child is up, they were warned, can finish what they are doing, and lose nothing. Never blame them, and never tell them to come back tomorrow. See `src/ui/closingTime.ts`.
+- What parents can see about their child is in `src/playTime.ts`: only how long they played and with what. It never leaves the device. Never add what a child said, how well they did something, or how they compare to others.
+- The window for parents is in `src/ui/parentWindow.ts`, and always has the same size. Something new for parents gets a section of its own there. Only what is in a section scrolls, never the sections or the buttons below it.

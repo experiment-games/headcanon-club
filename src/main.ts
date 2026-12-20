@@ -15,6 +15,7 @@ import { restoreChoices } from './themeChoices';
 import { setUpBuildPanel } from './ui/buildPanel';
 import { setUpCauldron, updateCauldron } from './ui/cauldron';
 import { isRoomCovered, setUpCloseUp, updateCloseUp } from './ui/closeUp';
+import { setUpClosingTime, updateClosingTime } from './ui/closingTime';
 import { updateCollection } from './ui/collectionRow';
 import { getElement } from './ui/elements';
 import { setUpFurnitureTools, updateFurnitureTools } from './ui/furnitureTools';
@@ -104,8 +105,15 @@ function runFrame(timestamp: number): void {
     return;
   }
 
-  const seconds = Math.min(MAXIMUM_FRAME_SECONDS, (timestamp - lastTimestamp) / 1000);
+  const realSeconds = (timestamp - lastTimestamp) / 1000;
+  const seconds = Math.min(MAXIMUM_FRAME_SECONDS, realSeconds);
   lastTimestamp = timestamp;
+
+  if (updateClosingTime(realSeconds)) {
+    requestAnimationFrame(runFrame);
+
+    return;
+  }
 
   // Nothing happens in a room before the player can see it.
   if (updateTravelScreen(seconds)) {
@@ -202,7 +210,7 @@ function startGame(hotData?: SaveData): void {
 
   if (location.hash === PARENTS_HASH) {
     history.replaceState(null, '', location.pathname);
-    afterTrip(openParentScreen);
+    afterTrip(() => openParentScreen());
   }
 
   // Leaves the browser a moment to show the start screen, before the work begins.
@@ -212,6 +220,7 @@ function startGame(hotData?: SaveData): void {
 /** Starts the game, after asking once what should be in it. */
 function openClub(hotData?: SaveData): void {
   setUpParentScreen();
+  setUpClosingTime();
 
   if (restoreChoices()) {
     startGame(hotData);

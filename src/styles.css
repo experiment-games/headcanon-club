@@ -252,7 +252,7 @@ button {
 #startScreen.leaving {
   pointer-events: none;
 }
-.starting > :not(#roomCanvas, #travelScreen, #startScreen, #parentScreen),
+.starting > :not(#roomCanvas, #travelScreen, #startScreen, #closedScreen, #parentScreen),
 .arriving #brand img {
   visibility: hidden;
 }
@@ -2085,6 +2085,12 @@ button {
   gap: 10px;
   padding: 0 12px;
 }
+/* Dark instead of yellow, or the yellow icons would be gone. */
+#parentScreen nav .button[aria-pressed='true'] {
+  background: var(--line);
+  color: var(--paper);
+  box-shadow: inset 0 0 0 2px var(--sun);
+}
 .parent-body {
   grid-area: body;
   padding: 4px 20px 20px 4px;
@@ -2128,7 +2134,7 @@ button {
   height: 27px;
 }
 .theme-card b,
-.copy-card b {
+.setting-card b {
   font-size: 16px;
 }
 .theme-card span {
@@ -2164,7 +2170,7 @@ button {
   left: 28px;
   background: #1b1730;
 }
-.copy-card {
+.setting-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
@@ -2175,11 +2181,11 @@ button {
   background: var(--ink-2);
   box-shadow: inset 0 0 0 1px var(--line);
 }
-#parentScreen .copy-card p {
+#parentScreen .setting-card p {
   grid-column: 1;
   margin: 4px 0 0;
 }
-.copy-card .button {
+.setting-card > :is(.button, select) {
   grid-area: 1 / 2 / 3;
   min-width: 124px;
 }
@@ -2196,6 +2202,122 @@ button {
 .parents-button {
   margin-top: 16px;
 }
+.parent-window select {
+  height: 44px;
+  padding: 0 10px;
+  border: 2px solid #0b0920;
+  border-radius: 8px;
+  background: #0f0d24;
+  color: inherit;
+  box-shadow: inset 0 0 0 1px var(--line);
+  font: inherit;
+  font-size: 16px;
+}
+#parentScreen h3 {
+  margin: 22px 0 0;
+  color: var(--muted);
+  font: 400 calc(var(--display-size) * 1.25) / 1 var(--display);
+}
+#parentScreen h3:first-child {
+  margin-top: 0;
+}
+.week,
+.doings {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+.week li {
+  display: grid;
+  grid-template-rows: 34px 96px auto;
+  justify-items: center;
+  align-items: end;
+  gap: 6px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.25;
+}
+.week div {
+  display: flex;
+  align-items: end;
+  width: min(44px, 100%);
+  height: 100%;
+  border-radius: 6px;
+  background: var(--ink-2);
+}
+.week i,
+.doings i {
+  display: block;
+  border-radius: 6px;
+  background: var(--sun);
+}
+.week i {
+  width: 100%;
+}
+.week li:last-child b {
+  color: var(--sun);
+}
+.doings li {
+  display: grid;
+  grid-template-columns: 27px minmax(0, 1fr) minmax(0, 1fr) 84px;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+  font-size: 15px;
+}
+.doings .icon {
+  width: 27px;
+  height: 27px;
+}
+.doings div {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--ink-2);
+}
+.doings i {
+  min-width: 4px;
+  height: 100%;
+}
+.doings span {
+  text-align: right;
+}
+/* Covers the game when it is done for today, but not what parents can do then. */
+#closedScreen {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(14, 12, 32, 0.92);
+}
+#closedScreen[hidden] {
+  display: none;
+}
+#closedScreen .card {
+  display: grid;
+  justify-items: center;
+  width: min(440px, 100%);
+  padding: 28px 24px;
+  text-align: center;
+}
+#closedScreen canvas {
+  image-rendering: pixelated;
+}
+#closedScreen h2 {
+  margin: 14px 0 0;
+  color: var(--sun);
+  font: 400 calc(var(--display-size) * 2) / 1 var(--display);
+}
+#closedScreen p {
+  margin: 12px 0 24px;
+  font-size: 17px;
+}
 /* There is no space next to each other, so the sections go above what is in them. */
 @media (max-width: 640px) {
   #parentScreen:has(.parent-window) {
@@ -2210,13 +2332,23 @@ button {
   }
   .parent-window nav {
     flex-direction: row;
+    gap: 5px;
     padding: 0 14px 12px;
   }
+  .doings li {
+    grid-template-columns: 27px minmax(0, 1fr) 84px;
+  }
+  .doings div {
+    grid-area: 2 / 2 / 3 / 4;
+  }
   #parentScreen nav .button {
-    flex: 1;
+    flex: 1 1 0;
+    flex-direction: column;
     justify-content: center;
-    gap: 6px;
-    padding: 0 4px;
+    gap: 5px;
+    min-width: 0;
+    min-height: 56px;
+    padding: 4px 0;
   }
   .parent-body {
     padding: 4px 14px 14px;

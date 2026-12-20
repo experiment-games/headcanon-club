@@ -10,6 +10,7 @@ import {
   createNumberField,
   createRow,
   createText,
+  type Section,
   showQuestion,
 } from './parentParts';
 import { pickUsableCopy, showFirstWindow, showParentWindow } from './parentWindow';
@@ -21,15 +22,15 @@ import { pickUsableCopy, showFirstWindow, showParentWindow } from './parentWindo
 const SMALLEST_FACTORS = [13, 6];
 const FACTOR_COUNTS = [7, 4];
 
-function askSum(): void {
+function askSum(openId: Section['id']): void {
   const [first, second] = SMALLEST_FACTORS.map((factor, i) => factor + randomBelow(FACTOR_COUNTS[i]));
   const { field, input } = createNumberField(`How much is ${first} × ${second}?`, 4);
 
   const check = () => {
     if (Number(input.value) === first * second) {
-      showParentWindow();
+      showParentWindow(openId);
     } else {
-      askSum();
+      askSum(openId);
     }
   };
 
@@ -41,13 +42,13 @@ function askSum(): void {
   );
 }
 
-function askCode(code: string): void {
+function askCode(code: string, openId: Section['id']): void {
   const { field, input } = createNumberField('Your code', 4);
   const message = createMessage();
 
   const check = () => {
     if (input.value === code) {
-      showParentWindow();
+      showParentWindow(openId);
     } else {
       input.value = '';
       message.textContent = 'That is another code.';
@@ -59,18 +60,22 @@ function askCode(code: string): void {
     check,
     field,
     message,
-    createRow(createButton('Back', closeParentScreen), createButton('I forgot it', askSum), createMainButton('Go on')),
+    createRow(
+      createButton('Back', closeParentScreen),
+      createButton('I forgot it', () => askSum(openId)),
+      createMainButton('Go on'),
+    ),
   );
 }
 
 /** Lets a parent in, once they have shown that they aren't a child. */
-export function openParentScreen(): void {
+export function openParentScreen(openId: Section['id'] = 'club'): void {
   const code = getCode();
 
   if (code === null) {
-    askSum();
+    askSum(openId);
   } else {
-    askCode(code);
+    askCode(code, openId);
   }
 }
 

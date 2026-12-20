@@ -1,39 +1,31 @@
-import type { IconName } from '../drawing/icons';
+import { setLimits } from '../playTime';
 import { createCopy, createSaveData, putBackCopy, readCopy, saveGame, type SaveData } from '../save';
 import { getCode, isCode, isLeftOut, saveChoices } from '../themeChoices';
 import { type Theme, THEMES } from '../themes';
 import { downloadCopy, pickCopy } from './copyFile';
 import { createIcon, setPressed } from './elements';
+import { createInsightsSection } from './parentInsights';
 import {
   type Action,
+  type Choice,
   closeParentScreen,
   createButton,
   createMainButton,
   createMessage,
   createNumberField,
   createRow,
+  createSettingCard,
   createText,
+  type Section,
   showQuestion,
   showScreen,
 } from './parentParts';
+import { createTimeSection } from './parentTime';
 import { uiState } from './uiState';
 
 // The window where parents manage the game. It always has the same size, with its sections at a fixed spot and one of them
 // open. Only what is in that section scrolls. Anything else for parents gets a section of its own, so that the others never
 // get longer.
-
-interface Section {
-  id: 'club' | 'copy' | 'code';
-  name: string;
-  icon: IconName;
-  content: HTMLElement[];
-}
-
-/** A section, with what a parent filled in there but didn't save yet. */
-interface Choice<Value> {
-  section: Section;
-  getValue: () => Value;
-}
 
 function createSwitch(theme: Theme): HTMLInputElement {
   const input = document.createElement('input');
@@ -74,7 +66,7 @@ function createClubSection(): Choice<string[]> {
   return {
     section: {
       id: 'club',
-      name: 'The club',
+      name: 'Club',
       icon: 'map',
       content: [createText('p', 'Turn off what doesn’t suit your child, and it is gone from the game.'), cards],
     },
@@ -184,14 +176,6 @@ function confirmCopy(copy: SaveData): void {
   );
 }
 
-function createCopyCard(title: string, text: string, button: HTMLElement, message: HTMLElement): HTMLElement {
-  const card = document.createElement('div');
-  card.className = 'copy-card';
-  card.append(createText('b', title), createText('p', text), button, message);
-
-  return card;
-}
-
 function createCopySection(): Section {
   const keepMessage = createMessage();
   const pickMessage = createMessage();
@@ -207,13 +191,13 @@ function createCopySection(): Section {
     icon: 'chest',
     content: [
       createText('p', 'The game is only saved in this browser. If you empty it, the rooms of your child are gone.'),
-      createCopyCard(
+      createSettingCard(
         'Keep a copy',
         'You get a file with everything in it. Keep it somewhere safe.',
         createButton('Get the file', keepCopy),
         keepMessage,
       ),
-      createCopyCard(
+      createSettingCard(
         'Put back a copy',
         'Go on with a file that you kept, also from another device.',
         createButton('Pick a file', () => pickUsableCopy(pickMessage, confirmCopy)),
@@ -271,13 +255,21 @@ function restart(): void {
 function showWindow(
   openId: Section['id'],
   title: string,
-  otherSections: Section[],
+  isFirst: boolean,
   onBack: Action,
   onDone: (hasOtherClub: boolean) => void,
 ): void {
   const club = createClubSection();
+  const time = createTimeSection(!isFirst);
   const code = createCodeSection();
-  const { elements, openSection } = createSections([club.section, ...otherSections, code.section]);
+
+  // Before the first game, there is nothing to see or to keep.
+  const { elements, openSection } = createSections([
+    club.section,
+    time.section,
+    ...(isFirst ? [] : [createInsightsSection(), createCopySection()]),
+    code.section,
+  ]);
 
   const finish = () => {
     const newCode = code.getValue();
@@ -291,6 +283,7 @@ function showWindow(
     const leftOut = club.getValue();
     const hasOtherClub = THEMES.some((theme) => isLeftOut(theme) !== leftOut.includes(theme.id));
     saveChoices(leftOut, newCode || null);
+    setLimits(time.getValue());
     onDone(hasOtherClub);
   };
 
@@ -306,7 +299,7 @@ function showWindow(
 
 /** Opens the window while the game runs. */
 export function showParentWindow(openId: Section['id'] = 'club'): void {
-  showWindow(openId, 'For parents', [createCopySection()], closeParentScreen, (hasOtherClub) => {
+  showWindow(openId, 'For parents', false, closeParentScreen, (hasOtherClub) => {
     if (hasOtherClub) {
       restart();
     } else {
@@ -315,7 +308,7 @@ export function showParentWindow(openId: Section['id'] = 'club'): void {
   });
 }
 
-/** Opens it before the first game, when there is nothing to keep a copy of. */
+/** Opens it before the first game. */
 export function showFirstWindow(onBack: Action, startGame: Action): void {
-  showWindow('club', 'What is in the club?', [], onBack, startGame);
+  showWindow('club', 'For parents', true, onBack, startGame);
 }

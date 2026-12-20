@@ -218,7 +218,7 @@ function createParentsButton(): HTMLElement {
   button.type = 'button';
   button.className = 'button parents-button';
   button.textContent = 'For parents';
-  button.onclick = openParentScreen;
+  button.onclick = () => openParentScreen();
 
   return button;
 }
