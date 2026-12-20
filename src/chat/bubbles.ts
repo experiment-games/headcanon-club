@@ -137,7 +137,7 @@ export function showBotLine(bot: Character, kind: BotLineKind): void {
   // A function, because `replace` gives signs such as $& a meaning, and a player can have those in their name.
   showBubble(
     bot,
-    pickBotLine(kind).replace('{name}', () => player.name),
+    pickBotLine(kind, bot.name).replace('{name}', () => player.name),
   );
 }
 

@@ -20,6 +20,7 @@ Players talk by picking a phrase, because the guests only understand those. What
 - Give phrases `search` words for what else a child may call it, such as "foosball" for table football.
 - Don't add phrases for telling a guest about a real problem, such as being sad or bullied. The guests can't help, so they shouldn't seem to.
 - Remove phrases about something that is no longer in the game.
+- Give a phrase the kind of reply that fits it. Guests never laugh at a mistake, never ignore someone who asks them to stop, and never promise to join in or help, because they can't.
 
 ## Names
 

@@ -210,7 +210,29 @@ export const BOT_LINES = {
     'what will it be next?',
   ],
   wake: ['did it just blink?', 'aww, it is awake!', 'it looked right at me', 'good morning, you!'],
-  reaction: ['haha', 'true', '100%', 'say more', 'lol'],
+  // Replies to a phrase. Each has to make sense after every phrase that gets its kind, see phrases.ts.
+  reaction: ['ooh!', 'aha!', 'oh, okay!', 'oh, really?', 'good to know'],
+  laugh: ['haha', 'lol', 'hehe'],
+  boundary: ['oh, sorry!', 'okay, of course', 'okay, thanks for telling me'],
+  comfort: ['that happens to me too', 'that happens to the best of us', 'no worries!', 'I like how you keep trying'],
+  success: ['hooray!', 'you did it!', 'that is amazing!', 'well done!'],
+  thanks: ['any time!', 'you are welcome!', 'happy to!'],
+  compliment: ['aw, thanks!', 'that is so kind', 'that made my day'],
+  wellbeing: [
+    'really good! I saw a cloud that looked like a duck',
+    'very well, thanks for asking!',
+    'lovely! I found a good spot to sit',
+    'so good! I have a song in my head',
+  ],
+  // Guests can't join a game, so they never say that they will.
+  invitation: ['you start, I will cheer!', 'ooh, I would love to watch', 'I will be your biggest fan'],
+  opinion: ['I love it!', 'it is perfect', 'it is so you!'],
+  order: ['ooh, good choice', 'now I want one too', 'that is my favourite'],
+  // Whoever asks for help may have a real problem, and guests can't do anything about that.
+  help: [
+    'I only know about the club. a grown-up knows a lot more',
+    'I am not the best at helping. a grown-up you trust is',
+  ],
   answer: ['no idea, ask Bram', 'I think so?', 'only on weekends', "depends who's asking"],
   greeting: ['hey {name}!', 'hi {name}, welcome in', 'oh hey {name}'],
   goodbye: ['see you, {name}!', 'bye {name}!', 'come back soon'],
@@ -226,9 +248,15 @@ export const BOT_LINES = {
 
 export type BotLineKind = keyof typeof BOT_LINES;
 
-/** Picks something to say that is about what is in the club. */
-export function pickBotLine(kind: BotLineKind): string {
-  const lines = BOT_LINES[kind].filter((line) => isSaidInClub(line));
+function isAbout(line: string, name: string): boolean {
+  return line.split(/\W+/).includes(name);
+}
+
+/** Picks something to say that is about what is in the club, and not about whoever says it. */
+export function pickBotLine(kind: BotLineKind, speakerName?: string): string {
+  const lines = BOT_LINES[kind].filter(
+    (line) => isSaidInClub(line) && (speakerName === undefined || !isAbout(line, speakerName)),
+  );
 
   return pickRandom(lines.length ? lines : BOT_LINES[kind]);
 }

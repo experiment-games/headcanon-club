@@ -5,15 +5,25 @@ import { showBotLine, showBubble } from './bubbles';
 import { tellParrots } from './parrots';
 import { PHRASES } from './suggest';
 
-function replyWithWave(bot: Character, kind: BotLineKind): void {
-  setTimeout(() => {
-    showBotLine(bot, kind);
-    wave(bot);
-  }, 700);
-}
+const KINDS_WITH_WAVE: BotLineKind[] = ['greeting', 'goodbye'];
+
+/** Guests let some things pass, but never a question, or someone who says hello or asks them to stop. */
+const KINDS_ALWAYS_SAID: BotLineKind[] = [...KINDS_WITH_WAVE, 'boundary'];
+const REPLY_CHANCE = 0.5;
 
 function reply(bot: Character, kind: BotLineKind): void {
-  setTimeout(() => showBotLine(bot, kind), 900);
+  const hasWave = KINDS_WITH_WAVE.includes(kind);
+
+  setTimeout(
+    () => {
+      showBotLine(bot, kind);
+
+      if (hasWave) {
+        wave(bot);
+      }
+    },
+    hasWave ? 700 : 900,
+  );
 }
 
 /** Says an approved phrase. Takes a phrase id, never text. */
@@ -27,18 +37,9 @@ export function playerSay(phraseId: string): void {
   showBubble(player, phrase.text);
   tellParrots(phrase);
   const bot = findNearestBot();
+  const isExpected = phrase.isQuestion || KINDS_ALWAYS_SAID.includes(phrase.reply);
 
-  if (!bot) {
-    return;
-  }
-
-  if (phrase.topic === 'bye') {
-    replyWithWave(bot, 'goodbye');
-  } else if (phrase.text.endsWith('?')) {
-    reply(bot, 'answer');
-  } else if (phrase.topic === 'hello') {
-    replyWithWave(bot, 'greeting');
-  } else if (Math.random() < 0.5) {
-    reply(bot, 'reaction');
+  if (bot && (isExpected || Math.random() < REPLY_CHANCE)) {
+    reply(bot, phrase.reply);
   }
 }

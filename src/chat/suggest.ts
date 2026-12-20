@@ -1,5 +1,6 @@
 import { isWithinOneTypo, simplify } from '../text';
 import { isSaidInClub } from '../themeChoices';
+import type { BotLineKind } from './botLines';
 import { TOPICS } from './phrases';
 import { ALIASES, FILLER_WORDS } from './searchWords';
 
@@ -7,6 +8,9 @@ export interface Phrase {
   id: string;
   topic: string;
   text: string;
+  isQuestion: boolean;
+  /** What guests answer with. */
+  reply: BotLineKind;
   /** Used to recognise the phrase when it is typed in full. */
   simplifiedText: string;
   textWords: Set<string>;
@@ -40,12 +44,16 @@ function toSearchWords(text: string): string[] {
 
 export const PHRASES = new Map<string, Phrase>();
 
-for (const [topic, { phrases }] of Object.entries(TOPICS)) {
-  for (const { id, text, search = '' } of phrases) {
+for (const [topic, { phrases, reply: topicReply = 'reaction' }] of Object.entries(TOPICS)) {
+  for (const { id, text, search = '', reply } of phrases) {
+    const isQuestion = text.endsWith('?');
+
     PHRASES.set(id, {
       id,
       topic,
       text,
+      isQuestion,
+      reply: reply ?? (isQuestion ? 'answer' : topicReply),
       simplifiedText: simplify(text),
       textWords: new Set(toSearchWords(text)),
       extraWords: new Set(toSearchWords(search)),
@@ -131,7 +139,7 @@ function scorePhrase(phrase: Phrase, search: Search): number | null {
   }
 
   const phraseCoverage = sumWeights(foundTextWords) / sumWeights(phrase.textWords);
-  const questionBonus = search.isQuestion === phrase.text.endsWith('?') ? 0.1 : 0;
+  const questionBonus = search.isQuestion === phrase.isQuestion ? 0.1 : 0;
   const exactBonus = phrase.simplifiedText === search.simplifiedText ? 1 : 0;
 
   return searchCoverage + 0.4 * phraseCoverage + questionBonus + exactBonus;
