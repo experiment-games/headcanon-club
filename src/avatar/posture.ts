@@ -1,7 +1,20 @@
 import type { PropName } from './props';
 
 export type Pose =
-  'stand' | 'walk' | 'dance' | 'danceArmsUp' | 'wave' | 'throw' | 'run' | 'jump' | 'fish' | 'cast' | 'dig' | 'fly';
+  | 'stand'
+  | 'walk'
+  | 'dance'
+  | 'danceArmsUp'
+  | 'wave'
+  | 'throw'
+  | 'run'
+  | 'jump'
+  | 'fish'
+  | 'cast'
+  | 'dig'
+  | 'fly'
+  | 'skate'
+  | 'trick';
 
 /** How many frames each pose takes before it repeats. */
 export const POSE_FRAME_COUNTS: Record<Pose, number> = {
@@ -24,6 +37,9 @@ export const POSE_FRAME_COUNTS: Record<Pose, number> = {
   dig: 6,
   // Hanging still, and going somewhere
   fly: 2,
+  // Two strokes
+  skate: 8,
+  trick: 1,
 };
 
 /** How many steps it takes to get from standing into a pose, and to hold out an arm. */
@@ -41,6 +57,8 @@ export interface Stance {
   isSeated: boolean;
   isBlinking: boolean;
   isBreathingIn: boolean;
+  /** Whether there are wheels under the shoes. */
+  hasSkates: boolean;
 }
 
 export const STANDING_STILL: Stance = {
@@ -52,6 +70,7 @@ export const STANDING_STILL: Stance = {
   isSeated: false,
   isBlinking: false,
   isBreathingIn: false,
+  hasSkates: false,
 };
 
 /** Which way a part of an arm points, in degrees from hanging straight down. */
@@ -177,6 +196,42 @@ function createRunningPosture(phase: number): Posture {
   };
 }
 
+/** Glides on one leg with the knee bent, while the other one pushes off and comes back through the air. */
+function createSkatingPosture(phase: number): Posture {
+  const createFoot = (footPhase: number): Foot => {
+    const push = Math.max(0, Math.sin(footPhase));
+
+    return { forward: 0.1 - 0.46 * push, lift: 3 * Math.max(0, Math.sin(footPhase - 0.7)), pitch: -30 * push ** 2 };
+  };
+
+  const createArm = (footPhase: number): Arm => {
+    const swing = 34 * Math.sin(footPhase);
+
+    return { upper: { forward: swing, outward: 20 }, fore: { forward: swing + 24, outward: 14 } };
+  };
+
+  return {
+    ...STRAIGHT,
+    hipLift: -1,
+    lean: 15,
+    twist: 9 * Math.sin(phase),
+    feet: [createFoot(phase), createFoot(phase + Math.PI)],
+    arms: [createArm(phase), createArm(phase + Math.PI)],
+  };
+}
+
+/** Crouches with both arms out to the sides, to turn in the air or to keep balance on a rail. */
+const TRICK_POSTURE: Posture = {
+  ...STRAIGHT,
+  hipLift: -3,
+  lean: 12,
+  feet: [
+    { forward: 0.13, lift: 0, pitch: 0 },
+    { forward: -0.13, lift: 0, pitch: 0 },
+  ],
+  arms: forBothSides(() => ({ upper: { forward: 8, outward: 78 }, fore: { forward: 6, outward: 100 } })),
+};
+
 /** Over a hurdle, with one leg stretched forward and the other one behind. */
 const JUMPING_POSTURE: Posture = {
   ...STRAIGHT,
@@ -293,6 +348,10 @@ function createPosture(pose: Pose, frame: number): Posture {
       return createRunningPosture(phase);
     case 'jump':
       return JUMPING_POSTURE;
+    case 'skate':
+      return createSkatingPosture(phase);
+    case 'trick':
+      return TRICK_POSTURE;
     case 'fish':
       return createFishingPosture(frame / (POSE_FRAME_COUNTS.fish - 1));
     case 'dig':

@@ -57,13 +57,13 @@ function createSprites(
 ): FurnitureSprite[] {
   const footprint = getFootprint(definition, rotation);
   const { width, depth } = footprint;
-  const { height = DEFAULT_HEIGHT } = definition;
+  const { height = DEFAULT_HEIGHT, depthBelow = 0 } = definition;
   const origin: Vector = [depth * TILE_HALF_WIDTH + 1, height + 1];
   const backwards = (4 - rotation) % 4;
 
   const sprites = createModelSprites(buildModel(definition, variant, frame), {
     width: (width + depth) * TILE_HALF_WIDTH + 2,
-    height: height + (width + depth) * TILE_HALF_HEIGHT + 3,
+    height: height + depthBelow + (width + depth) * TILE_HALF_HEIGHT + 3,
     origin,
     toScene: ([x, y]) => rotatePoint(x, y, rotation, definition),
     toModel: ([x, y]) => rotatePoint(x, y, backwards, footprint),

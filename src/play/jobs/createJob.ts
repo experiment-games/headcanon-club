@@ -1,15 +1,18 @@
 import type { Character } from '../../types';
 import { ownRooms, room } from '../../world/state';
 import type { Activity } from '../activity';
-import { bring, pickUpAt } from '../carrying';
+import { playBlip } from '../../sound';
+import { bring, carrying, pickUpAt } from '../carrying';
 import { completeTask } from '../completeTask';
 import { showEffect } from '../effects';
 import { play } from '../playState';
 import { listWishMarkers } from '../wishes';
 import {
+  askAgain,
   canLosePatience,
   type Customer,
   findCustomer,
+  isOrderHidden,
   listWaitingCustomers,
   markServed,
   prepareFirstCustomer,
@@ -33,6 +36,13 @@ function clickCustomer(character: Character): boolean {
 
   if (customer?.status !== 'waiting') {
     return false;
+  }
+
+  if (isOrderHidden(customer) && carrying.product !== customer.wantedProduct) {
+    askAgain(customer);
+    playBlip(520, 0.08);
+
+    return true;
   }
 
   bring(
@@ -84,10 +94,11 @@ export function createJob(job: JobDefinition): Activity {
     clickCharacter: clickCustomer,
     clickFurniture: (furniture) => kitchen?.clickFurniture(furniture) ?? pickUpAt(furniture, products),
     listMarkers() {
-      const wishes = listWaitingCustomers().map(({ character, wantedProduct, patience }) => ({
-        target: character,
-        product: wantedProduct,
-        patience: canLosePatience() ? patience : undefined,
+      const wishes = listWaitingCustomers().map((customer) => ({
+        target: customer.character,
+        product: customer.wantedProduct,
+        patience: canLosePatience() ? customer.patience : undefined,
+        isHidden: isOrderHidden(customer),
       }));
 
       return kitchen

@@ -197,7 +197,7 @@ describe('progress', () => {
   });
 
   it('never goes past the last step', () => {
-    restorePlay({ done: {}, rows: {}, quests: { [QUESTS[0].id]: 99 } });
+    restorePlay({ done: {}, rows: {}, quests: { [QUESTS[0].id]: 99 }, collecting: {}, song: null });
 
     expect(countDoneSteps(QUESTS[0])).toBe(QUESTS[0].steps.length);
     expect(getCurrentStep(QUESTS[0])).toBeNull();

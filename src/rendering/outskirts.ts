@@ -10,14 +10,17 @@ import { getWildGroundStyles } from '../drawing/wildGround';
 import { CATALOGUE } from '../furniture/catalogue';
 import type { SolidDefinition } from '../furniture/definition';
 import { getFurnitureSprites } from '../furniture/furnitureSprites';
+import { getCoveredTiles, getFootprint } from '../furniture/geometry';
+import { getVariant } from '../furniture/states';
 import { getTileNumber } from '../random';
 import type { Context2D, RoomShape, TileFloor, Vector } from '../types';
-import { findOuterTile, getOutskirts, type OuterTile, OUTSKIRTS_REACH } from '../world/outskirts';
+import { findOuterTile, getOutskirts, isHighUp, type OuterTile, OUTSKIRTS_REACH } from '../world/outskirts';
 import { getGround, getHeightOn, isInsideShape, isWater } from '../world/roomShapes';
 import type { Bounds } from './background';
 import { drawLedges, type FindLand, isSloping, type Land } from './ledges';
+import { isInFrontOfBridge } from './roads';
 import { type Step, splitIntoSteps } from './steps';
-import { isSnowy } from './surroundings';
+import { isSnowy, PICTURE_SURROUNDINGS } from './surroundings';
 
 // Draws the land around a place outside. It gets darker with the distance, until nothing is left of it.
 
@@ -31,6 +34,9 @@ const FADE_START = 5;
 const VANISHING_WIDTH = 3;
 
 const TINT_STEPS = 10;
+
+/** How much of its colour the city has lost, because it is far below. */
+const CITY_TINT = 0.18;
 
 /** In how many steps to make the pictures of everything that stands around a place. */
 const PICTURE_STEP_COUNT = 40;
@@ -68,6 +74,11 @@ const SCENERY: Record<OuterTile['ground'], [type: string, share: number][]> = {
   ],
   water: [],
   sea: [],
+  city: [
+    ['cityTower', 0.1],
+    ['cityBlock', 0.42],
+    ['cityShed', 0.34],
+  ],
 };
 
 /** The share of the tiles with water next to a shore that have reeds. */
@@ -85,12 +96,13 @@ interface Fade {
   alpha: number;
 }
 
-function getFade({ x, y, distance }: OuterTile): Fade {
+export function getFade({ x, y, ground, distance }: OuterTile): Fade {
   const darkDistance = OUTSKIRTS_REACH - VANISHING_WIDTH;
 
   // Tiles differ a little, so that the dark has no sharp edge.
   const shownDistance = distance + getTileNumber(x, y, 2) - 0.5;
-  const share = Math.max(0, Math.min(1, (shownDistance - FADE_START) / (darkDistance - FADE_START)));
+  const farShare = Math.max(0, Math.min(1, (shownDistance - FADE_START) / (darkDistance - FADE_START)));
+  const share = ground === 'city' ? CITY_TINT + (1 - CITY_TINT) * farShare : farShare;
   const left = Math.max(0, Math.min(1, (OUTSKIRTS_REACH - shownDistance) / VANISHING_WIDTH));
 
   return { tint: Math.round(share * TINT_STEPS) / TINT_STEPS, alpha: left };
@@ -133,7 +145,8 @@ function listScenery(shape: RoomShape): Scenery[] {
   const tiles = getOutskirts(shape);
   const tilesByKey = new Map(tiles.map((tile) => [getKey(tile.x, tile.y), tile]));
   const takenKeys = new Set<string>();
-  const isLand = (x: number, y: number) => ['meadow', 'woods'].includes(tilesByKey.get(getKey(x, y))?.ground ?? '');
+  const isLand = (x: number, y: number) =>
+    ['meadow', 'woods', 'city'].includes(tilesByKey.get(getKey(x, y))?.ground ?? '');
   const isUneven = (first: OuterTile, x: number, y: number) =>
     first.floor.height !== tilesByKey.get(getKey(x, y))?.floor.height;
   const isWaterAt = (x: number, y: number) => isWater(tilesByKey.get(getKey(x, y))?.ground ?? 'water');
@@ -149,14 +162,16 @@ function listScenery(shape: RoomShape): Scenery[] {
     }
 
     // Trees keep some distance, because they would stick through it or hide it.
-    for (let i = -2; i < definition.width + 3; i++) {
-      for (let j = -2; j < definition.depth + 3; j++) {
+    const { width, depth } = getFootprint(definition, rotation);
+
+    for (let i = -2; i < width + 3; i++) {
+      for (let j = -2; j < depth + 3; j++) {
         takenKeys.add(getKey(x + i, y + j));
       }
     }
   }
 
-  for (const tile of tiles.filter(({ x, y }) => !takenKeys.has(getKey(x, y)))) {
+  for (const tile of tiles.filter(({ x, y, bridgeFrom }) => !takenKeys.has(getKey(x, y)) && !bridgeFrom)) {
     const { x, y, clearance } = tile;
     const isAtShore = !isWaterAt(x - 1, y) || !isWaterAt(x + 1, y) || !isWaterAt(x, y - 1) || !isWaterAt(x, y + 1);
     const type = chooseType(tile, isAtShore);
@@ -195,7 +210,7 @@ export function getOutskirtsBounds(shape: RoomShape): Bounds {
     left: (Math.min(...columns) - 1) * TILE_HALF_WIDTH,
     right: (Math.max(...columns) + 1) * TILE_HALF_WIDTH,
     top: Math.min(...rows) * TILE_HALF_HEIGHT - shape.highestFloor - SCENERY_HEIGHT,
-    bottom: (Math.max(...rows) + 2) * TILE_HALF_HEIGHT,
+    bottom: Math.max(...tiles.map(({ x, y, floor }) => (x + y + 2) * TILE_HALF_HEIGHT - Math.min(0, floor.height))),
   };
 }
 
@@ -232,9 +247,10 @@ export function findInnerLand(shape: RoomShape, x: number, y: number): Land | nu
     hasSteps,
     edge,
     earth:
-      ground === 'plaza' || ground === 'jetty' || isWater(ground)
+      ground === 'plaza' || ground === 'jetty' || isHighUp(ground) || isWater(ground)
         ? undefined
         : { ...EARTH, overhang: hasSteps ? undefined : colour },
+    isTower: isHighUp(ground),
     bank: isWater(ground) ? BANK_HEIGHT : 0,
   };
 }
@@ -258,6 +274,20 @@ export function findOuterLand(shape: RoomShape, x: number, y: number): Land | nu
     earth: isUnderWater ? undefined : { ...EARTH, overhang: colour },
     bank: isUnderWater ? BANK_HEIGHT : 0,
   };
+}
+
+/**
+ * Draws the sides of a place high up again, over the towers behind it. Those start so far below that they would stick out
+ * under it.
+ */
+export function drawFoundation(context: Context2D, origin: Vector, shape: RoomShape): void {
+  const findLand: FindLand = (x, y) => findInnerLand(shape, x, y) ?? findOuterLand(shape, x, y);
+
+  for (const { x, y } of getOutskirts(shape)) {
+    if (findInnerLand(shape, x - 1, y) || findInnerLand(shape, x, y - 1)) {
+      drawLedges(context, origin, { x, y }, findLand);
+    }
+  }
 }
 
 /** Draws tiles of the ground around a place. */
@@ -333,7 +363,8 @@ export function drawEdging(context: Context2D, origin: Vector, shape: RoomShape,
       for (const { step, from, to } of TILE_SIDES) {
         const neighbour = outerGrounds.get(getKey(x + step[0], y + step[1]));
 
-        if (!neighbour || isWater(neighbour)) {
+        // High up there is a railing instead.
+        if (!neighbour || isWater(neighbour) || neighbour === 'city') {
           continue;
         }
 
@@ -349,6 +380,87 @@ export function drawEdging(context: Context2D, origin: Vector, shape: RoomShape,
             shadeColour(colour, variation),
           );
         }
+      }
+    }
+  }
+}
+
+const RAILING = { height: 13, post: '#57527d', bar: '#8d87b5', light: '#5ef2ff' };
+
+const BOLLARD_LIGHT = '#ffc94d';
+
+/** How many pixels a side of a tile goes to the side on the screen. */
+const SIDE_LENGTH = 16;
+
+/** Draws a railing along one side of a tile, with a tube of light along the top. */
+function drawRailing(context: Context2D, start: Vector, end: Vector): void {
+  const [left, right] = start[0] < end[0] ? [start, end] : [end, start];
+  const slope = (right[1] - left[1]) / SIDE_LENGTH;
+
+  for (let i = 0; i < SIDE_LENGTH; i++) {
+    const x = Math.round(left[0]) + i;
+    const floorY = Math.round(left[1] + i * slope);
+
+    if (i % 8 < 2) {
+      context.fillStyle = RAILING.post;
+      context.fillRect(x, floorY - RAILING.height, 1, RAILING.height);
+    }
+
+    context.fillStyle = RAILING.bar;
+    context.fillRect(x, floorY - RAILING.height + 6, 1, 1);
+    context.fillRect(x, floorY - RAILING.height, 1, 2);
+    context.fillStyle = RAILING.light;
+    context.fillRect(x, floorY - RAILING.height + 2, 1, 1);
+  }
+}
+
+/** Draws two low posts with a light, where a road goes on that nobody can walk on. */
+function drawBollards(context: Context2D, start: Vector, end: Vector): void {
+  for (const share of [0.25, 0.75]) {
+    const x = Math.round(start[0] + (end[0] - start[0]) * share);
+    const y = Math.round(start[1] + (end[1] - start[1]) * share);
+    context.fillStyle = DARK;
+    context.fillRect(x - 2, y - 8, 4, 9);
+    context.fillStyle = RAILING.post;
+    context.fillRect(x - 1, y - 7, 2, 7);
+    context.fillStyle = BOLLARD_LIGHT;
+    context.fillRect(x - 1, y - 7, 2, 2);
+  }
+}
+
+/** Every tile around a place with a landmark on it. */
+function listLandmarkKeys(shape: RoomShape): Set<string> {
+  return new Set(
+    shape.landmarks.flatMap(([type, x, y, rotation]) =>
+      getCoveredTiles(getSolidDefinition(type), x, y, rotation).map((tile) => getKey(tile.x, tile.y)),
+    ),
+  );
+}
+
+/** Puts a railing around a place high up: at the back on the first canvas, and at the front on the second. */
+export function drawRailings(backContext: Context2D, frontContext: Context2D, origin: Vector, shape: RoomShape): void {
+  const landmarkKeys = listLandmarkKeys(shape);
+  const outerTiles = new Map(getOutskirts(shape).map((tile) => [getKey(tile.x, tile.y), tile]));
+
+  for (let y = 0; y < shape.depth; y++) {
+    for (let x = 0; x < shape.width; x++) {
+      for (const { step, from, to } of isInsideShape(shape, x, y) ? TILE_SIDES : []) {
+        const key = getKey(x + step[0], y + step[1]);
+        const neighbour = outerTiles.get(key);
+
+        // Something that goes on over the city, such as a rail, needs a gap.
+        if (neighbour?.ground !== 'city' || landmarkKeys.has(key)) {
+          continue;
+        }
+
+        const { height } = shape.floors[y][x];
+        const isInFront = step[0] + step[1] > 0;
+        const draw = neighbour.bridgeFrom ? drawBollards : drawRailing;
+        draw(
+          isInFront ? frontContext : backContext,
+          projectPoint(origin, x + from[0], y + from[1], height),
+          projectPoint(origin, x + to[0], y + to[1], height),
+        );
       }
     }
   }
@@ -379,61 +491,96 @@ function getTintedSprite(sprite: HTMLCanvasElement, tint: number): HTMLCanvasEle
   return tinted;
 }
 
+/** Whether something is behind a place or next to it, in front of it, or even in front of the bridges that it has. */
+export type SceneryLayer = 'behind' | 'inFront' | 'beforeBridge';
+
 interface SceneryImage {
   depth: number;
   canvas: HTMLCanvasElement;
   position: Vector;
   alpha: number;
-  isInFront: boolean;
+  layer: SceneryLayer;
+  /** How much of the canvas is below the floor of the place, in pixels. */
+  depthBelow: number;
 }
 
-function createImages({ definition, tile, rotation }: Scenery, origin: Vector, hasSnow: boolean): SceneryImage[] {
+function getLayer(shape: RoomShape, tile: OuterTile): SceneryLayer {
+  if (isInFrontOfBridge(shape, tile)) {
+    return 'beforeBridge';
+  }
+
+  // The side of a tower goes so far down that it also hides what is next to the place, but nothing that is before it.
+  const isInFront = tile.ground === 'city' ? tile.x >= 0 && tile.y >= 0 : tile.clearance < Infinity;
+
+  return isInFront ? 'inFront' : 'behind';
+}
+
+function createImages(
+  { definition, tile, rotation }: Scenery,
+  origin: Vector,
+  shape: RoomShape,
+  hasSnow: boolean,
+): SceneryImage[] {
   const { height, slopeX, slopeY } = tile.floor;
-  const middleHeight = Math.round(height + (slopeX + slopeY) / 2);
+  const middleHeight = Math.round(height + (slopeX + slopeY) / 2) + (definition.depthBelow ?? 0);
   const [screenX, screenY] = projectPoint(origin, tile.x, tile.y, middleHeight);
   const { tint, alpha } = getFade(tile);
+  const layer = getLayer(shape, tile);
 
-  return getFurnitureSprites(definition, rotation, 0, 0, hasSnow).map((sprite) => ({
+  // It is always evening in the city.
+  const variant = getVariant(definition, 0, { ...PICTURE_SURROUNDINGS, isDark: tile.ground === 'city' });
+
+  return getFurnitureSprites(definition, rotation, variant, 0, hasSnow).map((sprite) => ({
     depth: tile.x + tile.y + sprite.tileDepth,
     canvas: getTintedSprite(sprite.canvas, tint),
     position: [screenX - sprite.originX, screenY - sprite.originY],
     alpha,
-    isInFront: tile.clearance < Infinity,
+    layer,
+    depthBelow: definition.depthBelow ?? 0,
   }));
 }
 
-/**
- * The steps that draw what stands around a place: on the first canvas what is behind the place, and on the second what is in front
- * of it. The origin is only asked for once the first step runs.
- */
-export function listScenerySteps(
-  backContext: Context2D,
-  frontContext: Context2D,
-  getOrigin: () => Vector,
-  shape: RoomShape,
-  hasSnow: boolean,
-): Step[] {
-  const images: SceneryImage[] = [];
-
-  return [
-    ...splitIntoSteps(
-      PICTURE_STEP_COUNT,
-      () => listScenery(shape),
-      (scenery) => images.push(...scenery.flatMap((piece) => createImages(piece, getOrigin(), hasSnow))),
-    ),
-    () => drawImages(backContext, frontContext, images),
-  ];
+/** What stands around a place, once it is made. */
+export interface SceneryPictures {
+  steps: Step[];
+  draw: (context: Context2D, layer: SceneryLayer) => void;
+  /** Draws again what is as high as the place, such as a rail, because the edge of the floor covers where it starts. */
+  drawLevelParts: (context: Context2D) => void;
 }
 
-function drawImages(backContext: Context2D, frontContext: Context2D, images: SceneryImage[]): void {
-  images.sort((first, second) => first.depth - second.depth);
+/** Makes the pictures of everything that stands around a place. The origin is only asked for once the first step runs. */
+export function createSceneryPictures(getOrigin: () => Vector, shape: RoomShape, hasSnow: boolean): SceneryPictures {
+  const images: SceneryImage[] = [];
 
-  for (const { canvas, position, alpha, isInFront } of images) {
-    const context = isInFront ? frontContext : backContext;
-    context.globalAlpha = alpha;
-    context.drawImage(canvas, ...position);
-  }
+  return {
+    steps: [
+      ...splitIntoSteps(
+        PICTURE_STEP_COUNT,
+        () => listScenery(shape),
+        (scenery) => images.push(...scenery.flatMap((piece) => createImages(piece, getOrigin(), shape, hasSnow))),
+      ),
+      () => {
+        images.sort((first, second) => first.depth - second.depth);
+      },
+    ],
 
-  backContext.globalAlpha = 1;
-  frontContext.globalAlpha = 1;
+    draw(context, layer) {
+      for (const { canvas, position, alpha } of images.filter((image) => image.layer === layer)) {
+        context.globalAlpha = alpha;
+        context.drawImage(canvas, ...position);
+      }
+
+      context.globalAlpha = 1;
+    },
+
+    drawLevelParts(context) {
+      for (const { canvas, position, alpha, depthBelow } of images.filter((image) => image.depthBelow > 0)) {
+        const height = canvas.height - depthBelow;
+        context.globalAlpha = alpha;
+        context.drawImage(canvas, 0, 0, canvas.width, height, ...position, canvas.width, height);
+      }
+
+      context.globalAlpha = 1;
+    },
+  };
 }

@@ -13,6 +13,13 @@ const ROBE_EDGE_HEIGHT = 2;
 /** The same for a coat. */
 const COAT_LENGTH = 5;
 
+/** A long coat ends just above the ankles. */
+const LONG_COAT_LENGTH = 8;
+
+const GOLD = '#ffc94d';
+const DRAGON = ['.###....', '##.##...', '....##..', '..###...', '.##.....', '.##..##.', '..####.#'];
+const DRAGON_PIXEL = 0.058;
+
 const STAR = ['..#..', '#####', '.###.', '.#.#.'];
 
 export const TOPS = {
@@ -146,6 +153,128 @@ export const TOPS = {
       for (const slice of drapeCloth({ x, y, hem, waist, chamfer: 0.08 }, legEdges)) {
         addPrism(slice.bottom, slice.top, slice.minZ, slice.maxZ, slice.minZ < hem.z + 1 ? trim : colour);
       }
+    },
+  },
+
+  neonJacket: {
+    name: 'Neon jacket',
+    searchWords: 'glow light city skate gloves',
+    firstColour: '#3a3658',
+    firstTrim: '#e2559a',
+    foundAt: 'activity',
+    collectedWith: 'rooftopRun',
+    hasLongSleeves: true,
+    gloves: '#2a2740',
+
+    addDetails({ startShape, addBox }, { x, y, front, back, shoulderWidth, bottom, top }, colour, trim) {
+      const glowing = { isGlowing: true };
+      const neon = mixColours(trim, WHITE, 0.25);
+      addBox(x, y - 0.05, bottom, front + 0.012, y + 0.05, top - 1, WHITE);
+
+      for (const side of [-1, 1]) {
+        const middle = y + side * 0.07;
+        const shoulder = y + side * (shoulderWidth - 0.05);
+        addBox(x, middle - 0.02, bottom, front + 0.025, middle + 0.02, top, neon, glowing);
+        addBox(back - 0.015, shoulder - 0.02, bottom + 1, front + 0.015, shoulder + 0.02, top - 2, neon, glowing);
+      }
+
+      const halfWidth = shoulderWidth * 0.8;
+      addBox(back - 0.02, y - halfWidth, bottom + 4, x, y + halfWidth, bottom + 5, neon, glowing);
+
+      // Collar that stands up
+      startShape(BODY_LAYER);
+      addBox(back - 0.02, y - 0.17, top - 1, x - 0.02, y + 0.17, top + 3, colour, { chamfer: 0.05 });
+      addBox(back - 0.025, y - 0.175, top + 2, x - 0.015, y + 0.175, top + 3, neon, glowing);
+    },
+  },
+
+  longCoat: {
+    name: 'Long coat',
+    searchWords: 'detective trench mystery clue',
+    firstColour: '#6b4a2f',
+    firstTrim: '#3a3658',
+    foundAt: 'activity',
+    collectedWith: 'cases',
+    hasLongSleeves: true,
+
+    addDetails({ startShape, addBox, addMark }, torso, colour, trim) {
+      const { x, y, front, back, shoulderWidth, bottom, top } = torso;
+      const light = mixColours(colour, WHITE, 0.16);
+      const belt = { width: shoulderWidth - 0.005, depth: 0.016 };
+      addBox(x, y - 0.05, top - 5, front + 0.01, y + 0.05, top, WHITE);
+
+      for (const side of [-1, 1]) {
+        const lapel = y + side * 0.1;
+        addBox(x, lapel - 0.05, top - 6, front + 0.03, lapel + 0.05, top, light, { taper: [0, 0.02] });
+        addMark({ x: front + 0.01, y: y + side * 0.09, z: bottom + 4 }, 1, 1, GOLD);
+      }
+
+      addBox(back - 0.02, y - shoulderWidth, top - 4, x, y + shoulderWidth, top - 3, light);
+
+      startShape(BODY_LAYER);
+      addBox(back - belt.depth, y - belt.width, bottom, front + belt.depth, y + belt.width, bottom + 2, trim, {
+        chamfer: 0.05,
+      });
+      addMark({ x: front + 0.02, y, z: bottom + 1 }, 3, 2, GOLD);
+
+      // Collar that stands up
+      startShape(BODY_LAYER);
+      addBox(back - 0.03, y - 0.2, top - 1, x + 0.02, y + 0.2, top + 3, light, { chamfer: 0.06 });
+    },
+
+    addSkirt({ startShape, addBox, addPrism }, space, colour, trim) {
+      const { x, y, z, width, depth, legEdges, highestAnkle, isSeated } = space;
+      startShape(BODY_LAYER);
+
+      if (isSeated) {
+        const front = x + 0.34;
+        addBox(x - depth, y - width - 0.03, z, front, y + width + 0.03, z + 4, colour, { chamfer: 0.05, bevel: 0.03 });
+        addBox(front - 0.05, y - width - 0.04, z, front + 0.01, y + width + 0.04, z + 1, trim);
+
+        return;
+      }
+
+      const hemZ = Math.max(z - LONG_COAT_LENGTH, Math.ceil(highestAnkle));
+      const hem = { z: hemZ, width: width + 0.09, depth: depth + 0.09 };
+      const waist = { z: z + 3, width: width + 0.01, depth: depth + 0.01 };
+
+      for (const slice of drapeCloth({ x, y, hem, waist, chamfer: 0.08 }, legEdges)) {
+        addPrism(slice.bottom, slice.top, slice.minZ, slice.maxZ, colour);
+      }
+    },
+  },
+
+  dragonJacket: {
+    name: 'Dragon jacket',
+    searchWords: 'bomber gold city noodles',
+    firstTrim: '#2a2740',
+    foundAt: 'activity',
+    collectedWith: 'noodles',
+    pictureFacing: 3,
+    hasLongSleeves: true,
+
+    addDetails({ startShape, addBox, addMark }, torso, _colour, trim) {
+      const { x, y, front, back, shoulderWidth, bottom, top } = torso;
+      const halfWidth = shoulderWidth - 0.02;
+      addBox(x, y - 0.025, bottom, front + 0.015, y + 0.025, top - 1, GOLD);
+      addBox(back - 0.012, y - halfWidth, bottom - 1, front + 0.012, y + halfWidth, bottom + 1, trim, {
+        chamfer: 0.05,
+      });
+
+      // A golden dragon winds over the back.
+      DRAGON.forEach((row, i) => {
+        const left = y + (row.length / 2) * DRAGON_PIXEL;
+
+        for (const { index, 0: run } of row.matchAll(/#+/g)) {
+          const maxY = left - index * DRAGON_PIXEL;
+          addBox(back - 0.02, maxY - run.length * DRAGON_PIXEL, top - 3 - i, x, maxY, top - 2 - i, GOLD);
+        }
+      });
+
+      addMark({ x: front, y: y + 0.12, z: bottom + 6 }, 2, 2, GOLD);
+
+      startShape(BODY_LAYER);
+      addBox(back - 0.02, y - 0.18, top - 1, front - 0.06, y + 0.18, top + 1, trim, { chamfer: 0.06 });
     },
   },
 

@@ -1,6 +1,8 @@
+import { BASS_LINES, BEATS, CHORD_RHYTHMS, type Song, TUNES } from './songParts';
+import { getSongAt, startWithSong, STEPS_PER_BAR, switchToSong } from './songSwitch';
+
 const BEATS_PER_MINUTE = 116;
 const STEPS_PER_BEAT = 4;
-const STEPS_PER_BAR = 16;
 const STEPS_PER_SONG = 64;
 const VOLUME = 0.5;
 
@@ -101,15 +103,29 @@ export function playFanfare(): void {
   }
 }
 
-function playHiHat({ context, output, noise }: Mixer, time: number): void {
+/** Plays a short piece of noise, which sounds like a cymbal or a snare drum. */
+function playNoise({ context, output, noise }: Mixer, time: number, volume: number, duration: number): void {
   const source = context.createBufferSource();
   const gain = context.createGain();
   source.buffer = noise;
-  gain.gain.setValueAtTime(0.05, time);
-  gain.gain.exponentialRampToValueAtTime(SILENCE, time + 0.04);
+  gain.gain.setValueAtTime(volume, time);
+  gain.gain.exponentialRampToValueAtTime(SILENCE, time + duration);
   source.connect(gain);
   gain.connect(output);
   source.start(time);
+}
+
+function playHiHat(target: Mixer, time: number): void {
+  playNoise(target, time, 0.05, 0.04);
+}
+
+function playKick(target: Mixer, time: number): void {
+  playTone(target, { frequency: 130, endFrequency: 42, time, duration: 0.14, wave: 'sine', volume: 0.5 });
+}
+
+function playSnare(target: Mixer, time: number): void {
+  playNoise(target, time, 0.16, 0.05);
+  playTone(target, { frequency: 210, endFrequency: 130, time, duration: 0.09, wave: 'triangle', volume: 0.16 });
 }
 
 /** Plays a short beep as feedback. */
@@ -135,17 +151,104 @@ function noteToFrequency(note: number): number {
   return 440 * Math.pow(2, (note - 69) / 12);
 }
 
+/** The note that the chord of every bar is built on, and how far above it its second note is. All songs share these. */
+const CHORD_ROOTS = [57, 53, 48, 55];
+const CHORD_THIRDS = [3, 4, 4, 4];
+const FIFTH = 7;
+const OCTAVE = 12;
+
+/** The A that the notes of a tune are counted from. */
+const TUNE_ROOT = 69;
+
+const STEP_SECONDS = 60 / BEATS_PER_MINUTE / STEPS_PER_BEAT;
+
+function playDrums(target: Mixer, version: number, step: number, time: number): void {
+  const { kick, snare, hat } = BEATS[version - 1];
+
+  if (kick.includes(step)) {
+    playKick(target, time);
+  }
+
+  if (snare.includes(step)) {
+    playSnare(target, time);
+  }
+
+  if (hat.includes(step)) {
+    playHiHat(target, time);
+  }
+}
+
+function playBass(target: Mixer, version: number, step: number, root: number, time: number): void {
+  for (const [noteStep, interval] of BASS_LINES[version - 1]) {
+    if (noteStep === step) {
+      const frequency = noteToFrequency(root - OCTAVE * 2 + interval);
+      playTone(target, { frequency, time, duration: 0.2, wave: 'triangle', volume: 0.24 });
+    }
+  }
+}
+
+function playChords(target: Mixer, version: number, step: number, root: number, third: number, time: number): void {
+  const { steps, length, isBroken } = CHORD_RHYTHMS[version - 1];
+
+  if (!steps.includes(step)) {
+    return;
+  }
+
+  const notes = [0, third, FIFTH, OCTAVE];
+
+  for (const interval of isBroken ? [notes[step % notes.length]] : notes.slice(0, 3)) {
+    playTone(target, {
+      frequency: noteToFrequency(root + interval),
+      time,
+      duration: length * STEP_SECONDS,
+      wave: isBroken ? 'square' : 'triangle',
+      volume: isBroken ? 0.03 : 0.055,
+    });
+  }
+}
+
+function playTune(target: Mixer, version: number, songStep: number, time: number): void {
+  const note = songStep % 2 ? null : TUNES[version - 1][songStep / 2];
+
+  if (note !== null) {
+    const frequency = noteToFrequency(TUNE_ROOT + note);
+    playTone(target, { frequency, time, duration: 0.22, wave: 'square', volume: 0.045 });
+  }
+}
+
+/** Plays one sixteenth note of a song that the player made. */
+function playOwnSongStep(target: Mixer, song: Song, songStep: number, time: number): void {
+  const bar = Math.floor(songStep / STEPS_PER_BAR);
+  const step = songStep % STEPS_PER_BAR;
+
+  if (song.drums) {
+    playDrums(target, song.drums, step, time);
+  }
+
+  if (song.bass) {
+    playBass(target, song.bass, step, CHORD_ROOTS[bar], time);
+  }
+
+  if (song.chords) {
+    playChords(target, song.chords, step, CHORD_ROOTS[bar], CHORD_THIRDS[bar], time);
+  }
+
+  if (song.tune) {
+    playTune(target, song.tune, songStep, time);
+  }
+}
+
 /** Plays one sixteenth note of the jukebox song, which repeats the same four bars. */
 function playSongStep(target: Mixer, songStep: number, time: number): void {
   const bar = Math.floor(songStep / STEPS_PER_BAR);
   const step = songStep % STEPS_PER_BAR;
-  const root = [57, 53, 48, 55][bar];
-  const third = [3, 4, 4, 4][bar];
+  const root = CHORD_ROOTS[bar];
+  const third = CHORD_THIRDS[bar];
   const melody = [0, third, 7, 12, 7, third, 12, 7];
   const melodyNote = root + 12 + melody[step % melody.length];
 
   if (step % 4 === 0) {
-    playTone(target, { frequency: 130, endFrequency: 42, time, duration: 0.14, wave: 'sine', volume: 0.5 });
+    playKick(target, time);
   }
 
   if ([0, 3, 6, 8, 11, 14].includes(step)) {
@@ -161,10 +264,18 @@ function playSongStep(target: Mixer, songStep: number, time: number): void {
 
 export function stopJukebox(): void {
   clearInterval(sequencerTimer);
+  sequencerTimer = undefined;
 }
 
-export function startJukebox(): void {
+/** Goes on with a song that the player has changed, from the next bar. Without sound, it changes right away. */
+export function changeSong(song: Song): void {
+  (sequencerTimer === undefined ? startWithSong : switchToSong)(song);
+}
+
+/** Plays from the start: a song that the player made, or null for the one that every jukebox knows. */
+export function startJukebox(song: Song | null): void {
   stopJukebox();
+  startWithSong(song);
   const target = unlockAudio();
 
   if (!target) {
@@ -178,8 +289,15 @@ export function startJukebox(): void {
   // Schedule notes slightly ahead, because timers are not precise enough to play them on time.
   sequencerTimer = setInterval(() => {
     while (nextStepTime < target.context.currentTime + 0.15) {
-      playSongStep(target, nextStep, nextStepTime);
-      nextStepTime += 60 / BEATS_PER_MINUTE / STEPS_PER_BEAT;
+      const ownSong = getSongAt(nextStep);
+
+      if (ownSong) {
+        playOwnSongStep(target, ownSong, nextStep, nextStepTime);
+      } else {
+        playSongStep(target, nextStep, nextStepTime);
+      }
+
+      nextStepTime += STEP_SECONDS;
       nextStep = (nextStep + 1) % STEPS_PER_SONG;
     }
   }, 40);

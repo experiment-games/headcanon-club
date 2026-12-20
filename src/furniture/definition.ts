@@ -135,7 +135,8 @@ interface BaseDefinition {
   entrance?: Vector;
   /**
    * The tile in it that people step into from the `entrance`, for something that takes them along, such as a boat. They
-   * step out of the same one at the other end. Without this, they go through a door.
+   * step out of the same one at the other end. It can be a few tiles away in a straight line, which they leap over.
+   * Without this, they go through a door.
    */
   boardingTile?: Vector;
   /**
@@ -145,6 +146,8 @@ interface BaseDefinition {
   isTeleporter?: boolean;
   /** Whether players can brew a spell in it, from the `useTile`. */
   isCauldron?: true;
+  /** Whether players can make a song at it, from the `useTile`. */
+  isStudioDesk?: true;
   /** Whether the spell of a cauldron inside it goes to everyone who stands on it. */
   isMagicCircle?: true;
   /** What everyone can pick up here, to use it in other places too. */
@@ -158,6 +161,8 @@ interface BaseDefinition {
   parrot?: Parrot;
   /** Whether it is someone, so that nobody can cast a spell on it. */
   isAlive?: true;
+  /** Whether people on skates can slide along it. It is low, and one tile wide. */
+  isRail?: true;
   /** Whether guests come here to dance. */
   isDanceFloor?: boolean;
   /** Whether animals like to sit here. */
@@ -174,6 +179,8 @@ export interface SolidDefinition extends BaseDefinition {
   isOnWall?: false;
   /** In pixels. Only for an item that is too tall to stand in a room. */
   height?: number;
+  /** How far it reaches below its floor, in pixels. Only for scenery that stands over something lower, such as a bridge. */
+  depthBelow?: number;
   /** Whether it stands in water instead, where nobody can walk. Only for scenery. */
   isOnWater?: boolean;
   build: (shapes: ShapeBuilder, variant: number, frame: number) => void;

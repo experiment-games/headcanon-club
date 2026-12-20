@@ -27,6 +27,9 @@ export const robeTower = createPublicRoom('robeTower');
 export const dragonNursery = createPublicRoom('dragonNursery');
 export const wandShop = createPublicRoom('wandShop');
 export const pirateCove = createPublicRoom('pirateCove');
+export const nightCity = createPublicRoom('nightCity');
+export const detectiveAgency = createPublicRoom('detectiveAgency');
+export const musicStudio = createPublicRoom('musicStudio');
 
 /** The rooms that the player has made, oldest first. Only these can be changed and are saved. */
 export const ownRooms: Room[] = [];

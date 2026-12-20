@@ -87,6 +87,7 @@ Others see what someone wears, so clothing must never show who has more coins or
 - Some free clothing hangs on a stand somewhere in the club, such as the robes in the crooked tower (`foundAt: 'stand'`). Everyone can walk up to it at any time and wear it from then on.
 - Clothing that players collect by playing can look as cool as we can make it, also with gold or jewels. Everyone can get all of it, at every level, without coins, luck or a deadline. It never shows a rank, a score or which level someone played, so no medals. Guests wear it too.
 - Pirate clothing is collected with the treasure hunt (`foundAt: 'treasure'`).
+- Other clothing is collected with an activity (`foundAt: 'activity'` and its id in `collectedWith`). The player picks what to go for below the levels, and every `TASKS_PER_GARMENT` finished tasks earn it. See `src/play/collection.ts`.
 - The clothing that everyone starts with has to look good too, with enough choice in every slot.
 
 ### Activities
@@ -101,8 +102,8 @@ The Play menu has everything that earns coins: work, sport, games and helping. P
 - What is too small to play in the room gets a close-up that covers it, with `getCloseUp`. It opens once the player is there, and leaves the chat and the Stop button free. It starts when the player wants to: `isWaiting` shows a start button until then, because otherwise it looks as if nothing works.
 - On a phone, a close-up fills the screen. Its `focus` is what someone needs to see to play, and gets as large as possible. Draw the surroundings for the whole `view`, which can be much higher or wider than the picture. Keep the rules the same on every screen, so that a level is never harder on a phone.
 - A small screen shows only a part of the room. Markers of what is elsewhere wait at the edge. Use `listSights` for anything else that someone has to see to play, such as the hoop or the track ahead.
+- A finger can be anywhere on the screen, and only tells how far to move. Otherwise a hand would cover the game. Only where nothing moves can it pick what it touches, with `picksWhatIsTouched`.
 - Never make someone turn their phone, only offer it, with `isBestSideways`. Some can't turn it, for example because it is in a holder.
-- A finger can be anywhere on the screen, and only tells how far to move. Otherwise a hand would cover the game.
 - Call `completeTask()` for every finished task, and nothing else that gives coins. Only a step of a quest gives one as well. Work, sport and games also call `countMistake()` for everything that goes wrong.
 - The home of an activity needs all furniture for it, in its file in `src/world/places/`. Jobs can also be done in a player's own room, where missing workstations are added. So can a game for one player, on a machine that is already there.
 
@@ -110,6 +111,7 @@ The Play menu has everything that earns coins: work, sport, games and helping. P
 
 - Customers wait as long as needed at the easiest level, so that everyone can work at their own pace. At the others, they leave when their patience runs out.
 - A bar shows how much patience someone has left, and they all have the same. Nobody leaves without a warning.
+- A job with `hidesOrders` has the player remember what someone wants at the harder levels. They can always ask again, and with help they never have to.
 - Customers who leave are never angry or sad, and don't say anything about the player. Someone else comes in right away.
 - The rules for levels, help and personal bests under "Sport and games" count for work too.
 
@@ -211,6 +213,21 @@ Players draw the shape of a spell with the wand, over a piece of furniture. Ever
 - Brooms are free, and work in every place outside. Flying is for fun and for the view, so nothing can only be reached or done from a broom.
 - Whoever comes down always gets somewhere that they can walk away from. `land` and `landNow` take care of that.
 
+## The night city
+
+The city is on the roof of a tower, with the rest of the city far below. `road` and `pavement` are the kinds of ground for that. The railing around them comes by itself, and so does the bridge on which a road goes on where it reaches the edge.
+
+The city is for everyone, so there is nothing in it that only suits one age: no nightclubs, no graffiti, and nobody is ever told that it is for older players.
+
+- It is always evening there, and it never snows, so that the lights and the puddles always look the same.
+- Nothing that glows may flash quickly, because that can make people ill.
+- Skates are free, go under every kind of shoe, and work in every place outside. Like a broom, they are only for fun: nothing can only be reached with them. An item with `isRail` can be slid along.
+- A case in the detective agency is always about a surprise, and never about anything that is really stolen. Only guests are suspects, never players. A clue is about clothing or hair colour, never about someone's body or skin.
+- At the hardest level one clue is wrong, and the board shows that there is one.
+- The rooms in the city are high up too. A `cityWindow` shows that, and furniture with neon or steel fits better than wood and wallpaper.
+- A song that changes while it plays waits for the next bar, see `src/songSwitch.ts`. All parts follow the same chords, so they always fit together there.
+- A song is made of ready-made parts in `src/songParts.ts`, and is only a few numbers. Players can't enter notes or words, because those could be a message.
+
 ## Body shapes
 
 Everyone should be able to pick a body that they feel good about. The shapes are in `src/avatar/bodyShapes.ts`.
@@ -294,7 +311,7 @@ It is as late in the game as it is for the player, on the clock of their own dev
 Doors, buildings and teleporters all end in `travelTo()`. They only differ in how they find the destination.
 
 - An item with an `entrance` is a building or gate. It leads to the public room that has it as its `building`, and inside that room it leads back out.
-- An entrance with a `boardingTile` is a boat. People step into it and out of the same one at the other end, so it stands in both places.
+- An entrance with a `boardingTile` is a boat or a train. People step into it and out of the same one at the other end, so it stands in both places. The `door` of the place at the other end is the tile in front of it there.
 - An item with `isTeleporter` leads to the next one in the same state, which is its colour. Players never have to connect them: a new one completes a pair, or starts the next. They are connected within one public room, and through all rooms of one player.
 - Every kind of teleporter has the colours of `src/furniture/teleporterShape.ts`, and shows them from all sides together with their dots, so that any two can be a pair.
 - People step into a teleporter and out of it at its front, the side towards +x. Leave that side open, and keep the tile in front of it free in a public room. One that is blocked is skipped, so that nobody gets stuck in it.

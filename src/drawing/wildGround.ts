@@ -1,6 +1,7 @@
 import type { Context2D, Vector, WildGround } from '../types';
 import { mixColours, shadeColour } from './colour';
 import type { FloorSurface } from './floors';
+import { drawLine } from './pixels';
 import { createTileRandom, type GroundStyle, GROUNDS, pickPixel } from './ground';
 import { SNOW } from './snow';
 import { getGroundStyles } from './snowyGround';
@@ -17,6 +18,12 @@ const DRY_GRASS = '#b59b62';
 
 const SNOWY_WOODS = mixColours(SNOW, '#9fb4dc', 0.3);
 const SNOWY_LANE = getGroundStyles(true).path.colour;
+
+const CITY = '#1f1c40';
+const ROAD = '#3b3564';
+
+/** The lamps and cars of the streets far below. */
+const CITY_LIGHTS = ['#ffd98a', '#ffd98a', '#ff8a7a', '#fffdf6', '#5ef2ff'];
 
 const BLADE_COUNT = 14;
 const SPECK_COUNT = 8;
@@ -134,6 +141,22 @@ function drawSnowyLane(surface: FloorSurface): void {
   drawSpecks(surface, random, shadeColour(SNOWY_LANE, -0.22), shadeColour(SNOWY_LANE, 0.2));
 }
 
+/** The city from far above: two thin roads with lights on them, and dark roofs in between. */
+function drawCity(surface: FloorSurface): void {
+  const { context, fill, toScreen } = surface;
+  const random = createTileRandom(surface, 67, 31, 41);
+  fill(0, shadeColour(CITY, random() * 0.12 - 0.06));
+  drawLine(context, toScreen(0, 0), toScreen(1, 0), ROAD);
+  drawLine(context, toScreen(0, 0), toScreen(0, 1), ROAD);
+
+  for (let i = 0; i < 5; i++) {
+    const along = random();
+    const [x, y] = (i % 2 ? toScreen(along, 0) : toScreen(0, along)).map(Math.round);
+    context.fillStyle = CITY_LIGHTS[Math.floor(random() * CITY_LIGHTS.length)];
+    context.fillRect(x, y, 1, 1);
+  }
+}
+
 const WILD_GROUNDS: Record<WildGround, GroundStyle> = {
   meadow: { colour: MEADOW, edge: EARTH, draw: drawMeadow },
   woods: { colour: WOODS, edge: EARTH, draw: drawWoods },
@@ -141,6 +164,7 @@ const WILD_GROUNDS: Record<WildGround, GroundStyle> = {
   sand: GROUNDS.sand,
   water: GROUNDS.water,
   sea: GROUNDS.sea,
+  city: { colour: CITY, edge: CITY, draw: drawCity },
 };
 
 const SNOWY_WILD_GROUNDS: Record<WildGround, GroundStyle> = {
@@ -150,6 +174,7 @@ const SNOWY_WILD_GROUNDS: Record<WildGround, GroundStyle> = {
   sand: getGroundStyles(true).sand,
   water: getGroundStyles(true).water,
   sea: getGroundStyles(true).sea,
+  city: { colour: CITY, edge: CITY, draw: drawCity },
 };
 
 export function getWildGroundStyles(hasSnow: boolean): Record<WildGround, GroundStyle> {

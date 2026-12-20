@@ -86,3 +86,25 @@ describe('the land around a hill', () => {
     expect(findTile(tiles, 1, HILL.depth + 11)?.clearance).toBeGreaterThan(80);
   });
 });
+
+describe('the city around the top of a tower', () => {
+  const TOWER = createShape('tower', {
+    name: 'Tower',
+    door: [0, 0],
+    isOutdoors: true,
+    tiles: ['pppppp', 'rrrrrr', 'pppppp', 'pp,,pp', 'pppppp'],
+    levels: ['000000', '000000', '000000', '000000', '000000'],
+  });
+  const tiles = getOutskirts(TOWER);
+
+  it('is far below it on all sides', () => {
+    expect(new Set(tiles.map(({ ground }) => ground))).toEqual(new Set(['city']));
+    expect(Math.max(...tiles.map(({ floor }) => floor.height))).toBeLessThan(-100);
+  });
+
+  it('has a bridge straight ahead of a road, at both ends, and nowhere else', () => {
+    expect(findTile(tiles, 9, 1)?.bridgeFrom).toEqual({ x: 5, y: 1 });
+    expect(findTile(tiles, -4, 1)?.bridgeFrom).toEqual({ x: 0, y: 1 });
+    expect(tiles.filter(({ y, bridgeFrom }) => bridgeFrom && y !== 1)).toEqual([]);
+  });
+});

@@ -161,6 +161,6 @@ export function addFace(sculptor: Sculptor, look: Look, head: Point3D, facing: n
   }
 
   if (face) {
-    faceWear?.build?.(sculptor, head, face.colour);
+    faceWear?.build?.(sculptor, head, face.colour, Boolean(look.clothes.hat));
   }
 }

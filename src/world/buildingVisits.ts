@@ -1,7 +1,7 @@
 import { CATALOGUE } from '../furniture/catalogue';
 import { pickRandom } from '../random';
 import type { Character, Furniture, Room } from '../types';
-import { placeAt, removeCharacter, stepInto, walkTo } from './characters';
+import { leapTo, placeAt, removeCharacter, stepInto, walkTo } from './characters';
 import { getBoardingTile, getEntranceTile, getExitFacing, isWayOut } from './doors';
 import { clock, room } from './state';
 
@@ -55,8 +55,13 @@ export function updateVisits(): void {
   for (const visit of endedVisits) {
     const { guest, building } = visit;
     const tile = getEntranceTile(building) ?? room.shape.door;
-    placeAt(guest, getBoardingTile(building) ?? tile, getExitFacing(building));
-    walkTo(guest, tile.x, tile.y);
+    const boardingTile = getBoardingTile(building);
+    placeAt(guest, boardingTile ?? tile, getExitFacing(building));
+
+    if (boardingTile) {
+      leapTo(guest, tile);
+    }
+
     guest.thinkDelay = 1;
     room.characters.push(guest);
     visits.splice(visits.indexOf(visit), 1);

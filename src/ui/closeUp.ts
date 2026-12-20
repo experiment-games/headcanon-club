@@ -234,7 +234,7 @@ function followPointer(event: PointerEvent): void {
 
   const position = getStagePosition(event);
 
-  if (event.pointerType !== 'touch') {
+  if (event.pointerType !== 'touch' || shownCloseUp?.picksWhatIsTouched) {
     pointAt(position);
 
     return;

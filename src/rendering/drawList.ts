@@ -43,6 +43,9 @@ export interface DrawItem {
 // These keep things on the same tile in order: legs behind a seat, furniture, vacuum or animal, avatar, front of the furniture.
 const LEGS_BEHIND_SEAT_DEPTH_OFFSET = -0.01;
 const LOW_CHARACTER_DEPTH_OFFSET = 0.005;
+/** Brings who slides along a rail in front of the next piece of it. */
+const RAIL_DEPTH_OFFSET = 1;
+
 const AVATAR_DEPTH_OFFSET = 0.01;
 const LAYER_DEPTH_OFFSET = 0.02;
 const EYES_DEPTH_OFFSET = 0.001;
@@ -224,7 +227,8 @@ function createAvatarItems(character: Character, look: Look): DrawItem[] {
   const [tileX, tileY] = getPosition(character);
   const [screenX, screenY] = getCharacterPosition(character);
   const { body, hangingLegs } = getAvatarSprites(look, getShownFacing(character), getStance(character));
-  const tileDepth = tileX + tileY;
+  const isOnRail = character.railHeight !== null;
+  const tileDepth = tileX + tileY + (isOnRail ? RAIL_DEPTH_OFFSET : 0);
 
   const bodyItem: DrawItem = {
     depth: tileDepth + AVATAR_DEPTH_OFFSET,

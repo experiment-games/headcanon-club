@@ -62,7 +62,7 @@ export function getAnimalStance(animal: Character): AnimalStance {
 
 /** Gets how an avatar holds itself right now, in as many different ways as there are sprites for. */
 export function getStance(character: Character): Stance {
-  const { animation, animationTime, armReach, heldProp } = character;
+  const { animation, animationTime, armReach, heldProp, isSkating } = character;
   const blend = Math.round(animation.blend * BLEND_STEPS);
   const isStill = blend === 0;
 
@@ -73,6 +73,7 @@ export function getStance(character: Character): Stance {
     isSeated: animation.isSeated,
     isBlinking: isStill && isBlinking(character),
     isBreathingIn: isStill && animationTime % BREATH_SECONDS < BREATH_SECONDS * 0.45,
+    hasSkates: isSkating,
   };
 
   if (!blend) {

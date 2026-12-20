@@ -11,6 +11,7 @@ import { isFinished } from '../quests/questProgress';
 import { saveGame } from '../save';
 import { unlockAudio } from '../sound';
 import { getCoins } from '../unlocks';
+import { createCollectionRow } from './collectionRow';
 import { createIcon, getElement, setPressed } from './elements';
 import { enterRoom } from './enterRoom';
 import { createQuestProgress, createQuestScreen } from './questScreen';
@@ -197,7 +198,9 @@ function updateScreen(close: () => void): void {
   playPanelButton.onclick = goBack ?? close;
 
   if (levelChoice) {
-    playScreen.replaceChildren(createGrid(LEVEL_NAMES.map((level) => createLevelCard(level, close))));
+    const levels = createGrid(LEVEL_NAMES.map((level) => createLevelCard(level, close)));
+    const collection = createCollectionRow(levelChoice.activity);
+    playScreen.replaceChildren(levels, ...(collection ? [collection] : []));
   } else if (openQuest) {
     playScreen.replaceChildren(...createQuestScreen(openQuest));
   } else if (isInStories) {
@@ -223,7 +226,7 @@ function createChallengeStatus(activity: Activity): HTMLElement[] {
 
 /** Shows what there is to play, and how the current activity goes. Called every frame. */
 export function updatePlayPanel(close: () => void): void {
-  const { activity, level, doneCounts, rows, quests, isHelpOffered, hasHelp } = play;
+  const { activity, level, doneCounts, rows, quests, collecting, isHelpOffered, hasHelp } = play;
   const screenId = levelChoice?.activity.id ?? openQuest?.id;
   const state = [
     screenId,
@@ -233,6 +236,7 @@ export function updatePlayPanel(close: () => void): void {
     doneCounts,
     rows,
     quests,
+    collecting,
     isHelpOffered,
     hasHelp,
     getCoins(),

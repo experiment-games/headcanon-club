@@ -1,16 +1,15 @@
 import type { PropName } from '../../avatar/props';
 import type { IconName } from '../../drawing/icons';
 import { findMix, type FruitId, getBlenderState, MIX_IDS, type MixId, MIXES } from '../../furniture/blenderContents';
-import { getMiddle } from '../../furniture/middle';
-import { playBlip, playErrorBlip, playSlide } from '../../sound';
+import { playBlip, playErrorBlip } from '../../sound';
 import type { Furniture } from '../../types';
-import { player, raiseArms } from '../../world/characters';
 import { clock, room } from '../../world/state';
-import type { FlyingProp, Marker } from '../activity';
+import type { Marker } from '../activity';
 import { carrying, getHintedProduct, hold, type Product, walkUpTo } from '../carrying';
 import { showEffect } from '../effects';
 import { isNewTo, play } from '../playState';
 import type { Kitchen } from './definition';
+import { createThrower } from './throwing';
 
 // The player throws two fruits into the blender, which mixes their colours: yellow and blue become green. A wrong mix is
 // no mistake. It is for the next customer who wants that colour, or makes way for the next fruit.
@@ -47,15 +46,9 @@ const CRATE_HEIGHT = 50;
 const BLENDER_HEIGHT = 56;
 
 const MIXING_SECONDS = 1.1;
-const THROW_SECONDS = 0.45;
-const THROW_HEIGHT = 24;
-
-/** Where a fruit leaves the crate, and where it falls into the blender, in pixels above the floor. */
-const THROW_FROM = 26;
-const THROW_TO = 34;
+const thrower = createThrower<Fruit>();
 
 let fruits: FruitId[] = [];
-let thrown: { fruit: Fruit; station: Furniture; startedAt: number } | null = null;
 
 /** When the blender started to mix. Null if it doesn't. */
 let mixingSince: number | null = null;
@@ -65,7 +58,7 @@ function findBlender(): Furniture | undefined {
 }
 
 function isBusy(): boolean {
-  return thrown !== null || mixingSince !== null;
+  return thrower.isBusy() || mixingSince !== null;
 }
 
 /** The juice in the blender, if it is ready to pour. */
@@ -96,9 +89,7 @@ function throwFruit(fruit: Fruit, station: Furniture): void {
     setFruits([]);
   }
 
-  thrown = { fruit, station, startedAt: clock.now };
-  raiseArms(player, THROW_SECONDS);
-  playSlide(420, 760, 0.18);
+  thrower.throwFrom(station, fruit);
 }
 
 function pour(juice: Juice): void {
@@ -203,15 +194,15 @@ export const JUICE_KITCHEN: Kitchen = {
   patienceFactor: 1.5,
 
   reset() {
-    thrown = null;
+    thrower.clear();
     mixingSince = null;
     setFruits([]);
   },
 
   update() {
-    if (thrown && clock.now - thrown.startedAt >= THROW_SECONDS) {
-      const { fruit } = thrown;
-      thrown = null;
+    const fruit = thrower.takeLanded();
+
+    if (fruit) {
       mixingSince = fruits.length === 1 ? clock.now : null;
       setFruits([...fruits, fruit.id]);
       playBlip(mixingSince === null ? 300 : 180, mixingSince === null ? 0.08 : 0.5);
@@ -242,24 +233,5 @@ export const JUICE_KITCHEN: Kitchen = {
 
   listMarkers,
 
-  listFlyingProps(): FlyingProp[] {
-    const blender = findBlender();
-
-    if (!thrown || !blender) {
-      return [];
-    }
-
-    const share = Math.min(1, (clock.now - thrown.startedAt) / THROW_SECONDS);
-    const from = getMiddle(thrown.station);
-    const to = getMiddle(blender);
-
-    return [
-      {
-        prop: thrown.fruit.prop,
-        x: from.x + (to.x - from.x) * share,
-        y: from.y + (to.y - from.y) * share,
-        z: THROW_FROM + (THROW_TO - THROW_FROM) * share + Math.sin(share * Math.PI) * THROW_HEIGHT,
-      },
-    ];
-  },
+  listFlyingProps: () => thrower.listFlyingProps(findBlender()),
 };

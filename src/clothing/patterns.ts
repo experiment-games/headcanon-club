@@ -16,12 +16,15 @@ const PICTURE_PIXEL = 0.062;
 
 const DARK_CHANNEL_SUM = 380;
 
+export function isDarkColour(colour: string): boolean {
+  const channels = [1, 3, 5].map((start) => parseInt(colour.slice(start, start + 2), 16));
+
+  return channels.reduce((sum, channel) => sum + channel, 0) < DARK_CHANNEL_SUM;
+}
+
 /** Gets a version of a colour that stands out from it: lighter for a dark colour, and darker for a light one. */
 export function getContrast(colour: string): string {
-  const channels = [1, 3, 5].map((start) => parseInt(colour.slice(start, start + 2), 16));
-  const isDark = channels.reduce((sum, channel) => sum + channel, 0) < DARK_CHANNEL_SUM;
-
-  return isDark ? mixColours(colour, WHITE, 0.6) : shadeColour(colour, -0.35);
+  return isDarkColour(colour) ? mixColours(colour, WHITE, 0.6) : shadeColour(colour, -0.35);
 }
 
 /** Adds a small picture to the chest. Every text is a row from top to bottom, with a # for every pixel. */

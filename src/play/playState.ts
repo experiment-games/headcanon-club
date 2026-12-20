@@ -1,3 +1,4 @@
+import { isValidSong, type Song } from '../songParts';
 import type { Activity } from './activity';
 import type { Level } from './level';
 
@@ -7,6 +8,14 @@ export interface Row {
   best: number;
 }
 
+/** The clothing that the player goes for in an activity. */
+export interface Collecting {
+  /** Key in the wardrobe. */
+  goal: string;
+  /** How many tasks they did for it. */
+  done: number;
+}
+
 export interface PlaySave {
   /** How often each activity was completed, by id. */
   done: Record<string, number>;
@@ -14,6 +23,9 @@ export interface PlaySave {
   rows: Record<string, Row>;
   /** How many steps are done of every quest that was started, by id. */
   quests: Record<string, number>;
+  collecting: Record<string, Collecting>;
+  /** What the player made in the studio. Null for nothing yet. */
+  song: Song | null;
 }
 
 export const play = {
@@ -32,6 +44,10 @@ export const play = {
   rows: {} as Record<string, Row>,
   /** Finished steps of every quest that was started. */
   quests: {} as Record<string, number>,
+  /** What the player collects, by the id of the activity. */
+  collecting: {} as Record<string, Collecting>,
+  /** What the player made in the studio. */
+  song: null as Song | null,
 };
 
 /** It starts with one wish at a time, and gets busier as the player fulfils more of them. */
@@ -59,7 +75,13 @@ export function getWishLimit(): number {
 }
 
 export function createPlaySave(): PlaySave {
-  return { done: { ...play.doneCounts }, rows: { ...play.rows }, quests: { ...play.quests } };
+  return {
+    done: { ...play.doneCounts },
+    rows: { ...play.rows },
+    quests: { ...play.quests },
+    collecting: { ...play.collecting },
+    song: play.song,
+  };
 }
 
 function isCount(count: unknown): boolean {
@@ -76,6 +98,10 @@ export function restorePlay(saved: PlaySave | undefined): void {
   play.doneThisTime = 0;
   play.doneCounts = keepCounts(saved?.done);
   play.quests = keepCounts(saved?.quests);
+  play.song = isValidSong(saved?.song) ? saved.song : null;
+  play.collecting = Object.fromEntries(
+    Object.entries(saved?.collecting ?? {}).filter(([, collecting]) => isCount(collecting?.done)),
+  );
   play.rows = Object.fromEntries(
     Object.entries(saved?.rows ?? {}).filter(([, row]) => isCount(row?.current) && isCount(row?.best)),
   );

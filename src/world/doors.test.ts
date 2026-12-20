@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { CATALOGUE } from '../furniture/catalogue';
+import type { Room } from '../types';
 import { findRoomBehind, getBoardingTile, getEntranceName, getEntranceTile, getExit, isWayOut } from './doors';
 import { findPath, getFacing } from './pathfinding';
 import { furnishPublicRooms, PUBLIC_ROOMS } from './publicRooms';
@@ -10,7 +11,10 @@ import {
   castleHall,
   dragonNursery,
   grounds,
+  detectiveAgency,
   gym,
+  musicStudio,
+  nightCity,
   ownRooms,
   pirateCove,
   robeTower,
@@ -75,13 +79,22 @@ describe('the buildings and gates', () => {
   });
 });
 
+/** The place outside where a room has its building. */
+function getPlaceOf(inside: Room): Room {
+  if ([castleHall, robeTower, dragonNursery, wandShop].includes(inside)) {
+    return castle;
+  }
+
+  return [detectiveAgency, musicStudio].includes(inside) ? nightCity : grounds;
+}
+
 describe('leaving a room', () => {
   it.each(PUBLIC_ROOMS.filter(({ building }) => building))('goes to the building of $name', ({ room: left }) => {
     const { room: exitRoom, tile } = getExit(left);
     goToRoom(exitRoom);
     const building = listEntrances().find((furniture) => findRoomBehind(furniture) === left)!;
 
-    expect(exitRoom).toBe([castleHall, robeTower, dragonNursery, wandShop].includes(left) ? castle : grounds);
+    expect(exitRoom).toBe(getPlaceOf(left));
     expect(tile).toEqual(getEntranceTile(building));
   });
 
@@ -119,6 +132,27 @@ describe('the rowing boat', () => {
     expect(exitRoom).toBe(grounds);
     expect(tile).toEqual(getEntranceTile(grounds.furniture.find(({ type }) => type === 'rowingBoat')!));
     expect(facing).toBe(getFacing(0, -1));
+  });
+});
+
+describe('the monorail', () => {
+  const findStation = (place: Room) => place.furniture.find(({ type }) => type === 'monorail')!;
+
+  it.each([grounds, nightCity])('is straight ahead of the steps, with a free way to them: $shape.name', (place) => {
+    goToRoom(place);
+    const [tile, boardingTile] = [getEntranceTile(findStation(place))!, getBoardingTile(findStation(place))!];
+
+    expect(tile.x).toBe(boardingTile.x);
+    expect(findPath(place.shape.door, tile)?.at(-1) ?? place.shape.door).toEqual(tile);
+  });
+
+  it('lets people out in front of it at both ends, looking away from the train', () => {
+    const { room: exitRoom, tile, facing } = getExit(nightCity);
+
+    expect(exitRoom).toBe(grounds);
+    expect(tile).toEqual(getEntranceTile(findStation(grounds)));
+    expect(facing).toBe(getFacing(0, 1));
+    expect(nightCity.shape.door).toEqual(getEntranceTile(findStation(nightCity)));
   });
 });
 

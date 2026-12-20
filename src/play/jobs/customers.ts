@@ -23,6 +23,8 @@ export interface Customer {
   status: 'arriving' | 'waiting' | 'served' | 'leaving';
   /** How much longer they want to wait, from 1 to 0. */
   patience: number;
+  /** Seconds since they said what they want. */
+  orderSeconds: number;
   /** Seconds until a served customer leaves. */
   secondsLeft: number;
 }
@@ -32,6 +34,9 @@ export interface Customer {
  * them waiting for up to 30 seconds.
  */
 const PATIENCE_SECONDS: Record<Level, number> = { easy: Infinity, medium: 50, hard: 32 };
+
+/** How long an order stays visible, in a job where the player has to remember it. */
+const ORDER_SECONDS: Record<Level, number> = { easy: Infinity, medium: 12, hard: 5 };
 
 /** How much longer they wait with help. */
 const HELP_FACTOR = 1.5;
@@ -73,6 +78,7 @@ function addCustomer(job: JobDefinition): void {
     wantedProduct: pickRandom(job.products),
     status: 'arriving',
     patience: 1,
+    orderSeconds: 0,
     secondsLeft: 0,
   });
 }
@@ -160,6 +166,16 @@ function getPatienceSeconds({ kitchen }: JobDefinition): number {
   return PATIENCE_SECONDS[play.level] * (kitchen?.patienceFactor ?? 1) * (play.hasHelp ? HELP_FACTOR : 1);
 }
 
+/** Whether the player has to remember what someone wants. With help, they never have to. */
+export function isOrderHidden({ job, orderSeconds }: Customer): boolean {
+  return job.hidesOrders === true && !play.hasHelp && orderSeconds > ORDER_SECONDS[play.level];
+}
+
+/** Has a customer say again what they want. */
+export function askAgain(customer: Customer): void {
+  customer.orderSeconds = 0;
+}
+
 /** Whether customers leave if they have to wait for too long. */
 export function canLosePatience(): boolean {
   return PATIENCE_SECONDS[play.level] < Infinity;
@@ -200,6 +216,7 @@ function updateCustomer(customer: Customer, seconds: number): void {
 
   if (status === 'waiting') {
     customer.patience -= seconds / getPatienceSeconds(job);
+    customer.orderSeconds += seconds;
 
     if (customer.patience <= 0) {
       giveUp(customer);

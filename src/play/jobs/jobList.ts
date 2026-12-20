@@ -1,7 +1,8 @@
 import { createJob } from './createJob';
-import { clubhouse, pirateCove, wandShop } from '../../world/state';
+import { clubhouse, nightCity, pirateCove, wandShop } from '../../world/state';
 import type { JobDefinition } from './definition';
 import { JUICE_KITCHEN, JUICES } from './juiceKitchen';
+import { BOWL_PRODUCTS, NOODLE_KITCHEN } from './noodleKitchen';
 import { tryWand } from './wandTrial';
 
 const CAFE: JobDefinition = {
@@ -95,7 +96,19 @@ const JUICE_BAR: JobDefinition = {
   staySeconds: 7,
 };
 
+const NOODLE_STAND: JobDefinition = {
+  id: 'noodles',
+  name: 'Noodle stand',
+  icon: 'noodles',
+  home: nightCity,
+  products: BOWL_PRODUCTS,
+  kitchen: NOODLE_KITCHEN,
+  hidesOrders: true,
+  customersSit: true,
+  staySeconds: 7,
+};
+
 /** Ids are in saved games, so don't rename them. */
-export const JOB_DEFINITIONS: JobDefinition[] = [CAFE, BOOKSHOP, WAND_SHOP, JUICE_BAR];
+export const JOB_DEFINITIONS: JobDefinition[] = [CAFE, BOOKSHOP, WAND_SHOP, JUICE_BAR, NOODLE_STAND];
 
 export const JOBS = JOB_DEFINITIONS.map(createJob);

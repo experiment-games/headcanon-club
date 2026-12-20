@@ -31,7 +31,9 @@ export function getExitFacing(entrance: Furniture): number {
   const tile = getEntranceTile(entrance);
   const boardingTile = getBoardingTile(entrance);
 
-  return tile && boardingTile ? getFacing(tile.x - boardingTile.x, tile.y - boardingTile.y) : entrance.rotation * 2;
+  return tile && boardingTile
+    ? getFacing(Math.sign(tile.x - boardingTile.x), Math.sign(tile.y - boardingTile.y))
+    : entrance.rotation * 2;
 }
 
 /** Whether a gate is the way out of the current room, because the room is what is behind it. */

@@ -4,7 +4,8 @@ import type { GroundKind, Point, RoomShape, TileFloor, WildGround } from '../typ
 import { getGround, getHeightOn, hasTile, isWater } from './roomShapes';
 
 // The land around a place outside. It continues what is at the edge of the place: grass becomes a meadow and then woods,
-// water becomes a lake, and a path that reaches the edge goes on as a lane.
+// water becomes a lake, and a path that reaches the edge goes on as a lane. A place on
+// top of a tower has the city around it, far below, and its roads go on over bridges.
 
 /** How far the land around a place is shown, in tiles. */
 export const OUTSKIRTS_REACH = 17;
@@ -14,6 +15,9 @@ const PATCH_SIZE = 5;
 
 const MEADOW_WIDTH = 2.2;
 const BEACH_WIDTH = 1.6;
+
+/** How far below the top of a tower the city is, in pixels. Its buildings are small because they are so far away. */
+const CITY_DROP = 150;
 
 /** Above this number of its patch, a tile in the woods is part of a clearing. */
 const CLEARING_LIMIT = 0.68;
@@ -31,6 +35,8 @@ export interface OuterTile extends Point {
    * behind and next to the place.
    */
   clearance: number;
+  /** The road that goes over this tile on a bridge, as the tile where it leaves the place. */
+  bridgeFrom?: Point;
 }
 
 interface EdgeTile extends Point {
@@ -91,6 +97,11 @@ function getPatchNumber(x: number, y: number, seed: number): number {
   return back * (1 - shareY) + front * shareY;
 }
 
+/** Whether a kind of ground is on top of a tower, instead of on the land. */
+export function isHighUp(ground: GroundKind | null): boolean {
+  return ground === 'road' || ground === 'pavement';
+}
+
 function chooseGround(water: 'water' | 'sea', edge: EdgeTile, distance: number, x: number, y: number): WildGround {
   const wander = getPatchNumber(x, y, 1) * 2;
 
@@ -107,6 +118,10 @@ function chooseGround(water: 'water' | 'sea', edge: EdgeTile, distance: number, 
 
   if (edge.ground === 'path' && isAhead) {
     return 'lane';
+  }
+
+  if (isHighUp(edge.ground)) {
+    return 'city';
   }
 
   return distance < MEADOW_WIDTH + wander || getPatchNumber(x, y, 2) > CLEARING_LIMIT ? 'meadow' : 'woods';
@@ -180,7 +195,21 @@ function createOutskirts(shape: RoomShape): OuterTile[] {
       if (distance <= OUTSKIRTS_REACH) {
         const ground = chooseGround(water, tile, distance, x, y);
         const floor = createFloor(shape, tile, isWater(ground) ? waterHeight : null, { x, y });
-        tiles.push({ x, y, ground, floor, distance, clearance: getClearance(columns, x, y, floor.height) });
+
+        if (ground === 'city') {
+          Object.assign(floor, { height: floor.height - CITY_DROP, slopeX: 0, slopeY: 0 });
+        }
+
+        const isUnderBridge = tile.ground === 'road' && (tile.x === x || tile.y === y);
+        tiles.push({
+          x,
+          y,
+          ground,
+          floor,
+          distance,
+          clearance: getClearance(columns, x, y, floor.height),
+          ...(isUnderBridge && { bridgeFrom: { x: tile.x, y: tile.y } }),
+        });
       }
     }
   }
@@ -215,4 +244,9 @@ export function findOuterTile(shape: RoomShape, x: number, y: number): OuterTile
   }
 
   return tiles.get(`${x},${y}`);
+}
+
+/** Whether a place is on top of a tower, with the city below it. */
+export function isAboveCity(shape: RoomShape): boolean {
+  return getOutskirts(shape).some(({ ground }) => ground === 'city');
 }

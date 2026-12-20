@@ -32,6 +32,12 @@ describe.each(PLACE_IDS)('the file of %s', (id) => {
     expect(data.levels).toHaveLength(data.tiles.length);
   });
 
+  it('has another teleporter for every one', () => {
+    const teleporters = data.furniture.filter(([type]) => CATALOGUE[type].isTeleporter);
+
+    expect(teleporters.length).not.toBe(1);
+  });
+
   it('has every guest once', () => {
     expect(new Set(data.guests.map(([name]) => name)).size).toBe(data.guests.length);
   });

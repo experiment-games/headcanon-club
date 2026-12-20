@@ -3,7 +3,7 @@ import { HEAD_RADII } from '../avatar/head';
 import { mixColours, shadeColour } from '../drawing/colour';
 import type { Vector } from '../types';
 import type { HatDefinition } from './definition';
-import { getContrast, WHITE } from './patterns';
+import { BODY_LAYER, getContrast, WHITE } from './patterns';
 
 const LEAF = '#5cb85f';
 const FLOWER_COUNT = 8;
@@ -174,6 +174,79 @@ export const HATS = {
       for (const side of [-1, 1]) {
         const ear = { x: head.x, y: head.y + side * (HEAD_RADII.y + 0.07), z: head.z - 0.5 };
         sculptor.addBall(ear, { x: 0.12, y: 0.07, z: 3 }, colour);
+      }
+    },
+  },
+
+  brimmedHat: {
+    name: 'Brimmed hat',
+    firstColour: '#6b4a2f',
+    searchWords: 'detective fedora mystery clue',
+    foundAt: 'activity',
+    collectedWith: 'cases',
+    hairLimit: RIM,
+
+    build({ startShape, addCylinder, addBox }, head, colour) {
+      const brim = Math.round(head.z + HEAD_RADII.z * 0.42);
+      const x = head.x - 0.01;
+      startShape(BODY_LAYER);
+      addCylinder(head.x, head.y, 0.4, brim, brim + 1, shadeColour(colour, -0.12));
+      startShape(BODY_LAYER);
+      addCylinder(x, head.y, 0.27, brim + 1, brim + 3, '#2a2740');
+      addCylinder(x, head.y, 0.27, brim + 3, brim + 8, colour, { taper: 0.05, bevel: 0.04 });
+
+      // The dent along the top
+      addBox(x - 0.14, head.y - 0.03, brim + 7, x + 0.17, head.y + 0.03, brim + 8.2, shadeColour(colour, -0.28));
+    },
+  },
+
+  noodleHat: {
+    name: 'Noodle cup',
+    searchWords: 'bowl food soup funny',
+    foundAt: 'activity',
+    collectedWith: 'noodles',
+    hairLimit: RIM,
+
+    build({ startShape, addCylinder, addBall, addBox, turnParts }, { x, y, z }, colour) {
+      const bottom = Math.round(z + HEAD_RADII.z * 0.6);
+      startShape(BODY_LAYER);
+      addCylinder(x, y, 0.24, bottom, bottom + 8, colour, { taper: -0.07 });
+      addCylinder(x, y, 0.285, bottom + 3, bottom + 5, WHITE, { taper: -0.018 });
+      addCylinder(x, y, 0.33, bottom + 7, bottom + 9, WHITE);
+
+      for (let i = 0; i < 6; i++) {
+        const angle = (i / 6) * Math.PI * 2;
+        const noodle = { x: x + Math.cos(angle) * 0.16, y: y + Math.sin(angle) * 0.16, z: bottom + 9 };
+        addBall(noodle, { x: 0.1, y: 0.1, z: 1.8 }, i % 2 ? '#ffe08a' : '#f7c252');
+      }
+
+      turnParts({ x, y, z: bottom + 9 }, { sideways: 32 }, () => {
+        startShape(BODY_LAYER);
+
+        for (const side of [-0.045, 0.045]) {
+          addBox(x + side - 0.02, y - 0.02, bottom + 8, x + side + 0.02, y + 0.02, bottom + 15, '#b9733f');
+        }
+      });
+    },
+  },
+
+  studioHeadphones: {
+    name: 'Studio headphones',
+    firstColour: '#7b6cf6',
+    searchWords: 'big music glow song',
+    foundAt: 'stand',
+    hairLimit: 1.2,
+
+    build(sculptor, head, colour) {
+      addHeadCap(sculptor, head, '#2a2740', 0.13, (height) => (height >= 0 ? { minX: -0.08, maxX: 0.08 } : null));
+
+      for (const side of [-1, 1]) {
+        const ear = { x: head.x, y: head.y + side * (HEAD_RADII.y + 0.08), z: head.z - 0.5 };
+        const light = { ...ear, y: ear.y + side * 0.035 };
+        sculptor.startShape(BODY_LAYER);
+        sculptor.addBall(ear, { x: 0.16, y: 0.08, z: 4.2 }, '#2a2740');
+        sculptor.addBall(light, { x: 0.12, y: 0.07, z: 3 }, mixColours(colour, WHITE, 0.2));
+        sculptor.addMark({ ...ear, y: ear.y + side * 0.1 }, 2, 2, WHITE);
       }
     },
   },

@@ -1310,6 +1310,69 @@ button {
     width: 100%;
   }
 }
+/* The pads of the studio, with a row for every part of the song. */
+#studioBar {
+  position: absolute;
+  left: 50%;
+  bottom: 92px;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+}
+#studioBar[hidden] {
+  display: none;
+}
+.song-part {
+  display: grid;
+  grid-template-columns: 34px repeat(4, 46px);
+  align-items: center;
+  gap: 8px;
+}
+.song-part .icon {
+  width: 27px;
+  height: 27px;
+}
+.pad {
+  height: 40px;
+  border: 2px solid #0b0920;
+  border-radius: 10px;
+  background: var(--pad);
+  opacity: 0.38;
+}
+.pad:hover {
+  opacity: 0.65;
+}
+.pad[aria-pressed='true'] {
+  opacity: 1;
+  box-shadow:
+    inset 0 0 0 2px #fffdf6,
+    0 0 14px var(--pad);
+}
+/* Chosen, and on its way: it starts with the next bar. */
+.pad.waiting {
+  animation: pad-waiting 0.52s steps(2, jump-none) infinite alternate;
+}
+@keyframes pad-waiting {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 0.85;
+  }
+}
+.pad-1 {
+  --pad: #ff6fae;
+}
+.pad-2 {
+  --pad: #ffc94d;
+}
+.pad-3 {
+  --pad: #5ef2ff;
+}
+.pad-4 {
+  --pad: #b6f26a;
+}
 /* Only there for a moment, below everything that is always at the top. */
 #questNote {
   position: absolute;
@@ -1726,6 +1789,24 @@ button {
 #playScreen .choice-card > .icon {
   width: 36px;
   height: 36px;
+}
+#playScreen .collection {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 2px solid var(--line);
+}
+#playScreen .collection .choice-card {
+  justify-content: flex-start;
+}
+#playScreen .collection .choice-card b {
+  flex: 1;
+}
+#playScreen .collection .choice-card > canvas:not(.icon) {
+  object-fit: contain;
+}
+#playScreen .collection .choice-card > .icon {
+  width: 18px;
+  height: 18px;
 }
 
 /* On a low screen, next to the title instead of over the room. */

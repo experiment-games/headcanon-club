@@ -2,6 +2,7 @@ import type { Activity } from './activity';
 import { ANIMAL_SHELTER } from './animalShelter';
 import { BASKETBALL } from './basketball';
 import { BROOM_FLIGHT } from './broomFlight/broomFlight';
+import { CASES } from './cases/cases';
 import { DANCE_STEPS } from './danceSteps';
 import { DRAGON_NURSERY } from './dragonNursery';
 import { FISHING } from './fishing/fishing';
@@ -9,6 +10,7 @@ import { GARDEN } from './garden';
 import { HURDLES } from './hurdles';
 import { JOBS } from './jobs/jobList';
 import { RAFT_RACE } from './raftRace/raftRace';
+import { ROOFTOP_RUN } from './rooftopRun/rooftopRun';
 import { RUNAWAY_BOOKS } from './runawayBooks';
 import { SPACE_VISITORS } from './spaceVisitors/spaceVisitors';
 import { TREASURE_MAPS } from './treasureMaps';
@@ -25,8 +27,10 @@ export const ACTIVITIES: Activity[] = [
   FISHING,
   BROOM_FLIGHT,
   RAFT_RACE,
+  ROOFTOP_RUN,
   SPACE_VISITORS,
   RUNAWAY_BOOKS,
+  CASES,
   TREASURE_MAPS,
   GARDEN,
   ANIMAL_SHELTER,

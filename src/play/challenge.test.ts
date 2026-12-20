@@ -37,6 +37,7 @@ describe('levels', () => {
       'bookshop',
       'wandShop',
       'juiceBar',
+      'noodles',
       'danceSteps',
       'basketball',
       'hurdles',
@@ -44,8 +45,10 @@ describe('levels', () => {
       'fishing',
       'broomFlight',
       'raftRace',
+      'rooftopRun',
       'spaceVisitors',
       'runawayBooks',
+      'cases',
       'treasureMaps',
     ]);
   });

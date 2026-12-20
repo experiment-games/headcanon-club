@@ -9,6 +9,8 @@ export interface Wish {
   product: Product;
   /** How much longer they want to wait, from 1 to 0. Only for who doesn't wait as long as needed. */
   patience?: number;
+  /** Whether the player has to remember what it is. */
+  isHidden?: boolean;
 }
 
 /** Shows all wishes, and where to get the products. While the player is learning, an arrow points out what to click. */
@@ -20,11 +22,11 @@ export function listWishMarkers(wishes: Wish[], products: Product[], height?: nu
 
   const wishMarkers = wishes.map((wish): Marker => ({
     target: wish.target,
-    icon: wish.product.icon,
+    icon: wish.isHidden ? 'speech' : wish.product.icon,
     kind: 'wish',
     height,
     patience: wish.patience,
-    isReady: wish.product === carrying.product,
+    isReady: wish.product === carrying.product && !wish.isHidden,
     hasArrow: wish === pointedWish,
   }));
 

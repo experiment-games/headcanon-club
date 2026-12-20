@@ -10,17 +10,18 @@ export const OFF_TOPIC_WORDS = new Set(
   splitWords(`
     old age aged year years birthday born
     school class grade teacher
-    where live address street city town country home
+    where live address street town country home
     phone number call text email mail link url
     snap snapchat discord insta instagram whatsapp tiktok telegram skype
     alone lonely secret secrets private dm irl
     parent parents mom mum mommy mummy dad daddy mother father
     pic pics picture pictures photo photos selfie camera cam webcam video
-    kiss sexy sex body naked nude bed
+    kiss sexy sex body naked bed
     bald baldy shave shaved shaven
     boy boys girl girls boyfriend girlfriend gf bf date dating single marry
     money buy pay coin coins price cost rich poor trade gift
     balls booty juicy
+    nood noods nude nudes steal stole thief
   `),
 );
 
@@ -45,6 +46,12 @@ const OFF_TOPIC_PATTERNS = [
   // Walks are for everyone too, and steps are only there to get somewhere
   '(walk|walking) (with )?(me|us|u|you)',
   '(fall|fell|falling|jump|push|pushed|throw|threw|trip) (\\w+ )*down',
+
+  // The only city to talk about is the one in the game
+  '(?<!night )city',
+
+  // Skates are for everyone, and a trick is never played on a person
+  '(skate|skating|slide) (with )?(me|us|u|you)|(skate|skating) away|trick (me|u|you)|(took|take|taking) (me|u|you)',
 
   // A runaway is always a book
   '(run|ran|running|fly|lets) away|runaway (with|from|to|and)|(a|am|im|you|u) runaway|draw (me|u|you)',

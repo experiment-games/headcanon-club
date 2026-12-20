@@ -1,6 +1,7 @@
 import { TILE_HALF_WIDTH } from '../config';
 import { shadeColour } from '../drawing/colour';
 import { drawEarth, type EarthColours, type EarthSide } from '../drawing/earth';
+import { drawFacade } from '../drawing/facade';
 import { fillPolygon, projectPoint } from '../drawing/pixels';
 import type { Context2D, Point, TileFloor, Vector } from '../types';
 
@@ -14,6 +15,9 @@ const LAYERED_HEIGHT = 16;
 
 const FLAT: TileFloor = { height: 0, slopeX: 0, slopeY: 0 };
 
+/** From which height a tower has windows in its side, in pixels. */
+const FACADE_HEIGHT = 40;
+
 /** How much light there is on a side that faces +x or +y. */
 const SIDE_SHADES = { x: -0.32, y: -0.12 };
 
@@ -25,6 +29,8 @@ export interface Land {
   edge: string;
   /** What its sides look like if they are made of earth. Only a low bank next to water still has one colour. */
   earth?: Omit<EarthColours, 'foot'>;
+  /** Whether it is the roof of a tower, with windows in a side that goes down far enough. */
+  isTower?: boolean;
   /** How much lower than its floor it looks, in pixels. Only for water. */
   bank: number;
 }
@@ -139,6 +145,8 @@ function drawSide(context: Context2D, origin: Vector, side: Side): void {
         bottoms: [bottoms[0], bottoms[1]],
       };
       drawEarth(context, earthSide, { ...high.earth, foot: low.earth?.overhang });
+    } else if (high.isTower && heights[0] >= FACADE_HEIGHT) {
+      drawFacade(context, project(start, tops[0]), project(end, tops[1]), heights[0], colour, highTile);
     } else if (heights[0] === heights[1] && heights[0] >= LAYERED_HEIGHT) {
       const middle = Math.round((tops[0] + bottoms[0]) / 2);
       const line = [project(start, middle), project(end, middle), project(end, middle - 1), project(start, middle - 1)];

@@ -17,8 +17,8 @@ import { getVariant } from '../furniture/states';
 import { getCharmColour, isFrog } from '../magic/charms';
 import type { Context2D, GroundKind, Look, Point, Room, Vector } from '../types';
 import { player } from '../world/characters';
+import { getExit } from '../world/doors';
 import { getGround } from '../world/roomShapes';
-import { grounds } from '../world/state';
 import { drawFloorTile } from './background';
 import { getColouredCanvas } from './colouredCanvas';
 import { CHARM_SHARE } from './drawList';
@@ -140,8 +140,10 @@ export function createJourney(destination: Room): Journey {
   const { type, corner, rotation } = getLandmark(destination);
   const definition = CATALOGUE[type];
   const { width, depth } = getFootprint(definition, rotation);
-  const yardGround = !definition.isOnWall && definition.isOnWater ? 'water' : 'grass';
-  const hasSnow = isSnowy(grounds.shape);
+  const { room: place } = getExit(destination);
+  const building = place.furniture.find((furniture) => furniture.type === type);
+  const yardGround = (building && getGround(place.shape, building.x, building.y)) ?? 'grass';
+  const hasSnow = isSnowy(place.shape);
 
   // The windows are lit, because it is dark on the way.
   const surroundings: Surroundings = { musicOn: false, beat: 0, isDark: true, hasSnow, now: 0 };

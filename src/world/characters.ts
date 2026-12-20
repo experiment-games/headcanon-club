@@ -10,10 +10,13 @@ import {
   castleHall,
   clock,
   clubhouse,
+  detectiveAgency,
   dragonNursery,
   greenhouse,
   grounds,
   gym,
+  musicStudio,
+  nightCity,
   pirateCove,
   robeTower,
   room,
@@ -30,6 +33,7 @@ const CAST_SECONDS = 0.6;
 const REACH_SECONDS = 0.3;
 const DIAGONAL_STEP_FACTOR = 1.3;
 const FLYING_STEP_SECONDS = 0.18;
+const SKATING_STEP_SECONDS = 0.19;
 const FACING_COUNT = 8;
 
 /** Adds someone to a room. Without one, that is the current room. */
@@ -48,6 +52,8 @@ export function addCharacter(properties: Partial<Character> & { name: string }, 
     facing: 0,
     seat: null,
     isFlying: false,
+    isSkating: false,
+    railHeight: null,
     gesture: null,
     gestureUntil: 0,
     heldProp: null,
@@ -301,7 +307,7 @@ addGuest(
       skin: '#f6d7c0',
       hair: '#3b2a1f',
       style: 1,
-      clothes: wear({ longSleeves: '#5fb8a8', trousers: '#2f376b', rollerSkates: '#f6efe2' }),
+      clothes: wear({ longSleeves: '#5fb8a8', trousers: '#2f376b', trainers: '#f6efe2' }),
     },
   },
   shelter,
@@ -577,6 +583,104 @@ const COVE_GUESTS: { name: string; look: Look }[] = [
 /** The pirates of the cove, also while they are out with the boat. The last two race on the rafts. */
 export const coveGuests = COVE_GUESTS.map((guest) => addGuest(guest, pirateCove));
 
+/** Who is in the night city, and in its buildings. */
+const CITY_GUESTS: { name: string; home: Room; look: Look; isSkating?: true }[] = [
+  {
+    name: 'Rocket',
+    home: nightCity,
+    isSkating: true,
+    look: {
+      body: 3,
+      skin: '#8a5a3c',
+      hair: '#5ec8ff',
+      style: 1,
+      clothes: wear({ visor: '#4fd1b8', neonJacket: ['#4a3b6b', '#e2559a'], shorts: '#2a2740', highTops: '#f6efe2' }),
+    },
+  },
+  {
+    name: 'Zigzag',
+    home: nightCity,
+    isSkating: true,
+    look: {
+      body: 0,
+      skin: '#f6d7c0',
+      hair: '#2b2238',
+      style: 2,
+      clothes: wear({ beanie: '#ffc94d', hoodie: '#4a3b6b', trousers: '#2a2740', trainers: '#ee5a5a' }),
+    },
+  },
+  {
+    name: 'Echo',
+    home: nightCity,
+    look: {
+      body: 2,
+      skin: '#c98d63',
+      hair: '#f08bb8',
+      style: 3,
+      clothes: wear({ headphones: '#5fb8a8', jacket: '#2f376b', skirt: '#e2559a', boots: '#2a2740' }),
+    },
+  },
+  {
+    name: 'Miso',
+    home: nightCity,
+    look: {
+      body: 1,
+      skin: '#e8b48c',
+      hair: '#2b2238',
+      style: 0,
+      clothes: wear({ catMask: '#f6efe2', dragonJacket: ['#2f376b', '#ee5a5a'], trousers: '#2a2740' }),
+    },
+  },
+  {
+    name: 'Hunch',
+    home: detectiveAgency,
+    look: {
+      body: 1,
+      skin: '#c98d63',
+      hair: '#3b2a1f',
+      style: 4,
+      clothes: wear({ brimmedHat: '#8d96b3', longCoat: ['#8d96b3', '#2f376b'], roundGlasses: '#ffc94d' }),
+    },
+  },
+  {
+    name: 'Riddles',
+    home: detectiveAgency,
+    look: {
+      body: 2,
+      skin: '#5c3a28',
+      hair: '#2b2238',
+      style: 1,
+      clothes: wear({ glasses: '#ee5a5a', longCoat: ['#1f5c57', '#ffc94d'], boots: '#6b4a2f' }),
+    },
+  },
+  {
+    name: 'Tempo',
+    home: musicStudio,
+    look: {
+      body: 0,
+      skin: '#8a5a3c',
+      hair: '#2b2238',
+      style: 2,
+      clothes: wear({ studioHeadphones: '#e2559a', neonJacket: ['#2a2740', '#4fd1b8'], trousers: '#3a3658' }),
+    },
+  },
+  {
+    name: 'Vinyl',
+    home: musicStudio,
+    look: {
+      body: 3,
+      skin: '#f6d7c0',
+      hair: '#3fb8d9',
+      style: 3,
+      clothes: wear({ starKeyboard: '#ffc94d', rainbowJumper: '#5c8fd6', shorts: '#2a2740', highTops: '#7b6cf6' }),
+    },
+  },
+];
+
+for (const { home, ...guest } of CITY_GUESTS) {
+  addGuest(guest, home);
+}
+
 /** All dragons have light horns and dark eyes. */
 function dragon(scales: string, belly: string, wings: string): AnimalLook {
   return { species: 'dragon', fur: scales, light: belly, ears: '#fff3d9', eyes: '#2a2740', collar: wings };
@@ -709,7 +813,14 @@ export function stopMoving(character: Character): void {
     releaseSeat(character.goal.seat);
   }
 
-  Object.assign(character, { path: [], goal: null, nextTile: null, stepProgress: 0, gesture: null });
+  Object.assign(character, {
+    path: [],
+    goal: null,
+    nextTile: null,
+    stepProgress: 0,
+    gesture: null,
+    railHeight: null,
+  });
 }
 
 export function walkTo(character: Character, x: number, y: number, goal: Goal | null = null): boolean {
@@ -763,8 +874,12 @@ export function sitOn(character: Character, furniture: Furniture): boolean {
   return true;
 }
 
-function getStepDuration({ baseStepDuration, runStepDuration, isFlying }: Character): number {
-  return isFlying ? FLYING_STEP_SECONDS : (runStepDuration ?? baseStepDuration);
+function getStepDuration({ baseStepDuration, runStepDuration, isFlying, isSkating }: Character): number {
+  if (isFlying) {
+    return FLYING_STEP_SECONDS;
+  }
+
+  return runStepDuration ?? (isSkating ? SKATING_STEP_SECONDS : baseStepDuration);
 }
 
 function startNextStep(character: Character): void {
@@ -842,6 +957,7 @@ export function updateCharacter(character: Character, seconds: number): void {
       character.y = character.nextTile.y;
       character.nextTile = null;
       character.stepProgress = 0;
+      character.railHeight = null;
     }
   }
 

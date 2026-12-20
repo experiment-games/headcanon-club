@@ -1,6 +1,7 @@
 import type { Sculptor } from '../drawing/solids';
 import { BASKETBALL, BASKETBALL_SEAM } from '../drawing/palette';
 import { FRUIT_COLOURS, MIXES } from '../furniture/blenderContents';
+import { createForBowls, type FullBowl, NOODLES, SOUPS, type ToppingId, TOPPINGS } from '../furniture/bowlContents';
 import type { Point3D } from '../types';
 
 /** Builds something to carry, which rests on the hand. Like avatars, it looks towards +x. */
@@ -38,6 +39,41 @@ function createJuice(colour: string): BuildProp {
     addCylinder(x, y, 0.08, z, z + 7, colour, { taper: -0.03 });
     addCylinder(x, y, 0.11, z + 7, z + 8, '#e9f6ff');
     addBox(x - 0.02, y + 0.02, z + 8, x + 0.02, y + 0.06, z + 12, '#ee6a5b');
+  };
+}
+
+function createBowl({ soup, noodles, topping }: FullBowl): BuildProp {
+  return ({ addCylinder, addBall }, { x, y, z }) => {
+    addCylinder(x, y, 0.1, z, z + 5, '#f6efe2', { taper: -0.09 });
+    addCylinder(x, y, 0.18, z + 3, z + 4, '#a83f3f', { taper: -0.016 });
+    addCylinder(x, y, 0.17, z + 5, z + 5.6, SOUPS[soup].colour);
+    addBall({ x: x - 0.04, y: y + 0.07, z: z + 5.6 }, { x: 0.09, y: 0.08, z: 1.4 }, NOODLES[noodles].colour);
+    addBall({ x: x + 0.05, y: y - 0.06, z: z + 5.8 }, { x: 0.07, y: 0.07, z: 1.5 }, TOPPINGS[topping].colour);
+  };
+}
+
+/** A ladle of soup on its way to the bowl. */
+function createLadle(colour: string): BuildProp {
+  return ({ addCylinder, addBox }, { x, y, z }) => {
+    addCylinder(x, y, 0.08, z, z + 4, '#8d96b3', { taper: -0.03 });
+    addCylinder(x, y, 0.09, z + 4, z + 4.6, colour);
+    addBox(x - 0.02, y + 0.08, z + 3, x + 0.02, y + 0.12, z + 12, '#b9733f');
+  };
+}
+
+function createNest(colour: string): BuildProp {
+  return ({ addBall }, { x, y, z }) => {
+    addBall({ x, y, z: z + 2.5 }, { x: 0.14, y: 0.14, z: 2.6 }, colour);
+    addBall({ x: x + 0.05, y: y + 0.04, z: z + 4.6 }, { x: 0.07, y: 0.07, z: 1.2 }, colour);
+  };
+}
+
+function createSlice(topping: ToppingId): BuildProp {
+  const { colour, middle } = TOPPINGS[topping];
+
+  return ({ addCylinder, addBall }, { x, y, z }) => {
+    addCylinder(x, y, 0.12, z, z + 2, colour);
+    addBall({ x, y, z: z + 2 }, { x: 0.06, y: 0.06, z: 1.2 }, middle);
   };
 }
 
@@ -149,6 +185,15 @@ export const PROPS = {
   orangeJuice: createJuice(MIXES.orangeJuice.colour),
   greenJuice: createJuice(MIXES.greenJuice.colour),
   purpleJuice: createJuice(MIXES.purpleJuice.colour),
+
+  ...createForBowls(createBowl),
+  redSoup: createLadle(SOUPS.red.colour),
+  greenSoup: createLadle(SOUPS.green.colour),
+  thinNoodles: createNest(NOODLES.thin.colour),
+  thickNoodles: createNest(NOODLES.thick.colour),
+  slicedEgg: createSlice('egg'),
+  fishCake: createSlice('fishCake'),
+  mushroom: createSlice('mushroom'),
 
   strawberry({ addBall, addBox }, { x, y, z }) {
     addBall({ x, y, z: z + 3 }, { x: 0.13, y: 0.13, z: 3.8 }, FRUIT_COLOURS.strawberry);

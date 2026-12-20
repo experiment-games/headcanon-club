@@ -38,7 +38,8 @@ export function updateLook(): void {
   const context = getContext(lookPreview);
   context.clearRect(0, 0, lookPreview.width, lookPreview.height);
   const thing = getHeldThing();
-  const stance = thing ? { ...STANDING_STILL, heldProp: THINGS[thing].prop, reach: 1 } : STANDING_STILL;
+  const prop = thing && THINGS[thing].prop;
+  const stance = { ...STANDING_STILL, heldProp: prop, reach: prop ? 1 : 0, hasSkates: thing === 'skates' };
   context.drawImage(getAvatarSprites(player.look, previewFacing, stance).body.canvas, 0, -4);
 
   thingButtons.hidden = !THING_IDS.some(hasThing);

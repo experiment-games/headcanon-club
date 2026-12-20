@@ -40,6 +40,12 @@ describe('the wardrobe', () => {
     expect(free.length).toBeGreaterThanOrEqual(listGarments(slot).length / 2);
   });
 
+  it.each(CLOTHING_SLOTS)('has enough to start with for the slot %s', (slot) => {
+    const fromTheStart = listGarments(slot).filter((garment) => isFree(garment) && !garment.foundAt);
+
+    expect(fromTheStart.length).toBeGreaterThanOrEqual(3);
+  });
+
   it('has one price for everything that is not free', () => {
     const prices = garments.filter((garment) => !isFree(garment)).map(({ unlockPrice }) => unlockPrice);
 

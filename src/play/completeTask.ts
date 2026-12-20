@@ -4,6 +4,7 @@ import { playBlip } from '../sound';
 import { earnCoin } from '../unlocks';
 import { player } from '../world/characters';
 import { countSuccess } from './challenge';
+import { countTowardsGoal } from './collection';
 import { showEffect } from './effects';
 import { play } from './playState';
 
@@ -26,6 +27,7 @@ export function completeTask(): void {
   play.doneThisTime++;
   play.doneCounts[activity.id] = (play.doneCounts[activity.id] ?? 0) + 1;
   countSuccess();
+  countTowardsGoal(activity);
   noteDeed({ kind: 'task', activityId: activity.id });
   giveCoin();
 }

@@ -7,10 +7,13 @@ import {
   castle,
   castleHall,
   clubhouse,
+  detectiveAgency,
   dragonNursery,
   greenhouse,
   grounds,
   gym,
+  musicStudio,
+  nightCity,
   pirateCove,
   robeTower,
   room as currentRoom,
@@ -43,6 +46,9 @@ const ROOMS: Record<PlaceId, Room> = {
   dragonNursery,
   wandShop,
   pirateCove,
+  nightCity,
+  detectiveAgency,
+  musicStudio,
 };
 
 /** The rooms that everyone can visit and play in, but that players can't change. */

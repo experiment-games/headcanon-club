@@ -167,7 +167,11 @@ export interface Character {
   seat: Seat | null;
   /** Whether the character is on a broom, which is only possible outside. */
   isFlying: boolean;
-  gesture: 'wave' | 'throw' | 'cast' | 'dig' | 'dance' | null;
+  /** Whether the character has skates on, which is only possible outside. */
+  isSkating: boolean;
+  /** How high the rail is that the character slides along during a leap, in pixels. Null for any other leap. */
+  railHeight: number | null;
+  gesture: 'wave' | 'throw' | 'cast' | 'dig' | 'trick' | 'dance' | null;
   /** When any gesture but a dance ends. */
   gestureUntil: number;
   /** What the character carries in its hand. */
@@ -188,10 +192,10 @@ export interface Character {
 }
 
 /** What a place outside is made of. Nobody can walk on water or on the sea. */
-export type GroundKind = 'grass' | 'path' | 'plaza' | 'sand' | 'water' | 'sea' | 'jetty';
+export type GroundKind = 'grass' | 'path' | 'plaza' | 'sand' | 'water' | 'sea' | 'jetty' | 'road' | 'pavement';
 
 /** What the land around a place outside is made of. Nobody can go there. */
-export type WildGround = 'meadow' | 'woods' | 'lane' | 'sand' | 'water' | 'sea';
+export type WildGround = 'meadow' | 'woods' | 'lane' | 'sand' | 'water' | 'sea' | 'city';
 
 /** The type, x, y and rotation of a piece of furniture. */
 export type Placement = [type: string, x: number, y: number, rotation: number];

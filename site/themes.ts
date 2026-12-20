@@ -41,6 +41,14 @@ export const THEMES: Theme[] = [
     partOf: 'magic',
   },
   {
+    id: 'nightCity',
+    name: 'The night city',
+    description: 'Skates and rooftop skating, mysteries, the noodle stand and the music studio.',
+    icon: 'city',
+    places: ['The Night City', 'The Detective Agency', 'The Music Studio'],
+    topics: ['nightCity'],
+  },
+  {
     id: 'sport',
     name: 'Sport',
     description: 'Basketball, hurdles and table football. Someone can lose, but never loses anything by it.',

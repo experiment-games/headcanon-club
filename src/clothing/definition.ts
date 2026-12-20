@@ -17,8 +17,8 @@ export interface Torso {
   hangingBottom: number;
 }
 
-/** A stand in the club where something hangs, or a spot on a treasure map. */
-export type FindingPlace = 'stand' | 'treasure';
+/** A stand in the club where something hangs, a spot on a treasure map, or an activity with clothing to collect. */
+export type FindingPlace = 'stand' | 'treasure' | 'activity';
 
 interface BaseGarment {
   name: string;
@@ -32,6 +32,8 @@ interface BaseGarment {
   pictureFacing?: number;
   /** Is free, but players have to find it first. */
   foundAt?: FindingPlace;
+  /** The id of the activity that it is collected with. */
+  collectedWith?: string;
 }
 
 export interface HatDefinition extends BaseGarment {
@@ -47,11 +49,14 @@ export interface FaceWearDefinition extends BaseGarment {
   lenses?: [string, string];
   /** Which eyes have a patch, from left to right on the screen for someone who looks at the camera. */
   patches?: [boolean, boolean];
-  build?: (sculptor: Sculptor, head: Point3D, colour: string) => void;
+  /** With a hat on, nothing can stick out above the face. */
+  build?: (sculptor: Sculptor, head: Point3D, colour: string, hasHat: boolean) => void;
 }
 
 export interface TopDefinition extends BaseGarment {
   hasLongSleeves?: boolean;
+  /** The colour of gloves without fingers. Without this, the hands are bare. */
+  gloves?: string;
   /** The colours of the body from bottom to top, instead of a single one. */
   getStripes?: (colour: string) => string[];
   /** The colour that its edges have at first, out of CLOTHING_COLOURS. Without this, it has no edges to colour. */

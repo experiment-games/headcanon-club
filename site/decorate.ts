@@ -61,7 +61,7 @@ const LOOKS: Record<string, Look> = {
     skin: '#f6d7c0',
     hair: '#f4d35e',
     style: 0,
-    clothes: wear({ beanie: '#ee5a5a', hoodie: '#3f7fe0', shorts: '#ee5a5a', rollerSkates: '#ffc94d' }),
+    clothes: wear({ beanie: '#ee5a5a', hoodie: '#3f7fe0', shorts: '#ee5a5a', trainers: '#ffc94d' }),
   },
   dancer: {
     body: 2,

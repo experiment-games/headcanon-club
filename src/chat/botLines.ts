@@ -3,6 +3,34 @@ export const WELCOME_LINES = ['hey, welcome to the club!', 'all the doors are op
 
 /** Things bots say. "{name}" becomes the name of the player. */
 export const BOT_LINES = {
+  detectiveAgency: [
+    'it is always the one with the hat. except when it is not',
+    'nobody ever takes anything bad here. it was cake again',
+    'one of these clues is wrong. I can feel it',
+    'I solved a case once. it was behind the sofa',
+    'whoever took it was planning a surprise. they always are',
+    'shh, I am thinking with my whole coat',
+  ],
+  musicStudio: [
+    'this beat has been in my head since this morning',
+    'play the bass a bit louder. no, louder',
+    'every song starts with one good drum',
+    'I made a song about noodles. it is eight bars long',
+    'my own jukebox plays my own song now',
+    'the star keyboard makes everyone look famous',
+  ],
+  nightCity: [
+    'I wonder where that bridge goes. nobody ever told me',
+    'look over the edge! that is a whole city down there',
+    'I did a whole turn in the air! well, most of one',
+    'follow your nose to the noodles',
+    'the lift goes up to the highest roofs of all',
+    'somebody took the cake from the agency. again',
+    'the monorail hums a little tune. listen',
+    'my song is three drums and one very brave note',
+    'there are skates for everyone on the rack',
+    'the roofs are the best way to get around',
+  ],
   general: [
     'anyone made their own room yet? you pick the shape and colours',
     'I made a room with a stage. the only show so far is me, dancing',
@@ -23,6 +51,7 @@ export const BOT_LINES = {
     "every building here was somebody's odd idea",
     'have you seen the animals yet? the door with the paw',
     'the bus brought me here ages ago and I stayed',
+    'somebody on skates went along the whole fence by the lake!',
     'I like how the windows light up in the evening',
     'there is a wand for everyone in the castle. I have mine',
     'somebody dug a hole here. it closed again, good as new',

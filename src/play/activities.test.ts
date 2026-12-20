@@ -77,7 +77,15 @@ describe('the activities', () => {
       }
     }
 
-    expect(names).toEqual(['tableFootball', 'fishing', 'broomFlight', 'raftRace', 'spaceVisitors']);
+    expect(names).toEqual([
+      'tableFootball',
+      'fishing',
+      'broomFlight',
+      'raftRace',
+      'rooftopRun',
+      'spaceVisitors',
+      'cases',
+    ]);
   });
 
   const activitiesOfOnePlace = ACTIVITIES.filter(({ isEverywhere }) => !isEverywhere);
@@ -695,11 +703,12 @@ describe('saving', () => {
     play.doneCounts = { cafe: 7, garden: 2 };
     restorePlay(JSON.parse(JSON.stringify(createPlaySave())));
 
-    expect(ACTIVITIES.map(getDoneCount)).toEqual([7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0]);
+    expect(ACTIVITIES.map(getDoneCount)).toEqual([7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0]);
     expect(ACTIVITIES.filter(isNewTo).map(({ id }) => id)).toEqual([
       'bookshop',
       'wandShop',
       'juiceBar',
+      'noodles',
       'danceSteps',
       'basketball',
       'hurdles',
@@ -707,8 +716,10 @@ describe('saving', () => {
       'fishing',
       'broomFlight',
       'raftRace',
+      'rooftopRun',
       'spaceVisitors',
       'runawayBooks',
+      'cases',
       'treasureMaps',
       'animalShelter',
       'dragonNursery',

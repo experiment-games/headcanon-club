@@ -64,6 +64,8 @@ export interface Garment {
   pictureFacing: number;
   /** Is free, but has to be found first. */
   foundAt?: FindingPlace;
+  /** The id of the activity that it is collected with. */
+  collectedWith?: string;
 }
 
 export const CLOTHING_SLOTS = Object.keys(DEFINITIONS) as ClothingSlot[];
@@ -87,6 +89,7 @@ export const WARDROBE: Record<string, Garment> = Object.fromEntries(
           firstTrim: 'firstTrim' in definition ? definition.firstTrim : undefined,
           pictureFacing,
           foundAt: definition.foundAt,
+          collectedWith: definition.collectedWith,
         },
       ],
     ),

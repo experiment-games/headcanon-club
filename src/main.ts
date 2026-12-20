@@ -14,6 +14,7 @@ import { updateBigCard } from './ui/bigCard';
 import { setUpBuildPanel } from './ui/buildPanel';
 import { setUpCauldron, updateCauldron } from './ui/cauldron';
 import { isRoomCovered, setUpCloseUp, updateCloseUp } from './ui/closeUp';
+import { updateCollection } from './ui/collectionRow';
 import { getElement } from './ui/elements';
 import { setUpFurnitureTools, updateFurnitureTools } from './ui/furnitureTools';
 import { uiState } from './ui/uiState';
@@ -25,6 +26,7 @@ import { setUpRoomInput, updateHover } from './ui/roomInput';
 import { setUpRoomPanel } from './ui/roomPanel';
 import { setMode, setUpSidePanel } from './ui/sidePanel';
 import { updateStatusBar } from './ui/statusBar';
+import { setUpStudio, updateStudio } from './ui/studio';
 import { afterTrip, startFirstTrip, updateTravelScreen } from './ui/travelScreen';
 import { digHere, setUpTreasure, updateTreasure } from './ui/treasure';
 import { setUpWand } from './ui/wand';
@@ -61,6 +63,8 @@ function updateWorld(seconds: number): void {
   updateHand();
   updateParrots();
   updateTreasure();
+  updateCollection();
+  updateStudio();
   updateBigCard();
 
   // Workstations can be removed in build mode.
@@ -145,6 +149,7 @@ function setUpThings(): void {
   });
   setUpTreasure();
   setUpCauldron();
+  setUpStudio();
 }
 
 /** The room has to fit between what is at the top and the toolbar, so this comes after everything on the screen. */

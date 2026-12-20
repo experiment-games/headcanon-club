@@ -160,7 +160,14 @@ export interface Sculptor {
   startShape: (layer?: number) => void;
   addBox: AddBox;
   /** Adds a part between two outlines. Both are convex, and have the same number of corners in the same order. */
-  addPrism: (bottom: Vector[], top: Vector[], minZ: number, maxZ: number, colour: string) => void;
+  addPrism: (
+    bottom: Vector[],
+    top: Vector[],
+    minZ: number,
+    maxZ: number,
+    colour: string,
+    shape?: Pick<BoxShape, 'isGlowing'>,
+  ) => void;
   /** Adds the inside of a box, to put other parts in. Cover it with glass. */
   addHollowBox: AddBox;
   /** Adds a see-through box, which tints everything behind and inside it. If it glows, it is a beam of light. */
@@ -380,8 +387,8 @@ export function createSculptor(): { model: Model; sculptor: Sculptor } {
       }
     },
 
-    addPrism(bottom, top, minZ, maxZ, colour) {
-      addSolid(createSolid(bottom, top, minZ, maxZ, { colour }));
+    addPrism(bottom, top, minZ, maxZ, colour, { isGlowing } = {}) {
+      addSolid(createSolid(bottom, top, minZ, maxZ, { colour, isGlowing }));
     },
 
     addHollowBox(minX, minY, minZ, maxX, maxY, maxZ, colour, shape = {}) {

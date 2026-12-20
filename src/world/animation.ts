@@ -25,6 +25,8 @@ const BLEND_SECONDS: Record<Pose, number> = {
   cast: 0.12,
   dig: 0.12,
   fly: 0.25,
+  skate: 0.15,
+  trick: 0.08,
 };
 
 /** In pixels per second. */
@@ -51,6 +53,12 @@ const HOP_HEIGHT = 4;
 /** In tiles. This is a bit more than a diagonal step. */
 const LONGEST_STEP = 1.5;
 const LEAP_HEIGHT = 19;
+
+/** Which part of a slide it takes to get onto the rail, and off it again. */
+const RAIL_END = 0.16;
+
+export const TRICK_SECONDS = 0.62;
+const TRICK_HEIGHT = 17;
 
 /** Beats before dancers move on to another dance. The last one is for a twirl. */
 const BEATS_PER_DANCE = 8;
@@ -97,12 +105,20 @@ function getWantedPose(character: Character): Pose {
     return 'fly';
   }
 
+  if (character.railHeight !== null || character.gesture === 'trick') {
+    return 'trick';
+  }
+
   if (isLeaping(character)) {
     return 'jump';
   }
 
   if (character.nextTile) {
-    return character.runStepDuration === null ? 'walk' : 'run';
+    if (character.runStepDuration !== null) {
+      return 'run';
+    }
+
+    return character.isSkating ? 'skate' : 'walk';
   }
 
   if (character.gesture === 'dance') {
@@ -198,12 +214,18 @@ export function updateAnimation(character: Character, seconds: number): void {
   updateFacing(character, seconds);
 }
 
+/** How far someone is into a trick on skates, from 0 to 1. It is 0 for everyone who doesn't do one. */
+function getTrickProgress({ gesture, gestureUntil }: Character): number {
+  return gesture === 'trick' ? Math.max(0, Math.min(1, 1 - (gestureUntil - clock.now) / TRICK_SECONDS)) : 0;
+}
+
 /** Which way a character is drawn, as a whole facing (0-7). This can be behind on where it is going. */
 export function getShownFacing(character: Character): number {
   const { animation, gesture, nextTile } = character;
   const danceBeat = getDanceBeat(character) % BEATS_PER_DANCE;
   const isTwirling = gesture === 'dance' && !nextTile && danceBeat >= BEATS_PER_DANCE - 1;
-  const twirl = isTwirling ? Math.floor((danceBeat % 1) * FACING_COUNT) : 0;
+  const turnProgress = isTwirling ? danceBeat % 1 : getTrickProgress(character);
+  const twirl = Math.floor(turnProgress * FACING_COUNT);
 
   return (Math.round(animation.facing) + twirl) % FACING_COUNT;
 }
@@ -217,6 +239,8 @@ export function getPoseProgress(character: Character): number {
       return animation.walkedDistance * 0.72;
     case 'run':
       return animation.walkedDistance * 0.5;
+    case 'skate':
+      return animation.walkedDistance * 0.24;
     case 'dance':
     case 'danceArmsUp':
       return getDanceBeat(character) / 2;
@@ -233,8 +257,14 @@ export function getPoseProgress(character: Character): number {
 
 /** How far a character is above the floor, in pixels. Someone seated is as high as the seat. */
 export function getLift(character: Character): number {
+  const { stepProgress, railHeight } = character;
+
+  if (railHeight !== null) {
+    return railHeight * Math.min(1, stepProgress / RAIL_END, (1 - stepProgress) / RAIL_END);
+  }
+
   if (isLeaping(character)) {
-    return Math.sin(character.stepProgress * Math.PI) * LEAP_HEIGHT;
+    return Math.sin(stepProgress * Math.PI) * LEAP_HEIGHT;
   }
 
   if (isOnBroom(character)) {
@@ -244,11 +274,13 @@ export function getLift(character: Character): number {
   }
 
   const isSittingDown = getSeatAhead(character) !== null;
-  const hopProgress = (character.stepProgress - SIT_START) / (1 - SIT_START);
+  const hopProgress = (stepProgress - SIT_START) / (1 - SIT_START);
 
   const hopHeight = isSittingDown ? Math.sin(hopProgress * Math.PI) * HOP_HEIGHT : 0;
 
-  return character.animation.lift + hopHeight + getCharmLift(character);
+  const trickHeight = Math.sin(getTrickProgress(character) * Math.PI) * TRICK_HEIGHT;
+
+  return character.animation.lift + hopHeight + trickHeight + getCharmLift(character);
 }
 
 /** How far someone on a broom is above the ground, in pixels. It is 0 for everyone else. */

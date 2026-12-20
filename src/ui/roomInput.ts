@@ -24,14 +24,16 @@ import { useFurniture } from '../world/furnitureActions';
 import { getFacing } from '../world/pathfinding';
 import { findOnFloor, findOnWall, isInsideRoom } from '../world/room';
 import { hasTile } from '../world/roomShapes';
+import { slideAlong } from '../world/skating';
 import { room, tileMaps } from '../world/state';
 import { cancelPlacement, deselect, putDown, rotate, selectAt, updateBuildPanel } from './buildPanel';
 import { goToCauldron } from './cauldron';
 import { createIcon, getElement } from './elements';
-import { putAway, takeThingAt } from './hand';
+import { doPlayerTrick, putAway, takeThingAt } from './hand';
 import { getPlacementHandle, isPlacementAt, movePlacementTo } from './placementInput';
 import { goPlay, showLevels } from './playPanel';
 import { setMode, toggleMode } from './sidePanel';
+import { goToStudioDesk } from './studio';
 import { goThroughDoor, goThroughFurniture } from './goThrough';
 import { digHere } from './treasure';
 import { tryOnAt } from './tryOn';
@@ -162,6 +164,14 @@ function clickFurniture(furniture: Furniture): boolean {
   }
 
   if (goToCauldron(furniture) || tryOnAt(furniture) || takeThingAt(furniture) || goThroughFurniture(furniture)) {
+    return true;
+  }
+
+  if (goToStudioDesk(furniture)) {
+    return true;
+  }
+
+  if (slideAlong(player, furniture, () => showEffect(player, 'star'))) {
     return true;
   }
 
@@ -488,6 +498,15 @@ function handleKey(event: KeyboardEvent): void {
     case 'b':
     case 'B':
       toggleMode('build');
+      break;
+
+    case ' ':
+      // Anywhere else, the space bar presses the button that has the focus.
+      if (player.isSkating && target === document.body) {
+        event.preventDefault();
+        doPlayerTrick();
+      }
+
       break;
   }
 }

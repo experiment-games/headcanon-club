@@ -9,21 +9,25 @@ import { getGroundStyles } from '../drawing/snowyGround';
 import { createWallSurface, shadeWall, type WallSurface } from '../drawing/walls';
 import { getTileNumber } from '../random';
 import type { Context2D, Room, RoomShape, Vector, Wall, WallSpan } from '../types';
-import { getOutskirts } from '../world/outskirts';
+import { getOutskirts, isAboveCity } from '../world/outskirts';
 import { getGround, getWallHeight, hasTile } from '../world/roomShapes';
 import { room } from '../world/state';
 import { backgroundCanvas, backgroundContext, foregroundCanvas, foregroundContext } from './canvases';
 import { drawPicturedGardenView, hasGlassWalls, listGardenSteps } from './gardenView';
 import { drawFrontSides, drawLedges, drawSteps, type FindLand, isSloping, raiseOrigin } from './ledges';
 import {
+  createSceneryPictures,
   drawEdging,
+  drawFoundation,
   drawOutskirtsGround,
+  drawRailings,
   findInnerLand,
   findOuterLand,
+  getFade,
   getOutskirtsBounds,
-  listScenerySteps,
   shadeSlope,
 } from './outskirts';
+import { drawBridges, drawRoadLines } from './roads';
 import { type Step, splitIntoSteps } from './steps';
 import { isSnowy } from './surroundings';
 import { view } from './view';
@@ -414,6 +418,16 @@ function listLandscapeSteps(shape: RoomShape): Step[] {
 
   const hasSnow = isSnowy(shape);
   let origin: Vector = [0, 0];
+  const scenery = createSceneryPictures(() => origin, shape, hasSnow);
+
+  /** The city is so far below that all of it can be drawn before the place, apart from what hides a bridge. */
+  const drawCity = () => {
+    scenery.draw(backgroundContext, 'behind');
+    drawFoundation(backgroundContext, origin, shape);
+    scenery.draw(backgroundContext, 'inFront');
+    drawBridges(backgroundContext, origin, shape, getFade);
+    scenery.draw(backgroundContext, 'beforeBridge');
+  };
 
   return [
     () => {
@@ -425,14 +439,28 @@ function listLandscapeSteps(shape: RoomShape): Step[] {
       () => getOutskirts(shape),
       (tiles) => drawOutskirtsGround(backgroundContext, origin, shape, tiles),
     ),
+    ...scenery.steps,
+    () => {
+      if (isAboveCity(shape)) {
+        drawCity();
+      }
+    },
     ...splitIntoSteps(
       LAND_STEP_COUNT,
       () => listTiles(shape),
       (tiles) => drawGround(backgroundContext, origin, shape, true, tiles),
     ),
     () => drawEdging(backgroundContext, origin, shape, hasSnow),
-    ...listScenerySteps(backgroundContext, foregroundContext, () => origin, shape, hasSnow),
     () => {
+      if (isAboveCity(shape)) {
+        drawRoadLines(backgroundContext, origin, shape);
+        scenery.drawLevelParts(backgroundContext);
+        drawRailings(backgroundContext, foregroundContext, origin, shape);
+      } else {
+        scenery.draw(backgroundContext, 'behind');
+        scenery.draw(foregroundContext, 'inFront');
+      }
+
       paintedLandscape = shape;
     },
   ];

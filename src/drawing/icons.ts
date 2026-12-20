@@ -1,3 +1,4 @@
+import { createForBowls, type FullBowl, NOODLES, SOUPS, TOPPINGS } from '../furniture/bowlContents';
 import type { Context2D } from '../types';
 
 /** Icons are square, and drawn as text: one letter per pixel, with a dot for nothing. */
@@ -36,7 +37,191 @@ function createJuiceIcon(letter: string): string[] {
   ].map((row) => row.replaceAll('#', letter));
 }
 
+/** A bowl of noodles from above, so that everything in it can be seen. */
+function createBowlIcon({ soup, noodles, topping }: FullBowl): string[] {
+  const [edge, middle] = TOPPINGS[topping].letters;
+  const letters: Record<string, string> = {
+    S: SOUPS[soup].letter,
+    N: NOODLES[noodles].letter,
+    T: edge,
+    M: middle,
+  };
+
+  return [
+    '..aaaaa..',
+    '.aSSSSSa.',
+    'aTTTSNSNa',
+    'aTMTNSNSa',
+    'aTTTSNSNa',
+    'aSNSNSNSa',
+    'aNSNSNSSa',
+    '.aSSSSSa.',
+    '..aaaaa..',
+  ].map((row) => row.replaceAll(/[A-Z]/g, (letter) => letters[letter]));
+}
+
+/** A pot of soup with steam above it. The letter is the colour of the soup. */
+function createSoupIcon(letter: string): string[] {
+  return [
+    '..w...w..',
+    '...w...w.',
+    '..w...w..',
+    '.........',
+    'a#######a',
+    '.aaaaaaa.',
+    '.aaaaaaa.',
+    '.aaaaaaa.',
+    '..aaaaa..',
+  ].map((row) => row.replaceAll('#', letter));
+}
+
 const ICONS = {
+  ...createForBowls(createBowlIcon),
+  redSoup: createSoupIcon('r'),
+  greenSoup: createSoupIcon('e'),
+  thinNoodles: [
+    '.........',
+    '.y.y.y.y.',
+    'y.y.y.y.y',
+    '.y.y.y.y.',
+    'y.y.y.y.y',
+    '.y.y.y.y.',
+    'y.y.y.y.y',
+    '.y.y.y.y.',
+    '.........',
+  ],
+  thickNoodles: [
+    '.........',
+    '.ww...ww.',
+    'wwww.wwww',
+    'ww.www.ww',
+    '.........',
+    '.ww...ww.',
+    'wwww.wwww',
+    'ww.www.ww',
+    '.........',
+  ],
+  slicedEgg: [
+    '...www...',
+    '..wwwww..',
+    '.wwwwwww.',
+    '.wwyyyww.',
+    'wwyyyyyww',
+    'wwyyyyyww',
+    '.wwyyyww.',
+    '..wwwww..',
+    '...www...',
+  ],
+  fishCake: [
+    '..p.p.p..',
+    '.wwwwwww.',
+    'pwpppppwp',
+    '.wpwwwpw.',
+    'pwpwppwwp',
+    '.wpwwwww.',
+    'pwpppppwp',
+    '.wwwwwww.',
+    '..p.p.p..',
+  ],
+  mushroom: [
+    '.........',
+    '..nnnnn..',
+    '.nnwnnnn.',
+    'nnnnnnwnn',
+    'nnnnnnnnn',
+    '...sss...',
+    '...sss...',
+    '...sss...',
+    '.........',
+  ],
+  drum: [
+    '.n.....n.',
+    '..n...n..',
+    '...n.n...',
+    '.wwwwwww.',
+    'wwwwwwwww',
+    'rwwwwwwwr',
+    'ryrrrrryr',
+    'rryryryrr',
+    '.rrrrrrr.',
+  ],
+  bassGuitar: [
+    '.......nn',
+    '......nnn',
+    '......nn.',
+    '.....n...',
+    '.vv.n....',
+    'vvvnv....',
+    'vvwvvv...',
+    'vvvvvv...',
+    '.vvvv....',
+  ],
+  piano: [
+    'kkkkkkkkk',
+    'kwkwwkwwk',
+    'kwkwwkwwk',
+    'kwkwwkwwk',
+    'kwkwwkwwk',
+    'kwwwwwwwk',
+    'kwwwwwwwk',
+    'kwwwwwwwk',
+    'kkkkkkkkk',
+  ],
+  skates: [
+    '..ppp....',
+    '..ppp....',
+    '..pppp...',
+    '..pppppp.',
+    '.pppppppp',
+    '.wwwwwwww',
+    '.........',
+    '.bb...bb.',
+    '.bb...bb.',
+  ],
+  city: [
+    '......v..',
+    '......v..',
+    '.ii..vvv.',
+    '.iiiivyv.',
+    '.iyiivvv.',
+    '.iiiivyv.',
+    '.iyiivvv.',
+    '.iiiivyv.',
+    'aaaaaaaaa',
+  ],
+  noodles: [
+    '......n.n',
+    '.....n.n.',
+    '..yynyny.',
+    '.yyyyyyyy',
+    'rrrrrrrrr',
+    'rwrwrwrwr',
+    '.rrrrrrr.',
+    '..rrrrr..',
+    '...aaa...',
+  ],
+  magnifier: [
+    '..kkkk...',
+    '.kbbbbk..',
+    'kbwbbbbk.',
+    'kbbbbbbk.',
+    'kbbbbbbk.',
+    '.kbbbbk..',
+    '..kkkknn.',
+    '......nnn',
+    '.......nn',
+  ],
+  mixer: [
+    'kkkkkkkkk',
+    'kakkakkak',
+    'kakprkkak',
+    'ktkkakkak',
+    'kakkakkyk',
+    'kakkakkak',
+    'kkkkkkkkk',
+    'kpktkykbk',
+    'kkkkkkkkk',
+  ],
   coffee: [
     '..a.a....',
     '...a.a...',

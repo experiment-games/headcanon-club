@@ -20,10 +20,11 @@ import { runFor, runUntil } from '../simulate';
 import { customers, listWaitingCustomers } from './customers';
 import { JOB_DEFINITIONS, JOBS } from './jobList';
 import { getMixedJuice, JUICES } from './juiceKitchen';
+import { BOWL_PRODUCTS, getFilledBowl } from './noodleKitchen';
 import { getStationTypes } from './stations';
 import { tryWand } from './wandTrial';
 
-const [cafe, bookshop, wandShop, juiceBar] = JOBS;
+const [cafe, bookshop, wandShop, juiceBar, noodleStand] = JOBS;
 const [{ products: cafeProducts }] = JOB_DEFINITIONS;
 
 function findFurniture(wantedType: string): Furniture {
@@ -42,11 +43,37 @@ function mix(...fruits: FruitId[]): void {
   runUntil(() => getMixedJuice() !== null);
 }
 
+const BOWL_STATIONS: Record<string, string> = {
+  red: 'redSoupPot',
+  green: 'greenSoupPot',
+  thin: 'thinNoodleBox',
+  thick: 'thickNoodleBox',
+  egg: 'eggTray',
+  fishCake: 'fishCakeTray',
+  mushroom: 'mushroomTray',
+};
+
+/** Puts everything in the bowl, one by one. */
+function fillBowl(...parts: string[]): void {
+  for (const part of parts) {
+    const bowl = findFurniture('noodleBowl');
+    const { state } = bowl;
+    play.activity!.clickFurniture!(findFurniture(BOWL_STATIONS[part]));
+    runUntil(() => bowl.state !== state, 8);
+  }
+}
+
 function pickUp(product: Product): boolean {
   const juice = JUICES.find(({ id }) => id === product.id);
 
   if (juice) {
     mix(...MIXES[juice.id].fruits);
+  }
+
+  const bowl = BOWL_PRODUCTS.find(({ id }) => id === product.id);
+
+  if (bowl) {
+    fillBowl(...Object.values(bowl.contents));
   }
 
   play.activity!.clickFurniture!(findFurniture(product.stationType));
@@ -113,10 +140,10 @@ describe.each(JOB_DEFINITIONS.map((definition, i) => ({ ...definition, job: JOBS
 
 describe('the furniture for a job', () => {
   it('shows what a room is for, until a workstation is missing', () => {
-    expect(JOBS.map((job) => job.hasFurnitureFor!(clubhouse))).toEqual([true, true, false, false]);
+    expect(JOBS.map((job) => job.hasFurnitureFor!(clubhouse))).toEqual([true, true, false, false, false]);
 
     removeFurniture(clubhouse.furniture.find(({ type }) => type === cafeProducts[0].stationType)!);
-    expect(JOBS.map((job) => job.hasFurnitureFor!(clubhouse))).toEqual([false, true, false, false]);
+    expect(JOBS.map((job) => job.hasFurnitureFor!(clubhouse))).toEqual([false, true, false, false, false]);
   });
 });
 
@@ -407,6 +434,46 @@ describe('the juice bar', () => {
 
     expect(getBlender().state).toBe(0);
     expect(getMixedJuice()).toBeNull();
+  });
+});
+
+describe('the noodle stand', () => {
+  const getIcon = (customer: ReturnType<typeof waitForCustomer>) =>
+    play.activity!.listMarkers!().find(({ target }) => target === customer.character)?.icon;
+
+  beforeEach(() => goToRoom(noodleStand.home));
+
+  it('takes everything in any order, and swaps what is of the same kind', () => {
+    startActivity(noodleStand);
+    fillBowl('egg', 'thin', 'red');
+    expect(getFilledBowl()?.id).toBe('redThinEggBowl');
+    fillBowl('green', 'mushroom');
+
+    expect(getFilledBowl()?.id).toBe('greenThinMushroomBowl');
+    stopActivity();
+    expect(findFurniture('noodleBowl').state).toBe(0);
+  });
+
+  it('always shows what someone ordered at the easiest level', () => {
+    startActivity(noodleStand, 'easy');
+    const customer = waitForCustomer();
+    runFor(60);
+
+    expect(getIcon(customer)).toBe(customer.wantedProduct.icon);
+  });
+
+  it('lets the player remember an order at hard, or ask again', () => {
+    startActivity(noodleStand, 'hard');
+    const customer = waitForCustomer();
+    expect(getIcon(customer)).toBe(customer.wantedProduct.icon);
+    runFor(7);
+    expect(getIcon(customer)).toBe('speech');
+
+    play.activity!.clickCharacter!(customer.character);
+    expect(getIcon(customer)).toBe(customer.wantedProduct.icon);
+    runFor(7);
+    toggleHelp();
+    expect(getIcon(customer)).toBe(customer.wantedProduct.icon);
   });
 });
 

@@ -31,6 +31,46 @@ export const EXTRAS = {
     },
   },
 
+  bowTie: {
+    name: 'Bow tie',
+    searchWords: 'party neat',
+
+    build({ startShape, addBox, addMark }, { x, y, front, top }, colour) {
+      startShape(BODY_LAYER);
+
+      for (const side of [-1, 1]) {
+        const [minY, maxY] = [y, y + side * 0.15].sort((first, second) => first - second);
+        addBox(x, minY, top - 3, front + 0.04, maxY, top, colour, { chamfer: 0.02 });
+      }
+
+      addMark({ x: front + 0.04, y, z: top - 1.5 }, 1, 2, getContrast(colour));
+    },
+  },
+
+  satchel: {
+    name: 'Shoulder bag',
+    firstColour: '#6b4a2f',
+    searchWords: 'satchel messenger',
+
+    build({ startShape, addBox, addMark }, { x, y, front, back, hipWidth, bottom, top }, colour) {
+      const dark = shadeColour(colour, -0.25);
+      startShape(BODY_LAYER);
+
+      // Strap from one shoulder to the other side
+      for (let i = 0; i < 4; i++) {
+        const middle = y - 0.14 + i * 0.1;
+        const z = top - i * 2.5;
+        addBox(back - 0.015, middle - 0.06, z - 3, front + 0.015, middle + 0.06, z, dark);
+      }
+
+      startShape(BODY_LAYER);
+      const side = y + hipWidth + 0.08;
+      addBox(x - 0.15, side, bottom - 3, x + 0.15, side + 0.1, bottom + 4, colour, { chamfer: 0.03, bevel: 0.02 });
+      addBox(x - 0.155, side, bottom + 1, x + 0.155, side + 0.11, bottom + 4, dark, { chamfer: 0.03 });
+      addMark({ x, y: side + 0.11, z: bottom + 1 }, 1, 2, '#ffc94d');
+    },
+  },
+
   shoulderParrot: {
     name: 'Shoulder parrot',
     searchWords: 'pirate bird pet',
@@ -53,6 +93,43 @@ export const EXTRAS = {
         addMark(eye, 2, 2, WHITE);
         addMark(eye, 1, 1, '#221f3a');
       }
+    },
+  },
+
+  starKeyboard: {
+    name: 'Star keyboard',
+    firstColour: '#e2559a',
+    searchWords: 'music piano song guitar',
+    foundAt: 'stand',
+    pictureFacing: 3,
+
+    build({ startShape, addBox, turnParts }, { x, y, front, back, bottom, top }, colour) {
+      const middle = { x: back - 0.07, y, z: (bottom + top) / 2 + 1 };
+      const { x: middleX, z } = middle;
+      startShape(BODY_LAYER);
+
+      for (let i = 0; i < 5; i++) {
+        turnParts(middle, { sideways: i * 72 }, () =>
+          addBox(middleX - 0.045, y - 0.17, z - 1, middleX + 0.045, y + 0.17, z + 8, colour, { taper: [0, 0.15] }),
+        );
+      }
+
+      // Neck with keys, which sticks out above the shoulder
+      turnParts(middle, { sideways: 38 }, () => {
+        startShape(BODY_LAYER);
+        addBox(middleX - 0.04, y - 0.075, z + 3, middleX + 0.04, y + 0.075, z + 14, '#2a2740');
+
+        for (let i = 0; i < 4; i++) {
+          const key = z + 4 + i * 2.4;
+          addBox(middleX - 0.055, y - 0.055, key, middleX, y + 0.055, key + 1.6, WHITE);
+        }
+      });
+
+      // Strap over the chest
+      startShape(BODY_LAYER);
+      addBox(x, y - 0.17, top - 3, front + 0.02, y - 0.1, top, '#2a2740');
+      addBox(x, y - 0.1, top - 6, front + 0.02, y - 0.02, top - 3, '#2a2740');
+      addBox(x, y - 0.02, bottom + 1, front + 0.02, y + 0.06, top - 6, '#2a2740');
     },
   },
 

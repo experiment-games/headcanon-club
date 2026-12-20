@@ -11,6 +11,7 @@ import type { Furniture } from '../types';
 import { pickUpThing } from '../unlocks';
 import { player } from '../world/characters';
 import { land, takeOff } from '../world/flying';
+import { canDoTrick, doTrick } from '../world/skating';
 import { room } from '../world/state';
 import { createIcon, getElement } from './elements';
 import { uiState } from './uiState';
@@ -24,6 +25,7 @@ const flyButton = getElement('flyButton');
 const flyLabel = getElement('flyLabel');
 const digButton = getElement('digButton');
 const mapsButton = getElement('mapsButton');
+const trickButton = getElement('trickButton');
 const putAwayButton = getElement('putAwayButton');
 const youButton = getElement('youButton');
 
@@ -108,7 +110,16 @@ export function takeThingAt(source: Furniture): boolean {
 /** What is in the hand of the player now because of this. The wand takes care of itself. */
 let shownProp: PropName | null = null;
 
-/** Shows the thing in the hand of the player. On a broom, it is under them instead. */
+/** Jumps and turns around in the air, for who has skates on. */
+export function doPlayerTrick(): void {
+  if (canDoTrick(player)) {
+    unlockAudio();
+    doTrick(player);
+    playSlide(380, 900, 0.22);
+  }
+}
+
+/** Shows the thing in the hand of the player. A broom that flies is under them instead, like skates always are. */
 function updateProp(isFree: boolean): void {
   const isShown = isFree && heldThing !== null && heldThing !== 'wand' && !player.isFlying;
   const prop = isShown ? THINGS[heldThing!].prop : null;
@@ -128,6 +139,7 @@ export function updateHand(): void {
   const isOutside = isFree && room.shape.isOutdoors === true;
   const canFly = isOutside && heldThing === 'broom';
   const canDig = isOutside && heldThing === 'shovel';
+  player.isSkating = isOutside && heldThing === 'skates';
   updateWand(hasWand);
   updateProp(isFree);
 
@@ -135,7 +147,8 @@ export function updateHand(): void {
   flyLabel.textContent = player.isFlying ? 'Land' : 'Fly';
   digButton.hidden = !canDig;
   mapsButton.hidden = !canDig;
-  putAwayButton.hidden = !hasWand && !canFly && !canDig;
+  trickButton.hidden = !player.isSkating;
+  putAwayButton.hidden = !hasWand && !canFly && !canDig && !player.isSkating;
 
   // Whoever is under a spell can always end it.
   handBar.hidden = putAwayButton.hidden && !(isFree && getCharm(player));
@@ -155,6 +168,8 @@ export function setUpHand({ show, dig, openMaps }: HandActions): void {
   mapsButton.prepend(createIcon('treasureMap'));
   mapsButton.onclick = openMaps;
   flyButton.prepend(createIcon('broom'));
+  trickButton.prepend(createIcon('skates'));
+  trickButton.onclick = doPlayerTrick;
   putAwayButton.append(createIcon('cross'));
   putAwayButton.onclick = putAway;
 

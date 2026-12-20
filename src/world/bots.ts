@@ -10,6 +10,7 @@ import { STRAIGHT_DIRECTIONS } from './pathfinding';
 import { findPublicRoom } from './publicRooms';
 import { getSeatTiles, isInsideRoom } from './room';
 import { isStepLevel } from './roomShapes';
+import { doTrick, slideAlong } from './skating';
 import { room, tileMaps } from './state';
 
 /** How often a little dragon has a hiccup before it goes somewhere. */
@@ -94,6 +95,18 @@ function goSomewhere(guest: Character): void {
   guest.thinkDelay = 4 + Math.random() * 5;
 }
 
+/** Slides along a rail, or turns around in the air on the way to somewhere else. */
+function showTrick(guest: Character): void {
+  const rails = room.furniture.filter(({ type }) => CATALOGUE[type].isRail);
+
+  if (!rails.length || !slideAlong(guest, pickRandom(rails))) {
+    goSomewhere(guest);
+  }
+
+  doTrick(guest);
+  guest.thinkDelay = 1 + Math.random() * 3;
+}
+
 function findSeat(guest: Character): void {
   const freeSeats = room.furniture.filter((furniture) =>
     getSeatTiles(furniture).some((_tile, i) => !furniture.occupants[i]),
@@ -117,6 +130,12 @@ function chooseGuestAction(guest: Character): void {
   // There is nothing to do up there but to enjoy the view.
   if (guest.isFlying) {
     (choice < 0.8 ? goSomewhere : makeConversation)(guest);
+
+    return;
+  }
+
+  if (guest.isSkating && choice < 0.75) {
+    showTrick(guest);
 
     return;
   }

@@ -24,6 +24,8 @@ const GROUND_COLOURS: Record<GroundKind, string> = {
   water: '#b9c4ad',
   sea: '#b9c4ad',
   jetty: '#c39a62',
+  road: '#cdb27a',
+  pavement: '#d6bb84',
 };
 
 const WAVE = '#93a68f';

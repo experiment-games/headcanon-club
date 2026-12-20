@@ -71,6 +71,8 @@ export interface CloseUp {
   focus: Area;
   /** Whether a phone should offer to turn it, because it gets larger on a screen that is wider than high. */
   isBestSideways?: boolean;
+  /** Whether a finger picks what it touches, for a game without anything that moves. Otherwise it only tells how far. */
+  picksWhatIsTouched?: boolean;
   /** Draws everything in the view. This is the picture on a large screen, and can be any area around the focus. */
   draw: (context: Context2D, view: Area) => void;
   /** Follows the mouse, also outside of the picture. */

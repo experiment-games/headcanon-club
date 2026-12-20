@@ -1,6 +1,6 @@
 import { createRandom } from '../random';
 import type { Context2D, GroundKind, Vector } from '../types';
-import { shadeColour } from './colour';
+import { mixColours, shadeColour } from './colour';
 import type { FloorSurface } from './floors';
 import { drawLine, fillEllipse } from './pixels';
 
@@ -38,6 +38,12 @@ const WATER = '#4fb2dc';
 const WATER_LILY = '#4c9f5b';
 const SEA = '#3fc1cf';
 const PLANK = '#b98552';
+
+const ASPHALT = '#45435f';
+const PAVING = '#76728f';
+
+/** The lights of the city that shine in the puddles. */
+const NEON_GLINTS = ['#ff6fae', '#5ef2ff', '#b58cff', '#ffc94d'];
 
 /** Every tile has its own details, which are always in the same place. */
 export function createTileRandom({ tile }: FloorSurface, factorX: number, factorY: number, seed: number): () => number {
@@ -156,6 +162,54 @@ function drawJetty({ context, fill, toScreen }: FloorSurface): void {
   }
 }
 
+/** A road that is always wet, so that the lights of the city shine in it. */
+function drawRoad(surface: FloorSurface): void {
+  const { context, fill } = surface;
+  const random = createTileRandom(surface, 61, 43, 19);
+  fill(0, shadeColour(ASPHALT, random() * 0.08 - 0.04));
+
+  for (let i = 0; i < PEBBLE_COUNT * 2; i++) {
+    const [x, y] = pickPixel(surface, random, 0.05);
+    context.fillStyle = shadeColour(ASPHALT, random() < 0.5 ? -0.16 : 0.14);
+    context.fillRect(x, y, 1, 1);
+  }
+
+  if (random() < 0.4) {
+    const [x, y] = pickPixel(surface, random, 0.32);
+    const colour = NEON_GLINTS[Math.floor(random() * NEON_GLINTS.length)];
+    fillEllipse(context, x, y, 6, 2, shadeColour(ASPHALT, -0.28));
+    fillEllipse(context, x + 1, y, 4, 1, mixColours(ASPHALT, colour, 0.28));
+    context.fillStyle = mixColours(ASPHALT, colour, 0.75);
+    context.fillRect(x - 1, y, 3, 1);
+    context.fillRect(x + 2, y + 1, 2, 1);
+  }
+}
+
+/** Slabs of two sizes, some of them chipped. */
+function drawPavement(surface: FloorSurface): void {
+  const { context, fill, toScreen } = surface;
+  const random = createTileRandom(surface, 23, 79, 31);
+  const colour = shadeColour(PAVING, random() * 0.1 - 0.05);
+  fill(0, colour);
+  const seam = shadeColour(PAVING, -0.22);
+  const light = shadeColour(PAVING, 0.16);
+  drawLine(context, toScreen(0, 0), toScreen(1, 0), seam);
+  drawLine(context, toScreen(0, 0), toScreen(0, 1), seam);
+  const isSplit = random() < 0.6;
+
+  if (isSplit) {
+    drawLine(context, toScreen(0.5, 0), toScreen(0.5, 1), seam);
+  } else {
+    drawLine(context, toScreen(0, 0.5), toScreen(1, 0.5), seam);
+  }
+
+  for (let i = 0; i < 5; i++) {
+    const [x, y] = pickPixel(surface, random, 0.1);
+    context.fillStyle = random() < 0.5 ? light : seam;
+    context.fillRect(x, y, 1 + Math.floor(random() * 2), 1);
+  }
+}
+
 export const GROUNDS: Record<GroundKind, GroundStyle> = {
   grass: { colour: GRASS, edge: EARTH, draw: drawGrass },
   path: { colour: GRAVEL, edge: EARTH, steps: STONE_STEP, draw: drawGardenPath },
@@ -164,4 +218,6 @@ export const GROUNDS: Record<GroundKind, GroundStyle> = {
   water: { colour: WATER, edge: shadeColour(WATER, -0.2), draw: drawWater },
   sea: { colour: SEA, edge: shadeColour(SEA, -0.2), draw: drawSea },
   jetty: { colour: PLANK, edge: shadeColour(PLANK, -0.35), steps: PLANK, draw: drawJetty },
+  road: { colour: ASPHALT, edge: shadeColour(ASPHALT, -0.3), steps: PAVING, draw: drawRoad },
+  pavement: { colour: PAVING, edge: shadeColour(PAVING, -0.3), steps: PAVING, draw: drawPavement },
 };
