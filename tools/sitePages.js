@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { listPages, renderPage } from '../site/render.ts';
+import { PREVIEW_PICTURE, createSitemap, listPages, renderPage } from '../site/render.ts';
 
 const ROOT = resolve(import.meta.dirname, '..');
 
@@ -86,6 +86,15 @@ export function sitePages() {
         } catch (error) {
           next(error);
         }
+      });
+    },
+
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: createSitemap(readLanguages()) });
+      this.emitFile({
+        type: 'asset',
+        fileName: PREVIEW_PICTURE.path,
+        source: readFileSync(resolve(ROOT, PREVIEW_PICTURE.file)),
       });
     },
 

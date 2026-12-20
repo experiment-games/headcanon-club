@@ -1,4 +1,4 @@
-appId: io.github.luttje.headcanon-club
+appId: games.experiment.headcanon-club
 
 directories:
   output: dist-desktop

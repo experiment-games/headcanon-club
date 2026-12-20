@@ -8,6 +8,15 @@ const ENGLISH_CODE = 'en';
 /** The pages that there are in every language. */
 const PAGE_FILES = ['index.html', 'parents.html'];
 
+/** Where the website is online. Search engines and previews in chats need whole addresses. */
+export const SITE_ADDRESS = 'https://hc.experiment.games/';
+
+/** The picture that chats show with a link to the website. The build puts it online at a name that doesn't change. */
+export const PREVIEW_PICTURE = { file: 'site/pictures/hero.png', path: 'preview.png', width: 810, height: 375 };
+
+/** For whom the game is, in years. */
+const AGES = { from: 6, to: 9 };
+
 /** A language of the website, by its code. */
 export type Languages = Record<string, TextTree>;
 
@@ -28,6 +37,21 @@ export function listPages(languages: Languages): Page[] {
 /** The address of a page, as links have it. */
 function getAddress({ path }: Page): string {
   return `/${path.replace(/index\.html$/, '')}`;
+}
+
+function getWholeAddress(page: Page): string {
+  return new URL(getAddress(page).slice(1), SITE_ADDRESS).href;
+}
+
+/** The same page in every language, and which of them is for someone whose language the website doesn't have. */
+function listVersions(page: Page, languages: Languages): { code: string; address: string }[] {
+  const versions = listPages(languages).filter(({ file }) => file === page.file);
+  const english = versions.find(({ code }) => code === ENGLISH_CODE);
+
+  return [
+    ...versions.map((version) => ({ code: version.code, address: getWholeAddress(version) })),
+    ...(english ? [{ code: 'x-default', address: getWholeAddress(english) }] : []),
+  ];
 }
 
 function escapeText(text: string): string {
@@ -71,6 +95,77 @@ function createLanguageMenu(page: Page, languages: Languages): string {
   </details>`;
 }
 
+/**
+ * Tells search engines where the page is in every language, and gives chats what they show with a link to it. They show the
+ * title and the description that the page has itself.
+ */
+function createHeadTags(page: Page, languages: Languages, html: string): string {
+  const title = /<title>(.*?)<\/title>/.exec(html)?.[1] ?? '';
+  const description = /<meta name="description" content="(.*?)"/.exec(html)?.[1] ?? '';
+  const address = getWholeAddress(page);
+  const versions = listVersions(page, languages).map(
+    ({ code, address: other }) => `<link rel="alternate" hreflang="${code}" href="${other}" />`,
+  );
+
+  return [
+    `<link rel="canonical" href="${address}" />`,
+    ...versions,
+    '<meta property="og:type" content="website" />',
+    '<meta property="og:site_name" content="Headcanon Club" />',
+    `<meta property="og:url" content="${address}" />`,
+    `<meta property="og:title" content="${title}" />`,
+    `<meta property="og:description" content="${description}" />`,
+    `<meta property="og:image" content="${SITE_ADDRESS}${PREVIEW_PICTURE.path}" />`,
+    `<meta property="og:image:width" content="${PREVIEW_PICTURE.width}" />`,
+    `<meta property="og:image:height" content="${PREVIEW_PICTURE.height}" />`,
+    `<meta property="og:image:alt" content="${getText(languages, page.code, 'front.picture')}" />`,
+    '<meta name="twitter:card" content="summary_large_image" />',
+  ].join('\n    ');
+}
+
+/** What search engines can read about the game itself, in the language of the page. */
+function createGameData(page: Page, languages: Languages): string {
+  const data = {
+    '@context': 'https://schema.org',
+    '@type': 'VideoGame',
+    name: 'Headcanon Club',
+    url: getWholeAddress(page),
+    description:
+      findText(languages[page.code], 'front.description') ?? findText(languages[ENGLISH_CODE], 'front.description'),
+    image: `${SITE_ADDRESS}${PREVIEW_PICTURE.path}`,
+    inLanguage: Object.keys(languages),
+    gamePlatform: ['Web browser', 'Windows', 'macOS', 'Linux'],
+    playMode: 'SinglePlayer',
+    isAccessibleForFree: true,
+    typicalAgeRange: `${AGES.from}-${AGES.to}`,
+    audience: { '@type': 'PeopleAudience', suggestedMinAge: AGES.from, suggestedMaxAge: AGES.to },
+  };
+
+  // A text could otherwise end the script early.
+  return `<script type="application/ld+json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`;
+}
+
+/** The list of every page for search engines, with where each is in the other languages. */
+export function createSitemap(languages: Languages): string {
+  const pages = listPages(languages).map((page) => {
+    const versions = listVersions(page, languages).map(
+      ({ code, address }) => `    <xhtml:link rel="alternate" hreflang="${code}" href="${address}" />`,
+    );
+
+    return [`  <url>`, `    <loc>${getWholeAddress(page)}</loc>`, ...versions, `  </url>`].join('\n');
+  });
+  const game = `  <url>\n    <loc>${SITE_ADDRESS}play/</loc>\n  </url>`;
+
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+    ...pages,
+    game,
+    '</urlset>',
+    '',
+  ].join('\n');
+}
+
 /** Has the links to other pages stay in the language, and marks the one to the page itself in the header. */
 function localizeLinks(html: string, page: Page, languages: Languages): string {
   const pages = listPages(languages).filter(({ code }) => code === page.code);
@@ -101,7 +196,11 @@ export function renderPage(
     .replace('<!-- header -->', () => header)
     .replace('<!-- footer -->', () => localize(parts.footer));
 
-  return localized
+  const whole = localized
     .replaceAll('{{ code }}', page.code)
     .replaceAll(/\{\{ ([\w.]+) \}\}/g, (_place, key: string) => getText(languages, page.code, key));
+
+  return whole
+    .replace('<!-- head -->', () => createHeadTags(page, languages, whole))
+    .replace('<!-- game -->', () => createGameData(page, languages));
 }
