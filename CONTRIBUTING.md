@@ -55,6 +55,11 @@ A new file in `src/furniture/items/` is all it takes to add furniture, and a new
 - Look at furniture from all four sides, also with someone in it and in the snow. Look at clothing on every body shape and from all sides, while walking and running, and on a seat.
 - With the highest hat on, an avatar can be at most 50 pixels high, because its sprite has a fixed size.
 
+## Saves
+
+- `src/oldSaves/` has what earlier versions saved, and the tests load it. Never change those files to make a test pass.
+- `src/oldSaves/savedIds.json` has every id and order that saves need. Add the id of anything new that can be saved, such as furniture, clothing, an activity or a quest, before it goes online. Only then do the tests protect it.
+
 ## Languages
 
 Every text for players is in `src/languages/`, with a file for each language. `en.json` is the English one. The others have the same keys, and are named after the code of their language, such as `nl.json`.
