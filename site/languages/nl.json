@@ -132,7 +132,7 @@
       "lost": {
         "title": "Het bewaarde spel kan verloren gaan",
         "text": "Het spel wordt alleen op dit apparaat bewaard, in de browser of app waarin je kind speelt. Als je de gegevens van die browser of app wist, is je kind de kamers en munten kwijt.",
-        "help": "maak af en toe een reservekopie. Open in het spel de instellingen met het tandwiel, kies “Voor ouders” en dan “Reservekopie”. Je krijgt een bestand waarmee je het spel kunt terugzetten, ook op een ander apparaat."
+        "help": "maak af en toe een reservekopie. Open de instellingen met de tandwielknop rechtsboven in het spel, kies “Voor ouders” en dan “Reservekopie”. Je krijgt een bestand waarmee je het spel kunt terugzetten, ook op een ander apparaat."
       },
       "losing": {
         "title": "Verliezen kan tegenvallen",
@@ -218,6 +218,11 @@
       "ai": {
         "question": "Is het gemaakt met AI?",
         "answer": "De code, de tekeningen en de teksten zijn gemaakt met hulp van AI. In het spel zelf zit geen AI, en je kind praat er nooit mee."
+      },
+      "problem": {
+        "question": "Hoe meld ik een probleem met het spel?",
+        "answer": "Vertel het ons op onze supportpagina. Zeg er ook bij welke versie van het spel je kind speelt. De versie staat onderaan in de instellingen, die je opent met de tandwielknop rechtsboven in het spel.",
+        "link": "Naar de supportpagina"
       }
     }
   }

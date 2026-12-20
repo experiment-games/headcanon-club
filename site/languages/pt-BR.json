@@ -129,7 +129,7 @@
       "lost": {
         "title": "O jogo salvo pode se perder",
         "text": "O jogo só fica salvo neste aparelho, no navegador ou no aplicativo em que a criança joga. Se você limpar os dados desse navegador ou aplicativo, ela perde os quartos e as moedas.",
-        "help": "salvar um backup de vez em quando. No jogo, abra os ajustes na engrenagem, escolha “Para os pais” e depois “Backup”. Você recebe um arquivo para restaurar o jogo, também em outro aparelho."
+        "help": "salvar um backup de vez em quando. No jogo, abra os ajustes no botão de engrenagem no canto superior direito, escolha “Para os pais” e depois “Backup”. Você recebe um arquivo para restaurar o jogo, também em outro aparelho."
       },
       "losing": {
         "title": "Perder pode ser frustrante",
@@ -215,6 +215,11 @@
       "ai": {
         "question": "Foi feito com IA?",
         "answer": "O código, os desenhos e os textos são feitos com a ajuda de IA. Não há IA no jogo em si, e a criança nunca conversa com uma."
+      },
+      "problem": {
+        "question": "Como eu informo um problema no jogo?",
+        "answer": "Conte para a gente na nossa página de suporte. Diga também qual versão do jogo a criança usa. A versão fica no final dos ajustes, que você abre no botão de engrenagem no canto superior direito do jogo.",
+        "link": "Ir para a página de suporte"
       }
     }
   }

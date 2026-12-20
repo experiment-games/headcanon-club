@@ -132,7 +132,7 @@
       "lost": {
         "title": "Der Spielstand kann verloren gehen",
         "text": "Das Spiel wird nur auf diesem Gerät gespeichert, im Browser oder in der App, in der dein Kind spielt. Wenn du die Daten dieses Browsers oder dieser App löschst, verliert dein Kind seine Zimmer und Münzen.",
-        "help": "Speichere ab und zu eine Sicherung. Öffne im Spiel mit dem Zahnrad die Einstellungen, wähle „Für Eltern“ und dann „Sicherung“. Du bekommst eine Datei, mit der du das Spiel wiederherstellen kannst, auch auf einem anderen Gerät."
+        "help": "Speichere ab und zu eine Sicherung. Öffne im Spiel mit dem Zahnrad-Knopf oben rechts die Einstellungen, wähle „Für Eltern“ und dann „Sicherung“. Du bekommst eine Datei, mit der du das Spiel wiederherstellen kannst, auch auf einem anderen Gerät."
       },
       "losing": {
         "title": "Verlieren kann enttäuschen",
@@ -218,6 +218,11 @@
       "ai": {
         "question": "Wurde es mit KI gemacht?",
         "answer": "Der Code, die Zeichnungen und die Texte sind mit Hilfe von KI entstanden. Im Spiel selbst gibt es keine KI, und dein Kind spricht nie mit einer."
+      },
+      "problem": {
+        "question": "Wie melde ich ein Problem mit dem Spiel?",
+        "answer": "Schreib uns auf unserer Support-Seite. Sag uns dabei auch, welche Version des Spiels dein Kind spielt. Die Version steht ganz unten in den Einstellungen, die du im Spiel mit dem Zahnrad-Knopf oben rechts öffnest.",
+        "link": "Zur Support-Seite"
       }
     }
   }

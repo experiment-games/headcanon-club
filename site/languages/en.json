@@ -139,7 +139,7 @@
       "lost": {
         "title": "The saved game can get lost",
         "text": "The game is only saved on this device, in the browser or app where your child plays. If you clear the data of that browser or app, your child loses their rooms and coins.",
-        "help": "save a backup now and then. Open the settings with the cog in the game, choose \"For parents\", and then \"Backup\". You get a file that you can use to restore the game, also on another device."
+        "help": "save a backup now and then. Open the settings with the cog button in the top right of the game, choose \"For parents\", and then \"Backup\". You get a file that you can use to restore the game, also on another device."
       },
       "losing": {
         "title": "Losing can be disappointing",
@@ -225,6 +225,11 @@
       "ai": {
         "question": "Was it made with AI?",
         "answer": "The code, the drawings and the words are made with the help of AI. There is no AI in the game itself, and your child never talks to one."
+      },
+      "problem": {
+        "question": "How do I report a problem with the game?",
+        "answer": "Tell us about it on our support page. Please also say which version of the game your child plays. The version is at the bottom of the settings, which you open with the cog button in the top right of the game.",
+        "link": "Go to the support page"
       }
     }
   }

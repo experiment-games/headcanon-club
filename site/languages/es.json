@@ -129,7 +129,7 @@
       "lost": {
         "title": "La partida guardada puede perderse",
         "text": "El juego solo se guarda en este dispositivo, en el navegador o en la aplicación donde juega tu peque. Si borras los datos de ese navegador o de esa aplicación, pierde sus cuartos y sus monedas.",
-        "help": "guardar una copia de seguridad de vez en cuando. En el juego, abre los ajustes con el engranaje, elige «Para familias» y después «Copia de seguridad». Recibes un archivo con el que puedes restaurar el juego, también en otro dispositivo."
+        "help": "guardar una copia de seguridad de vez en cuando. En el juego, abre los ajustes con el botón del engranaje de arriba a la derecha, elige «Para familias» y después «Copia de seguridad». Recibes un archivo con el que puedes restaurar el juego, también en otro dispositivo."
       },
       "losing": {
         "title": "Perder puede ser frustrante",
@@ -215,6 +215,11 @@
       "ai": {
         "question": "¿Se hizo con IA?",
         "answer": "El código, los dibujos y los textos están hechos con ayuda de IA. En el juego en sí no hay IA, y tu peque nunca habla con una."
+      },
+      "problem": {
+        "question": "¿Cómo informo de un problema con el juego?",
+        "answer": "Cuéntanoslo en nuestra página de ayuda. Dinos también qué versión del juego tiene tu peque. La versión aparece abajo del todo en los ajustes, que abres con el botón del engranaje de arriba a la derecha del juego.",
+        "link": "Ir a la página de ayuda"
       }
     }
   }
