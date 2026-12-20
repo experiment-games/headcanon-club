@@ -236,6 +236,9 @@ export const BOT_LINES = {
   liking: ['me too!', 'same here!', 'who does not?'],
   admiration: ['I know, right?', 'I was just thinking that', 'so lovely!', 'that makes me smile every time'],
   trip: ['ooh, have fun!', 'you will love it', 'say hi to everyone for me'],
+  pretending: ['I knew it!', 'wow, a real one!', 'can I have your autograph?'],
+  rest: ['a little rest sounds lovely', 'sitting down is the best', 'no rush, the club stays right here'],
+  collected: ['by playing, and you can too', 'everybody can get one by playing', 'I got it with a game'],
   // Whoever asks for help may have a real problem, and guests can't do anything about that.
   help: [
     'I only know about the club. a grown-up knows a lot more',

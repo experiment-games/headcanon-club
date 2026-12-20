@@ -1,5 +1,11 @@
 import type { BotLineKind } from './botLines';
 
+/** Someone who answers instead of the nearest guest, when they are in the room. */
+export interface Listener {
+  name: string;
+  reply: BotLineKind;
+}
+
 export interface PhraseEntry {
   /** How the code refers to it. */
   id: string;
@@ -8,12 +14,8 @@ export interface PhraseEntry {
   search?: string;
   /** What guests answer with, if that is not the usual for its topic or for a question. */
   reply?: BotLineKind;
-}
-
-/** Someone who answers instead of the nearest guest, when they are in the room. */
-export interface Listener {
-  name: string;
-  reply: BotLineKind;
+  /** Who it is for, if that is not the usual for its topic. */
+  listener?: Listener;
 }
 
 export interface Topic {
@@ -42,7 +44,7 @@ export const TOPICS: Record<string, Topic> = {
       { id: 'how_are', text: 'How are you?', search: 'sup whats up doing', reply: 'wellbeing' },
       { id: 'how_day', text: "How's your day going?", search: 'was', reply: 'wellbeing' },
       { id: 'im_great', text: "I'm doing great!", search: 'good fine well' },
-      { id: 'tired', text: "I'm a bit tired today.", search: 'sleepy exhausted' },
+      { id: 'tired', text: "I'm a bit tired today.", search: 'sleepy exhausted', reply: 'rest' },
       { id: 'new_here', text: "I'm new here!", search: 'first time' },
       { id: 'you_new', text: 'Are you new here?', search: 'first time' },
     ],
@@ -126,7 +128,7 @@ export const TOPICS: Record<string, Topic> = {
       { id: 'cool', text: "That's cool!" },
       { id: 'surprise', text: 'What a surprise!' },
       { id: 'three_fish', text: "I'm three fish in a coat.", search: 'joke silly' },
-      { id: 'robot', text: 'Beep boop. I am a robot.', search: 'joke silly' },
+      { id: 'robot', text: 'Beep boop. I am a robot.', search: 'joke silly', reply: 'pretending' },
       { id: 'sofa_did_it', text: 'The sofa started it.', search: 'couch blame joke silly' },
       { id: 'lamp_knows', text: 'That lamp knows something.', search: 'light joke silly' },
       { id: 'potato', text: 'I am a potato today.', search: 'joke silly' },
@@ -148,7 +150,7 @@ export const TOPICS: Record<string, Topic> = {
       { id: 'cant_dance', text: "I can't dance, but I'll try!", search: 'dancing', reply: 'comfort' },
       { id: 'to_floor', text: 'To the dance floor!', search: 'go dancing' },
       { id: 'everybody', text: 'Everybody dance!', search: 'all everyone dancing' },
-      { id: 'feet', text: 'My feet need a rest.', search: 'tired dancing break' },
+      { id: 'feet', text: 'My feet need a rest.', search: 'tired dancing break', reply: 'rest' },
       { id: 'copy', text: 'Copy my dance!', search: 'dancing moves' },
       { id: 'what_next', text: 'What should we play next?', search: 'music song', reply: 'choice' },
       { id: 'try_steps', text: "Let's try the dance steps!", search: 'dancing play game', reply: 'invitation' },
@@ -482,7 +484,7 @@ export const TOPICS: Record<string, Topic> = {
         reply: 'invitation',
       },
       { id: 'love_cafe', text: 'What a lovely café!', search: 'coffee bar', reply: 'admiration' },
-      { id: 'thanks_bram', text: 'Thank you, Bram!', reply: 'thanks' },
+      { id: 'thanks_bram', text: 'Thank you, Bram!', listener: { name: 'Bram', reply: 'thanks' } },
       { id: 'coming_up', text: 'Coming right up!', search: 'order serve' },
       { id: 'enjoy', text: 'Enjoy!' },
       { id: 'get_you', text: 'What can I get you?', search: 'order serve' },
@@ -525,9 +527,9 @@ export const TOPICS: Record<string, Topic> = {
       { id: 'cape', text: 'I like your cape!', search: 'hero', reply: 'compliment' },
       { id: 'robe', text: 'I like your robe!', search: 'wizard gown', reply: 'compliment' },
       { id: 'backpack', text: 'I like your backpack!', search: 'bag', reply: 'compliment' },
-      { id: 'dinosaur', text: 'Rawr! I am a dinosaur.', search: 'dino costume outfit silly' },
-      { id: 'wizard', text: 'I am a wizard!', search: 'magic costume outfit hat silly' },
-      { id: 'astronaut', text: 'I am an astronaut!', search: 'space suit costume outfit silly' },
+      { id: 'dinosaur', text: 'Rawr! I am a dinosaur.', search: 'dino costume outfit silly', reply: 'pretending' },
+      { id: 'wizard', text: 'I am a wizard!', search: 'magic costume outfit hat silly', reply: 'pretending' },
+      { id: 'astronaut', text: 'I am an astronaut!', search: 'space suit costume outfit silly', reply: 'pretending' },
       { id: 'match', text: 'We match!', search: 'same outfit twins' },
       { id: 'that_colour', text: 'That colour is great!', search: 'color', reply: 'compliment' },
     ],
@@ -559,8 +561,8 @@ export const TOPICS: Record<string, Topic> = {
         text: 'The shovels are by the pirate ship!',
         search: 'treasure barrel dig get find cove island',
       },
-      { id: 'i_pirate', text: 'I am a pirate!', search: 'treasure hat patch arr ship costume' },
-      { id: 'arr', text: 'Arr!', search: 'pirate ahoy ship' },
+      { id: 'i_pirate', text: 'I am a pirate!', search: 'treasure hat patch arr ship costume', reply: 'pretending' },
+      { id: 'arr', text: 'Arr!', search: 'pirate ahoy ship', reply: 'pretending' },
       { id: 'two_patches', text: 'Who turned off the light?', search: 'eye patch patches pirate dark funny' },
       {
         id: 'cove_pretty',
@@ -597,7 +599,7 @@ export const TOPICS: Record<string, Topic> = {
       },
       { id: 'turtle_row', text: 'Look, a row of turtles!', search: 'turtle beach baby line', reply: 'admiration' },
       { id: 'campfire', text: 'I love the campfire!', search: 'fire warm cosy beach island', reply: 'liking' },
-      { id: 'ahoy', text: 'Ahoy!', search: 'pirate hello arr ship' },
+      { id: 'ahoy', text: 'Ahoy!', search: 'pirate hello arr ship', reply: 'greeting' },
     ],
   },
 
@@ -691,7 +693,12 @@ export const TOPICS: Record<string, Topic> = {
         search: 'neon dragon coat clothes glow',
         reply: 'compliment',
       },
-      { id: 'get_jacket', text: 'How did you get that jacket?', search: 'neon dragon clothes collect coat' },
+      {
+        id: 'get_jacket',
+        text: 'How did you get that jacket?',
+        search: 'neon dragon clothes collect coat',
+        reply: 'collected',
+      },
     ],
   },
 
@@ -882,7 +889,7 @@ export const TOPICS: Record<string, Topic> = {
         search: 'ingredients mix potion brew',
         reply: 'choice',
       },
-      { id: 'i_am_frog', text: 'Ribbit! I am a frog.', search: 'cauldron turned hop silly' },
+      { id: 'i_am_frog', text: 'Ribbit! I am a frog.', search: 'cauldron turned hop silly', reply: 'pretending' },
       { id: 'i_glow', text: 'I am glowing!', search: 'cauldron light glow star' },
       { id: 'i_bounce', text: "I can't stop bouncing!", search: 'cauldron jump hop bounce' },
       { id: 'i_jingle', text: 'I jingle when I walk!', search: 'cauldron bell sound' },

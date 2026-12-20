@@ -45,8 +45,8 @@ function toSearchWords(text: string): string[] {
 
 export const PHRASES = new Map<string, Phrase>();
 
-for (const [topic, { phrases, reply: topicReply = 'reaction', listener }] of Object.entries(TOPICS)) {
-  for (const { id, text, search = '', reply } of phrases) {
+for (const [topic, { phrases, reply: topicReply = 'reaction', listener: topicListener }] of Object.entries(TOPICS)) {
+  for (const { id, text, search = '', reply, listener = topicListener } of phrases) {
     const isQuestion = text.endsWith('?');
 
     PHRASES.set(id, {

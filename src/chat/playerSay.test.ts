@@ -3,7 +3,7 @@ import { leaveOutThemes } from '../themeChoices';
 import { THEMES } from '../themes';
 import { bram, findGuest, findNearestBot, placeAt, player } from '../world/characters';
 import { goToRoom } from '../world/rooms';
-import { clubhouse, grounds } from '../world/state';
+import { clubhouse, grounds, room } from '../world/state';
 import { BOT_LINES, pickBotLine } from './botLines';
 import { showBotLine } from './bubbles';
 import { playerSay } from './playerSay';
@@ -57,6 +57,17 @@ describe('a guest', () => {
 
     goToRoom(grounds);
     expect(listRepliesTo('dusty_hi')).toEqual(['reaction']);
+  });
+
+  it('leaves it to Bram to answer a thank you for Bram', () => {
+    const otherGuest = room.characters.find(
+      ({ kind, isPlayer, name }) => kind === 'avatar' && !isPlayer && name !== 'Bram',
+    )!;
+    placeAt(player, { x: otherGuest.x, y: otherGuest.y });
+    expect(findNearestBot()).toBe(otherGuest);
+
+    expect(listRepliesTo('thanks_bram')).toEqual(['thanks']);
+    expect(vi.mocked(showBotLine).mock.calls[0][0]).toBe(bram);
   });
 
   it('only laughs about something silly', () => {
