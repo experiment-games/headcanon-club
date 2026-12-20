@@ -214,7 +214,7 @@ export const BOT_LINES = {
   reaction: ['ooh!', 'aha!', 'oh, okay!', 'oh, really?', 'good to know'],
   laugh: ['haha', 'lol', 'hehe'],
   boundary: ['oh, sorry!', 'okay, of course', 'okay, thanks for telling me'],
-  comfort: ['that happens to me too', 'that happens to the best of us', 'no worries!', 'I like how you keep trying'],
+  comfort: ['that happens to me too', 'that happens to the best of us', 'no worries!', 'it is all okay'],
   success: ['hooray!', 'you did it!', 'that is amazing!', 'well done!'],
   thanks: ['any time!', 'you are welcome!', 'happy to!'],
   compliment: ['aw, thanks!', 'that is so kind', 'that made my day'],
@@ -228,6 +228,14 @@ export const BOT_LINES = {
   invitation: ['you start, I will cheer!', 'ooh, I would love to watch', 'I will be your biggest fan'],
   opinion: ['I love it!', 'it is perfect', 'it is so you!'],
   order: ['ooh, good choice', 'now I want one too', 'that is my favourite'],
+  choice: ['I can never choose', 'the one you like best', 'ooh, that is a hard one', 'I change my mind every day'],
+  wondering: ['I was wondering that too', 'good question!', 'nobody ever told me', 'finding out is the best part'],
+  route: ['the map knows every place', 'I always look at the map', 'it is on the map, I think'],
+  // Guests can't do any of it, so they leave it to the player.
+  request: ['you are better at that than me', 'I would love to see you do it', 'ooh, can you do it?'],
+  liking: ['me too!', 'same here!', 'who does not?'],
+  admiration: ['I know, right?', 'I was just thinking that', 'so lovely!', 'that makes me smile every time'],
+  trip: ['ooh, have fun!', 'you will love it', 'say hi to everyone for me'],
   // Whoever asks for help may have a real problem, and guests can't do anything about that.
   help: [
     'I only know about the club. a grown-up knows a lot more',

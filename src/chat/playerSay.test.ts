@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { leaveOutThemes } from '../themeChoices';
 import { THEMES } from '../themes';
-import { bram, findNearestBot, placeAt, player } from '../world/characters';
+import { bram, findGuest, findNearestBot, placeAt, player } from '../world/characters';
 import { goToRoom } from '../world/rooms';
-import { clubhouse } from '../world/state';
+import { clubhouse, grounds } from '../world/state';
 import { BOT_LINES, pickBotLine } from './botLines';
 import { showBotLine } from './bubbles';
 import { playerSay } from './playerSay';
@@ -40,18 +40,23 @@ describe('a guest', () => {
     expect(listRepliesTo('stop', 'space', 'dislike', 'no')).toEqual(Array(4).fill('boundary'));
     expect(listRepliesTo('hi', 'back', 'bye')).toEqual(['greeting', 'greeting', 'goodbye']);
     expect(listRepliesTo('you_new', 'how_are', 'help_me')).toEqual(['answer', 'wellbeing', 'help']);
-    expect(listRepliesTo('love_dragons', 'i_won')).toEqual([undefined, undefined]);
+    expect(listRepliesTo('hungry', 'i_won')).toEqual([undefined, undefined]);
   });
 
   it('answers with what fits the phrase', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
 
-    expect(listRepliesTo('i_missed', 'i_won', 'potato', 'love_dragons')).toEqual([
-      'comfort',
-      'success',
-      'laugh',
-      'reaction',
-    ]);
+    expect(listRepliesTo('i_missed', 'i_won', 'potato', 'hungry')).toEqual(['comfort', 'success', 'laugh', 'reaction']);
+  });
+
+  it('leaves it to Dusty to answer what is for Dusty, when Dusty is there', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+
+    expect(listRepliesTo('dusty_hi')).toEqual(['vacuum']);
+    expect(vi.mocked(showBotLine).mock.calls[0][0]).toBe(findGuest('Dusty'));
+
+    goToRoom(grounds);
+    expect(listRepliesTo('dusty_hi')).toEqual(['reaction']);
   });
 
   it('only laughs about something silly', () => {

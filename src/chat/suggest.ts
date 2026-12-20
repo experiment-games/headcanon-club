@@ -1,7 +1,7 @@
 import { isWithinOneTypo, simplify } from '../text';
 import { isSaidInClub } from '../themeChoices';
 import type { BotLineKind } from './botLines';
-import { TOPICS } from './phrases';
+import { type Listener, TOPICS } from './phrases';
 import { ALIASES, FILLER_WORDS } from './searchWords';
 
 export interface Phrase {
@@ -11,6 +11,7 @@ export interface Phrase {
   isQuestion: boolean;
   /** What guests answer with. */
   reply: BotLineKind;
+  listener?: Listener;
   /** Used to recognise the phrase when it is typed in full. */
   simplifiedText: string;
   textWords: Set<string>;
@@ -44,7 +45,7 @@ function toSearchWords(text: string): string[] {
 
 export const PHRASES = new Map<string, Phrase>();
 
-for (const [topic, { phrases, reply: topicReply = 'reaction' }] of Object.entries(TOPICS)) {
+for (const [topic, { phrases, reply: topicReply = 'reaction', listener }] of Object.entries(TOPICS)) {
   for (const { id, text, search = '', reply } of phrases) {
     const isQuestion = text.endsWith('?');
 
@@ -54,6 +55,7 @@ for (const [topic, { phrases, reply: topicReply = 'reaction' }] of Object.entrie
       text,
       isQuestion,
       reply: reply ?? (isQuestion ? 'answer' : topicReply),
+      listener,
       simplifiedText: simplify(text),
       textWords: new Set(toSearchWords(text)),
       extraWords: new Set(toSearchWords(search)),

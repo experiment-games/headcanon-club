@@ -1,5 +1,5 @@
 import type { Character } from '../types';
-import { findNearestBot, player, wave } from '../world/characters';
+import { findGuest, findNearestBot, player, wave } from '../world/characters';
 import type { BotLineKind } from './botLines';
 import { showBotLine, showBubble } from './bubbles';
 import { tellParrots } from './parrots';
@@ -36,6 +36,14 @@ export function playerSay(phraseId: string): void {
 
   showBubble(player, phrase.text);
   tellParrots(phrase);
+  const listener = phrase.listener && findGuest(phrase.listener.name);
+
+  if (phrase.listener && listener) {
+    reply(listener, phrase.listener.reply);
+
+    return;
+  }
+
   const bot = findNearestBot();
   const isExpected = phrase.isQuestion || KINDS_ALWAYS_SAID.includes(phrase.reply);
 
