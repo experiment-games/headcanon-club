@@ -6,7 +6,7 @@ A calm browser game with pixel graphics for children from 6 to 9, inspired by cl
 
 It is for one player: all other guests are computer characters. There are no accounts, adverts or purchases, and everything is saved on your own device. Parents can choose what is in the club and how long their child can play.
 
-**[Play it here](https://luttje.github.io/headcanon-club/)**
+[![Play free](.github/play-button.svg)](https://luttje.github.io/headcanon-club/)
 
 ## Getting started
 
