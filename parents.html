@@ -21,6 +21,7 @@
               <a href="#time">{{ parents.onThisPage.time }}</a>
               <a href="#risks">{{ parents.onThisPage.risks }}</a>
               <a href="#privacy">{{ parents.onThisPage.privacy }}</a>
+              <a href="#download">{{ parents.onThisPage.download }}</a>
               <a href="#questions">{{ parents.onThisPage.questions }}</a>
             </nav>
           </div>
@@ -121,6 +122,45 @@
               <li><i data-icon="cross"></i>{{ parents.privacy.email }}</li>
             </ul>
           </div>
+        </div>
+      </section>
+
+      <section class="band sky" id="download">
+        <div class="inner narrow">
+          <h2>{{ parents.download.title }}</h2>
+          <p class="lead">{{ parents.download.text }}</p>
+          <p class="actions downloads">
+            <a
+              class="button main"
+              href="https://github.com/luttje/headcanon-club/releases/latest/download/headcanon-club-windows.exe"
+              >{{ parents.download.windows.button }}</a
+            >
+            <a
+              class="button main"
+              href="https://github.com/luttje/headcanon-club/releases/latest/download/headcanon-club-mac.dmg"
+              >{{ parents.download.mac.button }}</a
+            >
+            <a
+              class="button main"
+              href="https://github.com/luttje/headcanon-club/releases/latest/download/headcanon-club-linux.AppImage"
+              >{{ parents.download.linux.button }}</a
+            >
+          </p>
+          <details>
+            <summary>{{ parents.download.open.question }}</summary>
+            <p>{{ parents.download.open.answer }}</p>
+            <p><b>Windows:</b> {{ parents.download.windows.text }}</p>
+            <p><b>Mac:</b> {{ parents.download.mac.text }}</p>
+            <p><b>Linux:</b> {{ parents.download.linux.text }}</p>
+          </details>
+          <details>
+            <summary>{{ parents.download.rooms.question }}</summary>
+            <p>{{ parents.download.rooms.answer }}</p>
+          </details>
+          <details>
+            <summary>{{ parents.download.newer.question }}</summary>
+            <p>{{ parents.download.newer.answer }}</p>
+          </details>
         </div>
       </section>
 

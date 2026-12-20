@@ -6,6 +6,7 @@
     "allPages": "Alle pagina’s",
     "play": "Speel gratis",
     "forParents": "Voor ouders",
+    "app": "App voor je computer",
     "whatThereIsToDo": "Wat er te doen is",
     "tagline": "Een vakantieclub in je browser, waar iedereen welkom is.",
     "madeFor": "Gemaakt voor kinderen van 6 tot en met 9 jaar. Gratis, zonder accounts of reclame.",
@@ -82,6 +83,7 @@
       "time": "Tijd",
       "risks": "Wat er mis kan gaan",
       "privacy": "Privacy",
+      "download": "De app",
       "questions": "Vragen"
     },
     "guests": {
@@ -128,7 +130,7 @@
       "whatHelps": "Wat helpt:",
       "lost": {
         "title": "De kamers raken kwijt",
-        "text": "Alles wordt bewaard in de browser op dit apparaat. Als je die browser leegmaakt, is alles weg.",
+        "text": "Alles wordt bewaard op dit apparaat, in de browser of de app waarin je kind speelt. Als je die leegmaakt, is alles weg.",
         "help": "bewaar af en toe een kopie, met “Voor ouders” in de instellingen, achter het tandwiel. Het is een bestand dat je kunt terugzetten, ook op een ander apparaat."
       },
       "losing": {
@@ -149,13 +151,41 @@
     },
     "privacy": {
       "title": "Wat we over je kind weten",
-      "nothing": "Niets. Je kind typt een naam voor het spel, en die mag verzonnen zijn. Die naam, het uiterlijk, de kamers en de munten blijven in je eigen browser. We hebben geen accounts en geen cookies, en we tellen niet wie er speelt. Het spel kijkt naar de klok en de tijdzone van je apparaat, zodat het donker wordt en sneeuwt wanneer dat bij jou ook zo is. Ook dat blijft daar.",
-      "address": "Het bedrijf dat deze pagina’s online houdt, kan het internetadres zien van iedereen die ze opent, net als bij elke website.",
+      "nothing": "Niets. Je kind typt een naam voor het spel, en die mag verzonnen zijn. Die naam, het uiterlijk, de kamers en de munten blijven op je eigen apparaat. We hebben geen accounts en geen cookies, en we tellen niet wie er speelt. Het spel kijkt naar de klok en de tijdzone van je apparaat, zodat het donker wordt en sneeuwt wanneer dat bij jou ook zo is. Ook dat blijft daar.",
+      "address": "Het bedrijf dat deze pagina’s en de app online houdt, kan het internetadres zien van iedereen die ze opent of downloadt, net als bij elke website.",
       "notAsked": "Wat we niet vragen",
       "name": "De echte naam, leeftijd of foto van je kind",
       "home": "Waar je kind woont of naar welke school het gaat",
       "camera": "De microfoon, camera of locatie van je kind",
       "email": "Je e-mailadres"
+    },
+    "download": {
+      "title": "Als app op je computer",
+      "text": "Hetzelfde spel, in een eigen venster. Het werkt ook zonder internet.",
+      "windows": {
+        "button": "Download voor Windows",
+        "text": "Open het bestand. Kies bij de waarschuwing “Meer informatie” en daarna “Toch uitvoeren”."
+      },
+      "mac": {
+        "button": "Download voor Mac",
+        "text": "Open het bestand, sleep het spel naar je apps en open het daar. Sluit de waarschuwing. Ga dan in de systeeminstellingen naar “Privacy en beveiliging”, en kies “Open toch”."
+      },
+      "linux": {
+        "button": "Download voor Linux",
+        "text": "Sta in de eigenschappen van het bestand toe dat het als programma wordt uitgevoerd. Open het daarna."
+      },
+      "open": {
+        "question": "Hoe open ik de app, en waarom waarschuwt mijn computer me?",
+        "answer": "Je computer waarschuwt je de eerste keer, omdat die niet weet wie de app heeft gemaakt. Om dat te veranderen, zouden we elk jaar moeten betalen. Ga alleen verder als je de app van deze pagina hebt gedownload."
+      },
+      "rooms": {
+        "question": "Gaan de kamers van mijn kind mee?",
+        "answer": "Niet vanzelf. De app en je browser bewaren elk hun eigen spel. Wil je overstappen, bewaar dan een kopie met “Voor ouders” in de instellingen, en zet die in de andere terug."
+      },
+      "newer": {
+        "question": "Hoe krijg ik een nieuwere versie?",
+        "answer": "De app gaat nooit online, ook niet om te kijken of er een nieuwere versie is. De nieuwste vind je hier. Installeer die over de oude heen, dan blijven de kamers van je kind staan."
+      }
     },
     "questions": {
       "title": "Vragen van ouders",

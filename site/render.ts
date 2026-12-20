@@ -75,11 +75,14 @@ function createLanguageMenu(page: Page, languages: Languages): string {
 function localizeLinks(html: string, page: Page, languages: Languages): string {
   const pages = listPages(languages).filter(({ code }) => code === page.code);
 
-  return html.replaceAll(/<a\b([^>]*?) href="(\/(?:[\w-]+\.html)?)"/g, (link, attributes: string, address: string) => {
-    const target = pages.find(({ file }) => `/${file.replace(/^index\.html$/, '')}` === address);
+  return html.replaceAll(
+    /<a\b([^>]*?) href="(\/(?:[\w-]+\.html)?)(#[\w-]+)?"/g,
+    (link, attributes: string, address: string, hash = '') => {
+      const target = pages.find(({ file }) => `/${file.replace(/^index\.html$/, '')}` === address);
 
-    return target ? `<a${attributes} href="${getAddress(target)}"` : link;
-  });
+      return target ? `<a${attributes} href="${getAddress(target)}${hash}"` : link;
+    },
+  );
 }
 
 /** Makes a whole page out of its HTML file, in the language that it is for. */

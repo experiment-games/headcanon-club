@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import frontPage from '../index.html?raw';
 import parentsPage from '../parents.html?raw';
+import desktopBuild from '../desktop/builder.yml?raw';
 import gamePage from '../play/index.html?raw';
 import { ENGLISH, type TextTree } from '../src/languages/texts';
 import { PLACE_IDS } from '../src/world/places';
@@ -99,12 +100,22 @@ describe('the website', () => {
     expect(listKeys(texts).sort()).toEqual(listKeys(SITE_TEXTS.en).sort());
   });
 
+  it('offers every file of the desktop version, from the newest release', () => {
+    const links = listMatches(PAGES['/parents.html'], /href="([^"]*\/releases\/[^"]*)"/g);
+    const names = listMatches(desktopBuild, /artifactName: (\S+)\.\$\{ext\}/g);
+    const folder = 'https://github.com/luttje/headcanon-club/releases/latest/download/';
+
+    expect(names).toHaveLength(3);
+    expect(links.map((link) => link.replace(/\.\w+$/, '')).sort()).toEqual(names.map((name) => folder + name).sort());
+  });
+
   it.each(Object.keys(SITE_TEXTS))('stays in the language %s, and leads to all others', (code) => {
     const folder = code === 'en' ? '/' : `/${code}/`;
     const page = PAGES[`${folder}parents.html`];
 
     expect(page).toContain(`<html lang="${code}">`);
     expect(page).toContain(`<a aria-current="page" href="${folder}parents.html"`);
+    expect(PAGES[folder]).toContain(`href="${folder}parents.html#download"`);
     expect(page).not.toContain('{{');
     expect(listMatches(page, /hreflang="([^"]*)"/g).sort()).toEqual(Object.keys(SITE_TEXTS).sort());
   });

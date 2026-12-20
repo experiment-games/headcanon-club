@@ -6,6 +6,7 @@
     "allPages": "Todas as páginas",
     "play": "Jogar grátis",
     "forParents": "Para os pais",
+    "app": "Aplicativo para o computador",
     "whatThereIsToDo": "O que dá para fazer",
     "tagline": "Um clube de férias no seu navegador, onde há lugar para todo mundo.",
     "madeFor": "Feito para crianças de 6 a 9 anos. Grátis, sem contas nem anúncios.",
@@ -65,7 +66,7 @@
     },
     "free": {
       "title": "É grátis",
-      "text": "O clube inteiro, por quanto tempo a criança quiser. Não há nada para instalar, nem nada para pagar depois."
+      "text": "O clube inteiro, por quanto tempo a criança quiser. Não é preciso instalar nada, nem há nada para pagar depois."
     }
   },
   "parents": {
@@ -79,6 +80,7 @@
       "time": "Tempo",
       "risks": "O que pode dar errado",
       "privacy": "Privacidade",
+      "download": "O aplicativo",
       "questions": "Perguntas"
     },
     "guests": {
@@ -119,7 +121,7 @@
       "whatHelps": "O que ajuda:",
       "lost": {
         "title": "Os quartos se perdem",
-        "text": "Tudo fica salvo no navegador deste aparelho. Se você limpar os dados desse navegador, tudo some.",
+        "text": "Tudo fica salvo neste aparelho, no navegador ou no aplicativo em que a criança joga. Se você limpar os dados dele, tudo some.",
         "help": "guardar uma cópia de vez em quando, em “Para os pais”, nos ajustes, atrás da engrenagem. É um arquivo que você pode recuperar, também em outro aparelho."
       },
       "losing": {
@@ -140,13 +142,41 @@
     },
     "privacy": {
       "title": "O que sabemos sobre a criança",
-      "nothing": "Nada. A criança digita um nome para o jogo, que pode ser inventado. Esse nome, a aparência, os quartos e as moedas ficam no seu próprio navegador. Não temos contas nem cookies, e não contamos quem joga. O jogo consulta o relógio e o fuso horário do seu aparelho, para que escureça e neve quando isso acontece aí. Isso também fica aí.",
-      "address": "A empresa que mantém estas páginas no ar pode ver o endereço de internet de quem as abre, como em qualquer site.",
+      "nothing": "Nada. A criança digita um nome para o jogo, que pode ser inventado. Esse nome, a aparência, os quartos e as moedas ficam no seu próprio aparelho. Não temos contas nem cookies, e não contamos quem joga. O jogo consulta o relógio e o fuso horário do seu aparelho, para que escureça e neve quando isso acontece aí. Isso também fica aí.",
+      "address": "A empresa que mantém estas páginas e o aplicativo no ar pode ver o endereço de internet de quem os abre ou baixa, como em qualquer site.",
       "notAsked": "O que não perguntamos",
       "name": "O nome verdadeiro, a idade ou uma foto da criança",
       "home": "Onde ela mora ou em que escola estuda",
       "camera": "O microfone, a câmera ou a localização dela",
       "email": "O seu endereço de e-mail"
+    },
+    "download": {
+      "title": "Como aplicativo no computador",
+      "text": "O mesmo jogo, em uma janela própria. Também funciona sem internet.",
+      "windows": {
+        "button": "Baixar para Windows",
+        "text": "Abra o arquivo. No aviso, escolha “Mais informações” e depois “Executar assim mesmo”."
+      },
+      "mac": {
+        "button": "Baixar para Mac",
+        "text": "Abra o arquivo, arraste o jogo para os seus aplicativos e abra-o lá. Feche o aviso. Depois, vá a “Privacidade e Segurança” nos ajustes do sistema e escolha “Abrir Mesmo Assim”."
+      },
+      "linux": {
+        "button": "Baixar para Linux",
+        "text": "Nas propriedades do arquivo, permita que ele seja executado como programa. Depois, abra-o."
+      },
+      "open": {
+        "question": "Como abro o aplicativo, e por que o computador mostra um aviso?",
+        "answer": "Na primeira vez, o computador mostra um aviso, porque não sabe quem fez o aplicativo. Para mudar isso, teríamos que pagar todo ano. Só continue se você baixou o aplicativo desta página."
+      },
+      "rooms": {
+        "question": "Os quartos da criança vão junto?",
+        "answer": "Não sozinhos. O aplicativo e o navegador salvam cada um o seu próprio jogo. Para passar de um para o outro, guarde uma cópia em “Para os pais”, nos ajustes, e recupere-a no outro."
+      },
+      "newer": {
+        "question": "Como consigo uma versão mais nova?",
+        "answer": "O aplicativo nunca se conecta à internet, nem para procurar uma versão mais nova. A mais recente está sempre aqui. Instale por cima da antiga, e os quartos da criança continuam lá."
+      }
     },
     "questions": {
       "title": "Perguntas que os pais fazem",

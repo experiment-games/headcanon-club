@@ -6,6 +6,7 @@
     "allPages": "All pages",
     "play": "Play free",
     "forParents": "For parents",
+    "app": "App for your computer",
     "whatThereIsToDo": "What there is to do",
     "tagline": "A holiday club in your browser, where everyone is welcome.",
     "madeFor": "Made for children from 6 to 9. Free, without accounts or adverts.",
@@ -75,7 +76,7 @@
     },
     "free": {
       "title": "It's free",
-      "text": "The whole club, for as long as your child likes. There is nothing to install, and nothing to pay for later."
+      "text": "The whole club, for as long as your child likes. You don't have to install anything, and there is nothing to pay for later."
     }
   },
   "parents": {
@@ -89,6 +90,7 @@
       "time": "Time",
       "risks": "What can go wrong",
       "privacy": "Privacy",
+      "download": "The app",
       "questions": "Questions"
     },
     "guests": {
@@ -135,7 +137,7 @@
       "whatHelps": "What helps:",
       "lost": {
         "title": "Their rooms get lost",
-        "text": "Everything is saved in the browser on this device. If you empty that browser, it is all gone.",
+        "text": "Everything is saved on this device, in the browser or the app where your child plays. If you empty that, it is all gone.",
         "help": "keep a copy now and then, with \"For parents\" in the settings, behind the cog. It is a file that you can put back, also on another device."
       },
       "losing": {
@@ -156,13 +158,41 @@
     },
     "privacy": {
       "title": "What we know about your child",
-      "nothing": "Nothing. Your child types a name for the game, which can be a made-up one. That name, their look, rooms and coins stay in your own browser. We have no accounts and no cookies, and we don't count who plays. The game looks at the clock and time zone of your device, so that it gets dark and snows when it does for you. That stays there too.",
-      "address": "The company that keeps these pages online can see the internet address of whoever opens them, as with every website.",
+      "nothing": "Nothing. Your child types a name for the game, which can be a made-up one. That name, their look, rooms and coins stay on your own device. We have no accounts and no cookies, and we don't count who plays. The game looks at the clock and time zone of your device, so that it gets dark and snows when it does for you. That stays there too.",
+      "address": "The company that keeps these pages and the app online can see the internet address of whoever opens or downloads them, as with every website.",
       "notAsked": "What we don't ask",
       "name": "Their real name, age or photo",
       "home": "Where they live or which school they go to",
       "camera": "Their microphone, camera or location",
       "email": "Your email address"
+    },
+    "download": {
+      "title": "As an app on your computer",
+      "text": "The same game, in a window of its own. It also works without internet.",
+      "windows": {
+        "button": "Download for Windows",
+        "text": "Open the file. At the warning, choose \"More info\" and then \"Run anyway\"."
+      },
+      "mac": {
+        "button": "Download for Mac",
+        "text": "Open the file, drag the game to your applications and open it there. Close the warning. Then go to \"Privacy & Security\" in the system settings, and choose \"Open Anyway\"."
+      },
+      "linux": {
+        "button": "Download for Linux",
+        "text": "In the properties of the file, allow it to run as a program. Then open it."
+      },
+      "open": {
+        "question": "How do I open it, and why does my computer warn me?",
+        "answer": "Your computer warns you the first time, because it doesn't know who made the app. To change that, we would have to pay every year. Only go on if you downloaded the app from this page."
+      },
+      "rooms": {
+        "question": "Do the rooms of my child come along?",
+        "answer": "Not by themselves. The app and your browser each save their own game. To move to the other one, keep a copy with \"For parents\" in the settings, and put it back there."
+      },
+      "newer": {
+        "question": "How do I get a newer version?",
+        "answer": "The app never goes online, also not to look for a newer version. You find the newest one here. Install it over the old one, and the rooms of your child stay."
+      }
     },
     "questions": {
       "title": "Questions that parents ask",

@@ -617,8 +617,12 @@ select {
   width: 18px;
   height: 18px;
 }
+.downloads {
+  max-width: none;
+  margin-bottom: 32px;
+}
 .narrow details {
-  border-bottom: 2px solid #c39a63;
+  border-bottom: 2px solid var(--band-edge);
 }
 .narrow summary {
   padding: 16px 0;

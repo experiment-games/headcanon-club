@@ -6,6 +6,7 @@
     "allPages": "Alle Seiten",
     "play": "Gratis spielen",
     "forParents": "Für Eltern",
+    "app": "App für deinen Computer",
     "whatThereIsToDo": "Was es zu tun gibt",
     "tagline": "Ein Ferienclub in deinem Browser, in dem alle willkommen sind.",
     "madeFor": "Für Kinder von 6 bis 9 gemacht. Kostenlos, ohne Konto und ohne Werbung.",
@@ -82,6 +83,7 @@
       "time": "Zeit",
       "risks": "Was schiefgehen kann",
       "privacy": "Datenschutz",
+      "download": "Die App",
       "questions": "Fragen"
     },
     "guests": {
@@ -128,7 +130,7 @@
       "whatHelps": "Was hilft:",
       "lost": {
         "title": "Die Zimmer gehen verloren",
-        "text": "Alles ist im Browser auf diesem Gerät gespeichert. Wenn du die Daten dieses Browsers löschst, ist alles weg.",
+        "text": "Alles ist auf diesem Gerät gespeichert, im Browser oder in der App, in der dein Kind spielt. Wenn du dort alle Daten löschst, ist alles weg.",
         "help": "Hebe ab und zu eine Kopie auf, mit „Für Eltern“ in den Einstellungen, hinter dem Zahnrad. Das ist eine Datei, die du wieder zurückholen kannst, auch auf einem anderen Gerät."
       },
       "losing": {
@@ -149,13 +151,41 @@
     },
     "privacy": {
       "title": "Was wir über dein Kind wissen",
-      "nothing": "Nichts. Dein Kind tippt einen Namen für das Spiel ein, der auch ausgedacht sein kann. Dieser Name, das Aussehen, die Zimmer und die Münzen bleiben in deinem eigenen Browser. Wir haben keine Konten und keine Cookies, und wir zählen nicht, wer spielt. Das Spiel schaut auf die Uhr und die Zeitzone deines Geräts, damit es dort dunkel wird und schneit, wenn es das bei euch tut. Auch das bleibt dort.",
-      "address": "Die Firma, die diese Seiten online hält, kann die Internetadresse von allen sehen, die sie öffnen, wie bei jeder Website.",
+      "nothing": "Nichts. Dein Kind tippt einen Namen für das Spiel ein, der auch ausgedacht sein kann. Dieser Name, das Aussehen, die Zimmer und die Münzen bleiben auf deinem eigenen Gerät. Wir haben keine Konten und keine Cookies, und wir zählen nicht, wer spielt. Das Spiel schaut auf die Uhr und die Zeitzone deines Geräts, damit es dort dunkel wird und schneit, wenn es das bei euch tut. Auch das bleibt dort.",
+      "address": "Die Firma, die diese Seiten und die App online hält, kann die Internetadresse von allen sehen, die sie öffnen oder herunterladen, wie bei jeder Website.",
       "notAsked": "Wonach wir nicht fragen",
       "name": "Echter Name, Alter oder Foto deines Kindes",
       "home": "Wo dein Kind wohnt oder zur Schule geht",
       "camera": "Mikrofon, Kamera oder Standort",
       "email": "Deine E-Mail-Adresse"
+    },
+    "download": {
+      "title": "Als App auf deinem Computer",
+      "text": "Dasselbe Spiel in einem eigenen Fenster. Es geht auch ohne Internet.",
+      "windows": {
+        "button": "Für Windows herunterladen",
+        "text": "Öffne die Datei. Wähle bei der Warnung „Weitere Informationen“ und dann „Trotzdem ausführen“."
+      },
+      "mac": {
+        "button": "Für Mac herunterladen",
+        "text": "Öffne die Datei, zieh das Spiel zu deinen Programmen und öffne es dort. Schließ die Warnung. Geh dann in den Systemeinstellungen zu „Datenschutz und Sicherheit“ und wähle „Dennoch öffnen“."
+      },
+      "linux": {
+        "button": "Für Linux herunterladen",
+        "text": "Erlaube in den Eigenschaften der Datei, dass sie als Programm ausgeführt wird. Öffne sie dann."
+      },
+      "open": {
+        "question": "Wie öffne ich die App, und warum warnt mich mein Computer?",
+        "answer": "Beim ersten Mal warnt dich dein Computer, weil er nicht weiß, wer die App gemacht hat. Um das zu ändern, müssten wir jedes Jahr bezahlen. Mach nur weiter, wenn du die App von dieser Seite heruntergeladen hast."
+      },
+      "rooms": {
+        "question": "Kommen die Zimmer meines Kindes mit?",
+        "answer": "Nicht von selbst. Die App und dein Browser speichern jeweils ihr eigenes Spiel. Zum Umziehen hebst du mit „Für Eltern“ in den Einstellungen eine Kopie auf und holst sie im anderen wieder zurück."
+      },
+      "newer": {
+        "question": "Wie bekomme ich eine neuere Version?",
+        "answer": "Die App geht nie online, auch nicht, um nach einer neueren Version zu schauen. Die neueste findest du hier. Installiere sie über die alte, dann bleiben die Zimmer deines Kindes da."
+      }
     },
     "questions": {
       "title": "Fragen, die Eltern stellen",

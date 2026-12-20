@@ -6,6 +6,7 @@
     "allPages": "Todas las páginas",
     "play": "Jugar gratis",
     "forParents": "Para familias",
+    "app": "Aplicación para tu ordenador",
     "whatThereIsToDo": "Qué se puede hacer",
     "tagline": "Un club de vacaciones en tu navegador, abierto a todo el mundo.",
     "madeFor": "Hecho para peques de 6 a 9 años. Gratis, sin cuentas ni anuncios.",
@@ -65,7 +66,7 @@
     },
     "free": {
       "title": "Es gratis",
-      "text": "Todo el club, durante todo el tiempo que tu peque quiera. No hay nada que instalar ni nada que pagar más adelante."
+      "text": "Todo el club, durante todo el tiempo que tu peque quiera. No hace falta instalar nada, ni hay nada que pagar más adelante."
     }
   },
   "parents": {
@@ -79,6 +80,7 @@
       "time": "Tiempo",
       "risks": "Qué puede salir mal",
       "privacy": "Privacidad",
+      "download": "La aplicación",
       "questions": "Preguntas"
     },
     "guests": {
@@ -119,7 +121,7 @@
       "whatHelps": "Qué ayuda:",
       "lost": {
         "title": "Se pierden sus cuartos",
-        "text": "Todo se guarda en el navegador de este dispositivo. Si borras los datos de ese navegador, desaparece todo.",
+        "text": "Todo se guarda en este dispositivo, en el navegador o en la aplicación donde juega tu peque. Si borras esos datos, desaparece todo.",
         "help": "guardar una copia de vez en cuando, con «Para familias» en los ajustes, detrás del engranaje. Es un archivo que puedes recuperar, también en otro dispositivo."
       },
       "losing": {
@@ -140,13 +142,41 @@
     },
     "privacy": {
       "title": "Qué sabemos de tu peque",
-      "nothing": "Nada. Tu peque escribe un nombre para el juego, que puede ser inventado. Ese nombre, su aspecto, sus cuartos y sus monedas se quedan en tu propio navegador. No tenemos cuentas ni cookies, y no llevamos la cuenta de quién juega. El juego mira el reloj y la zona horaria de tu dispositivo, para que anochezca y nieve a la vez que para ti. Eso también se queda ahí.",
-      "address": "La empresa que mantiene estas páginas en línea puede ver la dirección de internet de quien las abre, como en cualquier sitio web.",
+      "nothing": "Nada. Tu peque escribe un nombre para el juego, que puede ser inventado. Ese nombre, su aspecto, sus cuartos y sus monedas se quedan en tu propio dispositivo. No tenemos cuentas ni cookies, y no llevamos la cuenta de quién juega. El juego mira el reloj y la zona horaria de tu dispositivo, para que anochezca y nieve a la vez que para ti. Eso también se queda ahí.",
+      "address": "La empresa que mantiene en línea estas páginas y la aplicación puede ver la dirección de internet de quien las abre o las descarga, como en cualquier sitio web.",
       "notAsked": "Lo que no pedimos",
       "name": "Su nombre real, su edad o su foto",
       "home": "Dónde vive o a qué escuela va",
       "camera": "Su micrófono, su cámara o su ubicación",
       "email": "Tu dirección de correo electrónico"
+    },
+    "download": {
+      "title": "Como aplicación en tu ordenador",
+      "text": "El mismo juego, en su propia ventana. También funciona sin internet.",
+      "windows": {
+        "button": "Descargar para Windows",
+        "text": "Abre el archivo. En el aviso, elige «Más información» y después «Ejecutar de todas formas»."
+      },
+      "mac": {
+        "button": "Descargar para Mac",
+        "text": "Abre el archivo, arrastra el juego a tus aplicaciones y ábrelo allí. Cierra el aviso. Después, ve a «Privacidad y seguridad» en los ajustes del sistema y elige «Abrir igualmente»."
+      },
+      "linux": {
+        "button": "Descargar para Linux",
+        "text": "En las propiedades del archivo, permite que se ejecute como programa. Después, ábrelo."
+      },
+      "open": {
+        "question": "¿Cómo la abro, y por qué me avisa mi ordenador?",
+        "answer": "La primera vez, tu ordenador te avisa, porque no sabe quién ha hecho la aplicación. Para cambiar eso, tendríamos que pagar cada año. Sigue solo si has descargado la aplicación de esta página."
+      },
+      "rooms": {
+        "question": "¿Se pasan también los cuartos de mi peque?",
+        "answer": "No se pasan solos. La aplicación y tu navegador guardan cada uno su propio juego. Para cambiar de uno a otro, guarda una copia con «Para familias» en los ajustes y recupérala en el otro."
+      },
+      "newer": {
+        "question": "¿Cómo consigo una versión más nueva?",
+        "answer": "La aplicación nunca se conecta a internet, tampoco para buscar una versión más nueva. La última está siempre aquí. Instálala encima de la anterior, y los cuartos de tu peque seguirán ahí."
+      }
     },
     "questions": {
       "title": "Preguntas de las familias",
