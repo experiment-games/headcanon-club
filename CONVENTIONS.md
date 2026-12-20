@@ -78,14 +78,16 @@ Coins give players something to save up for. They must never become a way to pre
 
 ### Clothing
 
-Others see what someone wears, so clothing must never show who has more coins or plays more. Nobody should be laughed at for wearing what is free.
+Others see what someone wears, so clothing must never show who has more coins or is better at something. Nobody should be laughed at for wearing what they started with.
 
 - At least half of the clothing in every slot is free. Someone who never unlocks anything can look as complete and as different from others as anyone else.
-- What costs coins is playful, such as a dinosaur hoodie. It never looks richer, rarer or more important than what is free: no gold, jewels, crowns or medals. All of it has the same low price, `GARMENT_PRICE`.
+- What costs coins is playful, such as a dinosaur hoodie. It never looks richer or more important than what is free. All of it has the same low price, `GARMENT_PRICE`.
 - Body shapes, skin, hair and colours are always free. All clothing comes in the same colours.
 - Never show others what something costs, or that it had to be unlocked. Guests wear free and unlockable clothing alike.
 - Some free clothing hangs on a stand somewhere in the club, such as the robes in the crooked tower (`foundAt: 'stand'`). Everyone can walk up to it at any time and wear it from then on.
-- Pirate clothing comes from the treasure hunt (`foundAt: 'treasure'`), which is the only exception to the rule that clothing never shows what someone did. It's fair because anyone can do the hunt, nobody needs luck or coins for it, and everyone finds the same. Guests wear it too, and it's playful and never looks rich. Nothing else that players do may lead to clothing.
+- Clothing that players collect by playing can look as cool as we can make it, also with gold or jewels. Everyone can get all of it, at every level, without coins, luck or a deadline. It never shows a rank, a score or which level someone played, so no medals. Guests wear it too.
+- Pirate clothing is collected with the treasure hunt (`foundAt: 'treasure'`).
+- The clothing that everyone starts with has to look good too, with enough choice in every slot.
 
 ### Activities
 
