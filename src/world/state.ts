@@ -5,7 +5,7 @@ import { createShape } from './roomShapes';
 // Everything that changes while playing. Modules share these objects and change them in place.
 
 export function createRoom(shape: RoomShape, floor = 0, wall = 0, fixedHour: number | null = null): Room {
-  return { shape, floor, wall, furniture: [], wires: [], characters: [], musicOn: false, fixedHour };
+  return { name: '', shape, floor, wall, furniture: [], wires: [], characters: [], musicOn: false, fixedHour };
 }
 
 function createPublicRoom(id: PlaceId): Room {

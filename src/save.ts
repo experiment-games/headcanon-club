@@ -11,6 +11,7 @@ import { createWalletSave, isUnlocked, isUsableWallet, restoreWallet, type Walle
 import { movePlayerTo, player } from './world/characters';
 import { findPublicRoom, furnishPublicRooms, listOpenRooms } from './world/publicRooms';
 import { addFurniture, canPlace, switchRoom } from './world/room';
+import { renameRoom } from './world/roomNames';
 import { ROOM_SHAPES } from './world/roomShapes';
 import { listRoomWires, toggleWire } from './wires/wires';
 import { createRoom, grounds, ownRooms, room } from './world/state';
@@ -20,6 +21,8 @@ const STORAGE_KEY = 'headcanon-club.room.v1';
 type FurnitureSave = Pick<Furniture, 'type' | 'x' | 'y' | 'rotation' | 'state'>;
 
 interface RoomSave {
+  /** Empty for a room that the player gave no name. */
+  name: string;
   /** Key in ROOM_SHAPES. */
   shape: string;
   floor: number;
@@ -43,9 +46,10 @@ export interface SaveData {
 }
 
 function createRoomSave(savedRoom: Room): RoomSave {
-  const { shape, floor, wall, furniture } = savedRoom;
+  const { name, shape, floor, wall, furniture } = savedRoom;
 
   return {
+    name,
     shape: shape.id,
     floor,
     wall,
@@ -98,6 +102,7 @@ function isComplete(saveData: SaveData | null): saveData is SaveData {
     saveData.rooms.every(
       (saved) =>
         ROOM_SHAPES[saved?.shape] &&
+        typeof saved.name === 'string' &&
         Array.isArray(saved.furniture) &&
         saved.furniture.every(Boolean) &&
         Array.isArray(saved.wires) &&
@@ -117,6 +122,7 @@ function restoreRoom(saved: RoomSave): Room {
     isIndex(saved.floor, FLOORS) ? saved.floor : 0,
     isIndex(saved.wall, WALLS) ? saved.wall : 0,
   );
+  renameRoom(restoredRoom, saved.name);
   switchRoom(restoredRoom);
 
   const pieces = saved.furniture.map(({ type, x, y, rotation, state }) => {

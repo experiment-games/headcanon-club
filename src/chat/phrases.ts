@@ -149,6 +149,8 @@ export const TOPICS: Record<string, Topic> = {
       { id: 'your_room', text: 'I love your room!', search: 'place house' },
       { id: 'who_built', text: 'Who built this?', search: 'made room' },
       { id: 'i_built', text: 'I built this myself!', search: 'made room' },
+      { id: 'named_room', text: 'I gave my room a name!', search: 'call called title' },
+      { id: 'name_for_room', text: 'What should I call my room?', search: 'name title idea' },
       { id: 'look', text: 'Look at this!', search: 'see check' },
       { id: 'plants', text: 'The plants look great!', search: 'monstera' },
       { id: 'cosy', text: "It's so cosy in here.", search: 'comfy cozy warm room' },

@@ -257,6 +257,8 @@ export interface Destination {
 }
 
 export interface Room {
+  /** What the player called it. Empty for a room without a name of its own, and for a public one. */
+  name: string;
   shape: RoomShape;
   /** Indexes in FLOORS and WALLS. */
   floor: number;

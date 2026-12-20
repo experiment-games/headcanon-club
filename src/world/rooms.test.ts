@@ -9,7 +9,8 @@ import { runFor, runUntil } from '../play/simulate';
 import { mika, player, sitOn } from './characters';
 import { furnishPublicRooms, PUBLIC_ROOMS } from './publicRooms';
 import { addFurniture, canPlace, rebuildTileMaps } from './room';
-import { createOwnRoom, getRoomName, goToRoom, isOwnRoom, listRooms } from './rooms';
+import { getRoomName, MAXIMUM_ROOM_NAME_LENGTH, renameRoom } from './roomNames';
+import { createOwnRoom, goToRoom, isOwnRoom, listRooms } from './rooms';
 import { ROOM_SHAPES } from './roomShapes';
 import { clubhouse, ownRooms, room, tileMaps } from './state';
 
@@ -73,6 +74,22 @@ describe('own rooms', () => {
 
     expect(listRooms().map(isOwnRoom)).toEqual([...PUBLIC_ROOMS.map(() => false), true]);
     expect([getRoomName(clubhouse), getRoomName(newRoom)]).toEqual(['The Clubhouse', 'My room 1']);
+  });
+
+  it('can get a name, and have a number without one', () => {
+    const [firstRoom, secondRoom] = [createOwnRoom(ROOM_SHAPES.small), createOwnRoom(ROOM_SHAPES.small)];
+    renameRoom(firstRoom, '  The   den ');
+    expect([firstRoom, secondRoom].map(getRoomName)).toEqual(['The den', 'My room 2']);
+
+    renameRoom(firstRoom, '   ');
+    expect(getRoomName(firstRoom)).toBe('My room 1');
+  });
+
+  it('never have a name that is too long for their card', () => {
+    const newRoom = createOwnRoom(ROOM_SHAPES.small);
+    renameRoom(newRoom, 'den '.repeat(20));
+
+    expect(getRoomName(newRoom).length).toBeLessThanOrEqual(MAXIMUM_ROOM_NAME_LENGTH);
   });
 
   it.each(Object.values(ROOM_SHAPES))('have space for every job in the shape $name', (shape) => {

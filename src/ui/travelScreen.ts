@@ -11,7 +11,7 @@ import type { Room, Vector } from '../types';
 import { play } from '../play/playState';
 import { isCalm } from '../settings';
 import { player } from '../world/characters';
-import { getRoomName } from '../world/rooms';
+import { getRoomName } from '../world/roomNames';
 import { room } from '../world/state';
 import { getElement } from './elements';
 import { isStartScreenSeen, leaveStartScreen, uncoverFloor } from './startScreen';

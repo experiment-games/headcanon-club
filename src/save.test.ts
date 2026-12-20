@@ -17,6 +17,7 @@ const saveData: SaveData = {
   },
   rooms: [
     {
+      name: 'The den',
       shape: 'small',
       floor: 2,
       wall: 1,
@@ -28,6 +29,7 @@ const saveData: SaveData = {
       wires: [[2, 0]],
     },
     {
+      name: '',
       shape: 'zigzag',
       floor: 0,
       wall: 3,
@@ -124,6 +126,7 @@ describe('restoreGame', () => {
     { play: undefined },
     { wallet: undefined },
     { rooms: [null] },
+    { rooms: [{ ...saveData.rooms[0], name: undefined }] },
     { rooms: [{ ...saveData.rooms[0], shape: 'castle' }] },
     { rooms: [{ ...saveData.rooms[0], furniture: [null] }] },
   ])('does not use a save with %j', (change) => {
