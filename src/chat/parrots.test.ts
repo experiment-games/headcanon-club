@@ -85,16 +85,17 @@ describe('a parrot', () => {
     expect(listSaid().filter((text) => !texts.includes(removeSquawk(text)))).toEqual([]);
   });
 
-  it('never repeats someone who is kind or asks for space, and forgets what it heard before', () => {
+  it('never repeats someone who is kind, says no or made a mistake, and forgets what it heard before', () => {
+    const ids = ['space', 'stop', 'dislike', 'no', 'not_now', 'i_missed', 'i_lost', 'cant_dance', 'confused'];
     playerSay('treasure_x');
 
-    for (const id of ['space', 'stop', 'dislike']) {
+    for (const id of ids) {
       playerSay(id);
       wait(5);
       useFurniture(findPiece('parrotPerch'), player);
     }
 
-    expect(listSaid()).toHaveLength(3);
+    expect(listSaid()).toHaveLength(ids.length);
     expect(listSaid().every((text) => BOT_LINES.parrot.includes(text))).toBe(true);
   });
 

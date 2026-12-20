@@ -49,6 +49,14 @@ describe('a guest', () => {
     expect(listRepliesTo('i_missed', 'i_won', 'potato', 'hungry')).toEqual(['comfort', 'success', 'laugh', 'reaction']);
   });
 
+  it('is kind to who is unsure, glad or looking for a seat', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+
+    expect(listRepliesTo('confused', 'dont_know', 'not_sure', 'rephrase')).toEqual(Array(4).fill('comfort'));
+    expect(listRepliesTo('wow', 'yay', 'cool', 'surprise')).toEqual(Array(4).fill('admiration'));
+    expect(listRepliesTo('seat_free')).toEqual(['seat']);
+  });
+
   it('leaves it to Dusty to answer what is for Dusty, when Dusty is there', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
 

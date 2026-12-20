@@ -1508,7 +1508,7 @@
     "robeTower": [
       "jede Farbe passt zu jeder Farbe. ich habe es ausprobiert",
       "der Turm ist nicht schief. der Hügel ist schief",
-      "einmal drehen, dann weißt du, ob er passt",
+      "einmal drehen, und der Umhang dreht sich mit",
       "nimm dir den Umhang, der dir gefällt. es sind immer genug da",
       "die Spiegel hier sind sehr höflich"
     ],
@@ -1573,7 +1573,7 @@
     "glow": ["oh, wie gemütlich", "jetzt kann ich mein Buch lesen", "wie eine winzige Sonne", "lass das an!"],
     "change": [
       "war das schon immer da?",
-      "das wollte ich gerade benutzen. na gut",
+      "das wollte ich gerade benutzen. so macht es mehr Spaß",
       "also, so ist es noch besser",
       "was wird es als Nächstes?"
     ],
@@ -1583,7 +1583,7 @@
       "es hat mir direkt in die Augen geschaut",
       "guten Morgen, du!"
     ],
-    "reaction": ["oh!", "aha!", "oh, okay!", "ach, echt?", "gut zu wissen"],
+    "reaction": ["oh!", "aha!", "oh, okay!", "gut zu wissen"],
     "laugh": ["haha", "lol", "hihi"],
     "boundary": ["oh, Entschuldigung!", "okay, na klar", "okay, danke, dass du es sagst"],
     "comfort": ["das kenne ich auch", "das passiert den Besten", "macht doch nichts!", "alles ist gut"],
@@ -1618,6 +1618,7 @@
     "trip": ["oh, viel Spaß!", "das wird dir gefallen", "grüß alle von mir"],
     "pretending": ["ich hab’s gewusst!", "wow, so was sieht man nicht oft!", "kriege ich ein Autogramm?"],
     "rest": ["eine kleine Pause klingt gut", "Sitzen ist das Beste", "kein Stress, der Club läuft nicht weg"],
+    "seat": ["ja, setz dich!", "na klar, der ist für dich", "für dich ist immer Platz"],
     "collected": [
       "beim Spielen, das kannst du auch",
       "die können alle beim Spielen bekommen",
@@ -1627,9 +1628,9 @@
       "ich kenne mich nur im Club aus. Erwachsene wissen viel mehr",
       "im Helfen bin ich nicht so gut. Erwachsene, denen du vertraust, können das besser"
     ],
-    "answer": ["keine Ahnung, frag Bram", "ich glaube, ja?", "nur am Wochenende", "kommt drauf an, wer fragt"],
+    "answer": ["keine Ahnung, frag Bram", "ich glaube, ja?", "nur am Wochenende", "vielleicht!"],
     "greeting": ["hey {name}!", "hi {name}, schön, dass du da bist", "oh, hallo {name}"],
-    "goodbye": ["bis bald, {name}!", "tschüss {name}!", "komm bald wieder"],
+    "goodbye": ["bis bald, {name}!", "tschüss {name}!", "bis zum nächsten Mal"],
     "vacuum": ["bssst", "*surr*", "piep piep"],
     "cat": ["miau", "schnurrr", "mrrp?"],
     "dog": ["wuff!", "*wedelt mit dem Schwanz*", "wau!"],

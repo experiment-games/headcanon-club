@@ -7,7 +7,7 @@ import { pickRandom } from '../random';
 import type { Furniture } from '../types';
 import { player } from '../world/characters';
 import { clock, room } from '../world/state';
-import { BOT_LINES } from './botLines';
+import { BOT_LINES, type BotLineKind } from './botLines';
 import { showPieceBubble } from './bubbles';
 import type { Phrase } from './suggest';
 
@@ -28,6 +28,9 @@ const TALKING_SECONDS = 1.7;
 
 /** Being kind and asking someone to stop is for people. From a parrot, it could sound like making fun of them. */
 const SILENT_TOPIC = 'kind';
+
+/** The same goes for someone who says no, made a mistake or doesn't understand something. */
+const SILENT_REPLIES: BotLineKind[] = ['boundary', 'comfort'];
 
 /** What parrots still have to say. */
 let plans: { parrot: Furniture; text: string; at: number }[] = [];
@@ -78,7 +81,7 @@ function talk(parrot: Furniture, text: string): void {
 export function tellParrots(phrase: Phrase): void {
   plans = [];
 
-  if (phrase.topic === SILENT_TOPIC) {
+  if (phrase.topic === SILENT_TOPIC || SILENT_REPLIES.includes(phrase.reply)) {
     lastPhrase = null;
 
     return;

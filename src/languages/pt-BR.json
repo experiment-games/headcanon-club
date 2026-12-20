@@ -1472,7 +1472,7 @@
     "robeTower": [
       "toda cor combina com toda cor. eu já testei",
       "a torre não é torta. o morro é que é",
-      "dá uma voltinha, e você já sabe se serve",
+      "dá uma voltinha, e a túnica gira com você",
       "pega a túnica que você quiser. elas nunca acabam",
       "os espelhos daqui são muito educados"
     ],
@@ -1532,12 +1532,12 @@
     "glow": ["ah, que aconchegante", "agora dá para ler o meu livro", "parece um solzinho", "deixa assim!"],
     "change": [
       "isso sempre esteve aí?",
-      "eu ia usar isso. mas tudo bem",
+      "eu ia usar isso. assim é mais divertido",
       "agora sim, ficou chique",
       "o que vai virar agora?"
     ],
     "wake": ["isso piscou?", "own, acordou!", "olhou bem para mim", "bom dia, você aí!"],
-    "reaction": ["uh!", "ahá!", "ah, tá bom!", "ah, é?", "bom saber"],
+    "reaction": ["uh!", "ahá!", "ah, tá bom!", "bom saber"],
     "laugh": ["haha", "kkk", "hehe"],
     "boundary": ["ah, desculpa!", "tá bom, claro", "tá bom, valeu por me dizer"],
     "comfort": ["acontece comigo também", "isso acontece com todo mundo", "sem problema!", "está tudo bem"],
@@ -1567,14 +1567,15 @@
     "trip": ["oba, aproveita!", "você vai adorar", "manda um oi para todo mundo"],
     "pretending": ["eu sabia!", "uau, de verdade!", "me dá um autógrafo?"],
     "rest": ["uma pausinha cai bem", "sentar um pouco é a melhor coisa", "sem pressa, o clube não vai sair daqui"],
+    "seat": ["sim, pode sentar!", "claro, é todo seu", "sempre tem lugar para você"],
     "collected": ["foi jogando, e você também consegue", "todo mundo pode ganhar jogando", "ganhei num jogo"],
     "help": [
       "eu só entendo do clube. uma pessoa adulta sabe muito mais",
       "eu não sou a melhor ajuda. uma pessoa adulta em quem você confia é"
     ],
-    "answer": ["sei lá, Bram deve saber", "acho que sim?", "só no fim de semana", "depende de quem pergunta"],
+    "answer": ["sei lá, Bram deve saber", "acho que sim?", "só no fim de semana", "talvez!"],
     "greeting": ["e aí, {name}!", "oi, {name}, pode entrar", "olha só, {name}!"],
-    "goodbye": ["até mais, {name}!", "tchau, {name}!", "volta logo"],
+    "goodbye": ["até mais, {name}!", "tchau, {name}!", "até a próxima"],
     "vacuum": ["bzzt", "*vruum*", "bip bop"],
     "cat": ["miau", "prrrr", "miau?"],
     "dog": ["au au!", "*abana o rabinho*", "auf!"],

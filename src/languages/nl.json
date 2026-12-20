@@ -1511,7 +1511,7 @@
     "robeTower": [
       "elke kleur past bij elke kleur. ik heb het uitgezocht",
       "de toren is niet scheef. de heuvel is scheef",
-      "draai één rondje, en je weet of hij past",
+      "draai één rondje, en je mantel draait mee",
       "pak gerust een mantel. ze raken nooit op",
       "de spiegels zijn hier heel beleefd"
     ],
@@ -1571,12 +1571,12 @@
     "glow": ["oeh, wat gezellig", "nu kan ik mijn boek lezen", "het lijkt wel een zonnetje", "laat lekker aan!"],
     "change": [
       "stond dat er altijd al?",
-      "dat wilde ik net gebruiken. laat maar",
+      "dat wilde ik net gebruiken. zo is het veel leuker",
       "kijk, zo is het nog mooier",
       "wat wordt het hierna?"
     ],
     "wake": ["knipperde het nou net?", "ach, het is wakker!", "het keek me recht aan", "goedemorgen, jij daar!"],
-    "reaction": ["oeh!", "aha!", "o, oké!", "o, echt?", "goed om te weten"],
+    "reaction": ["oeh!", "aha!", "o, oké!", "goed om te weten"],
     "laugh": ["haha", "lol", "hihi"],
     "boundary": ["o, sorry!", "oké, natuurlijk", "oké, fijn dat je het zegt"],
     "comfort": ["dat heb ik ook weleens", "dat kan iedereen gebeuren", "maakt niet uit!", "het is helemaal oké"],
@@ -1611,6 +1611,7 @@
     "trip": ["oeh, veel plezier!", "je vindt het er vast geweldig", "doe iedereen de groeten van me"],
     "pretending": ["ik wist het!", "wauw, een echte!", "mag ik je handtekening?"],
     "rest": ["even uitrusten klinkt heerlijk", "zitten is het allerfijnst", "rustig maar, de club loopt niet weg"],
+    "seat": ["ja, ga lekker zitten!", "natuurlijk, hij is voor jou", "er is altijd plek voor jou"],
     "collected": [
       "door te spelen, en dat kun jij ook",
       "iedereen kan er een krijgen door te spelen",
@@ -1620,7 +1621,7 @@
       "ik weet alleen iets over de club. een volwassene weet veel meer",
       "ik ben niet zo goed in helpen. een volwassene die je vertrouwt wel"
     ],
-    "answer": ["geen idee, vraag het Bram", "ik denk het?", "alleen in het weekend", "ligt eraan wie het vraagt"],
+    "answer": ["geen idee, vraag het Bram", "ik denk het?", "alleen in het weekend", "misschien!"],
     "greeting": ["hé {name}!", "hoi {name}, kom erin", "o hé {name}"],
     "goodbye": ["tot ziens, {name}!", "doei {name}!", "tot de volgende keer"],
     "vacuum": ["bzzt", "*zoem*", "biep boep"],

@@ -1547,7 +1547,7 @@
     "robeTower": [
       "todos los colores combinan con todos. lo comprobé",
       "la torre no está torcida. la torcida es la colina",
-      "da una vuelta, y sabrás si te queda bien",
+      "da una vuelta, y la túnica girará contigo",
       "toma la túnica que quieras. nunca se acaban",
       "los espejos de aquí son de lo más amables"
     ],
@@ -1607,12 +1607,12 @@
     "glow": ["oh, qué agradable", "ahora puedo leer mi libro", "es como un sol chiquito", "¡que se quede así!"],
     "change": [
       "¿eso siempre estuvo ahí?",
-      "eso lo iba a usar yo. da igual",
+      "eso lo iba a usar yo. así es más divertido",
       "eso sí que es mejorar",
       "¿qué será después?"
     ],
     "wake": ["¿acaba de parpadear?", "¡ay, se despertó!", "me miró a los ojos", "¡buenos días por ahí!"],
-    "reaction": ["¡oh!", "¡ajá!", "¡ah, bueno!", "¿ah, sí?", "es bueno saberlo"],
+    "reaction": ["¡oh!", "¡ajá!", "¡ah, bueno!", "es bueno saberlo"],
     "laugh": ["jaja", "jajaja", "jiji"],
     "boundary": ["¡ay, perdón!", "está bien, claro", "bueno, gracias por decírmelo"],
     "comfort": ["a mí también me pasa", "eso le pasa a cualquiera", "¡no te preocupes!", "no pasa nada"],
@@ -1647,6 +1647,7 @@
     "trip": ["uy, ¡que te diviertas!", "te va a encantar", "saluda a todo el mundo de mi parte"],
     "pretending": ["¡lo sabía!", "¡guau, es de verdad!", "¿me firmas un autógrafo?"],
     "rest": ["un descansito suena muy bien", "sentarse es lo mejor", "sin prisa, el club no se mueve de aquí"],
+    "seat": ["sí, ¡siéntate!", "claro, es para ti", "siempre hay sitio para ti"],
     "collected": [
       "jugando, y tú también puedes",
       "todo el mundo puede conseguirlo jugando",
@@ -1656,9 +1657,9 @@
       "yo solo sé cosas del club. una persona adulta sabe mucho más",
       "a mí no se me da muy bien ayudar. a una persona adulta de confianza, sí"
     ],
-    "answer": ["ni idea, pregúntale a Bram", "¿creo que sí?", "solo los fines de semana", "depende de quién pregunte"],
+    "answer": ["ni idea, pregúntale a Bram", "¿creo que sí?", "solo los fines de semana", "¡a lo mejor!"],
     "greeting": ["¡ey, {name}!", "¡hola, {name}! adelante", "oh, ¡hola, {name}!"],
-    "goodbye": ["¡hasta luego, {name}!", "¡chao, {name}!", "vuelve pronto"],
+    "goodbye": ["¡hasta luego, {name}!", "¡chao, {name}!", "hasta la próxima"],
     "vacuum": ["bzzt", "*brrrum*", "bip bop"],
     "cat": ["miau", "prrrr", "¿mrrau?"],
     "dog": ["¡guau!", "*mueve la colita*", "¡guau, guau!"],

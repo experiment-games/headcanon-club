@@ -3649,7 +3649,7 @@
     "robeTower": [
       "every colour goes with every colour. I checked",
       "the tower is not crooked. the hill is",
-      "twirl once, and you know if it fits",
+      "twirl once, and the robe twirls with you",
       "take any robe you like. we never run out",
       "the mirrors are very polite in here"
     ],
@@ -3704,12 +3704,12 @@
     "glow": ["ooh, so cosy", "now I can read my book", "it is like a tiny sun", "leave it on!"],
     "change": [
       "was that always there?",
-      "I was going to use that. never mind",
+      "I was going to use that. this is more fun",
       "now that is an upgrade",
       "what will it be next?"
     ],
     "wake": ["did it just blink?", "aww, it is awake!", "it looked right at me", "good morning, you!"],
-    "reaction": ["ooh!", "aha!", "oh, okay!", "oh, really?", "good to know"],
+    "reaction": ["ooh!", "aha!", "oh, okay!", "good to know"],
     "laugh": ["haha", "lol", "hehe"],
     "boundary": ["oh, sorry!", "okay, of course", "okay, thanks for telling me"],
     "comfort": ["that happens to me too", "that happens to the best of us", "no worries!", "it is all okay"],
@@ -3734,14 +3734,15 @@
     "trip": ["ooh, have fun!", "you will love it", "say hi to everyone for me"],
     "pretending": ["I knew it!", "wow, a real one!", "can I have your autograph?"],
     "rest": ["a little rest sounds lovely", "sitting down is the best", "no rush, the club stays right here"],
+    "seat": ["yes, have a seat!", "of course, it is all yours", "there is always room for you"],
     "collected": ["by playing, and you can too", "everybody can get one by playing", "I got it with a game"],
     "help": [
       "I only know about the club. a grown-up knows a lot more",
       "I am not the best at helping. a grown-up you trust is"
     ],
-    "answer": ["no idea, ask Bram", "I think so?", "only on weekends", "depends who's asking"],
+    "answer": ["no idea, ask Bram", "I think so?", "only on weekends", "maybe!"],
     "greeting": ["hey {name}!", "hi {name}, welcome in", "oh hey {name}"],
-    "goodbye": ["see you, {name}!", "bye {name}!", "come back soon"],
+    "goodbye": ["see you, {name}!", "bye {name}!", "until next time"],
     "vacuum": ["bzzt", "*whirr*", "beep boop"],
     "cat": ["meow", "prrrr", "mrrp?"],
     "dog": ["woof!", "*wags tail*", "arf!"],
