@@ -5,6 +5,7 @@ Headcanon Club is a browser game in TypeScript: an isometric pixel-art holiday c
 ## Commands
 
 - `npm run dev` starts the game and reloads on changes.
+- `npm run desktop` builds the game and opens it as a desktop app.
 - `npm test` runs the tests once.
 - `npm run format` fixes lint problems and formatting.
 - `npm run check` runs the type checker, linter, formatting check and tests. It must pass before work is done.

@@ -1,0 +1,38 @@
+appId: io.github.luttje.headcanon-club
+
+directories:
+  output: dist-desktop
+  buildResources: desktop
+
+files:
+  - desktop/*.js
+  - '!desktop/*.test.js'
+  - desktop/icon.png
+  - dist/play
+  - dist/assets
+  - dist/font-licenses.txt
+
+extraResources:
+  - LICENSE
+
+# The names have no version, so that a link to the newest release keeps working.
+win:
+  target: nsis
+  artifactName: headcanon-club-windows.${ext}
+
+# One file for every Mac, because not everyone knows which chip theirs has.
+mac:
+  target:
+    target: dmg
+    arch: universal
+  category: public.app-category.kids-games
+  # Signs it without a certificate, because newer Macs refuse an app without any signature. With the hardened runtime, an app
+  # that is signed like this doesn't start.
+  identity: '-'
+  hardenedRuntime: false
+  artifactName: headcanon-club-mac.${ext}
+
+linux:
+  target: AppImage
+  category: Game
+  artifactName: headcanon-club-linux.${ext}

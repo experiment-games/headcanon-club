@@ -135,7 +135,7 @@ function confirmCopy(copy: SaveData): void {
 
   const putBack = () => {
     if (!saveGame()) {
-      message.textContent = 'This browser can’t save anything now.';
+      message.textContent = 'Nothing can be saved on this device now.';
 
       return;
     }
@@ -182,7 +182,10 @@ function createCopySection(): Section {
     name: 'Copy',
     icon: 'chest',
     content: [
-      createText('p', 'The game is only saved in this browser. If you empty it, the rooms of your child are gone.'),
+      createText(
+        'p',
+        'The game is only saved where you play it now: in this browser or app. If you empty that, the rooms of your child are gone.',
+      ),
       createSettingCard(
         'Keep a copy',
         'You get a file with everything in it. Keep it somewhere safe.',

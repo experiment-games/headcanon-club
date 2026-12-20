@@ -8,6 +8,8 @@ How to work on the code. Read [DESIGN.md](DESIGN.md) first if a change is someth
 - `npm run check` runs everything that has to pass: types, lint rules, formatting and tests.
 - `npm run format` fixes formatting and what else can be fixed by itself.
 - `npm run build` builds the game and the website into `dist`.
+- `npm run desktop` builds the game and opens it as a desktop app.
+- `npm run desktop:build` makes the file that people download for the system that you are on, in `dist-desktop`.
 
 Everything that is pushed to `main` goes online, once the checks pass.
 
@@ -67,6 +69,12 @@ A new file in `src/furniture/items/` is all it takes to add furniture, and a new
 - Check `isCalm()` before anything flies over the screen, slides or grows. Some players ask for less movement.
 - Whatever takes long for a new room goes in a `Step` of a few milliseconds, in `listBackgroundSteps` or `listSpriteSteps`. Otherwise the animation on the way there stands still.
 - The player is in the other room before they can see it. Use `afterTrip` for what happens after a delay, such as a guest who says something.
+
+## Desktop version
+
+- It shows the same build as the website, so write nothing in the game that is only true in a browser.
+- It never goes online, also not to look for a newer version.
+- To release one, raise the version in `package.json` and push a tag with the same number, such as `v1.0.0`. GitHub then makes the files for Windows, Mac and Linux, and a draft of a release. Try the files before you publish it.
 
 ## Website
 

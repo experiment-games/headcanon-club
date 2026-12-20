@@ -96,7 +96,7 @@ export function showFirstChoice(startGame: Action): void {
     if (putBackCopy(copy)) {
       play();
     } else {
-      message.textContent = 'That didn’t work. Maybe this browser can’t save anything.';
+      message.textContent = 'That didn’t work. Maybe nothing can be saved on this device.';
     }
   };
 
