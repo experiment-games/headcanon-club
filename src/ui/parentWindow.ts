@@ -60,7 +60,7 @@ function createClubSection(): Choice<string[]> {
   return {
     section: {
       id: 'club',
-      name: texts.menus.club,
+      name: texts.parents.themes,
       icon: 'map',
       content: [createText('p', texts.parents.themesIntroduction), cards],
     },

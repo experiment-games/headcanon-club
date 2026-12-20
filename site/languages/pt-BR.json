@@ -128,7 +128,7 @@
       "lost": {
         "title": "O jogo salvo pode se perder",
         "text": "O jogo só fica salvo neste aparelho, no navegador ou no aplicativo em que a criança joga. Se você limpar os dados desse navegador ou aplicativo, ela perde os quartos e as moedas.",
-        "help": "fazer uma cópia de segurança de vez em quando. No jogo, abra os ajustes na engrenagem, escolha “Para os pais” e depois “Cópia”. Você recebe um arquivo para restaurar o jogo, também em outro aparelho."
+        "help": "salvar um backup de vez em quando. No jogo, abra os ajustes na engrenagem, escolha “Para os pais” e depois “Backup”. Você recebe um arquivo para restaurar o jogo, também em outro aparelho."
       },
       "losing": {
         "title": "Perder pode ser frustrante",
@@ -177,7 +177,7 @@
       },
       "rooms": {
         "question": "O site e o aplicativo usam o mesmo jogo salvo?",
-        "answer": "Não, o site e o aplicativo têm cada um o seu próprio jogo salvo. Você pode transferi-lo com um arquivo. Por exemplo, do site para o aplicativo: abra os ajustes do jogo no site, escolha “Para os pais” e “Cópia”, e salve o arquivo com “Guardar uma cópia”. Depois, abra “Cópia” no aplicativo e escolha esse arquivo em “Recuperar uma cópia”. Ele substitui o jogo que estava salvo no aplicativo."
+        "answer": "Não, o site e o aplicativo têm cada um o seu próprio jogo salvo. Você pode transferi-lo com um backup. Por exemplo, do site para o aplicativo: abra os ajustes do jogo no site, escolha “Para os pais” e “Backup”, e use “Salvar um backup”. Depois, abra “Backup” no aplicativo e escolha esse arquivo em “Restaurar um backup”. Ele substitui o jogo que estava salvo no aplicativo."
       },
       "newer": {
         "question": "Como atualizo o aplicativo?",

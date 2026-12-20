@@ -9,7 +9,7 @@
     "dig": "Graven",
     "treasureMap": "Schatkaart",
     "trick": "Truc",
-    "turnBack": "Weer jezelf",
+    "turnBack": "Stop de spreuk",
     "help": "Hulp",
     "turn": "Draaien",
     "chat": "Praten",
@@ -69,7 +69,7 @@
     "minutes": "{minutes} min",
     "almostTimeToGo": "Bijna tijd om te stoppen!",
     "finishFirst": "Maak af waar je mee bezig bent",
-    "timeIsUp": "Dat was het voor vandaag!",
+    "timeIsUp": "De speeltijd voor vandaag is om!",
     "everythingIsSaved": "Alles is bewaard. Tot de volgende keer!",
     "forParents": "Voor ouders",
     "back": "Terug",
@@ -86,7 +86,7 @@
     "hoursAndMinutes": "{hours} u {minutes} min",
     "coins": "Munten",
     "yourStories": "Jouw verhalen",
-    "mostInARow": "Jouw meeste op een rij",
+    "mostInARow": "Jouw record",
     "quests": "Avonturen",
     "wearIt": "Aantrekken",
     "itIsYours": "Helemaal van jou!",
@@ -94,7 +94,7 @@
     "readTheStory": "Lees het verhaal",
     "stepsDone": "{count} van de {total} klaar",
     "letsGo": "Kom op!",
-    "reallyEmpty": "Zeker weten?",
+    "reallyEmpty": "Alles weghalen?",
     "music": "Muziek",
     "sounds": "Geluiden",
     "snow": "Sneeuw",
@@ -102,7 +102,7 @@
     "language": "Taal",
     "wholeScreen": "Hele scherm",
     "pickTwoThings": "Kies twee dingen!",
-    "pullBetweenTwoThings": "Trek een draad ertussen!",
+    "pullBetweenTwoThings": "Trek draad tussen twee dingen!",
     "nameOfPlayer": "{name} (jij)",
     "nameOfCustomer": "{name} (klant)",
     "aCoin": "Een munt",
@@ -119,21 +119,22 @@
   "parents": {
     "building": "Bouwen",
     "lookingAround": "Rondkijken",
-    "insights": "Inzicht",
+    "insights": "Activiteit",
     "lastSevenDays": "De laatste zeven dagen",
     "whatTheyDidMost": "Wat je kind het meest deed",
     "noInsights": "Er is nog niets te zien. Kom terug als je kind heeft gespeeld.",
-    "insightsStayHere": "Dit blijft op je eigen apparaat. Wat je kind tegen de gasten zegt, wordt niet bewaard.",
+    "insightsStayHere": "Dit overzicht blijft op je eigen apparaat. Wat je kind tegen de gasten zegt, wordt niet bewaard.",
     "sum": "Hoeveel is {first} × {second}?",
     "goOn": "Ga verder",
     "yourCode": "Je code",
-    "wrongCode": "Dat is een andere code.",
-    "forgotCode": "Ik weet hem niet meer",
-    "copyFailedAtStart": "Dat is niet gelukt. Misschien kan er op dit apparaat niets worden bewaard.",
+    "wrongCode": "Dat is niet de goede code.",
+    "forgotCode": "Ik weet de code niet meer",
+    "copyFailedAtStart": "De reservekopie kon niet worden teruggezet. Misschien kan er op dit apparaat niets worden bewaard.",
     "welcome": "Welkom bij de club!",
-    "introduction": "Het spel is gemaakt voor kinderen van 6 tot en met 9 jaar. Ouders kunnen iets weglaten, maar dat hoeft niet.",
-    "chooseThemes": "Kies wat erin zit",
-    "putBackCopy": "Kopie terugzetten",
+    "introduction": "Het spel is gemaakt voor kinderen van 6 tot en met 9 jaar. Ouders kunnen thema’s uitzetten, maar dat hoeft niet.",
+    "themes": "Thema’s",
+    "chooseThemes": "Kies de thema’s",
+    "putBackCopy": "Reservekopie terugzetten",
     "noLimit": "Geen limiet",
     "fifteenMinutes": "15 minuten",
     "thirtyMinutes": "30 minuten",
@@ -148,32 +149,32 @@
     "timeLeft": "Je kind kan vandaag nog {time} spelen.",
     "schoolDays": "Schooldagen",
     "weekend": "Weekend",
-    "time": "Tijd",
+    "time": "Speeltijd",
     "timeIntroduction": "Kies hoelang je kind per dag kan spelen. Spreek het eerst samen af.",
     "mondayToFriday": "Van maandag tot en met vrijdag",
     "saturdayAndSunday": "Zaterdag en zondag",
-    "timeWarning": "Je kind hoort het tien minuten van tevoren, kan afmaken waar het mee bezig is en raakt niets kwijt.",
-    "themesIntroduction": "Zet uit wat niet bij je kind past, en het is weg uit het spel.",
+    "timeWarning": "Het spel waarschuwt je kind tien minuten voordat de tijd om is. Je kind kan afmaken waar het mee bezig is, en alles wordt bewaard.",
+    "themesIntroduction": "Zet de thema’s uit die niet bij je kind passen. Je kind ziet ze dan niet meer in het spel.",
     "fourDigits": "Vier cijfers",
     "code": "Code",
-    "codeIntroduction": "Met deze code kom je hier weer binnen. Zonder code vragen we je een som die moeilijk is voor een kind.",
+    "codeIntroduction": "Met deze code kan je kind niet bij de instellingen voor ouders. Zonder code vragen we een som die moeilijk is voor een kind.",
     "codeNeedsFourDigits": "Een code heeft vier cijfers.",
     "rooms": "Kamers",
-    "notACopy": "Dit bestand is geen kopie van het spel, of het is beschadigd.",
+    "notACopy": "Dit bestand is geen reservekopie van het spel, of het is beschadigd.",
     "cannotSave": "Er kan nu niets worden bewaard op dit apparaat.",
-    "copyFailed": "Dat is niet gelukt. Alles is nog zoals het was.",
-    "reallyPutBack": "Deze kopie terugzetten?",
-    "putBackWarning": "Die komt in de plaats van alles wat nu in het spel zit.",
-    "theCopy": "De kopie",
+    "copyFailed": "De reservekopie kon niet worden teruggezet. Het spel is nog zoals het was.",
+    "reallyPutBack": "Deze reservekopie terugzetten?",
+    "putBackWarning": "De reservekopie vervangt het hele spel zoals het nu is.",
+    "theCopy": "De reservekopie",
     "theGameNow": "Het spel nu",
     "putItBack": "Terugzetten",
-    "copySaved": "Bewaard in je map Downloads.",
-    "copy": "Kopie",
-    "copyIntroduction": "Het spel wordt alleen bewaard waar je het nu speelt: in deze browser of app. Als je die leegmaakt, zijn de kamers van je kind weg.",
-    "keepCopy": "Een kopie bewaren",
-    "keepCopyDescription": "Je krijgt een bestand waar alles in zit. Bewaar het op een veilige plek.",
-    "getFile": "Bestand ophalen",
-    "putBackDescription": "Ga verder met een bestand dat je hebt bewaard, ook van een ander apparaat.",
+    "copySaved": "De reservekopie staat in je map Downloads.",
+    "copy": "Reservekopie",
+    "copyIntroduction": "Het spel wordt alleen in deze browser of app bewaard. Als je de gegevens van deze browser of app wist, is je kind de kamers en munten kwijt.",
+    "keepCopy": "Reservekopie maken",
+    "keepCopyDescription": "Je krijgt een bestand waar het hele spel in zit. Bewaar het bestand op een veilige plek.",
+    "getFile": "Bestand bewaren",
+    "putBackDescription": "Ga verder met het spel uit een reservekopie die je eerder hebt gemaakt, ook van een ander apparaat.",
     "pickFile": "Bestand kiezen"
   },
   "themes": {
@@ -184,7 +185,7 @@
     },
     "dragons": {
       "name": "Draken",
-      "description": "Draakjes om voor te zorgen. Ze wonen bij het kasteel, dus ze horen bij de tovenaars."
+      "description": "Draakjes om voor te zorgen. Ze wonen bij het kasteel, dus als je magie uitzet, zijn de draken ook weg."
     },
     "nightCity": {
       "name": "De nachtstad",
@@ -192,14 +193,17 @@
     },
     "inventors": {
       "name": "Uitvinders",
-      "description": "Draden en machines, de rare machine, kisten stapelen, de reparatiewinkel en de neefjes en nichtjes van Dusty."
+      "description": "Draden en machines, de rare machine repareren, kisten stapelen, de reparatiewinkel en zorgen voor robotjes."
     },
     "sport": {
       "name": "Sport",
-      "description": "Basketbal, hordelopen en tafelvoetbal. Je kunt verliezen, maar je raakt er nooit iets door kwijt."
+      "description": "Basketbal, hordelopen en tafelvoetbal. Je kind kan een wedstrijd verliezen, maar raakt nooit munten of spullen kwijt."
     },
     "fishing": { "name": "Vissen", "description": "Vissen in het meer. Elke vis gaat terug het water in." },
-    "arcade": { "name": "Ruimtebezoekers", "description": "Het spel op de speelkast, met bezoekers uit de ruimte." },
+    "arcade": {
+      "name": "Ruimtebezoekers",
+      "description": "Een spel op de speelkast, waarin je bezoekers uit de ruimte naar huis stuurt."
+    },
     "music": { "name": "Muziek en dansen", "description": "De jukebox, de dansvloer en de danspasjes." }
   },
   "places": {
@@ -264,7 +268,7 @@
     "fun": "Leuk",
     "machines": "Machines",
     "work": "Werk",
-    "decoration": "Gezellig",
+    "decoration": "Versiering",
     "garden": "Tuin",
     "sport": "Sport",
     "pets": "Dieren",
@@ -311,7 +315,7 @@
     "bubbleMachine": { "name": "Bellenblazer", "searchWords": "draad vonk zeep bellen zeepbellen feest blazen" },
     "chime": { "name": "Klankstaaf", "searchWords": "draad vonk muziek noot toon bel klok liedje instrument" },
     "countingCog": { "name": "Teltandwiel", "searchWords": "draad vonk tandwiel wiel drie derde tellen" },
-    "floorPlate": { "name": "Vloerplaat", "searchWords": "draad vonk stap lopen staan schakelaar" },
+    "floorPlate": { "name": "Stapplaat", "searchWords": "draad vonk stap lopen staan schakelaar" },
     "hourglass": { "name": "Zandloper", "searchWords": "draad vonk wachten later langzaam tijd zand" },
     "lever": { "name": "Hendel", "searchWords": "draad vonk schakelaar start trekken" },
     "railwaySwitch": { "name": "Wissel", "searchWords": "draad vonk trein spoor rails links rechts" },
@@ -557,7 +561,7 @@
     "headband": { "name": "Haarband" },
     "headphones": { "name": "Koptelefoon" },
     "brimmedHat": { "name": "Speurdershoed", "searchWords": "detective deukhoed raadsel aanwijzing" },
-    "noodleHat": { "name": "Noedelbeker", "searchWords": "kom eten soep grappig hoed" },
+    "noodleHat": { "name": "Noedelbekerhoed", "searchWords": "kom eten soep grappig hoed" },
     "studioHeadphones": { "name": "Grote koptelefoon", "searchWords": "studio muziek licht liedje" },
     "propellerHat": { "name": "Propellerpet", "searchWords": "uitvinder vliegen draaien helikopter grappig hoed" },
     "catEars": { "name": "Kattenoren", "searchWords": "kat poes kitten dier oortjes" },
@@ -577,13 +581,13 @@
     "roundGlasses": { "name": "Ronde bril", "searchWords": "detective aanwijzing glimmen" },
     "clownNose": { "name": "Clownsneus", "searchWords": "rood circus grappig" },
     "tshirt": { "name": "T-shirt" },
-    "longSleeves": { "name": "Lange mouwen" },
-    "stripedShirt": { "name": "Strepen" },
+    "longSleeves": { "name": "Shirt met lange mouwen" },
+    "stripedShirt": { "name": "Gestreept shirt" },
     "hoodie": { "name": "Hoodie" },
     "jacket": { "name": "Jas" },
     "starJumper": { "name": "Sterrentrui", "searchWords": "sweater ster" },
     "rainbowJumper": { "name": "Regenboogtrui", "searchWords": "sweater strepen kleuren" },
-    "dinosaurHoodie": { "name": "Dinosaurus", "searchWords": "hoodie trui dino draak stekels" },
+    "dinosaurHoodie": { "name": "Dinohoodie", "searchWords": "hoodie trui dino draak stekels" },
     "spaceSuit": { "name": "Ruimtepak", "searchWords": "astronaut raket" },
     "captainCoat": { "name": "Kapiteinsjas", "searchWords": "piraat piraten schip" },
     "neonJacket": { "name": "Neonjas", "searchWords": "licht stad skate handschoenen" },
@@ -646,27 +650,47 @@
     "noodles": { "name": "Noedel|kraam" },
     "repairShop": { "name": "Repa|ratie|winkel" },
     "danceSteps": { "name": "Dans|pasjes", "hint": "Doe de lichtjes na!", "countLabel": "Dansjes" },
-    "basketball": { "name": "Basketbal", "hint": "Gooi bij groen!", "countLabel": "Ballen in de basket" },
-    "hurdles": { "name": "Horde|lopen", "hint": "Spring bij groen!", "countLabel": "Races gewonnen" },
+    "basketball": { "name": "Basketbal", "hint": "Gooi als het groen is!", "countLabel": "Ballen in de basket" },
+    "hurdles": { "name": "Horde|lopen", "hint": "Spring als het groen is!", "countLabel": "Races gewonnen" },
     "tableFootball": { "name": "Tafel|voetbal", "countLabel": "Doelpunten" },
-    "fishing": { "name": "Vissen", "hint": "Trek bij beet!", "countLabel": "Vissen gevangen en vrijgelaten" },
+    "fishing": { "name": "Vissen", "hint": "Trek als een vis bijt!", "countLabel": "Vissen gevangen en vrijgelaten" },
     "broomFlight": { "name": "Bezem|vlucht", "hint": "Vlieg door de ringen!", "countLabel": "Vluchten" },
     "raftRace": { "name": "Vlotten|race", "hint": "Stuur langs de rotsen!", "countLabel": "Races gewonnen" },
-    "rooftopRun": { "name": "Dakskaten", "hint": "Spring, en draai dan!", "countLabel": "Rijen trucs" },
-    "craneStacking": { "name": "Kisten stapelen", "hint": "Laat erboven los!", "countLabel": "Stapels" },
-    "spaceVisitors": { "name": "Ruimte|bezoekers", "countLabel": "Groepen naar huis gestuurd" },
-    "runawayBooks": { "name": "Ontsnapte boeken", "hint": "Teken de eerste vorm!", "countLabel": "Boeken weer thuis" },
-    "cases": { "name": "Wie heeft het gepakt?", "hint": "Bij wie klopt alles?", "countLabel": "Raadsels opgelost" },
+    "rooftopRun": {
+      "name": "Dakskaten",
+      "hint": "Spring, en draai een rondje!",
+      "countLabel": "Ritten zonder te vallen"
+    },
+    "craneStacking": {
+      "name": "Kisten stapelen",
+      "hint": "Laat de kist boven de stapel los!",
+      "countLabel": "Stapels afgemaakt"
+    },
+    "spaceVisitors": { "name": "Ruimte|bezoekers", "countLabel": "Groepen bezoekers naar huis gestuurd" },
+    "runawayBooks": {
+      "name": "Ontsnapte boeken",
+      "hint": "Teken de eerste vorm!",
+      "countLabel": "Boeken terug op de plank"
+    },
+    "cases": {
+      "name": "Wie heeft het gepakt?",
+      "hint": "Bij wie passen de aanwijzingen?",
+      "countLabel": "Raadsels opgelost"
+    },
     "oddMachine": {
-      "name": "Maak de machine",
+      "name": "Repareer de machine",
       "hint": "Welke onderdelen missen er?",
-      "countLabel": "Machines gemaakt"
+      "countLabel": "Machines gerepareerd"
     },
     "treasureMaps": { "name": "Schat|kaarten", "hint": "Graaf bij de X!", "countLabel": "Schatten gevonden" },
     "garden": { "name": "Tuin", "countLabel": "Keren dat je een plant hielp" },
     "animalShelter": { "name": "Dieren|opvang", "countLabel": "Blije dieren" },
     "dragonNursery": { "name": "Draken|crèche", "countLabel": "Blije draken" },
-    "turtleBeach": { "name": "Schild|pad|strand", "hint": "Ze volgen jou!", "countLabel": "Schildpadden in zee" },
+    "turtleBeach": {
+      "name": "Schild|pad|strand",
+      "hint": "Breng de schildpadjes naar zee!",
+      "countLabel": "Schildpadden in zee"
+    },
     "robotKennel": { "name": "Robot|opvang", "countLabel": "Blije robots" }
   },
   "activityGroups": { "game": "Spelletjes", "help": "Helpen", "sport": "Sport", "work": "Werk" },
@@ -674,7 +698,7 @@
   "quests": {
     "dustyParty": {
       "name": "Een feestje voor Dusty",
-      "intro": "Dusty maakt de hele dag voor ons schoon. Kom, we geven Dusty een feestje!",
+      "intro": "Onze robot Dusty maakt de hele dag voor ons schoon. Kom, we geven Dusty een feestje!",
       "steps": {
         "plant": { "task": "Help een plant groeien", "story": "Eerst wat bloemen, vers uit de kas." },
         "cafe": {
@@ -692,22 +716,25 @@
     },
     "magicHiccups": {
       "name": "De toverhik",
-      "intro": "Ember heeft de hik, en elke hik is een spreuk! Kun jij helpen?",
+      "intro": "Het draakje Ember heeft de hik, en elke hik is een spreuk! Kun jij helpen?",
       "steps": {
         "wand": {
           "task": "Pak een toverstok",
           "story": "Overal in de club vlogen kleine spreuken rond. Jij pakte een toverstok om ze te vangen."
         },
         "table": {
-          "task": "Haal de tafel omlaag",
+          "task": "Haal de zwevende tafel omlaag",
           "story": "In het clubhuis hing een tafel in de lucht. Eén zwaai, en hij kwam naar beneden."
         },
         "bench": {
           "task": "Kalmeer het springende bankje",
           "story": "Er huppelde een bankje door de gymzaal. Het was gewoon een beetje verlegen."
         },
-        "dragons": { "task": "Help de draakjes", "story": "Terug in de crèche kreeg iedereen iets knus." },
-        "dance": { "task": "Dans met Ember", "story": "Jullie dansten tot elke hik weer een gewone hik was." }
+        "dragons": { "task": "Help de draakjes", "story": "Terug in de crèche kreeg elk draakje iets knus." },
+        "dance": {
+          "task": "Dans met Ember",
+          "story": "Jullie dansten tot Ember weer gewoon de hik had, zonder spreuken."
+        }
       }
     },
     "fallenStar": {
@@ -737,16 +764,16 @@
       "steps": {
         "parrot": {
           "task": "Vraag het de papegaai",
-          "story": "De papegaai had alles gezien. Eén stukje ging naar de schildpadden, en één naar het sap.",
+          "story": "De papegaai had alles gezien. Eén stukje waaide naar de schildpadden, en het andere naar de sapbar.",
           "clue": "Schildpad! Sap! Schildpad! Sap! Krah!"
         },
         "turtle": {
           "task": "Help een babyschildpad",
-          "story": "Een schildpadje droeg het eerste stukje als hoed. Met een plons kreeg je het terug."
+          "story": "Een schildpadje droeg het eerste stukje als hoed. Het viel af toen de schildpad in zee sprong."
         },
         "juice": {
           "task": "Maak een vruchtensap",
-          "story": "Het tweede stukje lag onder een glas. Nu is de zee op de kaart oranje."
+          "story": "Het tweede stukje lag onder een glas sinaasappelsap. Er was wat sap gemorst, dus nu is de zee op de kaart oranje."
         },
         "treasure": {
           "task": "Graaf een schat op",
@@ -754,7 +781,7 @@
         },
         "tell": {
           "task": "Vertel het aan Barnacle",
-          "story": "In het kistje zat een tekening van de hele bemanning, met één lege plek. Nu sta jij erop.",
+          "story": "In het kistje zat een tekening van de hele bemanning, met één lege plek. Nu sta jij ook op de tekening.",
           "reply": "Een tekening van onze bemanning! En kijk, er is een plekje voor jou."
         }
       }
@@ -768,7 +795,10 @@
           "task": "Verbind twee dingen",
           "story": "Eén draad, twee uiteinden, en een vonk die van hier naar daar sprong."
         },
-        "fix": { "task": "Maak de rare machine", "story": "De rare machine kon tellen. Nu kan die van jou het ook." },
+        "fix": {
+          "task": "Repareer de rare machine",
+          "story": "De rare machine kon tellen. Nu kan die van jou het ook."
+        },
         "robot": { "task": "Help een robotje", "story": "In de robotopvang lieten de robotjes zien hoe zij zwaaien." },
         "tell": {
           "task": "Vertel het aan Rivet",
@@ -1011,7 +1041,7 @@
     "what_goal": { "text": "Wat een doelpunt!", "search": "goal voetbal tafelvoetbal score" },
     "nice_save": { "text": "Goed gered!", "search": "voetbal tafelvoetbal doel keeper redding" },
     "great_jump": { "text": "Wat een sprong!", "search": "hordelopen springen" },
-    "on_green": { "text": "Spring bij groen!", "search": "hordelopen licht springen wanneer" },
+    "on_green": { "text": "Spring als het groen is!", "search": "hordelopen licht springen wanneer" },
     "go_go": { "text": "Hup, hup, hup!", "search": "rennen aanmoedigen race kom op" },
     "cheering": { "text": "Ik juich voor iedereen!", "search": "juichen aanmoedigen team" },
     "one_more_race": { "text": "Nog één race!", "search": "weer opnieuw hordelopen rennen" },
@@ -1202,7 +1232,7 @@
     "skate_roofs": { "text": "Doe je mee met dakskaten?", "search": "dak daken skaten springen lift nachtstad spelen" },
     "skate_row": { "text": "Zes trucs op een rij!", "search": "dakskaten skaten truc gelukt" },
     "skate_fell": {
-      "text": "Oeps! Ik sta alweer op mijn wieltjes.",
+      "text": "Oeps! Ik viel, maar ik sta alweer.",
       "search": "skaten dakskaten gevallen gemist wiebel"
     },
     "solve_case": {
@@ -1251,7 +1281,7 @@
     },
     "toy_train": { "text": "Ik vind de speelgoedtrein zo leuk!", "search": "trein treintje machine spoor rails" },
     "fix_machine": {
-      "text": "Kom, we maken de machine!",
+      "text": "Kom, we repareren de machine!",
       "search": "maak rare kapot onderdelen tandwiel puzzel repareren uitvinders"
     },
     "which_part": { "text": "Welk onderdeel hoort hier?", "search": "maken rare machine puzzel tandwiel zandloper" },
@@ -1259,7 +1289,10 @@
     "machine_puff": { "text": "Oeps, verkeerd onderdeel!", "search": "maken rare machine fout foutje" },
     "stack_crates": { "text": "Wil je kisten stapelen?", "search": "kraan toren dozen uitvindersplein spelen" },
     "crates_high": { "text": "Wat een hoge stapel!", "search": "kraan kisten dozen toren stapelen" },
-    "crate_fell": { "text": "Daar gaat mijn kist!", "search": "kraan kisten stapelen dozen mis gevallen oeps" },
+    "crate_fell": {
+      "text": "O nee, mijn kist is gevallen!",
+      "search": "kraan kisten stapelen dozen mis gevallen oeps"
+    },
     "repair_shop": {
       "text": "Kom, we werken in de reparatiewinkel!",
       "search": "werkplaats maken repareren tandwiel gloeilamp werk"
@@ -1369,9 +1402,9 @@
   "guests": {
     "detectiveAgency": [
       "het is altijd die met de hoed. behalve als het iemand anders is",
-      "niemand pakt hier ooit iets ergs. het was weer taart",
+      "niemand pakt hier iets om gemeen te doen. het was weer de taart",
       "een van deze aanwijzingen klopt niet. dat voel ik",
-      "ik heb een keer een raadsel opgelost. het lag achter de bank",
+      "ik heb een keer een raadsel opgelost. de taart stond achter de bank",
       "wie het ook heeft gepakt, het was voor een verrassing. dat is altijd zo",
       "sst, ik denk na met mijn hele jas"
     ],
@@ -1402,25 +1435,25 @@
       "ik bouw een machine die terugzwaait",
       "het rek met draad staat bij het hek. pak maar wat",
       "pas op voor het tandwiel. dat was hier eerder dan wij",
-      "ik heb ooit negen kisten gestapeld. bij de tiende waaide het",
+      "ik heb ooit negen kisten gestapeld. toen blies de wind ze om",
       "er gaat één vonk in, en er komen heel veel bellen uit",
       "mijn pet kan vliegen. ik moet hem alleen nog loslaten",
       "ga daar eens op die plaat staan en luister"
     ],
     "workshop": [
       "alles hier was ooit kapot. en moet je nu eens kijken",
-      "als het piept, wil het iets anders worden",
-      "ik heb de klok gemaakt. nu is het altijd theetijd",
+      "als het piept, heeft het een druppeltje olie nodig",
+      "ik heb de klok gerepareerd. nu is het altijd theetijd",
       "er blijft altijd één springveer over. altijd",
       "een gloeilamp, een tandwiel en een goed idee. meer heb je niet nodig",
       "ik heb op elke la een briefje geplakt. de rest van de briefjes ligt in een la"
     ],
     "robotKennel": [
-      "ze zijn allemaal familie van Dusty. dat zie je aan de ogen",
+      "de robotjes zijn allemaal familie van Dusty. dat zie je aan hun ogen",
       "Sprocket heeft vandaag hallo leren zeggen in piepjes",
-      "een druppeltje olie, en ze dansen de hele middag",
+      "een druppeltje olie, en de robotjes dansen de hele middag",
       "Noodle verstopt zich in de speelgoedmand. elke keer weer",
-      "hier staat nooit iemand uit. ze doen alleen een dutje",
+      "hier staat nooit een robot uit. ze doen alleen een dutje",
       "poets Widget op, en je kunt jezelf erin zien"
     ],
     "general": [
@@ -1517,18 +1550,18 @@
     ],
     "dragonNursery": [
       "Ember hikte, en toen brandde mijn kaars. dank je, Ember",
-      "ze lijkt te slapen, maar ze hoort alles",
+      "de grote draak lijkt te slapen, maar ze hoort alles",
       "eerst chocolademelk, dan de rest",
       "Pickle is zo groen als een augurk. meer valt er niet over te zeggen",
       "de eieren wiebelen als je zingt",
-      "ze kunnen een beetje vliegen. vooral omlaag"
+      "de draakjes kunnen een beetje vliegen. vooral omlaag"
     ],
     "wandShop": [
       "pak een toverstok uit het rek. ze raken nooit op",
-      "er groeide vanochtend weer een nieuwe aan de boom",
-      "ze kunnen allemaal hetzelfde. ik vind roze gewoon mooi",
-      "iemand heeft er een uitgeprobeerd, en nu kan de bank huppelen",
-      "de pot neuriet 's nachts. dat doen sterren",
+      "er groeide vanochtend weer een nieuwe toverstok aan de boom",
+      "alle toverstokken kunnen hetzelfde. ik vind roze gewoon mooi",
+      "iemand heeft een toverstok uitgeprobeerd, en nu kan de bank huppelen",
+      "de pot met sterren neuriet 's nachts",
       "pas op je hoed, de stoelen vliegen weer",
       "die toverstok op het dak? niemand kan hem optillen"
     ],
@@ -1536,15 +1569,15 @@
       "ahoy! welkom op het eiland",
       "we zijn hier per ongeluk heen gevaren en nooit meer weggegaan",
       "het schip rust alleen even uit",
-      "twee ooglapjes. de zee kan ik nog wel ruiken",
+      "ik droeg een keer twee ooglapjes. ik kon de zee ruiken, maar niet zien",
       "kom lekker bij ons bij het vuur zitten",
       "de krab op ons zeil lacht naar je",
       "er woont een klein krabje op die rots. ik zwaai altijd",
       "het is hier altijd zomer. niemand weet waarom",
       "de papegaai roeit beter dan ik",
-      "zeg iets liefs tegen de papegaai. je krijgt het terug",
+      "zeg iets liefs tegen de papegaai, dan zegt hij het ook tegen jou",
       "een vlottenrace? ik ben er altijd klaar voor",
-      "de schildpadjes denken dat jij hun boot bent. loop maar gewoon",
+      "de schildpadjes volgen je. loop naar de zee, dan gaan ze mee",
       "de grote schildpad was hier al lang voor het schip",
       "rood en blauw wordt paars. ik heb het negen keer geprobeerd",
       "het groene sap is het lekkerst. of het oranje",
@@ -1613,7 +1646,7 @@
     "rest": ["even uitrusten klinkt heerlijk", "zitten is het allerfijnst", "rustig maar, de club loopt niet weg"],
     "seat": ["ja, ga lekker zitten!", "natuurlijk, hij is voor jou", "er is altijd plek voor jou"],
     "collected": [
-      "door te spelen, en dat kun jij ook",
+      "die kreeg ik door te spelen, en dat kun jij ook",
       "iedereen kan er een krijgen door te spelen",
       "die kreeg ik bij een spel"
     ],
@@ -1621,7 +1654,7 @@
       "ik weet alleen iets over de club. een volwassene weet veel meer",
       "ik ben niet zo goed in helpen. een volwassene die je vertrouwt wel"
     ],
-    "answer": ["geen idee, vraag het Bram", "ik denk het?", "alleen in het weekend", "misschien!"],
+    "answer": ["geen idee, vraag het Bram", "ik denk het?", "hm, daar moet ik even over nadenken", "misschien!"],
     "greeting": ["hé {name}!", "hoi {name}, kom erin", "o hé {name}"],
     "goodbye": ["tot ziens, {name}!", "doei {name}!", "tot de volgende keer"],
     "vacuum": ["bzzt", "*zoem*", "biep boep"],

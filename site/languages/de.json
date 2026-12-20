@@ -131,7 +131,7 @@
       "lost": {
         "title": "Der Spielstand kann verloren gehen",
         "text": "Das Spiel wird nur auf diesem Gerät gespeichert, im Browser oder in der App, in der dein Kind spielt. Wenn du die Daten dieses Browsers oder dieser App löschst, verliert dein Kind seine Zimmer und Münzen.",
-        "help": "Sichere den Spielstand ab und zu. Öffne im Spiel mit dem Zahnrad die Einstellungen, wähle „Für Eltern“ und dann „Kopie“. Du bekommst eine Datei, mit der du das Spiel wiederherstellen kannst, auch auf einem anderen Gerät."
+        "help": "Speichere ab und zu eine Sicherung. Öffne im Spiel mit dem Zahnrad die Einstellungen, wähle „Für Eltern“ und dann „Sicherung“. Du bekommst eine Datei, mit der du das Spiel wiederherstellen kannst, auch auf einem anderen Gerät."
       },
       "losing": {
         "title": "Verlieren kann enttäuschen",
@@ -180,7 +180,7 @@
       },
       "rooms": {
         "question": "Teilen sich die Website und die App denselben Spielstand?",
-        "answer": "Nein, die Website und die App haben jeweils einen eigenen Spielstand. Du kannst ihn mit einer Datei übertragen. Zum Beispiel von der Website in die App: Öffne auf der Website die Einstellungen des Spiels, wähle „Für Eltern“ und „Kopie“ und speichere die Datei mit „Eine Kopie aufheben“. Öffne dann „Kopie“ in der App und wähle diese Datei bei „Eine Kopie zurückholen“. Sie ersetzt das Spiel, das in der App gespeichert war."
+        "answer": "Nein, die Website und die App haben jeweils einen eigenen Spielstand. Du kannst ihn mit einer Sicherung übertragen. Zum Beispiel von der Website in die App: Öffne auf der Website die Einstellungen des Spiels, wähle „Für Eltern“ und „Sicherung“ und nutze „Sicherung speichern“. Öffne dann „Sicherung“ in der App und wähle diese Datei bei „Sicherung wiederherstellen“. Sie ersetzt das Spiel, das in der App gespeichert war."
       },
       "newer": {
         "question": "Wie aktualisiere ich die App?",

@@ -131,7 +131,7 @@
       "lost": {
         "title": "Het bewaarde spel kan verloren gaan",
         "text": "Het spel wordt alleen op dit apparaat bewaard, in de browser of app waarin je kind speelt. Als je de gegevens van die browser of app wist, is je kind de kamers en munten kwijt.",
-        "help": "maak af en toe een reservekopie. Open in het spel de instellingen met het tandwiel, kies “Voor ouders” en dan “Kopie”. Je krijgt een bestand waarmee je het spel kunt herstellen, ook op een ander apparaat."
+        "help": "maak af en toe een reservekopie. Open in het spel de instellingen met het tandwiel, kies “Voor ouders” en dan “Reservekopie”. Je krijgt een bestand waarmee je het spel kunt terugzetten, ook op een ander apparaat."
       },
       "losing": {
         "title": "Verliezen kan tegenvallen",
@@ -180,7 +180,7 @@
       },
       "rooms": {
         "question": "Delen de website en de app hetzelfde bewaarde spel?",
-        "answer": "Nee, de website en de app hebben elk hun eigen bewaarde spel. Je kunt het overzetten met een bestand. Bijvoorbeeld van de website naar de app: open op de website de instellingen van het spel, kies “Voor ouders” en “Kopie”, en bewaar het bestand met “Een kopie bewaren”. Open dan “Kopie” in de app, en kies dat bestand bij “Kopie terugzetten”. Het vervangt het spel dat in de app was bewaard."
+        "answer": "Nee, de website en de app hebben elk hun eigen bewaarde spel. Je kunt het overzetten met een reservekopie. Bijvoorbeeld van de website naar de app: open op de website de instellingen van het spel, kies “Voor ouders” en “Reservekopie”, en gebruik “Reservekopie maken”. Open dan “Reservekopie” in de app, en kies dat bestand bij “Reservekopie terugzetten”. Het vervangt het spel dat in de app was bewaard."
       },
       "newer": {
         "question": "Hoe werk ik de app bij?",

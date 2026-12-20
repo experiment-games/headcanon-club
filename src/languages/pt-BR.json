@@ -9,7 +9,7 @@
     "dig": "Cavar",
     "treasureMap": "Mapa do tesouro",
     "trick": "Manobra",
-    "turnBack": "Desencantar",
+    "turnBack": "Desfazer o feitiço",
     "help": "Ajuda",
     "turn": "Virar",
     "chat": "Falar",
@@ -67,9 +67,9 @@
     "all": "Tudo",
     "stir": "Mexer",
     "minutes": "{minutes} min",
-    "almostTimeToGo": "Está quase na hora de ir!",
+    "almostTimeToGo": "Está quase na hora de parar!",
     "finishFirst": "Termine o que está fazendo",
-    "timeIsUp": "Por hoje é só!",
+    "timeIsUp": "O tempo de jogo de hoje acabou!",
     "everythingIsSaved": "Está tudo guardado. Até a próxima!",
     "forParents": "Para os pais",
     "back": "Voltar",
@@ -86,7 +86,7 @@
     "hoursAndMinutes": "{hours} h {minutes} min",
     "coins": "Moedas",
     "yourStories": "Suas histórias",
-    "mostInARow": "Seu recorde de acertos seguidos",
+    "mostInARow": "Seu recorde",
     "quests": "Missões",
     "wearIt": "Usar",
     "itIsYours": "É para você!",
@@ -94,7 +94,7 @@
     "readTheStory": "Ler a história",
     "stepsDone": "{count} de {total} já feitos",
     "letsGo": "Vamos lá!",
-    "reallyEmpty": "Tem certeza?",
+    "reallyEmpty": "Tirar tudo?",
     "music": "Música",
     "sounds": "Sons",
     "snow": "Neve",
@@ -102,7 +102,7 @@
     "language": "Idioma",
     "wholeScreen": "Tela cheia",
     "pickTwoThings": "Escolha duas coisas!",
-    "pullBetweenTwoThings": "Puxe de uma coisa até outra!",
+    "pullBetweenTwoThings": "Puxe um fio entre duas coisas!",
     "nameOfPlayer": "{name} (você)",
     "nameOfCustomer": "{name} (cliente)",
     "aCoin": "Uma moeda",
@@ -119,21 +119,22 @@
   "parents": {
     "building": "Montar quartos",
     "lookingAround": "Passear",
-    "insights": "Resumo",
+    "insights": "Atividade",
     "lastSevenDays": "Os últimos sete dias",
     "whatTheyDidMost": "O que a criança mais fez",
     "noInsights": "Ainda não há nada para ver. Volte quando a criança já tiver jogado.",
-    "insightsStayHere": "Isto fica só neste aparelho. O que a criança diz aos personagens não é guardado.",
+    "insightsStayHere": "Este resumo fica só neste aparelho. O que a criança diz aos personagens não é guardado.",
     "sum": "Quanto é {first} × {second}?",
     "goOn": "Continuar",
     "yourCode": "Seu código",
     "wrongCode": "O código não é esse.",
     "forgotCode": "Esqueci o código",
-    "copyFailedAtStart": "Não deu certo. Talvez não seja possível salvar nada neste aparelho.",
+    "copyFailedAtStart": "Não foi possível restaurar o backup. Talvez não seja possível salvar nada neste aparelho.",
     "welcome": "Boas-vindas ao clube!",
-    "introduction": "Ele é feito para crianças de 6 a 9 anos. Os pais podem deixar algo de fora, mas não precisam.",
-    "chooseThemes": "Escolher o que faz parte",
-    "putBackCopy": "Recuperar uma cópia",
+    "introduction": "O jogo é feito para crianças de 6 a 9 anos. Os pais podem desligar temas, mas não precisam.",
+    "themes": "Temas",
+    "chooseThemes": "Escolher os temas",
+    "putBackCopy": "Restaurar um backup",
     "noLimit": "Sem limite",
     "fifteenMinutes": "15 minutos",
     "thirtyMinutes": "30 minutos",
@@ -148,33 +149,33 @@
     "timeLeft": "Tempo que resta hoje: {time}.",
     "schoolDays": "Dias de aula",
     "weekend": "Fim de semana",
-    "time": "Tempo",
+    "time": "Tempo de jogo",
     "timeIntroduction": "Escolha quanto tempo a criança pode jogar por dia. Antes, combinem isso em família.",
     "mondayToFriday": "De segunda a sexta",
     "saturdayAndSunday": "Sábado e domingo",
-    "timeWarning": "O aviso aparece dez minutos antes. Dá para terminar o que estiver fazendo, e nada se perde.",
-    "themesIntroduction": "Desligue o que não combina com a criança, e isso some do jogo.",
+    "timeWarning": "O jogo avisa a criança dez minutos antes de o tempo acabar. Ela pode terminar o que estiver fazendo, e tudo fica salvo.",
+    "themesIntroduction": "Desligue os temas que não combinam com a criança. Ela não os verá mais no jogo.",
     "fourDigits": "Quatro números",
     "code": "Código",
-    "codeIntroduction": "Você precisa deste código para entrar aqui de novo. Sem ele, pedimos uma conta que é difícil para uma criança.",
+    "codeIntroduction": "Com este código, a criança não entra nos ajustes para os pais. Sem código, pedimos uma conta que é difícil para uma criança.",
     "codeNeedsFourDigits": "O código tem quatro números.",
     "rooms": "Quartos",
-    "notACopy": "Este arquivo não é uma cópia do jogo, ou está com defeito.",
+    "notACopy": "Este arquivo não é um backup do jogo, ou está com defeito.",
     "cannotSave": "Não é possível salvar nada neste aparelho agora.",
-    "copyFailed": "Não deu certo. Tudo continua como estava.",
-    "reallyPutBack": "Recuperar esta cópia?",
-    "putBackWarning": "Ela entra no lugar de tudo o que está no jogo agora.",
-    "theCopy": "A cópia",
+    "copyFailed": "Não foi possível restaurar o backup. O jogo continua como estava.",
+    "reallyPutBack": "Restaurar este backup?",
+    "putBackWarning": "O backup substitui o jogo inteiro como ele está agora.",
+    "theCopy": "O backup",
     "theGameNow": "O jogo agora",
-    "putItBack": "Recuperar",
-    "copySaved": "A cópia está na sua pasta Downloads.",
-    "copy": "Cópia",
-    "copyIntroduction": "O jogo só fica salvo onde você joga agora: neste navegador ou aplicativo. Se você limpar os dados dele, os quartos da criança somem.",
-    "keepCopy": "Guardar uma cópia",
-    "keepCopyDescription": "Você recebe um arquivo com tudo dentro. Guarde em um lugar seguro.",
+    "putItBack": "Restaurar",
+    "copySaved": "O backup está na sua pasta Downloads.",
+    "copy": "Backup",
+    "copyIntroduction": "O jogo só fica salvo neste navegador ou aplicativo. Se você limpar os dados dele, a criança perde os quartos e as moedas.",
+    "keepCopy": "Salvar um backup",
+    "keepCopyDescription": "Você recebe um arquivo com o jogo inteiro. Guarde o arquivo em um lugar seguro.",
     "getFile": "Baixar o arquivo",
-    "putBackDescription": "Continue com um arquivo que você guardou, mesmo que seja de outro aparelho.",
-    "pickFile": "Escolher um arquivo"
+    "putBackDescription": "Continue o jogo a partir de um backup que você salvou antes, mesmo que seja de outro aparelho.",
+    "pickFile": "Escolher o arquivo"
   },
   "themes": {
     "pirates": {
@@ -187,7 +188,7 @@
     },
     "dragons": {
       "name": "Dragões",
-      "description": "Dragõezinhos para cuidar. Eles moram no castelo, então vêm junto com os magos."
+      "description": "Dragõezinhos para cuidar. Eles moram no castelo, então, se você desligar a magia, os dragões também somem."
     },
     "nightCity": {
       "name": "A cidade da noite",
@@ -195,14 +196,17 @@
     },
     "inventors": {
       "name": "Invenções",
-      "description": "Fios e máquinas, a máquina esquisita, as caixas do guindaste, a loja de consertos e os priminhos de Dusty."
+      "description": "Fios e máquinas, consertar a máquina esquisita, empilhar caixas, a loja de consertos e cuidar dos robozinhos."
     },
     "sport": {
       "name": "Esportes",
-      "description": "Basquete, corrida com barreiras e pebolim. Dá para perder uma partida, mas ninguém perde nada com isso."
+      "description": "Basquete, corrida com barreiras e pebolim. A criança pode perder uma partida, mas nunca perde moedas nem coisas."
     },
     "fishing": { "name": "Pescaria", "description": "Pescar no lago. Todos os peixes voltam para a água." },
-    "arcade": { "name": "Visitantes do espaço", "description": "O jogo do fliperama, com visitantes do espaço." },
+    "arcade": {
+      "name": "Visitantes do espaço",
+      "description": "Um jogo no fliperama, em que você manda os visitantes do espaço para casa."
+    },
     "music": { "name": "Música e dança", "description": "A jukebox, a pista de dança e os passos de dança." }
   },
   "places": {
@@ -267,7 +271,7 @@
     "fun": "Diversão",
     "machines": "Máquinas",
     "work": "Trabalho",
-    "decoration": "Conforto",
+    "decoration": "Enfeites",
     "garden": "Jardim",
     "sport": "Esportes",
     "pets": "Bichinhos",
@@ -570,7 +574,7 @@
     "headband": { "name": "Faixa de cabelo" },
     "headphones": { "name": "Fones de ouvido" },
     "brimmedHat": { "name": "Chapéu de aba", "searchWords": "detetive misterio pista" },
-    "noodleHat": { "name": "Pote de macarrão", "searchWords": "tigela comida sopa lamen engraçado" },
+    "noodleHat": { "name": "Chapéu de macarrão", "searchWords": "tigela comida sopa lamen engraçado" },
     "studioHeadphones": { "name": "Fones de estúdio", "searchWords": "grande musica brilho ouvido" },
     "propellerHat": { "name": "Boné de hélice", "searchWords": "inventor voar girar helicoptero chapeu engraçado" },
     "catEars": { "name": "Orelhas de gato", "searchWords": "gatinho orelhinhas animal" },
@@ -590,13 +594,13 @@
     "roundGlasses": { "name": "Óculos redondos", "searchWords": "detetive pista brilho" },
     "clownNose": { "name": "Nariz de palhaço", "searchWords": "vermelho circo engraçado" },
     "tshirt": { "name": "Camiseta" },
-    "longSleeves": { "name": "Manga comprida" },
-    "stripedShirt": { "name": "Listras" },
+    "longSleeves": { "name": "Camiseta de manga comprida" },
+    "stripedShirt": { "name": "Camiseta listrada" },
     "hoodie": { "name": "Moletom" },
     "jacket": { "name": "Jaqueta" },
     "starJumper": { "name": "Blusa de estrela", "searchWords": "sueter malha frio" },
     "rainbowJumper": { "name": "Blusa arco-íris", "searchWords": "sueter malha listras cores" },
-    "dinosaurHoodie": { "name": "Dinossauro", "searchWords": "moletom dino dragao espinhos" },
+    "dinosaurHoodie": { "name": "Moletom de dinossauro", "searchWords": "moletom dino dragao espinhos" },
     "spaceSuit": { "name": "Traje espacial", "searchWords": "astronauta foguete espaço" },
     "captainCoat": { "name": "Casaco de capitão", "searchWords": "pirata jaqueta navio" },
     "neonJacket": { "name": "Jaqueta neon", "searchWords": "brilho luz cidade patins luvas" },
@@ -607,7 +611,7 @@
     "shorts": { "name": "Short" },
     "skirt": { "name": "Saia" },
     "dungarees": { "name": "Macacão", "searchWords": "jardineira calça" },
-    "patchwork": { "name": "Retalhos", "searchWords": "calça remendos patchwork" },
+    "patchwork": { "name": "Calça de retalhos", "searchWords": "calça remendos patchwork" },
     "sashTrousers": { "name": "Calça com faixa", "searchWords": "pirata marinheiro cinto" },
     "tutu": { "name": "Tutu", "searchWords": "saia bale dança" },
     "shoes": { "name": "Sapatos" },
@@ -656,25 +660,33 @@
     "noodles": { "name": "Barraca de macarrão" },
     "repairShop": { "name": "Loja de consertos" },
     "danceSteps": { "name": "Passos de dança", "hint": "Copie as luzes!", "countLabel": "Danças" },
-    "basketball": { "name": "Basquete", "hint": "Arremesse no verde!", "countLabel": "Cestas" },
-    "hurdles": { "name": "Corrida com barreiras", "hint": "Pule no verde!", "countLabel": "Corridas vencidas" },
+    "basketball": { "name": "Basquete", "hint": "Arremesse quando ficar verde!", "countLabel": "Cestas" },
+    "hurdles": {
+      "name": "Corrida com barreiras",
+      "hint": "Pule quando ficar verde!",
+      "countLabel": "Corridas vencidas"
+    },
     "tableFootball": { "name": "Pebolim", "countLabel": "Gols" },
     "fishing": { "name": "Pescaria", "hint": "Puxe quando morder!", "countLabel": "Peixes pescados e soltos" },
     "broomFlight": { "name": "Voo de vassoura", "hint": "Voe pelos anéis!", "countLabel": "Voos" },
     "raftRace": { "name": "Corrida de jangada", "hint": "Desvie das pedras!", "countLabel": "Corridas vencidas" },
     "rooftopRun": {
       "name": "Patins nos telhados",
-      "hint": "Pule e depois gire!",
-      "countLabel": "Sequências de manobras"
+      "hint": "Pule e gire no ar!",
+      "countLabel": "Percursos sem quedas"
     },
-    "craneStacking": { "name": "Empilhar caixas", "hint": "Solte bem em cima!", "countLabel": "Pilhas" },
-    "spaceVisitors": { "name": "Visitantes do espaço", "countLabel": "Grupos mandados para casa" },
+    "craneStacking": {
+      "name": "Empilhar caixas",
+      "hint": "Solte a caixa em cima da pilha!",
+      "countLabel": "Pilhas prontas"
+    },
+    "spaceVisitors": { "name": "Visitantes do espaço", "countLabel": "Grupos de visitantes mandados para casa" },
     "runawayBooks": {
       "name": "Livros fujões",
       "hint": "Desenhe a primeira forma!",
-      "countLabel": "Livros de volta em casa"
+      "countLabel": "Livros de volta na estante"
     },
-    "cases": { "name": "Quem pegou?", "hint": "Siga as pistas!", "countLabel": "Mistérios resolvidos" },
+    "cases": { "name": "Quem pegou?", "hint": "Quem combina com as pistas?", "countLabel": "Mistérios resolvidos" },
     "oddMachine": {
       "name": "Consertar a máquina",
       "hint": "Que peças estão faltando?",
@@ -684,7 +696,11 @@
     "garden": { "name": "Jardim", "countLabel": "Vezes que você ajudou uma planta" },
     "animalShelter": { "name": "Abrigo dos animais", "countLabel": "Animais felizes" },
     "dragonNursery": { "name": "Berçário dos dragões", "countLabel": "Dragões felizes" },
-    "turtleBeach": { "name": "Praia das tartarugas", "hint": "Elas seguem você!", "countLabel": "Tartarugas no mar" },
+    "turtleBeach": {
+      "name": "Praia das tartarugas",
+      "hint": "Leve as tartarugas até o mar!",
+      "countLabel": "Tartarugas no mar"
+    },
     "robotKennel": { "name": "Canil dos robôs", "countLabel": "Robôs felizes" }
   },
   "activityGroups": { "game": "Jogos", "help": "Ajudar", "sport": "Esportes", "work": "Trabalho" },
@@ -692,7 +708,7 @@
   "quests": {
     "dustyParty": {
       "name": "Uma festa para Dusty",
-      "intro": "Dusty limpa tudo para a gente o dia todo. Vamos fazer uma festa para Dusty!",
+      "intro": "Dusty, o nosso robô, limpa tudo para a gente o dia todo. Vamos fazer uma festa para Dusty!",
       "steps": {
         "plant": { "task": "Ajude uma planta", "story": "Primeiro, umas flores fresquinhas da estufa." },
         "cafe": {
@@ -710,14 +726,14 @@
     },
     "magicHiccups": {
       "name": "Os soluços mágicos",
-      "intro": "Ember está com soluço, e cada soluço é um feitiço! Você pode ajudar?",
+      "intro": "O dragãozinho Ember está com soluço, e cada soluço é um feitiço! Você pode ajudar?",
       "steps": {
         "wand": {
           "task": "Pegue uma varinha",
           "story": "Feiticinhos voavam pelo clube inteiro. Você pegou uma varinha para pegar todos."
         },
         "table": {
-          "task": "Faça a mesa descer",
+          "task": "Faça a mesa flutuante descer",
           "story": "Uma mesa estava parada no ar na Casa do Clube. Foi só balançar a varinha, e ela desceu."
         },
         "bench": {
@@ -726,9 +742,12 @@
         },
         "dragons": {
           "task": "Ajude os dragõezinhos",
-          "story": "De volta ao berçário, cada um ganhou uma coisa quentinha."
+          "story": "De volta ao berçário, cada dragãozinho ganhou uma coisa quentinha."
         },
-        "dance": { "task": "Dance com Ember", "story": "Vocês dançaram até os soluços serem só soluços de novo." }
+        "dance": {
+          "task": "Dance com Ember",
+          "story": "Vocês dançaram até os soluços de Ember voltarem ao normal, sem feitiços."
+        }
       }
     },
     "fallenStar": {
@@ -758,16 +777,16 @@
       "steps": {
         "parrot": {
           "task": "Pergunte ao papagaio",
-          "story": "O papagaio tinha visto tudo. Um pedaço foi parar nas tartarugas, e o outro no suco.",
+          "story": "O papagaio tinha visto tudo. Um pedaço voou até as tartarugas, e o outro até a barraca de sucos.",
           "clue": "Tartarugas! Suco! Tartarugas! Suco! Currupaco!"
         },
         "turtle": {
           "task": "Ajude uma tartaruguinha",
-          "story": "Uma tartaruguinha usava o primeiro pedaço como chapéu. Com um tchibum, ele voltou para você."
+          "story": "Uma tartaruguinha usava o primeiro pedaço como chapéu. Ele caiu quando ela pulou no mar."
         },
         "juice": {
           "task": "Faça um suco",
-          "story": "O segundo pedaço estava debaixo de um copo. Agora o mar do mapa é laranja."
+          "story": "O segundo pedaço estava debaixo de um copo de suco de laranja. Derramou um pouquinho, e agora o mar do mapa é laranja."
         },
         "treasure": {
           "task": "Desenterre um tesouro",
@@ -775,7 +794,7 @@
         },
         "tell": {
           "task": "Conte para Barnacle",
-          "story": "No baú havia um desenho da tripulação inteira, com um lugar vazio. Agora você está nele.",
+          "story": "No baú havia um desenho da tripulação inteira, com um lugar vazio. Agora você também está no desenho.",
           "reply": "Um desenho da nossa tripulação! E olha, deixaram um lugar para você."
         }
       }
@@ -979,7 +998,7 @@
     "teleporter": { "text": "Experimenta o teletransporte!", "search": "teleporte portal viajar usa" },
     "how_teleporter": { "text": "Como funciona o teletransporte?", "search": "teleporte portal usar" },
     "love_teleporter": { "text": "Adoro o teletransporte!", "search": "teleporte portal raio" },
-    "blue_booth": { "text": "Adoro a cabine azul!", "search": "teletransporte viajar telefone" },
+    "blue_booth": { "text": "Adoro a cabine telefônica azul!", "search": "teletransporte viajar telefone" },
     "glass_tube": { "text": "O tubo de vidro faz vuush!", "search": "teletransporte viajar ar" },
     "fountain": { "text": "Adoro o chafariz!", "search": "agua fonte" },
     "lake": { "text": "O lago é lindo!", "search": "agua vista grande lagoa" },
@@ -1029,7 +1048,7 @@
     "what_goal": { "text": "Que golaço!", "search": "gol futebol pebolim chute" },
     "nice_save": { "text": "Que defesa!", "search": "pebolim futebol gol goleiro defendeu" },
     "great_jump": { "text": "Que salto!", "search": "barreiras pulo pular" },
-    "on_green": { "text": "Pula no verde!", "search": "barreiras luz quando pular" },
+    "on_green": { "text": "Pula quando ficar verde!", "search": "barreiras luz quando pular" },
     "go_go": { "text": "Vai, vai, vai!", "search": "corre torcer corrida força" },
     "cheering": { "text": "Estou torcendo por todo mundo!", "search": "torcida torcer time" },
     "one_more_race": { "text": "Mais uma corrida!", "search": "outra novo barreiras correr" },
@@ -1198,7 +1217,7 @@
       "search": "telhado patinar pular elevador noite cidade jogar"
     },
     "skate_row": { "text": "Seis manobras seguidas!", "search": "telhados patins patinar eba" },
-    "skate_fell": { "text": "Ops! De volta às rodinhas.", "search": "patins patinar telhados errei cai" },
+    "skate_fell": { "text": "Ops! Caí, mas já levantei.", "search": "patins patinar telhados errei cai" },
     "solve_case": { "text": "Vamos descobrir quem pegou!", "search": "detetive agencia misterio caso pista bolo" },
     "clue_wrong": { "text": "Uma dessas pistas está errada!", "search": "detetive misterio caso dificil" },
     "clue_hat": { "text": "Acho que foi quem estava de chapéu!", "search": "detetive misterio caso pista palpite" },
@@ -1253,7 +1272,7 @@
       "search": "caixa torre pilha invençoes patio jogar"
     },
     "crates_high": { "text": "Que pilha alta!", "search": "guindaste caixas torre empilhar" },
-    "crate_fell": { "text": "Lá se foi a minha caixa!", "search": "guindaste empilhar caixas caiu errei ops" },
+    "crate_fell": { "text": "Ah não, a minha caixa caiu!", "search": "guindaste empilhar caixas caiu errei ops" },
     "repair_shop": {
       "text": "Vamos trabalhar na loja de consertos!",
       "search": "oficina consertar engrenagem lampada trabalho"
@@ -1332,7 +1351,7 @@
       "é sempre quem está de chapéu. menos quando não é",
       "aqui ninguém pega nada por mal. foi bolo de novo",
       "uma dessas pistas está errada. eu sinto isso",
-      "uma vez eu resolvi um caso. estava atrás do sofá",
+      "uma vez eu resolvi um caso. o bolo estava atrás do sofá",
       "quem pegou estava preparando uma surpresa. é sempre assim",
       "psiu, estou pensando com o casaco inteiro"
     ],
@@ -1350,7 +1369,7 @@
       "eu dei uma volta inteira no ar! bom, quase inteira",
       "é só seguir o cheiro do macarrão",
       "o elevador sobe até os telhados mais altos de todos",
-      "alguém pegou o bolo da agência. de novo",
+      "alguém pegou o bolo da agência de detetives. de novo",
       "o monotrilho cantarola uma musiquinha. escuta só",
       "a minha música tem três tambores e uma nota muito corajosa",
       "tem patins para todo mundo no suporte",
@@ -1363,25 +1382,25 @@
       "estou montando uma máquina que acena de volta",
       "o suporte com o fio fica perto da cerca. pega um pouco",
       "cuidado com a engrenagem. ela chegou aqui antes de todo mundo",
-      "uma vez eu empilhei nove caixas. na décima, bateu um vento",
+      "uma vez eu empilhei nove caixas. aí o vento derrubou tudo",
       "entra uma faísca, sai um montão de bolhas",
       "o meu boné voa. eu só preciso soltar",
       "pisa naquela placa ali e escuta"
     ],
     "workshop": [
       "tudo aqui já esteve quebrado um dia. e olha só agora",
-      "se range, é porque quer virar outra coisa",
+      "se range, precisa de uma gota de óleo",
       "consertei o relógio. agora é sempre hora do lanche",
       "sempre sobra uma mola. sempre",
       "uma lâmpada, uma engrenagem e uma boa ideia. não precisa de mais nada",
       "coloquei etiqueta em todas as gavetas. as etiquetas estão numa gaveta"
     ],
     "robotKennel": [
-      "todos são primos de Dusty. dá para ver nos olhos",
+      "todos os robozinhos são primos de Dusty. dá para ver nos olhos",
       "hoje Sprocket aprendeu a dizer oi em bipes",
-      "uma gota de óleo, e eles dançam a tarde toda",
+      "uma gota de óleo, e os robôs dançam a tarde toda",
       "Noodle se esconde na cesta de brinquedos. todas as vezes",
-      "aqui ninguém é desligado. eles só tiram um cochilo",
+      "aqui nenhum robô é desligado. eles só tiram um cochilo",
       "se você der um polimento em Widget, dá até para se ver no reflexo"
     ],
     "general": [
@@ -1402,7 +1421,7 @@
       "eu solto todos os peixes. acho que eles gostam do pão",
       "na pousada tem lugar para todo mundo",
       "cada casa daqui foi uma ideia maluca de alguém",
-      "você já viu os animais? é a porta com a patinha",
+      "você já viu os animais? eles estão atrás da porta com a patinha",
       "o ônibus me trouxe aqui faz muito tempo, e eu fiquei",
       "alguém de patins deslizou pela cerca inteira do lago!",
       "eu gosto de ver as janelas acenderem no fim da tarde",
@@ -1482,14 +1501,14 @@
       "primeiro o chocolate quente, depois o resto",
       "Pickle é verde igual a um picles. a história é só essa",
       "os ovos balançam quando você canta",
-      "eles já sabem voar um pouco. quase sempre para baixo"
+      "os dragõezinhos já sabem voar um pouco. quase sempre para baixo"
     ],
     "wandShop": [
       "pega uma varinha no suporte. elas nunca acabam",
-      "hoje de manhã nasceu mais uma na árvore",
-      "todas fazem a mesma magia. eu é que gosto de rosa",
-      "alguém testou uma, e agora o sofá sabe pular",
-      "o pote cantarola de noite. estrelas são assim",
+      "hoje de manhã nasceu mais uma varinha na árvore",
+      "todas as varinhas fazem a mesma magia. eu é que gosto de rosa",
+      "alguém testou uma varinha, e agora o sofá sabe pular",
+      "o pote de estrelas cantarola de noite",
       "cuidado com o chapéu, as cadeiras estão voando de novo",
       "aquela varinha no telhado? ninguém consegue levantar"
     ],
@@ -1497,7 +1516,7 @@
       "ahoy! boas-vindas à ilha",
       "a gente veio parar aqui por engano e nunca mais foi embora",
       "o navio só está descansando",
-      "dois tapa-olhos. mas ainda sinto o cheiro do mar",
+      "uma vez eu usei dois tapa-olhos. sentia o cheiro do mar, mas não via nada",
       "senta aqui perto do fogo com a gente",
       "o caranguejo da nossa vela está sorrindo para você",
       "naquela pedra mora um caranguejinho. eu sempre aceno",
@@ -1505,7 +1524,7 @@
       "o papagaio rema melhor do que eu",
       "diz uma coisa legal para o papagaio. ele diz de volta",
       "corrida de jangada? eu topo sempre",
-      "as tartaruguinhas acham que você é o barco delas. é só andar",
+      "as tartaruguinhas seguem você. vai até o mar, e elas vão junto",
       "a tartaruga grande chegou aqui muito antes do navio",
       "vermelho com azul dá roxo. eu já testei nove vezes",
       "o suco verde é o melhor. ou o laranja",
@@ -1516,7 +1535,7 @@
     "music": ["ESSA MÚSICA", "pista de dança, agora", "nossa, essa é boa demais", "aumenta o som!"],
     "bar": [
       "Uma limonada com gás, saindo.",
-      "Tem banquinho livre, se quiser.",
+      "Tem banquinho livre, se quiser sentar.",
       "A gente fecha quando o sol nasce.",
       "Cuidado com o robô."
     ],
@@ -1568,12 +1587,12 @@
     "pretending": ["eu sabia!", "uau, de verdade!", "me dá um autógrafo?"],
     "rest": ["uma pausinha cai bem", "sentar um pouco é a melhor coisa", "sem pressa, o clube não vai sair daqui"],
     "seat": ["sim, pode sentar!", "claro, é todo seu", "sempre tem lugar para você"],
-    "collected": ["foi jogando, e você também consegue", "todo mundo pode ganhar jogando", "ganhei num jogo"],
+    "collected": ["ganhei jogando, e você também consegue", "todo mundo pode ganhar jogando", "ganhei num jogo"],
     "help": [
       "eu só entendo do clube. uma pessoa adulta sabe muito mais",
       "eu não sou a melhor ajuda. uma pessoa adulta em quem você confia é"
     ],
-    "answer": ["sei lá, Bram deve saber", "acho que sim?", "só no fim de semana", "talvez!"],
+    "answer": ["sei lá, Bram deve saber", "acho que sim?", "hum, preciso pensar", "talvez!"],
     "greeting": ["e aí, {name}!", "oi, {name}, pode entrar", "olha só, {name}!"],
     "goodbye": ["até mais, {name}!", "tchau, {name}!", "até a próxima"],
     "vacuum": ["bzzt", "*vruum*", "bip bop"],

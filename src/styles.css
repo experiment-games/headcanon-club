@@ -954,9 +954,9 @@ button {
   }
   :is(#sidePanel, .new-look) .categories button {
     flex: none;
-    width: 62px;
+    min-width: 62px;
     height: 55px;
-    padding-block: 1px;
+    padding: 1px 4px;
   }
   /* Next to the parts instead of above them, to leave more space for the list. They stay there while the parts scroll. */
   #youChoices {
@@ -2216,7 +2216,7 @@ button {
 /* Always the same size, whatever is open. Only the part next to the sections scrolls. */
 .parent-window {
   display: grid;
-  grid-template: 'title title' auto 'menu body' minmax(0, 1fr) 'buttons buttons' auto / 168px minmax(0, 1fr);
+  grid-template: 'title title' auto 'menu body' minmax(0, 1fr) 'buttons buttons' auto / 190px minmax(0, 1fr);
   width: min(820px, 100%);
   height: min(600px, 100%);
   overflow: hidden;
@@ -2237,6 +2237,7 @@ button {
   align-items: center;
   gap: 10px;
   padding: 0 12px;
+  text-align: left;
 }
 /* Dark instead of yellow, or the yellow icons would be gone. */
 #dialog nav .button[aria-pressed='true'] {
@@ -2480,8 +2481,9 @@ button {
   #dialog .parent-window h2 {
     padding: 14px 14px 10px;
   }
+  /* Three next to each other, because the texts are too long for all of them in one row. */
   .parent-window nav {
-    flex-direction: row;
+    flex-flow: row wrap;
     gap: 5px;
     padding: 0 14px 12px;
   }
@@ -2492,13 +2494,14 @@ button {
     grid-area: 2 / 2 / 3 / 4;
   }
   #dialog nav .button {
-    flex: 1 1 0;
+    flex: 1 0 28%;
     flex-direction: column;
     justify-content: center;
     gap: 5px;
-    min-width: 0;
+    min-width: max-content;
     min-height: 56px;
-    padding: 4px 0;
+    padding: 4px 8px;
+    white-space: nowrap;
   }
   .parent-body {
     padding: 4px 14px 14px;

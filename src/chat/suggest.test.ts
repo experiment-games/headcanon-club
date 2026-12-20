@@ -90,7 +90,7 @@ describe('suggestPhrases', () => {
     ['nice robe', 'I like your robe!'],
     ['cool dinosaur', 'Rawr! I am a dinosaur.'],
     ['how does the portal work', 'How does the teleporter work?'],
-    ['cool booth', 'I love the blue booth!'],
+    ['cool booth', 'I love the blue phone booth!'],
     ['travel tube', 'The glass tube goes whoosh!'],
     ['nice stairs', 'I love the steps in here!'],
     ['balcony', 'I love the steps in here!'],

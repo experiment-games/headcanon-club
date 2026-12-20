@@ -128,7 +128,7 @@
       "lost": {
         "title": "La partida guardada puede perderse",
         "text": "El juego solo se guarda en este dispositivo, en el navegador o en la aplicación donde juega tu peque. Si borras los datos de ese navegador o de esa aplicación, pierde sus cuartos y sus monedas.",
-        "help": "hacer una copia de seguridad de vez en cuando. En el juego, abre los ajustes con el engranaje, elige «Para familias» y después «Copia». Recibes un archivo con el que puedes restaurar el juego, también en otro dispositivo."
+        "help": "guardar una copia de seguridad de vez en cuando. En el juego, abre los ajustes con el engranaje, elige «Para familias» y después «Copia de seguridad». Recibes un archivo con el que puedes restaurar el juego, también en otro dispositivo."
       },
       "losing": {
         "title": "Perder puede ser frustrante",
@@ -177,7 +177,7 @@
       },
       "rooms": {
         "question": "¿Comparten el sitio web y la aplicación la misma partida guardada?",
-        "answer": "No, el sitio web y la aplicación tienen cada uno su propia partida guardada. Puedes transferirla con un archivo. Por ejemplo, del sitio web a la aplicación: abre los ajustes del juego en el sitio web, elige «Para familias» y «Copia», y guarda el archivo con «Guardar una copia». Después, abre «Copia» en la aplicación y elige ese archivo en «Recuperar una copia». Sustituye la partida que estaba guardada en la aplicación."
+        "answer": "No, el sitio web y la aplicación tienen cada uno su propia partida guardada. Puedes transferirla con una copia de seguridad. Por ejemplo, del sitio web a la aplicación: abre los ajustes del juego en el sitio web, elige «Para familias» y «Copia de seguridad», y usa «Guardar una copia de seguridad». Después, abre «Copia de seguridad» en la aplicación y elige ese archivo en «Restaurar una copia de seguridad». Sustituye la partida que estaba guardada en la aplicación."
       },
       "newer": {
         "question": "¿Cómo actualizo la aplicación?",

@@ -138,7 +138,7 @@
       "lost": {
         "title": "The saved game can get lost",
         "text": "The game is only saved on this device, in the browser or app where your child plays. If you clear the data of that browser or app, your child loses their rooms and coins.",
-        "help": "save a backup now and then. Open the settings with the cog in the game, choose \"For parents\", and then \"Copy\". You get a file that you can use to restore the game, also on another device."
+        "help": "save a backup now and then. Open the settings with the cog in the game, choose \"For parents\", and then \"Backup\". You get a file that you can use to restore the game, also on another device."
       },
       "losing": {
         "title": "Losing can be disappointing",
@@ -187,7 +187,7 @@
       },
       "rooms": {
         "question": "Is the saved game shared between the website and the app?",
-        "answer": "No, the website and the app each have their own saved game. You can transfer it with a file. For example, to go from the website to the app: open the settings of the game on the website, choose \"For parents\" and \"Copy\", and save the file with \"Keep a copy\". Then open \"Copy\" in the app, and choose that file at \"Put back a copy\". It replaces the game that was saved in the app."
+        "answer": "No, the website and the app each have their own saved game. You can transfer it with a backup. For example, to go from the website to the app: open the settings of the game on the website, choose \"For parents\" and \"Backup\", and use \"Save a backup\". Then open \"Backup\" in the app, and choose that file at \"Restore a backup\". It replaces the game that was saved in the app."
       },
       "newer": {
         "question": "How do I update the app?",

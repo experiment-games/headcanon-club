@@ -9,7 +9,7 @@
     "dig": "Dig",
     "treasureMap": "Treasure map",
     "trick": "Trick",
-    "turnBack": "Turn back",
+    "turnBack": "End the spell",
     "help": "Help",
     "turn": "Turn",
     "chat": "Chat",
@@ -67,9 +67,9 @@
     "all": "All",
     "stir": "Stir",
     "minutes": "{minutes} min",
-    "almostTimeToGo": "Almost time to go!",
+    "almostTimeToGo": "Almost time to stop!",
     "finishFirst": "Finish what you are doing",
-    "timeIsUp": "That was it for today!",
+    "timeIsUp": "Playing time is over for today!",
     "everythingIsSaved": "Everything is saved. See you next time!",
     "forParents": "For parents",
     "back": "Back",
@@ -86,7 +86,7 @@
     "hoursAndMinutes": "{hours} h {minutes} min",
     "coins": "Coins",
     "yourStories": "Your stories",
-    "mostInARow": "Your most in a row",
+    "mostInARow": "Your record",
     "quests": "Quests",
     "wearIt": "Wear it",
     "itIsYours": "It is yours!",
@@ -94,7 +94,7 @@
     "readTheStory": "Read the story",
     "stepsDone": "{count} of {total} done",
     "letsGo": "Let's go!",
-    "reallyEmpty": "Really?",
+    "reallyEmpty": "Remove everything?",
     "music": "Music",
     "sounds": "Sounds",
     "snow": "Snow",
@@ -102,7 +102,7 @@
     "language": "Language",
     "wholeScreen": "Whole screen",
     "pickTwoThings": "Pick two things!",
-    "pullBetweenTwoThings": "Pull between two things!",
+    "pullBetweenTwoThings": "Pull wire between things!",
     "nameOfPlayer": "{name} (you)",
     "nameOfCustomer": "{name} (customer)",
     "aCoin": "A coin",
@@ -119,21 +119,22 @@
   "parents": {
     "building": "Building",
     "lookingAround": "Looking around",
-    "insights": "Insights",
+    "insights": "Activity",
     "lastSevenDays": "The last seven days",
     "whatTheyDidMost": "What they did most",
     "noInsights": "There is nothing to see yet. Come back when your child has played.",
-    "insightsStayHere": "This stays on your device. What your child says to the guests is not kept.",
+    "insightsStayHere": "This overview stays on your device. What your child says to the guests is not kept.",
     "sum": "How much is {first} × {second}?",
     "goOn": "Go on",
     "yourCode": "Your code",
-    "wrongCode": "That is another code.",
-    "forgotCode": "I forgot it",
-    "copyFailedAtStart": "That didn’t work. Maybe nothing can be saved on this device.",
+    "wrongCode": "That is not the right code.",
+    "forgotCode": "I forgot the code",
+    "copyFailedAtStart": "The backup could not be restored. Maybe nothing can be saved on this device.",
     "welcome": "Welcome to the club!",
-    "introduction": "It is made for children from 6 to 9. Parents can leave something out, but they don’t have to.",
-    "chooseThemes": "Choose what is in it",
-    "putBackCopy": "Put back a copy",
+    "introduction": "The game is made for children from 6 to 9. Parents can turn off themes, but they don’t have to.",
+    "themes": "Themes",
+    "chooseThemes": "Choose the themes",
+    "putBackCopy": "Restore a backup",
     "noLimit": "No limit",
     "fifteenMinutes": "15 minutes",
     "thirtyMinutes": "30 minutes",
@@ -145,36 +146,36 @@
     "today": "Today",
     "played": "Played {time}",
     "extraTime": "15 more minutes",
-    "timeLeft": "They have {time} left today.",
+    "timeLeft": "Your child can play for {time} more today.",
     "schoolDays": "School days",
     "weekend": "Weekend",
-    "time": "Time",
-    "timeIntroduction": "Choose how long your child can play each day. Agree on it together first.",
+    "time": "Playing time",
+    "timeIntroduction": "Choose how long your child can play each day. It helps to agree on the time together first.",
     "mondayToFriday": "From Monday to Friday",
     "saturdayAndSunday": "Saturday and Sunday",
-    "timeWarning": "They hear it ten minutes before, can finish what they are doing, and lose nothing.",
-    "themesIntroduction": "Turn off what doesn’t suit your child, and it is gone from the game.",
+    "timeWarning": "The game warns your child ten minutes before the time is up. Your child can finish what they are doing, and everything is saved.",
+    "themesIntroduction": "Turn off the themes that don’t suit your child. Your child then no longer sees them in the game.",
     "fourDigits": "Four digits",
     "code": "Code",
-    "codeIntroduction": "You need this code to get back in here. Without one, we ask you a sum that is hard for a child.",
+    "codeIntroduction": "This code keeps your child out of the settings for parents. Without a code, we ask a sum that is hard for a child.",
     "codeNeedsFourDigits": "A code has four digits.",
     "rooms": "Rooms",
-    "notACopy": "This file is not a copy of the game, or it is damaged.",
+    "notACopy": "This file is not a backup of the game, or it is damaged.",
     "cannotSave": "Nothing can be saved on this device now.",
-    "copyFailed": "That didn’t work. Everything is still as it was.",
-    "reallyPutBack": "Put back this copy?",
-    "putBackWarning": "It takes the place of everything that is in the game now.",
-    "theCopy": "The copy",
+    "copyFailed": "The backup could not be restored. The game is still as it was.",
+    "reallyPutBack": "Restore this backup?",
+    "putBackWarning": "The backup replaces the whole game as it is now.",
+    "theCopy": "The backup",
     "theGameNow": "The game now",
-    "putItBack": "Put it back",
-    "copySaved": "Saved to your Downloads folder.",
-    "copy": "Copy",
-    "copyIntroduction": "The game is only saved where you play it now: in this browser or app. If you empty that, the rooms of your child are gone.",
-    "keepCopy": "Keep a copy",
-    "keepCopyDescription": "You get a file with everything in it. Keep it somewhere safe.",
-    "getFile": "Get the file",
-    "putBackDescription": "Go on with a file that you kept, also from another device.",
-    "pickFile": "Pick a file"
+    "putItBack": "Restore",
+    "copySaved": "The backup is in your Downloads folder.",
+    "copy": "Backup",
+    "copyIntroduction": "The game is only saved in this browser or app. If you clear the data of this browser or app, your child loses their rooms and coins.",
+    "keepCopy": "Save a backup",
+    "keepCopyDescription": "You get a file with the whole game in it. Keep the file somewhere safe.",
+    "getFile": "Save the file",
+    "putBackDescription": "Continue the game from a backup that you saved before, also from another device.",
+    "pickFile": "Choose the file"
   },
   "themes": {
     "pirates": {
@@ -187,7 +188,7 @@
     },
     "dragons": {
       "name": "Dragons",
-      "description": "Little dragons to look after. They live at the castle, so they come with the wizards."
+      "description": "Little dragons to look after. They live at the castle, so if you turn off magic, the dragons are gone too."
     },
     "nightCity": {
       "name": "The night city",
@@ -195,11 +196,11 @@
     },
     "inventors": {
       "name": "Inventors",
-      "description": "Wires and machines, the odd machine, crane stacking, the repair shop and Dusty's little cousins."
+      "description": "Wires and machines, fixing the odd machine, stacking crates, the repair shop and looking after little robots."
     },
     "sport": {
       "name": "Sport",
-      "description": "Basketball, hurdles and table football. Someone can lose, but never loses anything by it."
+      "description": "Basketball, hurdles and table football. Your child can lose a game, but never loses coins or things."
     },
     "fishing": {
       "name": "Fishing",
@@ -207,7 +208,7 @@
     },
     "arcade": {
       "name": "Space visitors",
-      "description": "The arcade game, with visitors from space."
+      "description": "A game on the arcade machine, in which you send visitors from space back home."
     },
     "music": {
       "name": "Music and dancing",
@@ -330,7 +331,7 @@
     "fun": "Fun",
     "machines": "Machines",
     "work": "Work",
-    "decoration": "Cosy",
+    "decoration": "Decoration",
     "garden": "Garden",
     "sport": "Sport",
     "pets": "Pets",
@@ -427,7 +428,7 @@
       "searchWords": "pirate boat light fire candle"
     },
     "arcade": {
-      "name": "Arcade",
+      "name": "Arcade machine",
       "searchWords": "game machine play"
     },
     "bigSpeaker": {
@@ -495,7 +496,7 @@
       "searchWords": "wire spark gear wheel three third count"
     },
     "floorPlate": {
-      "name": "Floor plate",
+      "name": "Step plate",
       "searchWords": "wire spark step walk stand switch"
     },
     "hourglass": {
@@ -836,7 +837,7 @@
       "searchWords": "animal painting picture cat dog rabbit wall"
     },
     "polishTable": {
-      "name": "Polish table",
+      "name": "Polishing table",
       "searchWords": "dragon scales shine clean cloth"
     },
     "robotBed": {
@@ -970,7 +971,7 @@
       "name": "Crooked tower"
     },
     "crossing": {
-      "name": "Crossing"
+      "name": "Zebra crossing"
     },
     "detectiveAgency": {
       "name": "Detective agency"
@@ -1216,7 +1217,7 @@
       "searchWords": "detective fedora mystery clue"
     },
     "noodleHat": {
-      "name": "Noodle cup",
+      "name": "Noodle cup hat",
       "searchWords": "bowl food soup funny"
     },
     "studioHeadphones": {
@@ -1293,10 +1294,10 @@
       "name": "T-shirt"
     },
     "longSleeves": {
-      "name": "Long sleeves"
+      "name": "Long-sleeved shirt"
     },
     "stripedShirt": {
-      "name": "Stripes"
+      "name": "Striped shirt"
     },
     "hoodie": {
       "name": "Hoodie"
@@ -1313,7 +1314,7 @@
       "searchWords": "sweater stripes colours"
     },
     "dinosaurHoodie": {
-      "name": "Dinosaur",
+      "name": "Dinosaur hoodie",
       "searchWords": "hoodie dino dragon spikes"
     },
     "spaceSuit": {
@@ -1354,7 +1355,7 @@
       "searchWords": "overalls trousers"
     },
     "patchwork": {
-      "name": "Patchwork",
+      "name": "Patchwork trousers",
       "searchWords": "trousers patches"
     },
     "sashTrousers": {
@@ -1488,12 +1489,12 @@
     },
     "basketball": {
       "name": "Basketball",
-      "hint": "Throw on green!",
+      "hint": "Throw when it's green!",
       "countLabel": "Balls in the hoop"
     },
     "hurdles": {
       "name": "Hurdles",
-      "hint": "Jump on green!",
+      "hint": "Jump when it's green!",
       "countLabel": "Races won"
     },
     "tableFootball": {
@@ -1517,22 +1518,22 @@
     },
     "rooftopRun": {
       "name": "Rooftop skating",
-      "hint": "Jump, then turn around!",
-      "countLabel": "Rows of tricks"
+      "hint": "Jump, then spin around!",
+      "countLabel": "Runs without falling"
     },
     "craneStacking": {
       "name": "Crane stacking",
-      "hint": "Let go above it!",
-      "countLabel": "Stacks"
+      "hint": "Drop crates on top!",
+      "countLabel": "Stacks finished"
     },
     "spaceVisitors": {
       "name": "Space visitors",
-      "countLabel": "Groups sent home"
+      "countLabel": "Groups of visitors sent home"
     },
     "runawayBooks": {
       "name": "Runaway books",
       "hint": "Draw the first shape!",
-      "countLabel": "Books back home"
+      "countLabel": "Books back on the shelf"
     },
     "cases": {
       "name": "Who took it?",
@@ -1563,7 +1564,7 @@
     },
     "turtleBeach": {
       "name": "Turtle beach",
-      "hint": "They follow you!",
+      "hint": "Lead turtles to sea!",
       "countLabel": "Turtles in the sea"
     },
     "robotKennel": {
@@ -1585,7 +1586,7 @@
   "quests": {
     "dustyParty": {
       "name": "A party for Dusty",
-      "intro": "Dusty cleans for us all day. Let's throw Dusty a party!",
+      "intro": "Our robot Dusty cleans for us all day. Let's throw Dusty a party!",
       "steps": {
         "plant": {
           "task": "Help a plant grow",
@@ -1612,14 +1613,14 @@
     },
     "magicHiccups": {
       "name": "The magic hiccups",
-      "intro": "Ember has the hiccups, and every hiccup is a spell! Can you help?",
+      "intro": "Ember the little dragon has the hiccups, and every hiccup is a spell! Can you help?",
       "steps": {
         "wand": {
           "task": "Take a wand",
           "story": "Little spells were flying all over the club. You took a wand to catch them."
         },
         "table": {
-          "task": "Bring the table down",
+          "task": "Land the floating table",
           "story": "A table hung in the air in the Clubhouse. One wave, and it came down."
         },
         "bench": {
@@ -1628,11 +1629,11 @@
         },
         "dragons": {
           "task": "Help the little dragons",
-          "story": "Back in the nursery, everyone got something cosy."
+          "story": "Back in the nursery, every little dragon got something cosy."
         },
         "dance": {
           "task": "Dance with Ember",
-          "story": "You danced until the hiccups were only hiccups again."
+          "story": "You danced until Ember had normal hiccups again, without any spells."
         }
       }
     },
@@ -1653,7 +1654,7 @@
           "story": "You let the fish go again, and it brought you the star."
         },
         "starDust": {
-          "task": "Cook up star dust",
+          "task": "Make star dust",
           "story": "The star was cold and pale. Star dust from the cauldron made it shine again."
         },
         "tell": {
@@ -1669,16 +1670,16 @@
       "steps": {
         "parrot": {
           "task": "Ask the parrot",
-          "story": "The parrot had seen it all. One piece went to the turtles, and one to the juice.",
+          "story": "The parrot had seen it all. One piece blew to the turtles, and the other to the juice bar.",
           "clue": "Turtles! Juice! Turtles! Juice! Squawk!"
         },
         "turtle": {
           "task": "Help a baby turtle",
-          "story": "A little turtle wore the first piece as a hat. You got it back with a splash."
+          "story": "A little turtle wore the first piece as a hat. It fell off when the turtle jumped into the sea."
         },
         "juice": {
           "task": "Mix a fruit juice",
-          "story": "The second piece was under a glass. Now the sea on the map is orange."
+          "story": "The second piece was under a glass of orange juice. Some juice was spilled, so now the sea on the map is orange."
         },
         "treasure": {
           "task": "Dig up a treasure",
@@ -1686,7 +1687,7 @@
         },
         "tell": {
           "task": "Tell Barnacle",
-          "story": "In the chest was a drawing of the whole crew, with one empty spot. Now you are in it.",
+          "story": "In the chest was a drawing of the whole crew, with one empty spot. Now you are in the drawing too.",
           "reply": "A drawing of our crew! And look, they left a spot for you."
         }
       }
@@ -2305,7 +2306,7 @@
       "search": "teleport portal beam sparkles whoosh"
     },
     "blue_booth": {
-      "text": "I love the blue booth!",
+      "text": "I love the blue phone booth!",
       "search": "teleporter travel"
     },
     "glass_tube": {
@@ -2501,7 +2502,7 @@
       "search": "hurdles leap"
     },
     "on_green": {
-      "text": "Jump on green!",
+      "text": "Jump when it's green!",
       "search": "hurdles light when"
     },
     "go_go": {
@@ -2553,11 +2554,11 @@
       "search": "fishing quiet joke silly"
     },
     "arcade_free": {
-      "text": "Is the arcade free?",
+      "text": "Is the arcade machine free?",
       "search": "game machine"
     },
     "try_arcade": {
-      "text": "I want to try the arcade!",
+      "text": "I want to try the arcade machine!",
       "search": "game machine play"
     },
     "space_visitors": {
@@ -3091,7 +3092,7 @@
       "search": "rooftop skating skate done yay"
     },
     "skate_fell": {
-      "text": "Oops! Back on my wheels.",
+      "text": "Oops! I fell, but I'm up again.",
       "search": "skate skating rooftop missed wobble"
     },
     "solve_case": {
@@ -3239,7 +3240,7 @@
       "search": "crane crates boxes tower stacking"
     },
     "crate_fell": {
-      "text": "There goes my crate!",
+      "text": "Oh no, my crate fell!",
       "search": "crane stacking boxes missed oops"
     },
     "repair_shop": {
@@ -3507,9 +3508,9 @@
   "guests": {
     "detectiveAgency": [
       "it is always the one with the hat. except when it is not",
-      "nobody ever takes anything bad here. it was cake again",
+      "nobody here takes things to be mean. it was the cake again",
       "one of these clues is wrong. I can feel it",
-      "I solved a case once. it was behind the sofa",
+      "I solved a case once. the cake was behind the sofa",
       "whoever took it was planning a surprise. they always are",
       "shh, I am thinking with my whole coat"
     ],
@@ -3527,7 +3528,7 @@
       "I did a whole turn in the air! well, most of one",
       "follow your nose to the noodles",
       "the lift goes up to the highest roofs of all",
-      "somebody took the cake from the agency. again",
+      "somebody took the cake from the detective agency. again",
       "the monorail hums a little tune. listen",
       "my song is three drums and one very brave note",
       "there are skates for everyone on the rack",
@@ -3540,36 +3541,36 @@
       "I am building a machine that waves back",
       "the rack with the wire is by the fence. take some",
       "mind the cog. it was here before any of us",
-      "I once stacked nine crates. the tenth one was windy",
+      "I once stacked nine crates. then the wind blew them over",
       "one spark goes in, a lot of bubbles come out",
       "my hat can fly. I just have to let go of it",
       "step on the plate over there and listen"
     ],
     "workshop": [
       "everything in here was broken once. look at it now",
-      "if it squeaks, it wants to be a different thing",
+      "if it squeaks, it needs a drop of oil",
       "I fixed the clock. now it is always teatime",
       "there is always one spring left over. always",
       "a bulb, a cog and a good idea. that is all you need",
       "I labelled every drawer. the labels are in a drawer"
     ],
     "robotKennel": [
-      "they are all cousins of Dusty. you can see it in the eyes",
+      "the little robots are all cousins of Dusty. you can see it in their eyes",
       "Sprocket learned to say hello in beeps today",
-      "a drop of oil, and they dance all afternoon",
+      "a drop of oil, and the robots dance all afternoon",
       "Noodle hides in the toy basket. every single time",
-      "nobody is ever switched off in here. they just nap",
-      "give Widget a polish and you can see yourself"
+      "no robot is ever switched off in here. they just nap",
+      "polish Widget, and you can see your own face in the shine"
     ],
     "general": [
       "anyone made their own room yet? you pick the shape and colours",
       "I made a room with a stage. the only show so far is me, dancing",
-      "the light in here at sunset is unreal",
+      "the light in here is so pretty at sunset",
       "who keeps moving the sofa",
       "someone start the jukebox!",
       "Dusty has cleaned this spot nine times today",
-      "brb, checking on the fish",
-      "is the arcade free?",
+      "be right back, I am checking on the fish",
+      "is the arcade machine free?",
       "this lamp is doing a lot of work tonight",
       "this floor matches my shoes"
     ],
@@ -3579,7 +3580,7 @@
       "I let every fish go again. I think they like the bread",
       "the guesthouse has room for everyone",
       "every building here was somebody's odd idea",
-      "have you seen the animals yet? the door with the paw",
+      "have you seen the animals yet? they are behind the door with the paw",
       "the bus brought me here ages ago and I stayed",
       "somebody on skates went along the whole fence by the lake!",
       "I like how the windows light up in the evening",
@@ -3655,18 +3656,18 @@
     ],
     "dragonNursery": [
       "Ember hiccuped and lit my candle. thank you, Ember",
-      "she only looks asleep. she hears everything",
+      "the big dragon only looks asleep. she hears everything",
       "cocoa first, then everything else",
       "Pickle is as green as a pickle. that is the whole story",
       "the eggs wobble when you sing",
-      "they can fly a little. mostly down"
+      "the little dragons can fly a bit. mostly down"
     ],
     "wandShop": [
       "take a wand from the rack. we never run out",
-      "the tree grew a new one this morning",
-      "they all do the same magic. I just like pink",
-      "somebody tried one out, and now the sofa can hop",
-      "the jar hums at night. stars do that",
+      "the tree grew a new wand this morning",
+      "all wands do the same magic. I just like pink",
+      "somebody tried out a wand, and now the sofa can hop",
+      "the jar with the stars hums at night",
       "mind your hat, the chairs are flying again",
       "that wand on the roof? nobody can lift it"
     ],
@@ -3674,15 +3675,15 @@
       "ahoy! welcome to the island",
       "we sailed here by mistake and never left",
       "the ship is only resting",
-      "two eye patches. I can still smell the sea",
+      "I once wore two eye patches. I could smell the sea, but not see it",
       "sit by the fire with us",
       "the crab on our sail is smiling at you",
       "a tiny crab lives on that rock. I always wave",
       "it is always summer here. nobody knows why",
       "the parrot rows better than I do",
-      "say something nice to the parrot. you get it back",
+      "say something nice to the parrot, and the parrot says it to you",
       "a raft race? I am always ready",
-      "the little turtles think you are their boat. just walk",
+      "the little turtles follow you. walk to the sea, and they come too",
       "the big turtle was here long before the ship",
       "red and blue make purple. I have checked it nine times",
       "the green juice is the best. or the orange one",
@@ -3690,10 +3691,10 @@
       "I buried my sandwich here somewhere",
       "take a shovel from the barrel by the ship. we never run out"
     ],
-    "music": ["THIS SONG", "dance floor, now", "ok this one slaps", "turn it up!"],
+    "music": ["THIS SONG", "dance floor, now", "ok, this song is so good", "turn it up!"],
     "bar": [
       "One sparkling lemonade, coming up.",
-      "Stools are free if you want one.",
+      "Take a stool if you want to sit down.",
       "We close when the sun comes up.",
       "Mind the robot."
     ],
@@ -3735,12 +3736,16 @@
     "pretending": ["I knew it!", "wow, a real one!", "can I have your autograph?"],
     "rest": ["a little rest sounds lovely", "sitting down is the best", "no rush, the club stays right here"],
     "seat": ["yes, have a seat!", "of course, it is all yours", "there is always room for you"],
-    "collected": ["by playing, and you can too", "everybody can get one by playing", "I got it with a game"],
+    "collected": [
+      "I got it by playing, and you can too",
+      "everybody can get one by playing",
+      "I got it by playing a game"
+    ],
     "help": [
       "I only know about the club. a grown-up knows a lot more",
       "I am not the best at helping. a grown-up you trust is"
     ],
-    "answer": ["no idea, ask Bram", "I think so?", "only on weekends", "maybe!"],
+    "answer": ["no idea, ask Bram", "I think so?", "hmm, I have to think about that", "maybe!"],
     "greeting": ["hey {name}!", "hi {name}, welcome in", "oh hey {name}"],
     "goodbye": ["see you, {name}!", "bye {name}!", "until next time"],
     "vacuum": ["bzzt", "*whirr*", "beep boop"],

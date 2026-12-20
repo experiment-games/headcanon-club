@@ -9,7 +9,7 @@
     "dig": "Graben",
     "treasureMap": "Schatzkarte",
     "trick": "Trick",
-    "turnBack": "Zurückzaubern",
+    "turnBack": "Zauber beenden",
     "help": "Hilfe",
     "turn": "Drehen",
     "chat": "Chat",
@@ -69,7 +69,7 @@
     "minutes": "{minutes} Min.",
     "almostTimeToGo": "Gleich ist Schluss!",
     "finishFirst": "Mach in Ruhe fertig, was du gerade machst",
-    "timeIsUp": "Das war’s für heute!",
+    "timeIsUp": "Die Spielzeit für heute ist um!",
     "everythingIsSaved": "Alles ist gespeichert. Bis zum nächsten Mal!",
     "forParents": "Für Eltern",
     "back": "Zurück",
@@ -86,7 +86,7 @@
     "hoursAndMinutes": "{hours} Std. {minutes} Min.",
     "coins": "Münzen",
     "yourStories": "Deine Geschichten",
-    "mostInARow": "So viele hast du hintereinander geschafft",
+    "mostInARow": "Dein Rekord",
     "quests": "Abenteuer",
     "wearIt": "Anziehen",
     "itIsYours": "Das gehört jetzt dir!",
@@ -94,7 +94,7 @@
     "readTheStory": "Lies die Geschichte",
     "stepsDone": "{count} von {total} geschafft",
     "letsGo": "Los geht’s!",
-    "reallyEmpty": "Wirklich?",
+    "reallyEmpty": "Alles wegräumen?",
     "music": "Musik",
     "sounds": "Geräusche",
     "snow": "Schnee",
@@ -102,7 +102,7 @@
     "language": "Sprache",
     "wholeScreen": "Ganzer Bildschirm",
     "pickTwoThings": "Such zwei Dinge aus!",
-    "pullBetweenTwoThings": "Zieh zwischen zwei Dingen!",
+    "pullBetweenTwoThings": "Zieh ein Kabel zwischen zwei Dingen!",
     "nameOfPlayer": "{name} (du)",
     "nameOfCustomer": "{name} (Kundschaft)",
     "aCoin": "Eine Münze",
@@ -119,21 +119,22 @@
   "parents": {
     "building": "Bauen",
     "lookingAround": "Sich umschauen",
-    "insights": "Einblicke",
+    "insights": "Aktivität",
     "lastSevenDays": "Die letzten sieben Tage",
     "whatTheyDidMost": "Das hat dein Kind am meisten gemacht",
     "noInsights": "Hier gibt es noch nichts zu sehen. Schau wieder vorbei, wenn dein Kind gespielt hat.",
-    "insightsStayHere": "Das bleibt auf deinem Gerät. Was dein Kind zu den Gästen sagt, wird nicht gespeichert.",
+    "insightsStayHere": "Diese Übersicht bleibt auf deinem Gerät. Was dein Kind zu den Gästen sagt, wird nicht gespeichert.",
     "sum": "Wie viel ist {first} × {second}?",
     "goOn": "Weiter",
     "yourCode": "Dein Code",
-    "wrongCode": "Das ist ein anderer Code.",
-    "forgotCode": "Ich habe ihn vergessen",
-    "copyFailedAtStart": "Das hat nicht geklappt. Vielleicht lässt sich auf diesem Gerät nichts speichern.",
+    "wrongCode": "Das ist nicht der richtige Code.",
+    "forgotCode": "Ich habe den Code vergessen",
+    "copyFailedAtStart": "Die Sicherung konnte nicht wiederhergestellt werden. Vielleicht lässt sich auf diesem Gerät nichts speichern.",
     "welcome": "Willkommen im Club!",
-    "introduction": "Das Spiel ist für Kinder von 6 bis 9 gemacht. Eltern können etwas weglassen, müssen aber nicht.",
-    "chooseThemes": "Aussuchen, was dabei ist",
-    "putBackCopy": "Eine Kopie zurückholen",
+    "introduction": "Das Spiel ist für Kinder von 6 bis 9 gemacht. Eltern können Themen ausschalten, müssen aber nicht.",
+    "themes": "Themen",
+    "chooseThemes": "Themen auswählen",
+    "putBackCopy": "Sicherung wiederherstellen",
     "noLimit": "Ohne Grenze",
     "fifteenMinutes": "15 Minuten",
     "thirtyMinutes": "30 Minuten",
@@ -145,36 +146,36 @@
     "today": "Heute",
     "played": "{time} gespielt",
     "extraTime": "Noch 15 Minuten mehr",
-    "timeLeft": "Dein Kind hat heute noch {time}.",
+    "timeLeft": "Dein Kind kann heute noch {time} spielen.",
     "schoolDays": "Schultage",
     "weekend": "Wochenende",
-    "time": "Zeit",
+    "time": "Spielzeit",
     "timeIntroduction": "Leg fest, wie lange dein Kind am Tag spielen darf. Sprecht am besten vorher zusammen darüber.",
     "mondayToFriday": "Von Montag bis Freitag",
     "saturdayAndSunday": "Samstag und Sonntag",
-    "timeWarning": "Dein Kind erfährt es zehn Minuten vorher, kann in Ruhe fertig spielen und verliert nichts.",
-    "themesIntroduction": "Schalte aus, was nicht zu deinem Kind passt, dann kommt es im Spiel nicht mehr vor.",
+    "timeWarning": "Das Spiel sagt deinem Kind zehn Minuten vorher Bescheid. Dein Kind kann in Ruhe fertig spielen, und alles wird gespeichert.",
+    "themesIntroduction": "Schalte die Themen aus, die nicht zu deinem Kind passen. Dein Kind sieht sie dann im Spiel nicht mehr.",
     "fourDigits": "Vier Ziffern",
     "code": "Code",
-    "codeIntroduction": "Mit diesem Code kommst du wieder hier rein. Ohne Code stellen wir dir eine Rechenaufgabe, die für ein Kind schwer ist.",
+    "codeIntroduction": "Mit diesem Code kommt dein Kind nicht an die Einstellungen für Eltern. Ohne Code stellen wir eine Rechenaufgabe, die für ein Kind schwer ist.",
     "codeNeedsFourDigits": "Ein Code hat vier Ziffern.",
     "rooms": "Zimmer",
-    "notACopy": "Diese Datei ist keine Kopie des Spiels, oder sie ist beschädigt.",
+    "notACopy": "Diese Datei ist keine Sicherung des Spiels, oder sie ist beschädigt.",
     "cannotSave": "Auf diesem Gerät lässt sich gerade nichts speichern.",
-    "copyFailed": "Das hat nicht geklappt. Alles ist noch so, wie es war.",
-    "reallyPutBack": "Diese Kopie zurückholen?",
-    "putBackWarning": "Sie ersetzt alles, was jetzt im Spiel ist.",
-    "theCopy": "Die Kopie",
+    "copyFailed": "Die Sicherung konnte nicht wiederhergestellt werden. Das Spiel ist noch so, wie es war.",
+    "reallyPutBack": "Diese Sicherung wiederherstellen?",
+    "putBackWarning": "Die Sicherung ersetzt das ganze Spiel, wie es jetzt ist.",
+    "theCopy": "Die Sicherung",
     "theGameNow": "Das Spiel jetzt",
-    "putItBack": "Zurückholen",
-    "copySaved": "Im Ordner „Downloads“ gespeichert.",
-    "copy": "Kopie",
-    "copyIntroduction": "Das Spiel ist nur dort gespeichert, wo du es jetzt spielst: in diesem Browser oder dieser App. Wenn du dort alle Daten löschst, sind die Zimmer deines Kindes weg.",
-    "keepCopy": "Eine Kopie aufheben",
-    "keepCopyDescription": "Du bekommst eine Datei, in der alles drin ist. Bewahre sie gut auf.",
-    "getFile": "Datei holen",
-    "putBackDescription": "Spielt mit einer Datei weiter, die du aufgehoben hast, auch von einem anderen Gerät.",
-    "pickFile": "Datei aussuchen"
+    "putItBack": "Wiederherstellen",
+    "copySaved": "Die Sicherung ist im Ordner „Downloads“.",
+    "copy": "Sicherung",
+    "copyIntroduction": "Das Spiel ist nur in diesem Browser oder dieser App gespeichert. Wenn du die Daten davon löschst, verliert dein Kind seine Zimmer und Münzen.",
+    "keepCopy": "Sicherung speichern",
+    "keepCopyDescription": "Du bekommst eine Datei, in der das ganze Spiel steckt. Bewahre die Datei gut auf.",
+    "getFile": "Datei speichern",
+    "putBackDescription": "Spielt mit einer Sicherung weiter, die du früher gespeichert hast, auch von einem anderen Gerät.",
+    "pickFile": "Datei auswählen"
   },
   "themes": {
     "pirates": {
@@ -187,7 +188,7 @@
     },
     "dragons": {
       "name": "Drachen",
-      "description": "Kleine Drachen, um die man sich kümmert. Sie wohnen bei der Burg, also gehören sie zu den Zauberern."
+      "description": "Kleine Drachen, um die man sich kümmert. Sie wohnen bei der Burg. Wenn du die Magie ausschaltest, sind auch die Drachen weg."
     },
     "nightCity": {
       "name": "Die Nachtstadt",
@@ -195,16 +196,16 @@
     },
     "inventors": {
       "name": "Erfinder",
-      "description": "Kabel und Maschinen, die komische Maschine, Kisten stapeln, der Reparaturladen und Dustys kleine Verwandte."
+      "description": "Kabel und Maschinen, die komische Maschine reparieren, Kisten stapeln, der Reparaturladen und kleine Roboter, um die man sich kümmert."
     },
     "sport": {
       "name": "Sport",
-      "description": "Basketball, Hürdenlauf und Tischkicker. Verlieren ist möglich, aber es geht nie etwas dabei verloren."
+      "description": "Basketball, Hürdenlauf und Tischkicker. Dein Kind kann ein Spiel verlieren, aber nie Münzen oder Sachen."
     },
     "fishing": { "name": "Angeln", "description": "Angeln im See. Jeder Fisch kommt wieder zurück ins Wasser." },
     "arcade": {
       "name": "Besuch aus dem All",
-      "description": "Das Spiel am Spielautomaten, mit Besuch aus dem Weltraum."
+      "description": "Ein Spiel am Spielautomaten, in dem man Besuch aus dem Weltraum nach Hause schickt."
     },
     "music": { "name": "Musik und Tanzen", "description": "Die Jukebox, die Tanzfläche und die Tanzschritte." }
   },
@@ -270,7 +271,7 @@
     "fun": "Spaß",
     "machines": "Technik",
     "work": "Arbeit",
-    "decoration": "Gemütlich",
+    "decoration": "Deko",
     "garden": "Garten",
     "sport": "Sport",
     "pets": "Tiere",
@@ -560,7 +561,7 @@
     "headband": { "name": "Stirnband" },
     "headphones": { "name": "Kopfhörer" },
     "brimmedHat": { "name": "Hut mit Krempe", "searchWords": "detektiv rätsel hinweis" },
-    "noodleHat": { "name": "Nudelbecher", "searchWords": "schüssel essen suppe lustig" },
+    "noodleHat": { "name": "Nudel|becher-Hut", "searchWords": "schüssel essen suppe lustig" },
     "studioHeadphones": { "name": "Studiokopfhörer", "searchWords": "groß musik leuchten lied" },
     "propellerHat": { "name": "Propellermütze", "searchWords": "erfinder fliegen drehen hubschrauber lustig" },
     "catEars": { "name": "Katzenohren", "searchWords": "kätzchen tier" },
@@ -586,7 +587,7 @@
     "jacket": { "name": "Jacke" },
     "starJumper": { "name": "Sternenpulli", "searchWords": "pullover" },
     "rainbowJumper": { "name": "Regenbogenpulli", "searchWords": "pullover streifen bunt" },
-    "dinosaurHoodie": { "name": "Dinosaurier", "searchWords": "kapuzenpulli hoodie dino drache zacken" },
+    "dinosaurHoodie": { "name": "Dino-Kapuzenpulli", "searchWords": "kapuzenpulli hoodie dino drache zacken" },
     "spaceSuit": { "name": "Raumanzug", "searchWords": "astronaut astronautin rakete weltraum" },
     "captainCoat": { "name": "Kapitänsmantel", "searchWords": "pirat jacke schiff" },
     "neonJacket": { "name": "Neonjacke", "searchWords": "leuchten licht stadt rollschuhe handschuhe" },
@@ -615,7 +616,7 @@
     "toolBelt": { "name": "Werk|zeug|gürtel", "searchWords": "erfinder reparieren schraubenschlüssel hammer tasche" },
     "mechanicalWings": { "name": "Mechanische Flügel", "searchWords": "erfinder fliegen gold maschine zahnrad" },
     "cape": { "name": "Cape", "searchWords": "umhang held" },
-    "butterflyWings": { "name": "Schmetterling", "searchWords": "flügel fee insekt" }
+    "butterflyWings": { "name": "Schmetter|lings|flügel", "searchWords": "flügel fee insekt" }
   },
   "things": { "wand": "Zauberstab", "broom": "Besen", "shovel": "Schaufel", "spool": "Kabel", "skates": "Rollschuhe" },
   "songParts": { "drums": "Schlagzeug", "bass": "Bass", "chords": "Akkorde", "tune": "Melodie" },
@@ -646,8 +647,8 @@
     "noodles": { "name": "Nudel|stand" },
     "repairShop": { "name": "Repara|tur|laden" },
     "danceSteps": { "name": "Tanz|schritte", "hint": "Folge den Lichtern!", "countLabel": "Tänze" },
-    "basketball": { "name": "Basketball", "hint": "Wirf bei Grün!", "countLabel": "Bälle im Korb" },
-    "hurdles": { "name": "Hürden|lauf", "hint": "Spring bei Grün!", "countLabel": "Gewonnene Rennen" },
+    "basketball": { "name": "Basketball", "hint": "Wirf, wenn es grün ist!", "countLabel": "Bälle im Korb" },
+    "hurdles": { "name": "Hürden|lauf", "hint": "Spring, wenn es grün ist!", "countLabel": "Gewonnene Rennen" },
     "tableFootball": { "name": "Tisch|kicker", "countLabel": "Tore" },
     "fishing": {
       "name": "Angeln",
@@ -656,15 +657,23 @@
     },
     "broomFlight": { "name": "Besenflug", "hint": "Flieg durch die Ringe!", "countLabel": "Flüge" },
     "raftRace": { "name": "Floß|rennen", "hint": "Fahr um die Felsen!", "countLabel": "Gewonnene Rennen" },
-    "rooftopRun": { "name": "Skaten auf Dächern", "hint": "Spring, dann umdrehen!", "countLabel": "Trick-Reihen" },
-    "craneStacking": { "name": "Kisten stapeln", "hint": "Lass genau darüber los!", "countLabel": "Stapel" },
-    "spaceVisitors": { "name": "Besuch aus dem All", "countLabel": "Nach Hause geschickte Gruppen" },
+    "rooftopRun": {
+      "name": "Skaten auf Dächern",
+      "hint": "Spring und dreh dich dann!",
+      "countLabel": "Fahrten ohne Sturz"
+    },
+    "craneStacking": {
+      "name": "Kisten stapeln",
+      "hint": "Lass die Kiste über dem Stapel los!",
+      "countLabel": "Fertige Stapel"
+    },
+    "spaceVisitors": { "name": "Besuch aus dem All", "countLabel": "Nach Hause geschickte Besuchergruppen" },
     "runawayBooks": {
       "name": "Ent|wischte Bücher",
       "hint": "Zeichne die erste Form!",
-      "countLabel": "Bücher wieder zu Hause"
+      "countLabel": "Bücher zurück im Regal"
     },
-    "cases": { "name": "Wer war das?", "hint": "Auf wen passt alles?", "countLabel": "Gelöste Rätsel" },
+    "cases": { "name": "Wer war das?", "hint": "Auf wen passen die Hinweise?", "countLabel": "Gelöste Rätsel" },
     "oddMachine": {
       "name": "Maschine reparieren",
       "hint": "Welche Teile fehlen?",
@@ -676,7 +685,7 @@
     "dragonNursery": { "name": "Drachen|hort", "countLabel": "Glückliche Drachen" },
     "turtleBeach": {
       "name": "Schild|kröten-Strand",
-      "hint": "Sie laufen dir nach!",
+      "hint": "Bring die Schildkröten zum Meer!",
       "countLabel": "Schildkröten im Meer"
     },
     "robotKennel": { "name": "Roboter|heim", "countLabel": "Glückliche Roboter" }
@@ -686,7 +695,7 @@
   "quests": {
     "dustyParty": {
       "name": "Eine Party für Dusty",
-      "intro": "Dusty putzt den ganzen Tag für uns. Komm, wir machen eine Party für Dusty!",
+      "intro": "Unser Roboter Dusty putzt den ganzen Tag für uns. Komm, wir machen eine Party für Dusty!",
       "steps": {
         "plant": { "task": "Hilf einer Pflanze", "story": "Zuerst ein paar Blumen, frisch aus dem Gewächshaus." },
         "cafe": {
@@ -704,14 +713,14 @@
     },
     "magicHiccups": {
       "name": "Der Zauber-Schluck|auf",
-      "intro": "Ember hat Schluckauf, und jeder Hickser ist ein Zauber! Kannst du helfen?",
+      "intro": "Der kleine Drache Ember hat Schluckauf, und jeder Hickser ist ein Zauber! Kannst du helfen?",
       "steps": {
         "wand": {
           "task": "Nimm einen Zauberstab",
           "story": "Überall im Club flogen kleine Zauber herum. Du hast dir einen Zauberstab genommen, um sie zu fangen."
         },
         "table": {
-          "task": "Hol den Tisch runter",
+          "task": "Hol den schwebenden Tisch runter",
           "story": "Im Clubhaus hing ein Tisch in der Luft. Einmal gewedelt, und er kam runter."
         },
         "bench": {
@@ -720,11 +729,11 @@
         },
         "dragons": {
           "task": "Hilf den kleinen Drachen",
-          "story": "Zurück im Drachenhort bekamen alle etwas Gemütliches."
+          "story": "Zurück im Drachenhort bekam jeder kleine Drache etwas Gemütliches."
         },
         "dance": {
           "task": "Tanz mit Ember",
-          "story": "Ihr habt getanzt, bis der Schluckauf nur noch ein Schluckauf war."
+          "story": "Ihr habt getanzt, bis Ember wieder ganz normalen Schluckauf hatte, ohne Zauber."
         }
       }
     },
@@ -742,7 +751,7 @@
           "story": "Du hast den Fisch wieder freigelassen, und er hat dir den Stern gebracht."
         },
         "starDust": {
-          "task": "Koch Sternenstaub",
+          "task": "Mach Sternenstaub",
           "story": "Der Stern war kalt und blass. Mit Sternenstaub aus dem Zauberkessel leuchtete er wieder."
         },
         "tell": {
@@ -758,16 +767,16 @@
       "steps": {
         "parrot": {
           "task": "Frag den Papagei",
-          "story": "Der Papagei hatte alles gesehen. Ein Stück flog zu den Schildkröten und eins zum Saft.",
+          "story": "Der Papagei hatte alles gesehen. Ein Stück wehte zu den Schildkröten und das andere zur Saftbar.",
           "clue": "Schildkröten! Saft! Schildkröten! Saft! Krah!"
         },
         "turtle": {
           "task": "Hilf einer Baby-Schildkröte",
-          "story": "Eine kleine Schildkröte trug das erste Stück als Hut. Mit einem Platsch hast du es zurückbekommen."
+          "story": "Eine kleine Schildkröte trug das erste Stück als Hut. Es fiel ab, als die Schildkröte ins Meer sprang."
         },
         "juice": {
           "task": "Mix einen Fruchtsaft",
-          "story": "Das zweite Stück lag unter einem Glas. Jetzt ist das Meer auf der Karte orange."
+          "story": "Das zweite Stück lag unter einem Glas Orangensaft. Etwas Saft war verschüttet, und jetzt ist das Meer auf der Karte orange."
         },
         "treasure": {
           "task": "Grab einen Schatz aus",
@@ -775,7 +784,7 @@
         },
         "tell": {
           "task": "Erzähl es Barnacle",
-          "story": "In der Truhe lag ein Bild von der ganzen Mannschaft, mit einem freien Platz. Jetzt bist du auch drauf.",
+          "story": "In der Truhe lag ein Bild von der ganzen Mannschaft, mit einem freien Platz. Jetzt bist du auch auf dem Bild.",
           "reply": "Ein Bild von unserer Mannschaft! Und schau mal, da ist noch ein Platz für dich."
         }
       }
@@ -1035,7 +1044,7 @@
     "what_goal": { "text": "Was für ein Tor!", "search": "fußball tischkicker treffer schuss" },
     "nice_save": { "text": "Super gehalten!", "search": "tor tischkicker fußball parade" },
     "great_jump": { "text": "Toller Sprung!", "search": "hürden springen gesprungen" },
-    "on_green": { "text": "Spring bei Grün!", "search": "hürden licht springen wann" },
+    "on_green": { "text": "Spring, wenn es grün ist!", "search": "hürden licht springen wann" },
     "go_go": { "text": "Los, los, los!", "search": "lauf schnell anfeuern rennen" },
     "cheering": { "text": "Ich feuere alle an!", "search": "anfeuern jubeln team" },
     "one_more_race": { "text": "Noch ein Rennen!", "search": "nochmal hürden laufen" },
@@ -1213,7 +1222,10 @@
       "search": "dach rollschuh springen aufzug nachtstadt spielen"
     },
     "skate_row": { "text": "Sechs Tricks nacheinander!", "search": "dächer skaten rollschuh geschafft hintereinander" },
-    "skate_fell": { "text": "Ups! Ich stehe wieder.", "search": "skaten rollschuh dächer hingefallen" },
+    "skate_fell": {
+      "text": "Ups! Hingefallen, aber ich stehe wieder.",
+      "search": "skaten rollschuh dächer hingefallen"
+    },
     "solve_case": {
       "text": "Komm, wir finden raus, wer das war!",
       "search": "detektiv detektivbüro rätsel fall hinweis kuchen geklaut genommen"
@@ -1366,9 +1378,9 @@
   "guests": {
     "detectiveAgency": [
       "es ist immer jemand mit Hut. außer wenn nicht",
-      "hier nimmt nie jemand was Schlimmes weg. es war wieder der Kuchen",
+      "hier nimmt niemand etwas weg, um gemein zu sein. es war wieder der Kuchen",
       "einer der Hinweise ist falsch. das spüre ich",
-      "ich habe mal einen Fall gelöst. die Lösung lag hinter dem Sofa",
+      "ich habe mal einen Fall gelöst. der Kuchen stand hinter dem Sofa",
       "wer das war, plant bestimmt eine Überraschung. so ist es immer",
       "psst, ich denke gerade mit dem ganzen Mantel nach"
     ],
@@ -1399,25 +1411,25 @@
       "ich baue eine Maschine, die zurückwinkt",
       "das Regal mit den Kabeln steht am Zaun. nimm dir ruhig eins",
       "Vorsicht, das Zahnrad. das war schon vor uns allen hier",
-      "ich habe mal neun Kisten gestapelt. bei der zehnten war es windig",
+      "ich habe mal neun Kisten gestapelt. dann hat der Wind sie umgeweht",
       "ein Funke geht rein, und ganz viele Seifenblasen kommen raus",
       "meine Mütze kann fliegen. ich muss sie nur loslassen",
       "stell dich mal auf die Platte da drüben und hör zu"
     ],
     "workshop": [
       "hier war alles mal kaputt. und schau es dir jetzt an",
-      "wenn es quietscht, will es etwas anderes werden",
+      "wenn es quietscht, braucht es einen Tropfen Öl",
       "ich habe die Uhr repariert. jetzt ist immer Teezeit",
       "eine Sprungfeder bleibt immer übrig. immer",
       "eine Glühbirne, ein Zahnrad und eine gute Idee. mehr braucht man nicht",
       "ich habe auf jede Schublade einen Zettel geklebt. die anderen Zettel sind in einer Schublade"
     ],
     "robotKennel": [
-      "die sind alle mit Dusty verwandt. das sieht man an den Augen",
+      "die kleinen Roboter sind alle mit Dusty verwandt. das sieht man an den Augen",
       "Sprocket hat heute gelernt, auf Piepsisch Hallo zu sagen",
-      "ein Tropfen Öl, und sie tanzen den ganzen Nachmittag",
+      "ein Tropfen Öl, und die Roboter tanzen den ganzen Nachmittag",
       "Noodle versteckt sich im Spielzeugkorb. jedes Mal",
-      "hier wird niemand ausgeschaltet. sie machen nur ein Nickerchen",
+      "hier wird kein Roboter ausgeschaltet. sie machen nur ein Nickerchen",
       "wenn du Widget polierst, kannst du dich darin sehen"
     ],
     "general": [
@@ -1438,7 +1450,7 @@
       "ich lasse jeden Fisch wieder frei. ich glaube, die mögen das Brot",
       "im Gästehaus ist Platz für alle",
       "jedes Haus hier war mal eine verrückte Idee",
-      "hast du schon die Tiere gesehen? die Tür mit der Pfote",
+      "hast du schon die Tiere gesehen? sie sind hinter der Tür mit der Pfote",
       "der Bus hat mich vor Ewigkeiten hergebracht, und ich bin geblieben",
       "jemand auf Rollschuhen ist den ganzen Zaun am See entlanggerutscht!",
       "ich mag es, wenn abends die Fenster leuchten",
@@ -1518,14 +1530,14 @@
       "erst Kakao, dann alles andere",
       "Pickle ist so grün wie eine Gurke. mehr gibt es da nicht zu erzählen",
       "die Eier wackeln, wenn man singt",
-      "sie können ein bisschen fliegen. meistens nach unten"
+      "die kleinen Drachen können ein bisschen fliegen. meistens nach unten"
     ],
     "wandShop": [
       "nimm dir einen Zauberstab aus dem Regal. es sind immer genug da",
-      "am Baum ist heute Morgen ein neuer gewachsen",
-      "die zaubern alle gleich. ich mag nur Rosa so gern",
-      "jemand hat einen ausprobiert, und jetzt kann das Sofa hüpfen",
-      "das Glas summt nachts. so sind Sterne eben",
+      "am Baum ist heute Morgen ein neuer Zauberstab gewachsen",
+      "alle Zauberstäbe zaubern gleich. ich mag nur Rosa so gern",
+      "jemand hat einen Zauberstab ausprobiert, und jetzt kann das Sofa hüpfen",
+      "das Glas mit den Sternen summt nachts",
       "pass auf deinen Hut auf, die Stühle fliegen wieder",
       "der Zauberstab auf dem Dach? den kann keiner hochheben"
     ],
@@ -1533,15 +1545,15 @@
       "ahoi! willkommen auf der Insel",
       "wir sind aus Versehen hergesegelt und einfach geblieben",
       "das Schiff ruht sich nur aus",
-      "zwei Augenklappen. das Meer rieche ich trotzdem",
+      "ich hatte mal zwei Augenklappen auf. ich konnte das Meer riechen, aber nicht sehen",
       "setz dich zu uns ans Feuer",
       "die Krabbe auf unserem Segel lächelt dich an",
       "auf dem Felsen da wohnt eine winzige Krabbe. ich winke ihr immer",
       "hier ist immer Sommer. keiner weiß, warum",
       "der Papagei rudert besser als ich",
-      "sag was Nettes zum Papagei. du kriegst es zurück",
+      "sag was Nettes zum Papagei, dann sagt er es auch zu dir",
       "ein Floßrennen? dafür bin ich immer zu haben",
-      "die kleinen Schildkröten halten dich für ihr Boot. geh einfach los",
+      "die kleinen Schildkröten laufen dir nach. geh zum Meer, dann kommen sie mit",
       "die große Schildkröte war lange vor dem Schiff hier",
       "Rot und Blau wird Lila. ich habe es neunmal ausprobiert",
       "der grüne Saft ist der beste. oder der orange",
@@ -1552,7 +1564,7 @@
     "music": ["DIESES LIED", "Tanzfläche, jetzt", "okay, das Lied ist der Hammer", "mach lauter!"],
     "bar": [
       "Eine Sprudellimo, kommt sofort.",
-      "Die Hocker sind frei, wenn du magst.",
+      "Nimm dir einen Hocker, wenn du sitzen willst.",
       "Wir machen zu, wenn die Sonne aufgeht.",
       "Vorsicht, Roboter."
     ],
@@ -1620,7 +1632,7 @@
     "rest": ["eine kleine Pause klingt gut", "Sitzen ist das Beste", "kein Stress, der Club läuft nicht weg"],
     "seat": ["ja, setz dich!", "na klar, der ist für dich", "für dich ist immer Platz"],
     "collected": [
-      "beim Spielen, das kannst du auch",
+      "die habe ich beim Spielen bekommen, das kannst du auch",
       "die können alle beim Spielen bekommen",
       "die habe ich bei einem Spiel bekommen"
     ],
@@ -1628,7 +1640,7 @@
       "ich kenne mich nur im Club aus. Erwachsene wissen viel mehr",
       "im Helfen bin ich nicht so gut. Erwachsene, denen du vertraust, können das besser"
     ],
-    "answer": ["keine Ahnung, frag Bram", "ich glaube, ja?", "nur am Wochenende", "vielleicht!"],
+    "answer": ["keine Ahnung, frag Bram", "ich glaube, ja?", "hm, da muss ich erst mal nachdenken", "vielleicht!"],
     "greeting": ["hey {name}!", "hi {name}, schön, dass du da bist", "oh, hallo {name}"],
     "goodbye": ["bis bald, {name}!", "tschüss {name}!", "bis zum nächsten Mal"],
     "vacuum": ["bssst", "*surr*", "piep piep"],
