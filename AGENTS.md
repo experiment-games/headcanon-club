@@ -31,6 +31,21 @@ Write code and docs as if they have always been the way they are now. Git is the
 - Only add to a README what can't be learned from the code, such as rationale, hidden constraints or non-obvious workflows. Don't describe individual changes or restate what the code does.
 - Only write comments that help a future reader understand the code as it is: intent that isn't obvious, constraints, gotchas. Keep the comment density of the surrounding code.
 
+## Writing texts for people
+
+These tips are for every text in the game and on the website, in every language. "Text for players" in DESIGN.md says which words fit a child.
+
+- A text has to make sense at face value. Read it without the rest of the page, as someone who has never seen the game. If they could ask "what do you mean?", rewrite it.
+- Say literally what happens, and to what. Write "If you clear the data of this browser, your child loses their rooms", not "If you empty that, it is all gone".
+- Name the thing itself instead of "it", "that", "there" or "the other one", unless it was named right before.
+- Use the usual word for something instead of describing it. Write "How do I update the app?", not "How do I get a newer version?"
+- Put the point in the title. Write "No links to other websites", not "Nothing leads away".
+- Make a question complete, so that it is clear without its answer. Write "Is the saved game shared between the website and the app?", not "Do the rooms of my child come along?", which doesn't say from where to where.
+- Keep it short, but never leave out the word that makes it clear.
+- Call buttons and menus exactly what they are called in the game, in that language.
+- Guests can be playful in what they say. Texts that explain, warn or ask for a choice are plain.
+- Translate what a text means, not word by word. Then read only the translation, and check that it makes sense without the English text.
+
 ## Release stage: In Pre-release Development
 
 The game has no players yet. When it is released, this heading changes to **In Production**. Follow the rules for the stage the heading names.
