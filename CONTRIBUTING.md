@@ -12,7 +12,7 @@ How to work on the code. Read [DESIGN.md](DESIGN.md) first if a change is someth
 - `npm run desktop` builds the game and opens it as a desktop app.
 - `npm run desktop:build` makes the file that people download for the system that you are on, in `dist-desktop`.
 
-Everything that is pushed to `main` goes online, once the checks pass.
+Everything that is pushed to `main` goes online, once the checks pass. The same checks run on every pull request.
 
 ## Code style
 
