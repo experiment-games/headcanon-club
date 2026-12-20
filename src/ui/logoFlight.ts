@@ -2,7 +2,7 @@ import type { Vector } from '../types';
 
 /** The size of the logo in its file, in pixels. */
 export const LOGO_WIDTH = 123;
-export const LOGO_HEIGHT = 44;
+export const LOGO_HEIGHT = 42;
 
 /** Where the logo is at some moment, in CSS pixels. */
 export interface LogoSpot {

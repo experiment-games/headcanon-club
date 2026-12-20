@@ -320,7 +320,7 @@ button {
   bottom: 0;
   left: 0;
   width: calc(var(--pixel) * 6);
-  background: linear-gradient(var(--sun) calc(var(--pixel) * 21), var(--paper) 0);
+  background: linear-gradient(var(--sun) calc(var(--pixel) * 20), var(--paper) 0);
   transform: translateX(calc(var(--pixel) * -10));
   animation: shine 2s steps(133) infinite;
 }
