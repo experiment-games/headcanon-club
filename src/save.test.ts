@@ -1,7 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MAXIMUM_NAME_LENGTH } from './chat/names';
 import { wear } from './clothing/wardrobe';
-import { createCopy, createSaveData, putBackCopy, readCopy, readSavedGame, restoreGame, type SaveData } from './save';
+import {
+  createCopy,
+  createSaveData,
+  putBackCopy,
+  readCopy,
+  readSavedGame,
+  restoreGame,
+  saveGame,
+  type SaveData,
+} from './save';
 import { player } from './world/characters';
 import { grounds, gym, ownRooms, room } from './world/state';
 
@@ -172,6 +181,64 @@ describe('restoreGame', () => {
 
     expect(player.name).toBe('');
     expect(player.look).toEqual(saveData.look);
+  });
+});
+
+describe('a save that the game cannot read', () => {
+  const SAVE_KEY = 'headcanon-club.room.v1';
+  const DAMAGED = JSON.stringify(saveData).slice(0, -40);
+  const INCOMPLETE = JSON.stringify({ ...saveData, wallet: undefined });
+  let items: Map<string, string>;
+
+  const listRefused = () => [...items].filter(([key]) => key.includes('refused')).map(([, text]) => text);
+
+  const openGame = () => restoreGame(readSavedGame());
+
+  beforeEach(() => {
+    items = new Map();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => items.get(key) ?? null,
+      setItem: (key: string, value: string) => items.set(key, value),
+    });
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it.each([DAMAGED, INCOMPLETE])('is still there after the player started over: %s', (text) => {
+    items.set(SAVE_KEY, text);
+    openGame();
+    saveGame();
+
+    expect(ownRooms).toEqual([]);
+    expect(items.get(SAVE_KEY)).not.toBe(text);
+    expect(listRefused()).toEqual([text]);
+  });
+
+  it('is kept once, and stays in its place until the player starts over', () => {
+    items.set(SAVE_KEY, DAMAGED);
+    openGame();
+    openGame();
+
+    expect(items.get(SAVE_KEY)).toBe(DAMAGED);
+    expect(listRefused()).toEqual([DAMAGED]);
+  });
+
+  it('never takes the place of one that was kept before', () => {
+    for (const text of [DAMAGED, INCOMPLETE]) {
+      items.set(SAVE_KEY, text);
+      openGame();
+    }
+
+    expect(listRefused()).toEqual([DAMAGED, INCOMPLETE]);
+  });
+
+  it('is only kept if there is something wrong with it', () => {
+    openGame();
+    items.set(SAVE_KEY, JSON.stringify(saveData));
+    openGame();
+
+    expect(createSaveData()).toMatchObject(saveData);
+    expect(listRefused()).toEqual([]);
   });
 });
 

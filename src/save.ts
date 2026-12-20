@@ -18,6 +18,9 @@ import { createRoom, grounds, ownRooms, room } from './world/state';
 
 const STORAGE_KEY = 'headcanon-club.room.v1';
 
+/** Saves that the game can't read are kept under this key, with a number behind it. */
+const REFUSED_KEY = 'headcanon-club.refused.';
+
 type FurnitureSave = Pick<Furniture, 'type' | 'x' | 'y' | 'rotation' | 'state'>;
 
 interface RoomSave {
@@ -83,10 +86,38 @@ export function saveGame(): boolean {
   }
 }
 
+/**
+ * Keeps a save that the game can't read. The player starts over, and that takes the place of the old save. If a mistake in the
+ * game is the reason, another version can still bring the old one back.
+ */
+function keepRefusedSave(text: string): void {
+  let number = 1;
+  let kept = localStorage.getItem(REFUSED_KEY + number);
+
+  // The same save comes here every time, until the player has started over.
+  while (kept !== null && kept !== text) {
+    number++;
+    kept = localStorage.getItem(REFUSED_KEY + number);
+  }
+
+  if (kept === null) {
+    localStorage.setItem(REFUSED_KEY + number, text);
+  }
+}
+
+/** Reads the save of the player. Null if there is none, or if the game can't use it. */
 export function readSavedGame(): SaveData | null {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as SaveData | null;
+    const text = localStorage.getItem(STORAGE_KEY);
+    const saveData = text === null ? null : readCopy(text);
+
+    if (text !== null && !saveData) {
+      keepRefusedSave(text);
+    }
+
+    return saveData;
   } catch {
+    // Storage can be full or blocked.
     return null;
   }
 }
