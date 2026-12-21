@@ -704,7 +704,7 @@
     "robotKennel": { "name": "Canil dos robôs", "countLabel": "Robôs felizes" }
   },
   "activityGroups": { "game": "Jogos", "help": "Ajudar", "sport": "Esportes", "work": "Trabalho" },
-  "levels": { "easy": "Fácil", "medium": "Médio", "hard": "Difícil" },
+  "levels": { "easy": "Fácil", "medium": "Médio", "hard": "Difícil", "veryHard": "Muito difícil" },
   "quests": {
     "dustyParty": {
       "name": "Uma festa para Dusty",
@@ -1034,8 +1034,9 @@
     "tricky": { "text": "Isto é difícil!", "search": "complicado dificuldade" },
     "practise": { "text": "Ainda estou treinando.", "search": "treinar treino aprendendo praticando" },
     "better": { "text": "Estou ficando cada vez melhor!", "search": "melhorando melhorei aprendendo" },
-    "pick_level": { "text": "Escolhe a dificuldade que você quiser!", "search": "facil medio dificil nivel" },
-    "other_level": { "text": "Vamos tentar outra dificuldade!", "search": "facil medio dificil nivel" },
+    "pick_level": { "text": "Escolhe a dificuldade que você quiser!", "search": "facil medio dificil muito nivel" },
+    "other_level": { "text": "Vamos tentar outra dificuldade!", "search": "facil medio dificil muito nivel" },
+    "hardest_level": { "text": "Vou tentar a dificuldade mais alta!", "search": "muito dificil desafio nivel" },
     "use_help": { "text": "A ajudinha é ótima!", "search": "ajuda dica" },
     "basketball": { "text": "Quer jogar basquete?", "search": "bola cesta jogo comigo" },
     "table_football": { "text": "Quer jogar pebolim?", "search": "toto fla flu futebol mesa bola jogo comigo" },

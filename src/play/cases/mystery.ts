@@ -76,6 +76,7 @@ const DIFFICULTIES: Record<Level, Difficulty> = {
   easy: { suspectCount: 4, clueCount: 2, notCount: 0, wrongClueCount: 0 },
   medium: { suspectCount: 6, clueCount: 3, notCount: 1, wrongClueCount: 0 },
   hard: { suspectCount: 8, clueCount: 4, notCount: 1, wrongClueCount: 1 },
+  veryHard: { suspectCount: 8, clueCount: 4, notCount: 2, wrongClueCount: 1 },
 };
 
 const MISSING_THINGS: IconName[] = ['cake', 'toy', 'bell', 'star', 'comic', 'cocoa', 'feather', 'basketball'];

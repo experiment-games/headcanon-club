@@ -20,10 +20,11 @@ const LEVEL_SHAPES: Record<Level, { count: number; shapes: MagicShape[] }> = {
   easy: { count: 2, shapes: ['across', 'down', 'circle', 'hill'] },
   medium: { count: 3, shapes: ['across', 'down', 'circle', 'hill', 'valley', 'wave'] },
   hard: { count: 4, shapes: ['across', 'down', 'circle', 'hill', 'valley', 'wave', 'bolt'] },
+  veryHard: { count: 5, shapes: ['across', 'down', 'circle', 'hill', 'valley', 'wave', 'bolt', 'spiral'] },
 };
 
 /** How long a book takes to get to the door. */
-const FLIGHT_SECONDS: EaseRange = { hard: 20, medium: 30, easy: 44 };
+const FLIGHT_SECONDS: EaseRange = { veryHard: 15, hard: 20, medium: 30, easy: 44 };
 
 /** How long it takes before the next book flies up, and how soon that can be if there are none left. */
 const BOOK_SECONDS = 7;

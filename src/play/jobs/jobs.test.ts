@@ -215,21 +215,24 @@ describe('the patience of customers', () => {
     expect(listPatience()).toEqual([undefined]);
   });
 
-  it.each(['medium', 'hard'] as const)('runs out at %s, after which they leave and someone else comes', (level) => {
-    startActivity(cafe, level);
-    serveNextCustomer();
-    const customer = waitForCustomer();
-    const [patience] = listPatience();
-    runFor(10);
-    expect(listPatience()[0]).toBeLessThan(patience!);
+  it.each(['medium', 'hard', 'veryHard'] as const)(
+    'runs out at %s, after which they leave and someone else comes',
+    (level) => {
+      startActivity(cafe, level);
+      serveNextCustomer();
+      const customer = waitForCustomer();
+      const [patience] = listPatience();
+      runFor(10);
+      expect(listPatience()[0]).toBeLessThan(patience!);
 
-    expect(runUntil(() => customer.status === 'leaving')).toBe(true);
-    expect(play.mistakeCount).toBe(1);
-    expect(play.activity!.clickCharacter!(customer.character)).toBe(false);
-    expect(runUntil(() => !customers.includes(customer))).toBe(true);
-    expect(waitForCustomer()).not.toBe(customer);
-    expect([getCoins(), getBest(cafe, level)]).toEqual([1, 1]);
-  });
+      expect(runUntil(() => customer.status === 'leaving')).toBe(true);
+      expect(play.mistakeCount).toBe(1);
+      expect(play.activity!.clickCharacter!(customer.character)).toBe(false);
+      expect(runUntil(() => !customers.includes(customer))).toBe(true);
+      expect(waitForCustomer()).not.toBe(customer);
+      expect([getCoins(), getBest(cafe, level)]).toEqual([1, 1]);
+    },
+  );
 
   it('is shorter at a harder level, and longer with help', () => {
     startActivity(cafe, 'medium');
@@ -239,7 +242,11 @@ describe('the patience of customers', () => {
     stopActivity();
     startActivity(cafe, 'hard');
     const hardWithHelp = measurePatience(true);
+    stopActivity();
+    startActivity(cafe, 'veryHard');
+    const veryHard = measurePatience();
 
+    expect(veryHard).toBeLessThan(hard);
     expect(hard).toBeLessThan(medium);
     expect(hardWithHelp).toBeGreaterThan(hard);
   });
@@ -473,6 +480,30 @@ describe('the noodle stand', () => {
     expect(getIcon(customer)).toBe(customer.wantedProduct.icon);
     runFor(7);
     toggleHelp();
+    expect(getIcon(customer)).toBe(customer.wantedProduct.icon);
+  });
+});
+
+describe('the orders in a job where nobody has to remember them at hard', () => {
+  const getIcon = (customer: ReturnType<typeof waitForCustomer>) =>
+    play.activity!.listMarkers!().find(({ target }) => target === customer.character)?.icon;
+
+  it('stay visible at hard', () => {
+    startActivity(cafe, 'hard');
+    const customer = waitForCustomer();
+    runFor(20);
+
+    expect(getIcon(customer)).toBe(customer.wantedProduct.icon);
+  });
+
+  it('have to be remembered at very hard, or asked again', () => {
+    startActivity(cafe, 'veryHard');
+    const customer = waitForCustomer();
+    expect(getIcon(customer)).toBe(customer.wantedProduct.icon);
+    runFor(7);
+    expect(getIcon(customer)).toBe('speech');
+
+    play.activity!.clickCharacter!(customer.character);
     expect(getIcon(customer)).toBe(customer.wantedProduct.icon);
   });
 });

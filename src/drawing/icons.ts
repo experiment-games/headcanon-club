@@ -834,6 +834,17 @@ const ICONS = {
     'ooooooooo',
     'ooooooooo',
   ],
+  levelVeryHard: [
+    '.........',
+    '.y....rrr',
+    'yyy...rrr',
+    '.y.rrrrrr',
+    '...rrrrrr',
+    '...rrrrrr',
+    'rrrrrrrrr',
+    'rrrrrrrrr',
+    'rrrrrrrrr',
+  ],
   help: [
     '..rrwrr..',
     '.rrrwrrr.',

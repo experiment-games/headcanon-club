@@ -3,7 +3,7 @@ import { getCoins, restoreWallet } from '../../unlocks';
 import { furnishPublicRooms } from '../../world/publicRooms';
 import { goToRoom } from '../../world/rooms';
 import { grounds, inventorsYard } from '../../world/state';
-import { getEase, LEVEL_NAMES, MAXIMUM_EASE } from '../level';
+import { getEase, LEVEL_NAMES, MAXIMUM_EASE, MINIMUM_EASE } from '../level';
 import { play, restorePlay } from '../playState';
 import { startActivity, stopActivity } from '../runActivity';
 import { runFor, runUntil } from '../simulate';
@@ -69,6 +69,7 @@ describe('a stack', () => {
   });
 
   it('is easier with more space and less speed, and a crate never stands next to another one', () => {
+    expect(getLargestMiss(MINIMUM_EASE)).toBeLessThan(getLargestMiss(0));
     expect(getLargestMiss(0)).toBeLessThan(getLargestMiss(MAXIMUM_EASE));
     expect(getLargestMiss(MAXIMUM_EASE)).toBeLessThan(CRATE.width / 2);
   });

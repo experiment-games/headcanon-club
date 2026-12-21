@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { createRandom } from '../../random';
 import { type Level, LEVEL_NAMES, LEVELS, MAXIMUM_EASE } from '../level';
 import {
   BUMP_OVERLAP,
@@ -199,5 +200,15 @@ describe('the levels', () => {
     expect(easy).toBeGreaterThan(0.25);
     expect(easy).toBeGreaterThan(medium);
     expect(easy - hard).toBeGreaterThan(0.1);
+  });
+
+  it('are harder at very hard for someone who only misses a row now and then', () => {
+    vi.spyOn(Math, 'random').mockImplementation(createRandom(1));
+    const [hard, veryHard] = (['hard', 'veryHard'] as const).map((level) =>
+      getWinShare(level, () => createBeginner(0.08), 200),
+    );
+    vi.restoreAllMocks();
+
+    expect(veryHard).toBeLessThan(hard);
   });
 });

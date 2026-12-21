@@ -353,7 +353,7 @@
     "turtleBeach",
     "robotKennel"
   ],
-  "levels": ["easy", "medium", "hard"],
+  "levels": ["easy", "medium", "hard", "veryHard"],
   "languages": ["en", "de", "es", "nl", "pt-BR"],
   "quests": {
     "dustyParty": ["plant", "cafe", "invite", "music", "dance"],

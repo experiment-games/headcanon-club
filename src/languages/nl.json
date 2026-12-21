@@ -694,7 +694,7 @@
     "robotKennel": { "name": "Robot|opvang", "countLabel": "Blije robots" }
   },
   "activityGroups": { "game": "Spelletjes", "help": "Helpen", "sport": "Sport", "work": "Werk" },
-  "levels": { "easy": "Makkelijk", "medium": "Gemiddeld", "hard": "Moeilijk" },
+  "levels": { "easy": "Makkelijk", "medium": "Gemiddeld", "hard": "Moeilijk", "veryHard": "Heel moeilijk" },
   "quests": {
     "dustyParty": {
       "name": "Een feestje voor Dusty",
@@ -1024,8 +1024,15 @@
     "tricky": { "text": "Dit is lastig!", "search": "moeilijk te" },
     "practise": { "text": "Ik ben nog aan het oefenen.", "search": "leren oefen" },
     "better": { "text": "Ik word hier steeds beter in!", "search": "leren oefenen" },
-    "pick_level": { "text": "Kies het niveau dat jij leuk vindt!", "search": "makkelijk gemiddeld moeilijk level" },
-    "other_level": { "text": "Kom, we proberen een ander niveau!", "search": "makkelijk gemiddeld moeilijk level" },
+    "pick_level": {
+      "text": "Kies het niveau dat jij leuk vindt!",
+      "search": "makkelijk gemiddeld moeilijk heel level"
+    },
+    "other_level": {
+      "text": "Kom, we proberen een ander niveau!",
+      "search": "makkelijk gemiddeld moeilijk heel level"
+    },
+    "hardest_level": { "text": "Ik ga het moeilijkste niveau proberen!", "search": "heel moeilijk uitdaging level" },
     "use_help": { "text": "De extra hulp is echt handig!", "search": "hint help tip" },
     "basketball": { "text": "Wil je basketballen?", "search": "bal basket spel spelen met mij samen" },
     "table_football": {

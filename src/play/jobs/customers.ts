@@ -33,10 +33,13 @@ export interface Customer {
  * How long customers wait at each level. When it's as busy as it gets, someone who is quick and helps them in order keeps
  * them waiting for up to 30 seconds.
  */
-const PATIENCE_SECONDS: Record<Level, number> = { easy: Infinity, medium: 50, hard: 32 };
+const PATIENCE_SECONDS: Record<Level, number> = { easy: Infinity, medium: 50, hard: 32, veryHard: 30 };
 
 /** How long an order stays visible, in a job where the player has to remember it. */
-const ORDER_SECONDS: Record<Level, number> = { easy: Infinity, medium: 12, hard: 5 };
+const ORDER_SECONDS: Record<Level, number> = { easy: Infinity, medium: 12, hard: 5, veryHard: 3 };
+
+/** How long an order stays visible in the other jobs. Their customers can't wait much shorter at very hard. */
+const OTHER_ORDER_SECONDS: Record<Level, number> = { easy: Infinity, medium: Infinity, hard: Infinity, veryHard: 6 };
 
 /** How much longer they wait with help. */
 const HELP_FACTOR = 1.5;
@@ -168,7 +171,9 @@ function getPatienceSeconds({ kitchen }: JobDefinition): number {
 
 /** Whether the player has to remember what someone wants. With help, they never have to. */
 export function isOrderHidden({ job, orderSeconds }: Customer): boolean {
-  return job.hidesOrders === true && !play.hasHelp && orderSeconds > ORDER_SECONDS[play.level];
+  const visibleSeconds = (job.hidesOrders === true ? ORDER_SECONDS : OTHER_ORDER_SECONDS)[play.level];
+
+  return !play.hasHelp && orderSeconds > visibleSeconds;
 }
 
 /** Has a customer say again what they want. */

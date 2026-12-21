@@ -15,19 +15,19 @@ const FIRST_DISTANCE = 7;
 const LAST_DISTANCE = 0.35;
 
 /** How long a ring takes to get to the player. */
-const APPROACH_SECONDS: EaseRange = { hard: 3.4, medium: 4.2, easy: 5.6 };
+const APPROACH_SECONDS: EaseRange = { veryHard: 2.8, hard: 3.4, medium: 4.2, easy: 5.6 };
 
 /** How long it takes from one ring to the next. */
-const RING_SECONDS: EaseRange = { hard: 1.15, medium: 1.5, easy: 2 };
+const RING_SECONDS: EaseRange = { veryHard: 0.95, hard: 1.15, medium: 1.5, easy: 2 };
 
 /** The size of a ring, from its middle to its edge. */
-const RING_RADIUS: EaseRange = { hard: 16, medium: 21, easy: 31 };
+const RING_RADIUS: EaseRange = { veryHard: 13, hard: 16, medium: 21, easy: 31 };
 
 /** How far a ring can be from the one before it. */
-const RING_STEP: EaseRange = { hard: 70, medium: 58, easy: 46 };
+const RING_STEP: EaseRange = { veryHard: 80, hard: 70, medium: 58, easy: 46 };
 
 /** How far rings drift to both sides on their way, and how fast. Pointing at one once is not enough then. */
-const DRIFT: EaseRange = { hard: 30, medium: 13, easy: 0 };
+const DRIFT: EaseRange = { veryHard: 40, hard: 30, medium: 13, easy: 0 };
 const DRIFT_SPEED = 2.3;
 
 /** How fast the broom goes to where the player points: the share of the way per second, and at most this far. */

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRandom } from '../../random';
-import { getEase, MAXIMUM_EASE } from '../level';
+import { getEase, MAXIMUM_EASE, MINIMUM_EASE } from '../level';
 import {
   aimAt,
   createVisit,
@@ -163,5 +163,6 @@ describe('the rocket', () => {
     };
 
     expect(countHits(MAXIMUM_EASE)).toBeLessThan(countHits(0));
+    expect(countHits(0)).toBeLessThan(countHits(MINIMUM_EASE));
   });
 });

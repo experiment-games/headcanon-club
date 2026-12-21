@@ -271,6 +271,7 @@ export const TOPICS: Record<string, Topic> = {
         id: 'other_level',
         reply: 'invitation',
       },
+      { id: 'hardest_level', reply: 'invitation' },
       { id: 'use_help' },
     ],
   },

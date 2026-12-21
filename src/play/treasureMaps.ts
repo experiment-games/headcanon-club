@@ -19,8 +19,8 @@ import { play } from './playState';
 // buried there, so it is never a gamble: something to place or to wear that they don't have yet, or else only the coin.
 
 /** How far from the spot a hole can be, and from where the shovel wiggles, in tiles. */
-const DIG_REACH: EaseRange = { hard: 1, medium: 1.5, easy: 2.4 };
-const WIGGLE_REACH: EaseRange = { hard: 2.5, medium: 4.5, easy: 7 };
+const DIG_REACH: EaseRange = { veryHard: 1, hard: 1, medium: 1.5, easy: 2.4 };
+const WIGGLE_REACH: EaseRange = { veryHard: 1.6, hard: 2.5, medium: 4.5, easy: 7 };
 
 /** How often the shovel moves at the edge of that and at the spot itself, per second. */
 const SLOWEST_WIGGLE = 2;

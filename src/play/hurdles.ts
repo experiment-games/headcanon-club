@@ -22,14 +22,14 @@ const STEP_AFTER_JUMP: Record<JumpTiming, number> = { early: 0.27, perfect: 0.16
 const FIRST_STEP = 0.21;
 
 /** The tiles before a hurdle that are good to jump from. The ones on both sides of them are too early or too late. */
-const PERFECT_TILES: Record<Level, number> = { easy: 2, medium: 1, hard: 1 };
+const PERFECT_TILES: Record<Level, number> = { easy: 2, medium: 1, hard: 1, veryHard: 1 };
 const EXTRA_TILES_WITH_HELP = 1;
 
 /** How far from the hurdle bots jump, in tiles. */
 const BOT_JUMP_DISTANCES: Record<JumpTiming, number> = { early: 3.2, perfect: 2.2, late: 1.3 };
 
 /** How well bots do at least, from 0 to 1, and how much better they can be. They have another form in every run. */
-const LOWEST_FORM: Record<Level, number> = { easy: 0, medium: 0.3, hard: 0.6 };
+const LOWEST_FORM: Record<Level, number> = { easy: 0, medium: 0.3, hard: 0.6, veryHard: 0.8 };
 const FORM_DIFFERENCE = 0.4;
 
 /** The chances of a bot in the worst and in the best form. */
@@ -241,7 +241,9 @@ function go(track: Track): void {
   run.racers.forEach((racer) => {
     racer.runStepDuration = FIRST_STEP;
   });
-  listBots().forEach((bot) => botForms.set(bot, LOWEST_FORM[play.level] + Math.random() * FORM_DIFFERENCE));
+  listBots().forEach((bot) =>
+    botForms.set(bot, Math.min(1, LOWEST_FORM[play.level] + Math.random() * FORM_DIFFERENCE)),
+  );
   playBlip(GO_NOTE, 0.25);
 }
 

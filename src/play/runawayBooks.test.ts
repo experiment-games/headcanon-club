@@ -123,11 +123,13 @@ describe('runaway books', () => {
       return { shapeCount: listRows()[0].length, seconds: measureFlight() };
     };
 
-    const [easy, medium, hard] = LEVEL_NAMES.map((level) => measure(level));
+    const [easy, medium, hard, veryHard] = LEVEL_NAMES.map((level) => measure(level));
 
+    expect(veryHard.seconds).toBeLessThan(hard.seconds);
     expect(hard.seconds).toBeLessThan(medium.seconds);
     expect(medium.seconds).toBeLessThan(easy.seconds);
     expect(hard.shapeCount).toBeGreaterThan(easy.shapeCount);
+    expect(veryHard.shapeCount).toBeGreaterThan(hard.shapeCount);
     expect(measure('hard', true).seconds).toBeGreaterThan(hard.seconds);
   });
 });

@@ -26,16 +26,21 @@ export const OBSTACLE_SIZES = {
 /** How far a raft goes over the edge of something before they bump, so that a near miss is never a hit. */
 export const BUMP_OVERLAP: Size = { across: 4, along: 3 };
 
-/** How far it is from one row of rocks to the next, and how wide the way through is. */
-const ROW_DISTANCE: EaseRange = { hard: 92, medium: 106, easy: 126 };
-const GAP_WIDTH: EaseRange = { hard: 40, medium: 48, easy: 62 };
+/**
+ * How far it is from one row of rocks to the next, and how wide the way through is. Very hard has the course of hard,
+ * because a narrower one makes the others bump more often than the player.
+ */
+const ROW_DISTANCE: EaseRange = { veryHard: 92, hard: 92, medium: 106, easy: 126 };
+const GAP_WIDTH: EaseRange = { veryHard: 40, hard: 40, medium: 48, easy: 62 };
 
 /** How far the way through a row can be from the one before it. */
-const GAP_STEP: EaseRange = { hard: 62, medium: 60, easy: 56 };
+const GAP_STEP: EaseRange = { veryHard: 62, hard: 62, medium: 60, easy: 56 };
 const SHORTEST_GAP_STEP = 24;
 
 /** In pixels per second. */
 const SPEED = 72;
+/** How much faster than the player the others go outside of a current. */
+const RIVAL_SPEEDING: EaseRange = { veryHard: 1.08, hard: 1, easy: 1 };
 const CURRENT_SPEED = 128;
 const SPEEDING_UP = 95;
 const SLOWING_DOWN = 30;
@@ -60,8 +65,8 @@ const CURRENT_PLACE = 0.45;
 const CURRENT_DETOUR = 38;
 
 /** How often a rival misjudges a row, and how often it goes for a current. */
-const MISS_CHANCE: EaseRange = { hard: 0.02, medium: 0.1, easy: 0.34 };
-const CURRENT_WISH: EaseRange = { hard: 0.8, medium: 0.4, easy: 0.1 };
+const MISS_CHANCE: EaseRange = { veryHard: 0, hard: 0.02, medium: 0.1, easy: 0.34 };
+const CURRENT_WISH: EaseRange = { veryHard: 1, hard: 0.8, medium: 0.4, easy: 0.1 };
 
 /** How far apart the rafts start, and how hard the others keep away from the player and each other. */
 const START_DISTANCE = 44;
@@ -114,6 +119,8 @@ export interface Raft {
   passing: Obstacle | null;
   bumpSeconds: number;
   isInCurrent: boolean;
+  /** How fast it goes outside of a current. */
+  cruisingSpeed: number;
   /** For every row. The player makes their own plans. */
   plans: Plan[];
 }
@@ -227,7 +234,7 @@ function createPlans(rows: Row[], currents: Current[], ease: number): Plan[] {
   });
 }
 
-function createRaft(x: number, plans: Plan[]): Raft {
+function createRaft(x: number, plans: Plan[], cruisingSpeed = SPEED): Raft {
   return {
     x,
     distance: 0,
@@ -238,6 +245,7 @@ function createRaft(x: number, plans: Plan[]): Raft {
     passing: null,
     bumpSeconds: 0,
     isInCurrent: false,
+    cruisingSpeed,
     plans,
   };
 }
@@ -245,7 +253,10 @@ function createRaft(x: number, plans: Plan[]): Raft {
 export function createRace(ease: number): Race {
   const rows = createRows(ease);
   const currents = createCurrents(rows);
-  const rivals = [-1, 1].map((side) => createRaft(side * START_DISTANCE, createPlans(rows, currents, ease)));
+  const rivalSpeed = SPEED * pickByEase(RIVAL_SPEEDING, ease);
+  const rivals = [-1, 1].map((side) =>
+    createRaft(side * START_DISTANCE, createPlans(rows, currents, ease), rivalSpeed),
+  );
 
   return { phase: 'waiting', seconds: 0, rafts: [createRaft(0, []), ...rivals], rows, currents, finishers: [] };
 }
@@ -395,7 +406,7 @@ function moveRaft(race: Race, raft: Raft, seconds: number): 'bumped' | 'current'
   keepPassing(raft);
   const wasInCurrent = raft.isInCurrent;
   raft.isInCurrent = race.currents.some((current) => getOverlap(raft, current, CURRENT_SIZE) > 0.2);
-  const goalSpeed = raft.isInCurrent ? CURRENT_SPEED : SPEED;
+  const goalSpeed = raft.isInCurrent ? CURRENT_SPEED : raft.cruisingSpeed;
   const change = goalSpeed > raft.speed ? SPEEDING_UP * (raft.isInCurrent ? 3 : 1) : SLOWING_DOWN;
   raft.speed = approach(raft.speed, goalSpeed, change * seconds);
   raft.distance += raft.speed * seconds;

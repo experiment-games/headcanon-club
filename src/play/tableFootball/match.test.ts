@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRandom } from '../../random';
-import { getEase, LEVEL_NAMES } from '../level';
+import { getEase, LEVEL_NAMES, MINIMUM_EASE } from '../level';
 import {
   aimAt,
   canReach,
@@ -206,7 +206,7 @@ describe('the opponent', () => {
   }
 
   it('can score, but can also be beaten at its best', () => {
-    const [playerGoals, opponentGoals] = play(0);
+    const [playerGoals, opponentGoals] = play(MINIMUM_EASE);
 
     expect(playerGoals).toBeGreaterThan(10);
     expect(opponentGoals).toBeGreaterThan(10);
@@ -214,18 +214,22 @@ describe('the opponent', () => {
 
   it('is easier to beat at an easier level, and with help', () => {
     const getShare = ([playerGoals, opponentGoals]: [number, number]) => playerGoals / (playerGoals + opponentGoals);
-    const [easy, medium, hard] = LEVEL_NAMES.map((level) => getShare(play(getEase(level, false))));
+    const [easy, medium, hard, veryHard] = LEVEL_NAMES.map((level) => getShare(play(getEase(level, false))));
     const hardWithHelp = getShare(play(getEase('hard', true)));
 
     expect(easy).toBeGreaterThan(medium);
     expect(medium).toBeGreaterThan(hard);
+    expect(hard).toBeGreaterThan(veryHard);
     expect(hardWithHelp).toBeGreaterThan(hard);
   });
 
   describe('at its best', () => {
     /** Puts the ball in front of the front rod of the opponent, with the rods of the player at a height. */
     function giveBall(ballY: number, playerY: number): Match {
-      const match = startMatch();
+      const match = createMatch();
+      // As in the game, the opponent gets ready before the first ball, and forgets what happened in another match.
+      updateOpponent(match, MINIMUM_EASE, FRAME_SECONDS);
+      press(match);
       aimAt(match, PLAYER, playerY);
       runFor(match, 1);
       const frontX = Math.min(...listFigures(match).flatMap(({ team, x }) => (team === OPPONENT ? [x] : [])));
@@ -240,7 +244,7 @@ describe('the opponent', () => {
       let hasScored = false;
 
       for (let time = 0; time < 3 && !hasScored; time += FRAME_SECONDS) {
-        updateOpponent(match, 0, FRAME_SECONDS);
+        updateOpponent(match, MINIMUM_EASE, FRAME_SECONDS);
         kickCount += match.teams[OPPONENT].kickSeconds === 0 ? 1 : 0;
         hasScored = updateMatch(match, FRAME_SECONDS) === OPPONENT;
       }

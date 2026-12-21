@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LEVEL_NAMES } from '../level';
-import { countFittingClues, createMystery, fits, TRAITS } from './mystery';
+import { countFittingClues, createMystery, fits, type Mystery, TRAITS } from './mystery';
 
 const MYSTERIES_PER_LEVEL = 60;
 
@@ -42,9 +42,12 @@ describe.each(LEVEL_NAMES)('a case at the level %s', (level) => {
 });
 
 it('has more to think about at every level', () => {
-  const [easy, medium, hard] = LEVEL_NAMES.map((level) => createMystery(level));
+  const mysteries = LEVEL_NAMES.map((level) => createMystery(level));
+  const [easy, medium, hard] = mysteries;
+  const countNots = ({ clues }: Mystery) => clues.filter(({ isNot }) => isNot).length;
 
   expect(medium.suspects.length).toBeGreaterThan(easy.suspects.length);
   expect(hard.suspects.length).toBeGreaterThan(medium.suspects.length);
-  expect([easy, medium, hard].map(({ wrongClueCount }) => wrongClueCount)).toEqual([0, 0, 1]);
+  expect(mysteries.map(({ wrongClueCount }) => wrongClueCount)).toEqual([0, 0, 1, 1]);
+  expect(mysteries.map(countNots)).toEqual([0, 1, 1, 2]);
 });

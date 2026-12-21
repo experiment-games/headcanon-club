@@ -41,7 +41,7 @@ const SPOT_COLOUR = '#ffc94d';
 const AIM_SECONDS = 2.2;
 
 /** How much of the bar is right. */
-const TARGET_SIZE: EaseRange = { hard: 0.16, easy: 0.56 };
+const TARGET_SIZE: EaseRange = { veryHard: 0.1, hard: 0.16, easy: 0.56 };
 
 const THROW_SECONDS = 0.75;
 const FALL_SECONDS = 0.4;

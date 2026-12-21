@@ -711,7 +711,7 @@
     "robotKennel": { "name": "Casita de los robots", "countLabel": "Robots felices" }
   },
   "activityGroups": { "game": "Juegos", "help": "Ayudar", "sport": "Deporte", "work": "Trabajo" },
-  "levels": { "easy": "Fácil", "medium": "Medio", "hard": "Difícil" },
+  "levels": { "easy": "Fácil", "medium": "Medio", "hard": "Difícil", "veryHard": "Muy difícil" },
   "quests": {
     "dustyParty": {
       "name": "Una fiesta para Dusty",
@@ -1050,8 +1050,9 @@
     "tricky": { "text": "¡Esto tiene su truco!", "search": "dificil complicado cuesta" },
     "practise": { "text": "Todavía estoy practicando.", "search": "practicar practica aprender aprendiendo" },
     "better": { "text": "¡Cada vez me sale mejor!", "search": "mejorar mejorando aprendiendo" },
-    "pick_level": { "text": "¡Elige el nivel que te guste!", "search": "facil medio dificil dificultad" },
-    "other_level": { "text": "¡Vamos a probar otro nivel!", "search": "facil medio dificil dificultad" },
+    "pick_level": { "text": "¡Elige el nivel que te guste!", "search": "facil medio dificil muy dificultad" },
+    "other_level": { "text": "¡Vamos a probar otro nivel!", "search": "facil medio dificil muy dificultad" },
+    "hardest_level": { "text": "¡Voy a probar el nivel más difícil!", "search": "muy dificil reto desafio" },
     "use_help": { "text": "¡La ayuda extra es genial!", "search": "pista truco" },
     "basketball": {
       "text": "¿Quieres jugar al baloncesto?",

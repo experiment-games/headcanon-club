@@ -55,7 +55,7 @@ describe('a puzzle', () => {
   });
 
   it('has more missing parts at a harder level', () => {
-    expect(LEVEL_NAMES.map((level) => createPuzzle(level).missing.length)).toEqual([1, 2, 3]);
+    expect(LEVEL_NAMES.map((level) => createPuzzle(level).missing.length)).toEqual([1, 2, 3, 4]);
   });
 
   it.each(LEVEL_NAMES)('fits in the picture at the level %s, without overlap', (level) => {

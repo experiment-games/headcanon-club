@@ -384,12 +384,13 @@ describe('the hurdles', () => {
         return winCount;
       };
 
-      const [easy, medium, hard] = LEVEL_NAMES.map(countWins);
+      const [easy, medium, hard, veryHard] = LEVEL_NAMES.map(countWins);
       vi.restoreAllMocks();
 
       expect(easy).toBeGreaterThan(medium);
       expect(medium).toBeGreaterThan(hard);
-      expect(hard).toBeGreaterThan(0);
+      expect(hard).toBeGreaterThan(veryHard);
+      expect(veryHard).toBeGreaterThan(0);
     });
   });
 
@@ -604,7 +605,7 @@ describe('basketball', () => {
     });
 
     expect(sizes).toEqual(sizes.toSorted((first, second) => second - first));
-    expect(new Set(sizes).size).toBe(3);
+    expect(new Set(sizes).size).toBe(sizes.length);
   });
 
   it('waits for the player to throw', () => {

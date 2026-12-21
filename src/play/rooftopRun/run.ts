@@ -13,16 +13,16 @@ const GRAVITY = 640;
 export const JUMP_SECONDS = (2 * JUMP_SPEED) / GRAVITY;
 
 /** In pixels per second. */
-const SPEED: EaseRange = { hard: 172, medium: 132, easy: 96 };
+const SPEED: EaseRange = { veryHard: 200, hard: 172, medium: 132, easy: 96 };
 
 /** How long it takes to turn all the way around. */
-const SPIN_SECONDS: EaseRange = { hard: 0.5, medium: 0.44, easy: 0.34 };
+const SPIN_SECONDS: EaseRange = { veryHard: 0.55, hard: 0.5, medium: 0.44, easy: 0.34 };
 
 /** How wide the space between two roofs is, as a part of the longest jump. */
-const GAP_SHARE: EaseRange = { hard: 0.66, medium: 0.52, easy: 0.34 };
+const GAP_SHARE: EaseRange = { veryHard: 0.74, hard: 0.66, medium: 0.52, easy: 0.34 };
 
 /** How much higher or lower the next roof can be. */
-const HEIGHT_STEP: EaseRange = { hard: 15, medium: 12, easy: 7 };
+const HEIGHT_STEP: EaseRange = { veryHard: 17, hard: 15, medium: 12, easy: 7 };
 const LOWEST_ROOF = -16;
 const HIGHEST_ROOF = 16;
 

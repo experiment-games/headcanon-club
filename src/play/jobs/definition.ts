@@ -29,7 +29,7 @@ export interface JobDefinition {
   products: Product[];
   /** Without this, the player gets every product right away at its workstation. */
   kitchen?: Kitchen;
-  /** Whether the player has to remember what someone ordered at the harder levels, or ask again. */
+  /** Whether the player has to remember what someone ordered from medium on, or ask again. At very hard, every job does that. */
   hidesOrders?: true;
   /** Whether customers look for a seat, or stand around while they wait. */
   customersSit: boolean;

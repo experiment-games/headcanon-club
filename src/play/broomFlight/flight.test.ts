@@ -91,11 +91,12 @@ describe('a flight', () => {
       return missed / (hit + missed);
     };
 
-    const [easy, medium, hard] = LEVEL_NAMES.map((level) => getMissedShare(level));
+    const [easy, medium, hard, veryHard] = LEVEL_NAMES.map((level) => getMissedShare(level));
 
     expect(easy).toBeLessThan(0.05);
     expect(medium).toBeGreaterThan(easy);
     expect(hard).toBeGreaterThan(medium);
+    expect(veryHard).toBeGreaterThan(hard);
     expect(getMissedShare('hard', true)).toBeLessThan(hard);
   });
 });

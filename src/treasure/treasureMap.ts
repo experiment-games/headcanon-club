@@ -30,19 +30,19 @@ export interface TreasureMap {
 }
 
 /** How much of the place the picture shows. All of them are as large on the screen, so a small one looks closer. */
-const SIZES: Record<Level, Vector> = { easy: [156, 102], medium: [104, 68], hard: [78, 51] };
+const SIZES: Record<Level, Vector> = { easy: [156, 102], medium: [104, 68], hard: [78, 51], veryHard: [66, 43] };
 
 /** How far the X can be from the middle of the picture, as a part of its size. */
-const OFF_CENTRE: Record<Level, number> = { easy: 0.1, medium: 0.22, hard: 0.28 };
+const OFF_CENTRE: Record<Level, number> = { easy: 0.1, medium: 0.22, hard: 0.28, veryHard: 0.32 };
 
 /**
  * How much has to be in the picture, or nobody could find the place: things that stand there, and other kinds of ground
  * than the first, such as a shore.
  */
-const FEWEST_CLUES: Record<Level, number> = { easy: 3, medium: 2, hard: 2 };
+const FEWEST_CLUES: Record<Level, number> = { easy: 3, medium: 2, hard: 2, veryHard: 2 };
 
 /** Whether something has to be in the picture that is in no other place, so that it tells which place it is. */
-const HAS_SIGN: Record<Level, boolean> = { easy: true, medium: true, hard: false };
+const HAS_SIGN: Record<Level, boolean> = { easy: true, medium: true, hard: false, veryHard: false };
 
 /** How many pictures of a spot are tried, each with its cross somewhere else, before it is given up. */
 const PICTURES_PER_SPOT = 6;

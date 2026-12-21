@@ -691,7 +691,7 @@
     "robotKennel": { "name": "Roboter|heim", "countLabel": "Glückliche Roboter" }
   },
   "activityGroups": { "game": "Spiele", "help": "Helfen", "sport": "Sport", "work": "Arbeit" },
-  "levels": { "easy": "Leicht", "medium": "Mittel", "hard": "Schwer" },
+  "levels": { "easy": "Leicht", "medium": "Mittel", "hard": "Schwer", "veryHard": "Sehr schwer" },
   "quests": {
     "dustyParty": {
       "name": "Eine Party für Dusty",
@@ -1027,8 +1027,9 @@
     "tricky": { "text": "Das ist echt knifflig!", "search": "schwer schwierig" },
     "practise": { "text": "Ich übe noch.", "search": "üben lernen lerne uebe" },
     "better": { "text": "Ich werde immer besser!", "search": "üben lernen" },
-    "pick_level": { "text": "Nimm das Level, das dir gefällt!", "search": "leicht mittel schwer aussuchen" },
-    "other_level": { "text": "Komm, wir probieren ein anderes Level!", "search": "leicht mittel schwer" },
+    "pick_level": { "text": "Nimm das Level, das dir gefällt!", "search": "leicht mittel schwer sehr aussuchen" },
+    "other_level": { "text": "Komm, wir probieren ein anderes Level!", "search": "leicht mittel schwer sehr" },
+    "hardest_level": { "text": "Ich probiere das schwerste Level!", "search": "sehr schwer schwierig herausforderung" },
     "use_help": { "text": "Die Extra-Hilfe ist super!", "search": "tipp helfen" },
     "basketball": { "text": "Hast du Lust auf Basketball?", "search": "ball korb werfen spielen mit mir" },
     "table_football": {

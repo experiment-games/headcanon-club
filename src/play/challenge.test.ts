@@ -8,7 +8,7 @@ import { BASKETBALL } from './basketball';
 import { countMistake, getBest, getCurrentEase, isChallenge, toggleHelp } from './challenge';
 import { completeTask } from './completeTask';
 import { GARDEN } from './garden';
-import { getEase, type Level, LEVEL_NAMES, MAXIMUM_EASE } from './level';
+import { getEase, type Level, LEVEL_NAMES, MAXIMUM_EASE, MINIMUM_EASE } from './level';
 import { createPlaySave, play, restorePlay } from './playState';
 import { startActivity, stopActivity } from './runActivity';
 
@@ -59,9 +59,9 @@ describe('levels', () => {
   it('are all different, also with help', () => {
     const eases = LEVEL_NAMES.flatMap((level) => [getEase(level, false), getEase(level, true)]);
 
-    expect(new Set(eases).size).toBe(6);
+    expect(new Set(eases).size).toBe(eases.length);
     expect(Math.max(...eases)).toBe(MAXIMUM_EASE);
-    expect(Math.min(...eases)).toBe(0);
+    expect(Math.min(...eases)).toBe(MINIMUM_EASE);
   });
 
   it.each(LEVEL_NAMES)('stay the same at %s, whatever happens', (level) => {
@@ -139,7 +139,7 @@ describe('the personal best', () => {
     startActivity(BASKETBALL, 'hard');
     completeTask();
 
-    expect(LEVEL_NAMES.map((level) => getBest(BASKETBALL, level))).toEqual([3, 0, 1]);
+    expect(LEVEL_NAMES.map((level) => getBest(BASKETBALL, level))).toEqual([3, 0, 1, 0]);
   });
 
   it('goes on after a break, also in a saved game', () => {

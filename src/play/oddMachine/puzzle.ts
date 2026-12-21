@@ -35,6 +35,12 @@ const LARGE_PLAN: Plan = [
   { slots: [], ends: [0, 1] },
   { slots: [], ends: [2] },
 ];
+const WIDE_PLAN: Plan = [
+  { slots: [1, 2, 3], ends: [] },
+  { slots: [], ends: [0] },
+  { slots: [], ends: [1] },
+  { slots: [], ends: [2] },
+];
 
 /** A spark that goes from one place to another, or to an end. The lever is place -1. */
 export interface Hop {
@@ -57,6 +63,7 @@ const LEVELS: Record<Level, { plans: Plan[]; missingCount: number }> = {
   easy: { plans: [SMALL_PLAN, MEDIUM_PLAN], missingCount: 1 },
   medium: { plans: [MEDIUM_PLAN], missingCount: 2 },
   hard: { plans: [LARGE_PLAN], missingCount: 3 },
+  veryHard: { plans: [WIDE_PLAN], missingCount: 4 },
 };
 
 export function countEnds(plan: Plan): number {

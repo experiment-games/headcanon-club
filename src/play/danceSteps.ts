@@ -17,6 +17,7 @@ const LENGTHS: Record<Level, { first: number; longest: number }> = {
   easy: { first: 2, longest: 4 },
   medium: { first: 3, longest: 6 },
   hard: { first: 4, longest: 8 },
+  veryHard: { first: 5, longest: 10 },
 };
 
 /** The steps get longer after this many dances. */

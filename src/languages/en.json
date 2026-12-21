@@ -1581,7 +1581,8 @@
   "levels": {
     "easy": "Easy",
     "medium": "Medium",
-    "hard": "Hard"
+    "hard": "Hard",
+    "veryHard": "Very hard"
   },
   "quests": {
     "dustyParty": {
@@ -2447,11 +2448,15 @@
     },
     "pick_level": {
       "text": "Pick the level you like!",
-      "search": "easy medium hard difficulty"
+      "search": "easy medium hard very difficulty"
     },
     "other_level": {
       "text": "Let's try another level!",
-      "search": "easy medium hard difficulty"
+      "search": "easy medium hard very difficulty"
+    },
+    "hardest_level": {
+      "text": "I'm going to try the hardest level!",
+      "search": "very hard difficult challenge"
     },
     "use_help": {
       "text": "The extra help is great!",
