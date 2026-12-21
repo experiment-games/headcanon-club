@@ -40,7 +40,7 @@
       "pirateCove": "Follow a treasure map, dig under the palm trees and race a raft between the rocks.",
       "castle": "Fly over the towers on a broom, draw spells with a wand, and catch the runaway books in the Castle Hall.",
       "nightCity": "It is always evening here. Skate over the roofs, cook noodles and solve a mystery.",
-      "inventorsYard": "Connect wires to wake up the machines, and stack crates with a crane.",
+      "inventorsYard": "Connect wires to wake up the machines, stack crates with a crane, and fix dizzy robots in the scrapyard maze.",
       "sportsGrounds": "Jump over the hurdles, and try to be the first one at the finish."
     },
     "more": {
@@ -51,6 +51,16 @@
     "further": {
       "title": "Five places further away",
       "text": "Take the rowing boat, the monorail or the crane with a basket. Or pick a place on the map, and you are there right away."
+    },
+    "mazes": {
+      "title": "Adventures without fighting",
+      "text": "Each maze is different every time. Your child helps the characters in it instead of fighting them, and chooses how hard it is. If a room goes wrong, your child keeps what they found and tries that room again.",
+      "scrapyardRun": {
+        "text": "Robots with crossed wires hop and zoom around the scrapyard. Your child stays out of their way, and tightens their bolts while they are dizzy. Every robot that is fixed comes along to cheer, and its spare parts build furniture and clothing.",
+        "warning": "Red stripes on the ground show where a robot is going to land.",
+        "fixing": "A dizzy robot stands still, so your child can tighten its bolts.",
+        "bigRobot": "At the end, a big robot is waiting with lots of loose bolts."
+      }
     },
     "looks": {
       "title": "Create your own character",
@@ -144,7 +154,7 @@
       },
       "losing": {
         "title": "Losing can be disappointing",
-        "text": "Some games are difficult, and your child can lose. In the shops, customers can leave if they have to wait too long.",
+        "text": "Some games are difficult, and your child can lose. In the shops, customers can leave if they have to wait too long. In the scrapyard maze, robots can bump into your child, and after a few bumps that room starts over.",
         "help": "your child chooses how difficult a game is, and never loses coins or things."
       },
       "stopping": {

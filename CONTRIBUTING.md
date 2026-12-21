@@ -92,6 +92,7 @@ The editor is only in English.
 
 - A new public room needs a JSON file in `src/world/places/` and its id in `src/world/places.ts`. The type checker then says what else is missing.
 - Code and tests never use fixed spots in a public room, because the editor can change those at any time. They look for a piece of furniture or a kind of ground instead, such as with `findPlace`.
+- An activity can make rooms of its own, such as the scrapyard maze. Those are neither public nor the player's own, so never take a room that isn't the player's own for a public one.
 - Parents can leave out parts of the club. Use `listOpenRooms`, `listActivities`, `listQuests`, `listPhrases` and `pickBotLine` for what players see, and not the complete lists behind them.
 - Put tall things at the back of a place outside, or in front of something that nobody needs to see. A building hides about five tiles behind it.
 - Walls of glass show the land around the club, so don't hang windows on them.
@@ -119,3 +120,4 @@ The editor is only in English.
 - Take the pictures in `site/pictures/` again when a place looks different. They are from the running game, without the menus. Those of houses only show the house itself.
 - `src/brand/logo.svg` has the same pixels as `src/brand/logo.png`, for the header of the website and the README. Change both when the logo changes.
 - The front page shows every public room, so give a new one a picture and a text there.
+- The front page also shows every maze, with a few pictures of it. Give a new one a heading of its own there, below the scrapyard maze.

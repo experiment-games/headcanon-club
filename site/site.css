@@ -467,6 +467,27 @@ figcaption p {
 .wide-places figcaption {
   margin-top: 16px;
 }
+/* Every maze gets a heading of its own, with a few moments of it in pictures. */
+.maze {
+  margin-top: 40px;
+}
+.maze > p {
+  max-width: 800px;
+  margin-top: 8px;
+}
+.maze-pictures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px 24px;
+  margin-top: 24px;
+}
+.maze-pictures .framed {
+  --width: 360px;
+  --focus: 180px;
+}
+.maze-pictures figcaption {
+  margin-top: 12px;
+}
 .widest {
   position: relative;
   grid-column: 1 / -1;
@@ -830,6 +851,7 @@ td {
     font-size: calc(var(--display-size) * 2);
   }
   .wide-places,
+  .maze-pictures,
   .facts,
   .promises,
   .steps,

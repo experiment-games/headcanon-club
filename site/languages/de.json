@@ -40,13 +40,23 @@
       "pirateCove": "Einer Schatzkarte folgen, unter den Palmen graben und mit dem Floß zwischen den Felsen um die Wette fahren.",
       "castle": "Auf einem Besen über die Türme fliegen, mit dem Zauberstab Zauber zeichnen und im Burgsaal die entwischten Bücher fangen.",
       "nightCity": "Hier ist immer Abend. Über die Dächer skaten, Nudeln kochen und ein Rätsel lösen.",
-      "inventorsYard": "Kabel verbinden, um die Maschinen aufzuwecken, und mit einem Kran Kisten stapeln.",
+      "inventorsYard": "Kabel verbinden, um die Maschinen aufzuwecken, mit einem Kran Kisten stapeln und im Schrottlabyrinth Roboter reparieren, denen schwindlig ist.",
       "sportsGrounds": "Über die Hürden springen und versuchen, als Erstes im Ziel zu sein."
     },
     "more": { "title": "Und noch mehr …", "text": "Hinter jeder Tür gibt es etwas zu tun.", "comeIn": "Komm rein!" },
     "further": {
       "title": "Fünf Orte, die weiter weg sind",
       "text": "Nimm das Ruderboot, die Schwebebahn oder den Kran mit Korb. Oder such dir einen Ort auf der Karte aus, dann bist du sofort da."
+    },
+    "mazes": {
+      "title": "Abenteuer ohne Kämpfen",
+      "text": "Ein Labyrinth sieht jedes Mal anders aus. Dein Kind hilft den Figuren darin, statt gegen sie zu kämpfen, und wählt selbst, wie schwierig es ist. Wenn es in einem Raum schiefgeht, behält dein Kind, was es gefunden hat, und versucht diesen Raum noch einmal.",
+      "scrapyardRun": {
+        "text": "Roboter mit vertauschten Kabeln hüpfen und flitzen über den Schrottplatz. Dein Kind geht ihnen aus dem Weg und zieht ihre Schrauben fest, solange ihnen schwindlig ist. Jeder reparierte Roboter kommt mit und feuert an, und aus seinen Ersatzteilen entstehen Möbel und Kleidung.",
+        "warning": "Rote Streifen auf dem Boden zeigen, wo gleich ein Roboter landet.",
+        "fixing": "Wenn einem Roboter schwindlig ist, steht er still. Dann kann dein Kind seine Schrauben festziehen.",
+        "bigRobot": "Am Ende wartet ein großer Roboter mit vielen losen Schrauben."
+      }
     },
     "looks": {
       "title": "Gestalte deine eigene Figur",
@@ -137,7 +147,7 @@
       },
       "losing": {
         "title": "Verlieren kann enttäuschen",
-        "text": "Manche Spiele sind schwierig, und dein Kind kann verlieren. In den Läden kann die Kundschaft gehen, wenn sie zu lange warten muss.",
+        "text": "Manche Spiele sind schwierig, und dein Kind kann verlieren. In den Läden kann die Kundschaft gehen, wenn sie zu lange warten muss. Im Schrottlabyrinth können Roboter dein Kind anrempeln, und nach ein paar Mal fängt dieser Raum von vorne an.",
         "help": "Dein Kind sucht sich selbst aus, wie schwierig ein Spiel ist, und verliert nie Münzen oder Sachen."
       },
       "stopping": {

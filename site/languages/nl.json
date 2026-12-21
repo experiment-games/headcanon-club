@@ -40,13 +40,23 @@
       "pirateCove": "Volg een schatkaart, graaf onder de palmbomen en vaar met een vlot om het hardst tussen de rotsen door.",
       "castle": "Vlieg op een bezem over de torens, teken spreuken met een toverstok en vang de ontsnapte boeken in de kasteelzaal.",
       "nightCity": "Hier is het altijd avond. Skate over de daken, kook noedels en los een raadsel op.",
-      "inventorsYard": "Verbind draden om de machines te wekken, en stapel kisten met een kraan.",
+      "inventorsYard": "Verbind draden om de machines te wekken, stapel kisten met een kraan, en repareer duizelige robots in het schrootdoolhof.",
       "sportsGrounds": "Spring over de horden, en probeer als eerste bij de finish te zijn."
     },
     "more": { "title": "En nog meer…", "text": "Achter elke deur is iets te doen.", "comeIn": "Kom binnen!" },
     "further": {
       "title": "Vijf plekken verder weg",
       "text": "Neem de roeiboot, de monorail of de kraan met een mand. Of kies een plek op de kaart, en je bent er meteen."
+    },
+    "mazes": {
+      "title": "Avonturen zonder vechten",
+      "text": "Een doolhof is elke keer anders. Je kind helpt de figuren erin in plaats van tegen ze te vechten, en kiest zelf hoe moeilijk het is. Gaat het mis in een kamer, dan houdt je kind wat het gevonden heeft en probeert het die kamer opnieuw.",
+      "scrapyardRun": {
+        "text": "Robots met verwisselde draden springen en zoeven over de schroothoop. Je kind gaat ze uit de weg, en draait hun bouten vast als ze duizelig zijn. Elke gerepareerde robot komt mee om aan te moedigen, en van zijn reserveonderdelen bouw je meubels en kleren.",
+        "warning": "Rode strepen op de grond laten zien waar zo een robot landt.",
+        "fixing": "Een duizelige robot staat stil, zodat je kind zijn bouten kan vastdraaien.",
+        "bigRobot": "Aan het eind wacht een grote robot met een heleboel losse bouten."
+      }
     },
     "looks": {
       "title": "Maak je eigen figuur",
@@ -137,7 +147,7 @@
       },
       "losing": {
         "title": "Verliezen kan tegenvallen",
-        "text": "Sommige spellen zijn moeilijk, en je kind kan verliezen. In de winkels kunnen klanten weggaan als ze te lang moeten wachten.",
+        "text": "Sommige spellen zijn moeilijk, en je kind kan verliezen. In de winkels kunnen klanten weggaan als ze te lang moeten wachten. In het schrootdoolhof kunnen robots tegen je kind aan botsen, en na een paar keer begint die kamer opnieuw.",
         "help": "je kind kiest zelf hoe moeilijk een spel is, en raakt nooit munten of spullen kwijt."
       },
       "stopping": {

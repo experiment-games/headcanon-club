@@ -40,13 +40,23 @@
       "pirateCove": "Siga um mapa do tesouro, cave debaixo das palmeiras e aposte uma corrida de jangada entre as pedras.",
       "castle": "Voe de vassoura sobre as torres, desenhe feitiços com uma varinha e pegue os livros fujões no Salão do Castelo.",
       "nightCity": "Aqui é sempre noite. Ande de patins pelos telhados, prepare macarrão e resolva um mistério.",
-      "inventorsYard": "Ligue fios para acordar as máquinas e empilhe caixas com um guindaste.",
+      "inventorsYard": "Ligue fios para acordar as máquinas, empilhe caixas com um guindaste e conserte os robôs tontos do labirinto do ferro-velho.",
       "sportsGrounds": "Pule as barreiras e tente chegar em primeiro lugar."
     },
     "more": { "title": "E tem mais…", "text": "Atrás de cada porta há algo para fazer.", "comeIn": "Pode entrar!" },
     "further": {
       "title": "Cinco lugares mais distantes",
       "text": "Vá de barco a remo, de monotrilho ou no guindaste com cesto. Ou escolha um lugar no mapa e chegue lá na hora."
+    },
+    "mazes": {
+      "title": "Aventuras sem brigas",
+      "text": "Os labirintos mudam a cada vez. A criança ajuda os personagens que estão lá em vez de brigar com eles, e escolhe o quanto é difícil. Se algo dá errado em uma sala, a criança fica com o que encontrou e tenta aquela sala de novo.",
+      "scrapyardRun": {
+        "text": "Robôs com os fios trocados pulam e correm pelo ferro-velho. A criança sai do caminho deles e aperta os parafusos enquanto eles estão tontos. Cada robô consertado vai junto para torcer, e as peças de reposição viram móveis e roupas.",
+        "warning": "Listras vermelhas no chão mostram onde um robô vai pousar.",
+        "fixing": "Um robô tonto fica parado, e assim a criança pode apertar os parafusos dele.",
+        "bigRobot": "No final, um robô grande espera com um monte de parafusos soltos."
+      }
     },
     "looks": {
       "title": "Crie o seu próprio personagem",
@@ -134,7 +144,7 @@
       },
       "losing": {
         "title": "Perder pode ser frustrante",
-        "text": "Alguns jogos são difíceis, e a criança pode perder. Nas lojas, os clientes podem ir embora se esperarem demais.",
+        "text": "Alguns jogos são difíceis, e a criança pode perder. Nas lojas, os clientes podem ir embora se esperarem demais. No labirinto do ferro-velho, os robôs podem esbarrar na criança, e depois de alguns esbarrões aquela sala recomeça.",
         "help": "a criança escolhe a dificuldade de cada jogo, e nunca perde moedas nem coisas."
       },
       "stopping": {

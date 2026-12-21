@@ -716,6 +716,11 @@ function updateWildRobot(robot: Robot, seconds: number): void {
     case 'roam':
       walkAlong(robot, seconds);
 
+      // Standing still, it keeps an eye on the player. The big robot never walks, so it would face anywhere.
+      if (!robot.path.length) {
+        faceTowards(robot, getPlayerSpot());
+      }
+
       if (!robot.path.length && robot.timeLeft <= 0) {
         startAttack(robot);
       } else if (!robot.path.length && !robot.isBig) {

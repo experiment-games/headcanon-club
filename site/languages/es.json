@@ -40,13 +40,23 @@
       "pirateCove": "Sigue un mapa del tesoro, cava bajo las palmeras y corre en balsa entre las rocas.",
       "castle": "Vuela en escoba sobre las torres, dibuja hechizos con una varita y atrapa los libros a la fuga en el salón del castillo.",
       "nightCity": "Aquí siempre es de noche. Patina por las azoteas, prepara fideos y resuelve un misterio.",
-      "inventorsYard": "Conecta cables para despertar a las máquinas y apila cajas con una grúa.",
+      "inventorsYard": "Conecta cables para despertar a las máquinas, apila cajas con una grúa y arregla los robots mareados del laberinto de chatarra.",
       "sportsGrounds": "Salta las vallas e intenta llegar a la meta antes que nadie."
     },
     "more": { "title": "Y más…", "text": "Detrás de cada puerta hay algo que hacer.", "comeIn": "¡Adelante!" },
     "further": {
       "title": "Cinco lugares más lejanos",
       "text": "Toma la barca de remos, el monorraíl o la grúa con cesta. O elige un lugar en el mapa y llegas al instante."
+    },
+    "mazes": {
+      "title": "Aventuras sin peleas",
+      "text": "Los laberintos cambian cada vez. Tu peque ayuda a los personajes que hay dentro en vez de pelear con ellos, y elige lo difícil que es. Si algo sale mal en una sala, tu peque se queda con lo que encontró y vuelve a intentar esa sala.",
+      "scrapyardRun": {
+        "text": "Unos robots con los cables cruzados saltan y corren por la chatarrería. Tu peque se aparta de su camino y les aprieta los tornillos mientras están mareados. Cada robot arreglado se une para animar, y con sus piezas de repuesto se construyen muebles y ropa.",
+        "warning": "Las rayas rojas en el suelo muestran dónde va a caer un robot.",
+        "fixing": "Un robot mareado se queda quieto, y así tu peque puede apretarle los tornillos.",
+        "bigRobot": "Al final espera un robot grande con muchos tornillos sueltos."
+      }
     },
     "looks": {
       "title": "Crea tu propio personaje",
@@ -134,7 +144,7 @@
       },
       "losing": {
         "title": "Perder puede ser frustrante",
-        "text": "Algunos juegos son difíciles, y tu peque puede perder. En las tiendas, los clientes pueden irse si esperan demasiado.",
+        "text": "Algunos juegos son difíciles, y tu peque puede perder. En las tiendas, los clientes pueden irse si esperan demasiado. En el laberinto de chatarra, los robots pueden chocar con tu peque, y tras unos cuantos choques esa sala vuelve a empezar.",
         "help": "tu peque elige la dificultad de cada juego, y nunca pierde monedas ni cosas."
       },
       "stopping": {

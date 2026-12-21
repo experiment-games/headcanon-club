@@ -5,6 +5,7 @@ import type { Point } from '../../types';
 import { getCoins, isUnlocked, restoreWallet } from '../../unlocks';
 import { updateSparks } from '../../wires/sparks';
 import { getPosition, player, walkTo } from '../../world/characters';
+import { getFacing } from '../../world/pathfinding';
 import { furnishPublicRooms } from '../../world/publicRooms';
 import { goToRoom, travelTo } from '../../world/rooms';
 import { clock, clubhouse, inventorsYard, room } from '../../world/state';
@@ -362,6 +363,26 @@ describe('the scrapyard run', () => {
     expect(shares.at(-1)).toBe(1);
     expect(big.looseBolts).toBe(0);
     expect(isFriendly(big)).toBe(true);
+  });
+
+  it('turns the big robot towards the player', () => {
+    begin('easy');
+
+    for (let index = 0; index < CHAMBERS_PER_RUN; index++) {
+      expect(playUntil(() => run.chamberIndex > index, 120)).toBe(true);
+      walkIntoNextChamber();
+    }
+
+    const big = run.robots.find(({ isBig }) => isBig)!;
+    const getFacingToPlayer = () => {
+      const spot = getPlayerSpot();
+
+      return getFacing(Math.sign(spot.x - big.x), Math.sign(spot.y - big.y));
+    };
+
+    big.facing = (getFacingToPlayer() + 4) % 8;
+
+    expect(runUntil(() => big.facing === getFacingToPlayer(), 10)).toBe(true);
   });
 
   it('pushes the player out of where a robot lands', () => {
