@@ -14,7 +14,7 @@ Headcanon Club is a browser game in TypeScript: an isometric pixel graphics holi
 
 - The game is for one player, free and without adverts. Don't add servers, accounts or networking.
 - Every text for players is in the files of the languages in `src/languages/`, and never in the code. Read "Languages" in CONTRIBUTING.md before you add or change one. Don't build sentences out of separate parts, because other languages need another order.
-- Check every feature against the rules for safety and fair play in DESIGN.md. If a request conflicts with them, say so instead of quietly building it.
+- Check every feature against "Safety" and "Fair play" in DESIGN.md, and answer the questions in "Fair play". If a request conflicts with them, say so instead of quietly building it.
 - When you add, change or remove something that players can do, visit, see or wear, update the chat phrases in the same change. See "Phrases" in DESIGN.md.
 - Write everything that players can read in plain, friendly words, without terms such as "click" or "tile". See "Text for players" in DESIGN.md.
 - Everything that is pushed to `main` goes online for everyone. Only push when you are asked to.

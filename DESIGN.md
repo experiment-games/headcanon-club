@@ -33,24 +33,34 @@ The names that we make up:
 
 ## Fair play
 
-The game is free and earns nothing. It never pushes a child to keep playing.
+The game is free, and nobody makes money with it: there are no purchases, adverts or sponsors. Coins only exist in the game, and only come from playing.
 
-- No purchases, adverts, loot boxes, rarity, limited offers, daily rewards or streaks. Nothing is lost by staying away.
-- Nothing can only be done or earned in one season or at one time of day.
-- Guests never talk about coins or prices.
+### What the game never has
+
+- **Rewards that are left to chance**, such as loot boxes. A child keeps trying because they can't know what they get next. That is how gambling works, and it teaches children to gamble.
+- **Daily rewards, streaks, offers for a limited time, or anything that can only be done or earned in one season or at one time of day.** These make a child play because of the date or the clock, and not because they want to. A child who can't play that day feels that they missed out.
+- **Anything that a child loses by not playing for a while.** The fear of losing it pulls a child back when they would rather do something else, and makes stopping feel bad.
+- **Coins or things that a child loses by losing a game or by taking help.** A child then doesn't dare to try a harder level or to take help. Losing should be a safe way to learn to deal with disappointment, and a cost makes it hurt.
+
+### How to decide on everything else
+
+We follow two theories about what makes play good for children. Self-determination theory says that a child enjoys playing when they choose for themselves, feel capable, and feel welcome. Flow theory says that a challenge is most fun when it is neither too easy nor too hard for the player.
+
+Something only goes in the game if the answer to each of these questions is yes:
+
+1. **Choice:** does the child decide whether to do it, and can they change their mind later without losing anything?
+2. **Skill:** can a child of every age find a level that is neither boring nor frustrating, and do they notice when they get better?
+3. **Reward:** does the reward depend on what the child did, and not on how much time they spent in the game?
+4. **Stopping:** can the child stop at any moment, without losing anything and without being pulled back?
+5. **Feeling:** does every child feel welcome, also one who can't do it yet?
+6. **Parents:** would a parent who reads exactly how it works be fine with it?
 
 ### Coins
 
-- Every finished task gives coins, and every step of a quest gives one. Nothing else gives coins. Coins are never lost, except by unlocking something.
-- A harder level may give more coins for a task, so that skill pays off. A child still earns the most at a level where they win most of the time: playing above their skill never pays better.
-- How many coins a task gives depends on its level, and never on help.
-- Tasks take about as long in every activity, so that a child can do what they like best.
-- What is unlocked stays unlocked, and can be used as often as a player likes. Its price never changes.
-- Most prices are low. A large project, such as a new kind of room, may cost a lot. There is no limit to what everything costs together, so that there is always something left to save up for.
-- Most furniture is free, with enough of every kind for a complete room. So is at least half of the clothing in every slot. What costs coins is a playful extra, such as a fish tank or a dinosaur hoodie.
-- Whatever is needed to play is free: workstations, the parts of machines, and what gives a thing, such as the wand rack.
-- Clothing that is collected by playing can look as cool as we can make it. Everyone can get it at every level, apart from looks and trophies that only skill can earn.
-- What only skill can earn is never needed to play. A player doesn't see it as something locked before they have won once at the level that gives it.
+- Coins come from finished tasks and from the steps of quests. A child only loses coins by spending them.
+- What a child unlocks stays theirs, and the price of something never changes.
+- Everything that is needed to play is free, such as the workstations and the parts of machines.
+- How many coins a task gives is decided by playing it, and checked with the questions above.
 
 ## Clothing and bodies
 

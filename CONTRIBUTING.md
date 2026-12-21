@@ -1,6 +1,6 @@
 # Contributing
 
-How to work on the code. Read [DESIGN.md](DESIGN.md) first if a change is something that players notice: it says what the game has to be like.
+How to work on the code. Read [DESIGN.md](DESIGN.md) first if a change is something that players notice: it says what the game has to be like. When the answer to a question in its "Fair play" isn't obviously yes, explain in the pull request why it is.
 
 ## Commands
 
