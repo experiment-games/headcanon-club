@@ -1,5 +1,6 @@
-import type { Vector } from '../../types';
-import type { SolidDefinition } from '../definition';
+import { TILE_LENGTH } from '../../config';
+import type { Point3D, Vector } from '../../types';
+import type { ShapeBuilder, SolidDefinition } from '../definition';
 import { INVENTOR } from '../inventorShape';
 import {
   addRobotAntenna,
@@ -54,6 +55,41 @@ const MOMENTS: Moment[] = [
 
 const RESTING_ARM_LIFT = 14;
 
+/** How far the key in its back turns in every frame, in degrees. Its two wings look the same after half a turn. */
+const KEY_STEP = 180 / MOMENTS.length;
+const KEY_SHAFT_LENGTH = 3.4;
+const HOLE = '#6f4520';
+
+/** A large key with two wings, as on a toy that is wound up. The point is where it goes into the back. */
+function addWindUpKey(
+  { startShape, addBox, addBall, addCylinder, addMark, turnParts }: ShapeBuilder,
+  hub: Point3D,
+  angle: number,
+): void {
+  const grip = { ...hub, x: hub.x - KEY_SHAFT_LENGTH / TILE_LENGTH };
+
+  turnParts(hub, { forward: 90 }, () => {
+    startShape();
+    addCylinder(hub.x, hub.y, 0.06, hub.z, hub.z + 1, INVENTOR.darkBrass);
+    addCylinder(hub.x, hub.y, 0.035, hub.z + 1, hub.z + KEY_SHAFT_LENGTH, INVENTOR.iron);
+  });
+
+  turnParts(grip, { sideways: angle }, () => {
+    startShape();
+
+    for (const side of [-1, 1]) {
+      const wing = { ...grip, y: grip.y + side * 0.2 };
+      addBall(wing, { x: 0.04, y: 0.14, z: 4.6 }, INVENTOR.brass);
+      addMark({ ...wing, x: grip.x - 0.04 }, 2, 3, HOLE);
+      addMark({ ...wing, x: grip.x + 0.04 }, 2, 3, HOLE);
+    }
+
+    addBox(grip.x - 0.04, grip.y - 0.08, grip.z - 1.5, grip.x + 0.04, grip.y + 0.08, grip.z + 1.5, INVENTOR.paleBrass, {
+      chamfer: 0.02,
+    });
+  });
+}
+
 /** A robot buddy that keeps someone company. It looks around, and waves now and then. */
 export default {
   category: 'decoration',
@@ -65,7 +101,7 @@ export default {
   frameCount: MOMENTS.length,
   framesPerSecond: 3,
   build(shapes, _variant, frame) {
-    const { startShape, addBox, addMark, shakeOffSnow } = shapes;
+    const { shakeOffSnow } = shapes;
     const { eye, pupil, tilt = 0, wave = RESTING_ARM_LIFT, swing = 0, hop = 0 } = MOMENTS[frame];
     const bottom = hop + ROBOT_WHEEL_HEIGHT;
     const top = bottom + ROBOT_BODY_HEIGHT;
@@ -74,6 +110,12 @@ export default {
     shakeOffSnow(() => {
       addRobotWheel(shapes, { ...MIDDLE, z: hop }, LOOK.trim);
       addRobotBody(shapes, { ...MIDDLE, z: bottom }, LOOK, INVENTOR.lampOn);
+
+      addWindUpKey(
+        shapes,
+        { x: MIDDLE.x - ROBOT_BODY_RADIUS - 0.02, y: MIDDLE.y, z: bottom + ROBOT_BODY_HEIGHT / 2 + 1.5 },
+        frame * KEY_STEP,
+      );
 
       for (const side of [-1, 1]) {
         const shoulder = { x: MIDDLE.x, y: MIDDLE.y + side * (ROBOT_BODY_RADIUS + 0.02), z: top - 3 };
@@ -84,17 +126,6 @@ export default {
       addRobotHead(shapes, { ...MIDDLE, z: top }, LOOK, { eye, pupil, tilt }, (crown) =>
         addRobotAntenna(shapes, crown, INVENTOR.lampOn),
       );
-
-      // A bow tie, because it is dressed for a visit
-      const knot = { x: MIDDLE.x + ROBOT_BODY_RADIUS + 0.01, y: MIDDLE.y, z: top - 0.5 };
-      startShape();
-
-      for (const side of [-1, 1]) {
-        const [minY, maxY] = [knot.y, knot.y + side * 0.14].sort((first, second) => first - second);
-        addBox(knot.x - 0.04, minY, knot.z - 1.5, knot.x + 0.03, maxY, knot.z + 1.5, INVENTOR.red, { chamfer: 0.02 });
-      }
-
-      addMark({ ...knot, x: knot.x + 0.03 }, 1, 1, INVENTOR.cream);
     });
   },
 } satisfies SolidDefinition;
