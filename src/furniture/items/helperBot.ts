@@ -101,7 +101,7 @@ export default {
   frameCount: MOMENTS.length,
   framesPerSecond: 3,
   build(shapes, _variant, frame) {
-    const { shakeOffSnow } = shapes;
+    const { startShape, addBox, addMark, shakeOffSnow } = shapes;
     const { eye, pupil, tilt = 0, wave = RESTING_ARM_LIFT, swing = 0, hop = 0 } = MOMENTS[frame];
     const bottom = hop + ROBOT_WHEEL_HEIGHT;
     const top = bottom + ROBOT_BODY_HEIGHT;
@@ -126,6 +126,17 @@ export default {
       addRobotHead(shapes, { ...MIDDLE, z: top }, LOOK, { eye, pupil, tilt }, (crown) =>
         addRobotAntenna(shapes, crown, INVENTOR.lampOn),
       );
+
+      // A bow tie, because it is dressed for a visit
+      const knot = { x: MIDDLE.x + ROBOT_BODY_RADIUS + 0.01, y: MIDDLE.y, z: top - 0.5 };
+      startShape();
+
+      for (const side of [-1, 1]) {
+        const [minY, maxY] = [knot.y, knot.y + side * 0.14].sort((first, second) => first - second);
+        addBox(knot.x - 0.04, minY, knot.z - 1.5, knot.x + 0.03, maxY, knot.z + 1.5, INVENTOR.red, { chamfer: 0.02 });
+      }
+
+      addMark({ ...knot, x: knot.x + 0.03 }, 1, 1, INVENTOR.cream);
     });
   },
 } satisfies SolidDefinition;
