@@ -1538,7 +1538,8 @@
     "cases": {
       "name": "Who took it?",
       "hint": "Who fits the clues?",
-      "countLabel": "Mysteries solved"
+      "countLabel": "Mysteries solved",
+      "wrongClue": "One clue is wrong"
     },
     "oddMachine": {
       "name": "Fix the machine",

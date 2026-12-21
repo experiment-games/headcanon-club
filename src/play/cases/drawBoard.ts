@@ -8,7 +8,7 @@ import { drawLine, fillEllipse } from '../../drawing/pixels';
 import { createRandom } from '../../random';
 import type { Context2D, Look, Point } from '../../types';
 import { INK, MARKER } from '../closeUpParts';
-import { type Board, findPointedSuspect, FOCUS, getCluePlace, getPortraitPlace } from './board';
+import { type Board, findPointedSuspect, getCluePlace, getPortraitPlace, listTallyPlaces } from './board';
 import { type Clue, fits, GARMENT_COLOURS } from './mystery';
 
 const CORK = '#b98552';
@@ -157,12 +157,8 @@ function drawClues(context: Context2D, { mystery, picked }: Board): void {
     }
   });
 
-  // As many checks as there are clues that are right, and a cross for one that isn't
-  if (wrongClueCount && picked === null) {
-    const step = 14;
-    const y = FOCUS.top + FOCUS.height - 8;
-    const start = MISSING.x - ((clues.length - 1) * step) / 2;
-    clues.forEach((_clue, i) => drawStamp(context, start + i * step, y, i < clues.length - wrongClueCount));
+  if (picked === null) {
+    listTallyPlaces(mystery).forEach(({ x, y }, i) => drawStamp(context, x, y, i < clues.length - wrongClueCount));
   }
 }
 

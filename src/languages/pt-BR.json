@@ -686,7 +686,12 @@
       "hint": "Desenhe a primeira forma",
       "countLabel": "Livros de volta na estante"
     },
-    "cases": { "name": "Quem pegou?", "hint": "Quem combina com as pistas?", "countLabel": "Mistérios resolvidos" },
+    "cases": {
+      "name": "Quem pegou?",
+      "hint": "Quem combina com as pistas?",
+      "countLabel": "Mistérios resolvidos",
+      "wrongClue": "Uma pista está errada"
+    },
     "oddMachine": {
       "name": "Consertar a máquina",
       "hint": "Que peças estão faltando?",

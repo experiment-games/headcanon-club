@@ -14,6 +14,8 @@ import {
   FOCUS,
   getCluePlace,
   getPortraitPlace,
+  isOnTally,
+  listTallyPlaces,
   pointAt,
   press,
   updateBoard,
@@ -27,6 +29,25 @@ function pointAtSuspect(board: ReturnType<typeof createBoard>, index: number): v
 }
 
 describe('the board', () => {
+  it('tells that a clue is wrong while the magnifying glass is on the row of stamps, until the answer', () => {
+    const board = createBoard('hard');
+    board.isStarted = true;
+    const [, second] = listTallyPlaces(board.mystery);
+    pointAt(board, second);
+    expect(isOnTally(board)).toBe(true);
+
+    pointAtSuspect(board, 0);
+    expect(isOnTally(board)).toBe(false);
+
+    pointAt(board, second);
+    board.picked = 0;
+    expect(isOnTally(board)).toBe(false);
+  });
+
+  it('has no row of stamps without a wrong clue', () => {
+    expect(listTallyPlaces(createBoard('easy').mystery)).toEqual([]);
+  });
+
   it.each(LEVEL_NAMES)('has a place for everything at the level %s, without overlap', (level) => {
     const { mystery } = createBoard(level);
     const places = [

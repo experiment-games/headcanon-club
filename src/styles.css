@@ -128,6 +128,14 @@ button {
 #startButton[hidden] {
   display: none;
 }
+/* A note on the picture, like what guests say. It never covers what the player points at. */
+#closeUpTip {
+  margin: 0;
+  pointer-events: none;
+}
+#closeUpTip[hidden] {
+  display: none;
+}
 @keyframes start-pulse {
   to {
     transform: translateX(-50%) scale(1.07);

@@ -673,7 +673,12 @@
       "hint": "Zeichne die erste Form",
       "countLabel": "Bücher zurück im Regal"
     },
-    "cases": { "name": "Wer war das?", "hint": "Auf wen passen die Hinweise?", "countLabel": "Gelöste Rätsel" },
+    "cases": {
+      "name": "Wer war das?",
+      "hint": "Auf wen passen die Hinweise?",
+      "countLabel": "Gelöste Rätsel",
+      "wrongClue": "Ein Hinweis ist falsch"
+    },
     "oddMachine": {
       "name": "Maschine reparieren",
       "hint": "Welche Teile fehlen?",

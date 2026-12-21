@@ -9,7 +9,7 @@ import { getFreeSize } from '../rendering/renderRoom';
 import { unlockAudio } from '../sound';
 import type { Point, Vector } from '../types';
 import { fillStage, type Fit, fitPicture } from './closeUpFit';
-import { createIcon, getElement, setPressed } from './elements';
+import { createIcon, getElement, setPressed, setText } from './elements';
 import { smallScreen } from './smallScreen';
 
 // Shows the close-up of an activity over the room, and passes the mouse, fingers and keys on to it. On a phone, it fills
@@ -43,6 +43,7 @@ const playStatus = getElement('playStatus');
 const playButtons = getElement('playButtons');
 const turnButton = getElement('turnButton');
 const startButton = getElement('startButton');
+const tip = getElement('closeUpTip');
 
 const heldKeys = new Set<string>();
 
@@ -133,6 +134,25 @@ function placeStartButton({ focus, picture }: CloseUp, { scale, left, top, view 
   startButton.style.top = `${Math.min(getY(focus.top + focus.height) + START_MARGIN, lowest)}px`;
 }
 
+/** Shows a few words about what the player points at, above the spot in the picture that they are about. */
+function showTip({ getTip }: CloseUp, { scale, left, top, view }: Fit): void {
+  const shown = getTip?.() ?? null;
+
+  if (tip.hidden !== (shown === null)) {
+    tip.hidden = shown === null;
+  }
+
+  if (shown) {
+    const x = `${(shown.place.x - view.left) * scale + left}px`;
+    const y = `${(shown.place.y - view.top) * scale + top}px`;
+    setText(tip, shown.text);
+
+    if (tip.style.left !== x || tip.style.top !== y) {
+      Object.assign(tip.style, { left: x, top: y });
+    }
+  }
+}
+
 function fitCloseUp(): void {
   updateStage();
 
@@ -168,6 +188,7 @@ function showCloseUp(closeUp: CloseUp | null): void {
   heldKeys.clear();
   overlay.classList.toggle('open', closeUp !== null);
   stage.classList.remove('started');
+  tip.hidden = true;
   fitCloseUp();
 
   // What was said before would cover the game, and the chat would keep the keys away from it.
@@ -203,6 +224,7 @@ export function updateCloseUp(seconds: number): void {
   }
 
   drawCloseUp(closeUp, fit);
+  showTip(closeUp, fit);
 }
 
 /** Where the pointer is on the stage, in CSS pixels. */

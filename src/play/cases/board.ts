@@ -22,6 +22,14 @@ const PORTRAITS_MIDDLE: Point = { x: 42, y: 2 };
 /** How many portraits are next to each other, by how many there are. */
 const PORTRAIT_COLUMNS: Record<number, number> = { 4: 4, 6: 3, 8: 4 };
 
+/**
+ * The row of stamps below what was taken, while there is a wrong clue: a check for every clue that is right, and a cross
+ * for the one that isn't. The magnifying glass is on it from this far away.
+ */
+const TALLY_MIDDLE: Point = { x: -89, y: FOCUS.top + FOCUS.height - 8 };
+const TALLY_STEP = 14;
+const TALLY_REACH = 9;
+
 /** How long the answer is shown before the next case. */
 const ANSWER_SECONDS = 2.8;
 
@@ -79,6 +87,27 @@ export function getCluePlace({ clues }: Mystery, index: number): Area {
 
 function isInside({ x, y }: Point, { left, top, width, height }: Area): boolean {
   return x >= left && x < left + width && y >= top && y < top + height;
+}
+
+/** Where every stamp of the row below what was taken is. None without a wrong clue. */
+export function listTallyPlaces({ clues, wrongClueCount }: Mystery): Point[] {
+  if (!wrongClueCount) {
+    return [];
+  }
+
+  const start = TALLY_MIDDLE.x - ((clues.length - 1) * TALLY_STEP) / 2;
+
+  return clues.map((_clue, i) => ({ x: start + i * TALLY_STEP, y: TALLY_MIDDLE.y }));
+}
+
+/** Above the middle of the row of stamps, where something can tell what it means. */
+export const TALLY_TOP: Point = { x: TALLY_MIDDLE.x, y: TALLY_MIDDLE.y - TALLY_REACH };
+
+/** Whether the magnifying glass is on the row of stamps, before the answer. */
+export function isOnTally({ mystery, pointer, picked }: Board): boolean {
+  const isNear = ({ x, y }: Point) => Math.abs(pointer.x - x) <= TALLY_REACH && Math.abs(pointer.y - y) <= TALLY_REACH;
+
+  return picked === null && listTallyPlaces(mystery).some(isNear);
 }
 
 /** Who the magnifying glass is on. Null for nobody, and for someone who is left out. */

@@ -7,7 +7,7 @@ import { walkToStation } from '../carrying';
 import { countMistake } from '../challenge';
 import { completeTask } from '../completeTask';
 import { play } from '../playState';
-import { type Board, createBoard, FOCUS, PICTURE, pointAt, press, updateBoard } from './board';
+import { type Board, createBoard, FOCUS, isOnTally, PICTURE, pointAt, press, TALLY_TOP, updateBoard } from './board';
 import { drawBoard } from './drawBoard';
 
 // Somebody took something, always for a nice surprise. The player looks at the clues on the board, and finds out who.
@@ -80,6 +80,7 @@ const CLOSE_UP: CloseUp = {
   },
   press: pressBoard,
   isWaiting: () => board?.isStarted === false,
+  getTip: () => (board && isOnTally(board) ? { text: texts.activities.cases.wrongClue, place: TALLY_TOP } : null),
 };
 
 export const CASES: Activity = {

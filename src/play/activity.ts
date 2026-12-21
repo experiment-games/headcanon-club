@@ -87,6 +87,8 @@ export interface CloseUp {
   press: () => void;
   /** Whether nothing happens until the player presses. A start button tells them so. */
   isWaiting: () => boolean;
+  /** A few words about what the player points at, if it needs them, and where they go in the picture. */
+  getTip?: () => { text: string; place: Point } | null;
 }
 
 /**

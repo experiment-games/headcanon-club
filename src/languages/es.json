@@ -696,7 +696,8 @@
     "cases": {
       "name": "¿Quién se lo llevó?",
       "hint": "¿Quién encaja con las pistas?",
-      "countLabel": "Misterios resueltos"
+      "countLabel": "Misterios resueltos",
+      "wrongClue": "Una pista es falsa"
     },
     "oddMachine": { "name": "Arregla la máquina", "hint": "¿Qué piezas faltan?", "countLabel": "Máquinas arregladas" },
     "treasureMaps": { "name": "Mapas del tesoro", "hint": "Cava en la X", "countLabel": "Tesoros encontrados" },

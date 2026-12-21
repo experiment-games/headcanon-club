@@ -675,7 +675,8 @@
     "cases": {
       "name": "Wie heeft het gepakt?",
       "hint": "Bij wie passen de aanwijzingen?",
-      "countLabel": "Raadsels opgelost"
+      "countLabel": "Raadsels opgelost",
+      "wrongClue": "Eén aanwijzing klopt niet"
     },
     "oddMachine": {
       "name": "Repareer de machine",
