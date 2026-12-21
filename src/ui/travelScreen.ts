@@ -11,8 +11,9 @@ import type { Room, Vector } from '../types';
 import { play } from '../play/playState';
 import { isCalm } from '../settings';
 import { player } from '../world/characters';
+import { findPublicRoom } from '../world/publicRooms';
 import { getRoomName } from '../world/roomNames';
-import { room } from '../world/state';
+import { ownRooms, room } from '../world/state';
 import { getElement } from './elements';
 import { isStartScreenSeen, leaveStartScreen, uncoverFloor } from './startScreen';
 
@@ -169,7 +170,9 @@ export function startTrip(destination: Room): void {
     trip = coverRoom();
   }
 
-  const journey = visitedRooms.has(destination) ? null : createJourney(destination);
+  // A room that an activity made isn't anywhere on the way, so there is nothing to walk past.
+  const isPlace = findPublicRoom(destination) !== undefined || ownRooms.includes(destination);
+  const journey = visitedRooms.has(destination) || !isPlace ? null : createJourney(destination);
   const firstSteps = journey?.steps ?? [];
   Object.assign(trip, {
     journey,

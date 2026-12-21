@@ -23,6 +23,7 @@ import { setUpFurnitureTools, updateFurnitureTools } from './ui/furnitureTools';
 import { uiState } from './ui/uiState';
 import { setUpHand, updateHand } from './ui/hand';
 import { setUpDialog } from './ui/dialog';
+import { takeTrips } from './ui/enterRoom';
 import { isNewPlayer, showNewPlayer } from './ui/newPlayer';
 import { openParentScreen, showFirstChoice } from './ui/parentScreen';
 import { setUpUnlockShop, updateUnlockShop } from './ui/unlockShop';
@@ -58,6 +59,7 @@ let lastTimestamp = 0;
 /** Moves everything forward in time that happens in the room. */
 function updateWorld(seconds: number): void {
   updateActivities(seconds);
+  takeTrips();
   updateQuests();
   updateCauldron();
   updateHand();

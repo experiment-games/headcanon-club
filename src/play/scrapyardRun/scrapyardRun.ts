@@ -1,0 +1,247 @@
+import { texts } from '../../languages/texts';
+import { createRandom, randomBelow } from '../../random';
+import type { Point3D, Room } from '../../types';
+import { createFurniture } from '../../world/room';
+import { createShape } from '../../world/roomShapes';
+import { createRoom, inventorsYard, room } from '../../world/state';
+import type { Activity, Figure } from '../activity';
+import { play } from '../playState';
+import { BIG_FRAME_COUNTS, type BigPose } from './bigRobot';
+import { createDungeon, type Dungeon } from './dungeon';
+import {
+  canBeTapped,
+  CHAMBERS_PER_RUN,
+  countRobots,
+  type FlyingPart,
+  getPartPoint,
+  isAtExit,
+  isCheering,
+  listAwakeRobots,
+  listWarnings,
+  resetRun,
+  type Robot,
+  run,
+  startDungeon,
+  tapRobot,
+  updateRun,
+} from './run';
+import { BIG_SIZE, getBigRobotSprite, getSparePartSprite, getTangledSprite, PART_SIZE, TANGLED_SIZE } from './sprites';
+import { TANGLED_FRAME_COUNTS, type TangledPose } from './tangledRobot';
+import { drawWarningSpot } from './warnings';
+
+// A run through a map of the scrapyard that is new every time: a few chambers with little robots, and then an arena
+// with a big robot, after which a new run starts on a new map. The maps belong to the run alone, so it goes on there.
+
+/** How many frames the robots show each second. */
+const FRAMES_PER_SECOND = 6;
+
+/** The colour of the exit once it is open. */
+const EXIT_COLOUR = '#9fe7c4';
+
+/** The map that the player is in or on the way to, and whether its robots are there yet. */
+interface RunMap {
+  room: Room;
+  dungeon: Dungeon;
+  isStarted: boolean;
+}
+
+let current: RunMap | null = null;
+
+/** Every map that the run made, so that the run goes on in them. */
+const runRooms = new WeakSet<Room>();
+let roomCount = 0;
+
+function createRunMap(): RunMap {
+  const dungeon = createDungeon(createRandom(randomBelow(2 ** 31)), CHAMBERS_PER_RUN, countRobots());
+  roomCount++;
+  const newRoom = createRoom(createShape(`scrapyardRun${roomCount}`, dungeon.shape), 0, 0, inventorsYard.fixedHour);
+  newRoom.name = texts.activities.scrapyardRun.name;
+  newRoom.furniture = dungeon.furniture.map(createFurniture);
+  runRooms.add(newRoom);
+
+  return { room: newRoom, dungeon, isStarted: false };
+}
+
+/** Makes a new map and takes the player to its door. */
+function goToNewMap(): void {
+  current = createRunMap();
+  const [x, y] = current.dungeon.shape.door;
+  play.trip = { room: current.room, tile: { x, y }, facing: 0 };
+}
+
+function getFrame(robot: Robot, count: number): number {
+  return Math.floor(robot.clock * FRAMES_PER_SECOND) % count;
+}
+
+/** Robots blink now and then, each at their own moment. */
+function isBlinking(robot: Robot): boolean {
+  return (robot.clock + robot.id) % 4 < 0.15;
+}
+
+function getSmallPose(robot: Robot): TangledPose {
+  switch (robot.state) {
+    case 'asleep':
+      return 'follow';
+    case 'roam':
+      return robot.path.length ? 'roam' : 'follow';
+    case 'leap':
+      return 'zoom';
+    case 'stay':
+    case 'follow':
+      return isCheering(robot) ? 'happy' : 'follow';
+    default:
+      return robot.state;
+  }
+}
+
+function getBigPose({ state, age }: Robot): BigPose {
+  switch (state) {
+    case 'asleep':
+    case 'roam':
+    case 'follow':
+    case 'stay':
+      return 'idle';
+    case 'leap':
+      return 'stomp';
+    case 'dizzy':
+      // It comes down after its stomp, before it gets dizzy.
+      return age < 0.4 ? 'stomp' : 'dizzy';
+    default:
+      return state;
+  }
+}
+
+function createRobotFigure(robot: Robot): Figure {
+  const { id, x, y, facing, looseBolts, isBig } = robot;
+  // Robots that were fixed never stand in the way of a tap on one that isn't.
+  const ignoresClicks = !canBeTapped(robot);
+
+  if (isBig) {
+    const pose = getBigPose(robot);
+    const stance = { pose, frame: getFrame(robot, BIG_FRAME_COUNTS[pose]), looseBolts, isBlinking: isBlinking(robot) };
+    const sprite = getBigRobotSprite(facing, stance);
+
+    return { id, sprite, feetX: BIG_SIZE.feetX, feetY: BIG_SIZE.feetY, x, y, z: 0, ignoresClicks };
+  }
+
+  const pose = getSmallPose(robot);
+  const stance = {
+    pose,
+    frame: getFrame(robot, TANGLED_FRAME_COUNTS[pose]),
+    looseBolts,
+    isBlinking: isBlinking(robot),
+  };
+  const lift = robot.state === 'leap' ? Math.sin(Math.min(1, robot.age / 0.35) * Math.PI) * 8 : 0;
+  const sprite = getTangledSprite(robot.look, facing, stance);
+
+  return { id, sprite, feetX: TANGLED_SIZE.feetX, feetY: TANGLED_SIZE.feetY, x, y, z: lift, ignoresClicks };
+}
+
+function createPartFigure(part: FlyingPart): Figure {
+  const { point, frame } = getPartPoint(part);
+
+  return {
+    id: part.id,
+    sprite: getSparePartSprite(part.part, frame),
+    feetX: PART_SIZE.feetX,
+    feetY: PART_SIZE.feetY,
+    x: point.x,
+    y: point.y,
+    z: point.z,
+    ignoresClicks: true,
+  };
+}
+
+function isInRun(): boolean {
+  return current?.room === room;
+}
+
+export const SCRAPYARD_RUN: Activity = {
+  id: 'scrapyardRun',
+  name: texts.activities.scrapyardRun.name,
+  icon: 'wrench',
+  group: 'game',
+  hint: texts.activities.scrapyardRun.hint,
+  countIcon: 'robot',
+  countLabel: texts.activities.scrapyardRun.countLabel,
+  home: inventorsYard,
+
+  start() {
+    resetRun();
+    goToNewMap();
+  },
+
+  stop() {
+    if (isInRun()) {
+      play.trip = { room: inventorsYard, tile: inventorsYard.shape.door };
+    }
+
+    current = null;
+    resetRun();
+  },
+
+  update(seconds) {
+    if (!current || !isInRun()) {
+      return;
+    }
+
+    if (!current.isStarted) {
+      current.isStarted = true;
+      startDungeon(current.dungeon);
+    }
+
+    updateRun(seconds);
+
+    // The helpers stay behind, and a new run starts.
+    if (isAtExit()) {
+      resetRun();
+      goToNewMap();
+    }
+  },
+
+  ownsRoom: (candidate) => runRooms.has(candidate),
+
+  listFigures() {
+    if (!isInRun()) {
+      return [];
+    }
+
+    return [...run.robots.map(createRobotFigure), ...run.parts.map(createPartFigure)];
+  },
+
+  clickFigure: (id) => isInRun() && tapRobot(id),
+
+  clickTile(tile) {
+    const robot = listAwakeRobots().find(({ x, y }) => Math.round(x) === tile.x && Math.round(y) === tile.y);
+
+    return isInRun() && robot !== undefined && tapRobot(robot.id);
+  },
+
+  drawOnFloor(context, corner) {
+    if (!isInRun()) {
+      return;
+    }
+
+    for (const { tile, fill } of listWarnings()) {
+      drawWarningSpot(context, (acrossX, acrossY) => corner(tile, acrossX, acrossY), fill);
+    }
+  },
+
+  listLitTiles: () => (isInRun() && run.isDone && current ? [{ tile: current.dungeon.exit, colour: EXIT_COLOUR }] : []),
+
+  listSights(): Point3D[] {
+    if (!isInRun() || !current) {
+      return [];
+    }
+
+    const robots = listAwakeRobots().map(({ x, y }) => ({ x: x + 0.5, y: y + 0.5, z: 0 }));
+    const { exit } = current.dungeon;
+
+    return run.isDone ? [...robots, { x: exit.x + 0.5, y: exit.y + 0.5, z: 0 }] : robots;
+  },
+};
+
+/** For tests: whether the robots of the map that the player is in are there. */
+export function isMapReady(): boolean {
+  return Boolean(current?.isStarted && isInRun());
+}

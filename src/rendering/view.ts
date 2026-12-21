@@ -22,23 +22,26 @@ export function toScreen(x: number, y: number, z = 0): Vector {
   return projectPoint([view.originX, view.originY], x, y, z + getFloorHeight(room.shape, x, y));
 }
 
+/** Where a point of a tile is on the screen, on the floor, which can slope. 0 and 1 are the edges along x and y. */
+export function getTileCorner(tile: Point, acrossX: number, acrossY: number): Vector {
+  const x = tile.x + acrossX;
+  const y = tile.y + acrossY;
+
+  return projectPoint([view.originX, view.originY], x, y, getHeightOn(room.shape, tile, x, y));
+}
+
 /** Fills a diamond in the middle of a tile, which slopes along with it. Half of its width is at most 16 pixels. */
 export function fillTile(context: Context2D, tile: Point, halfWidth: number, colour: string): void {
   const start = (1 - halfWidth / TILE_HALF_WIDTH) / 2;
   const end = 1 - start;
+  const corners: Vector[] = [
+    getTileCorner(tile, start, start),
+    getTileCorner(tile, end, start),
+    getTileCorner(tile, end, end),
+    getTileCorner(tile, start, end),
+  ];
 
-  const getCorner = (acrossX: number, acrossY: number) => {
-    const x = tile.x + acrossX;
-    const y = tile.y + acrossY;
-
-    return projectPoint([view.originX, view.originY], x, y, getHeightOn(room.shape, tile, x, y));
-  };
-
-  fillPolygon(
-    context,
-    [getCorner(start, start), getCorner(end, start), getCorner(end, end), getCorner(start, end)],
-    colour,
-  );
+  fillPolygon(context, corners, colour);
 }
 
 /** Whether any part of an area on the floor is in the view, or of the wall behind it. */

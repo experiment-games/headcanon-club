@@ -29,7 +29,7 @@ export function travelTo({ room: newRoom, tile, facing = 0 }: Destination): void
     return;
   }
 
-  leaveActivity();
+  leaveActivity(newRoom);
   movePlayerTo(newRoom, tile, facing);
   setMusic(newRoom.musicOn);
 }

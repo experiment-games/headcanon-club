@@ -365,6 +365,10 @@ function handlePlayClick(position: Vector, tile: Point, wallPoint: WallPoint | n
   const item = findItemAt(...position);
   const target = findMarkerTargetAt(position);
 
+  if (!target && item?.figure !== undefined && activity?.clickFigure?.(item.figure)) {
+    return;
+  }
+
   if (!target && activity?.clickTile?.(tile)) {
     return;
   }

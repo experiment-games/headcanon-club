@@ -196,7 +196,7 @@
     },
     "inventors": {
       "name": "Inventors",
-      "description": "Wires and machines, fixing the odd machine, stacking crates, the repair shop and looking after little robots."
+      "description": "Wires and machines, fixing the odd machine, stacking crates, the repair shop, looking after little robots and the scrapyard maze."
     },
     "sport": {
       "name": "Sport",
@@ -1010,6 +1010,24 @@
     "scrapHeap": {
       "name": "Heap of parts"
     },
+    "scrapGate": {
+      "name": "Cog gate"
+    },
+    "scrapPanel": {
+      "name": "Patched wall"
+    },
+    "crateStack": {
+      "name": "Pile of crates"
+    },
+    "tyreStack": {
+      "name": "Pile of tyres"
+    },
+    "pipeRail": {
+      "name": "Pipe rail"
+    },
+    "whirligig": {
+      "name": "Wind wheel"
+    },
     "hedge": {
       "name": "Hedge"
     },
@@ -1571,6 +1589,11 @@
     "robotKennel": {
       "name": "Robot kennel",
       "countLabel": "Happy robots"
+    },
+    "scrapyardRun": {
+      "name": "Scrapyard maze",
+      "hint": "Fix dizzy robots",
+      "countLabel": "Mazes cleared"
     }
   },
   "activityGroups": {
@@ -3273,6 +3296,18 @@
       "text": "The little robots are so cute!",
       "search": "kennel dusty beep"
     },
+    "scrapyard_maze": {
+      "text": "Let's do the scrapyard maze!",
+      "search": "robots dizzy bolts rooms fix run dungeon inventors"
+    },
+    "how_fix_robots": { "text": "How do you fix the robots?", "search": "scrapyard maze bolts tighten dizzy" },
+    "robot_dizzy": { "text": "That robot is dizzy!", "search": "now bolt tighten scrapyard maze" },
+    "robot_lands": {
+      "text": "Watch out, a robot is going to land there!",
+      "search": "spots warning jump dodge scrapyard maze"
+    },
+    "all_fixed": { "text": "We fixed all the robots!", "search": "done cleared scrapyard maze" },
+    "bumped": { "text": "A robot bumped into me!", "search": "hit ouch scrapyard maze" },
     "beep": {
       "text": "Beep beep!",
       "search": "robot boop kennel"

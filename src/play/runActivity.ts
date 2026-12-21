@@ -1,4 +1,4 @@
-import type { Furniture } from '../types';
+import type { Furniture, Room } from '../types';
 import { removeCharm } from '../magic/charms';
 import { isActivityInClub } from '../themeChoices';
 import { player } from '../world/characters';
@@ -19,9 +19,14 @@ export function stopActivity(): void {
 }
 
 /** Leaves nothing behind, because the player is going to another room. Most activities stop then. */
-export function leaveActivity(): void {
-  if (!play.activity?.isEverywhere) {
+export function leaveActivity(newRoom: Room): void {
+  const { activity } = play;
+
+  if (!activity?.isEverywhere && !activity?.ownsRoom?.(newRoom)) {
     stopActivity();
+
+    // The player already goes somewhere else.
+    play.trip = null;
   }
 
   ACTIVITIES.forEach((activity) => activity.clear?.());

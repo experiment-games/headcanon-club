@@ -193,7 +193,7 @@
     },
     "inventors": {
       "name": "Uitvinders",
-      "description": "Draden en machines, de rare machine repareren, kisten stapelen, de reparatiewinkel en zorgen voor robotjes."
+      "description": "Draden en machines, de rare machine repareren, kisten stapelen, de reparatiewinkel, zorgen voor robotjes en het schrootdoolhof."
     },
     "sport": {
       "name": "Sport",
@@ -456,6 +456,12 @@
     "gymHall": { "name": "Gymzaal" },
     "headphoneStand": { "name": "Rek met koptelefoons" },
     "scrapHeap": { "name": "Berg onderdelen" },
+    "scrapGate": { "name": "Tandwielpoort" },
+    "scrapPanel": { "name": "Opgelapte muur" },
+    "crateStack": { "name": "Stapel kratten" },
+    "tyreStack": { "name": "Stapel banden" },
+    "pipeRail": { "name": "Buizenhek" },
+    "whirligig": { "name": "Windwiel" },
     "hedge": { "name": "Heg" },
     "juiceHut": { "name": "Saphut" },
     "lowCastleWall": { "name": "Lage kasteelmuur" },
@@ -692,7 +698,12 @@
       "hint": "Breng de schildpadden naar zee",
       "countLabel": "Schildpadden in zee"
     },
-    "robotKennel": { "name": "Robot|opvang", "countLabel": "Blije robots" }
+    "robotKennel": { "name": "Robot|opvang", "countLabel": "Blije robots" },
+    "scrapyardRun": {
+      "name": "Schroot|doolhof",
+      "hint": "Repareer robots als ze duizelig zijn",
+      "countLabel": "Doolhoven gehaald"
+    }
   },
   "activityGroups": { "game": "Spelletjes", "help": "Helpen", "sport": "Sport", "work": "Werk" },
   "levels": { "easy": "Makkelijk", "medium": "Gemiddeld", "hard": "Moeilijk", "veryHard": "Heel moeilijk" },
@@ -1316,6 +1327,18 @@
       "search": "robotopvang dusty olie batterij accu zorgen uitvinders"
     },
     "cute_robots": { "text": "Wat zijn de robotjes schattig!", "search": "robotopvang dusty biep lief" },
+    "scrapyard_maze": {
+      "text": "Kom, we gaan naar het schrootdoolhof!",
+      "search": "robots duizelig bouten kamers repareren uitvinders"
+    },
+    "how_fix_robots": { "text": "Hoe repareer je de robots?", "search": "schrootdoolhof bouten vastdraaien duizelig" },
+    "robot_dizzy": { "text": "Die robot is duizelig!", "search": "nu bout vastdraaien schrootdoolhof" },
+    "robot_lands": {
+      "text": "Pas op, daar landt zo een robot!",
+      "search": "vlekken waarschuwing springen ontwijken schrootdoolhof"
+    },
+    "all_fixed": { "text": "We hebben alle robots gerepareerd!", "search": "gelukt klaar schrootdoolhof" },
+    "bumped": { "text": "Een robot botste tegen me aan!", "search": "geraakt au schrootdoolhof" },
     "beep": { "text": "Biep biep!", "search": "robot boep robotopvang" },
     "walking_house": { "text": "Dat huis heeft poten!", "search": "lopend benen uitvindersplein ladder machine" },
     "giant_cog": { "text": "Kijk dat reuzentandwiel eens!", "search": "uitvindersplein tandwiel wiel groot" },

@@ -351,7 +351,8 @@
     "animalShelter",
     "dragonNursery",
     "turtleBeach",
-    "robotKennel"
+    "robotKennel",
+    "scrapyardRun"
   ],
   "levels": ["easy", "medium", "hard", "veryHard"],
   "languages": ["en", "de", "es", "nl", "pt-BR"],

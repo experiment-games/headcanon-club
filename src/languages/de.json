@@ -196,7 +196,7 @@
     },
     "inventors": {
       "name": "Erfinder",
-      "description": "Kabel und Maschinen, die komische Maschine reparieren, Kisten stapeln, der Reparaturladen und kleine Roboter, um die man sich kümmert."
+      "description": "Kabel und Maschinen, die komische Maschine reparieren, Kisten stapeln, der Reparaturladen, kleine Roboter, um die man sich kümmert, und das Schrottlabyrinth."
     },
     "sport": {
       "name": "Sport",
@@ -456,6 +456,12 @@
     "gymHall": { "name": "Turnhalle" },
     "headphoneStand": { "name": "Kopfhörerhalter" },
     "scrapHeap": { "name": "Teilehaufen" },
+    "scrapGate": { "name": "Zahnradtor" },
+    "scrapPanel": { "name": "Geflickte Wand" },
+    "crateStack": { "name": "Kistenstapel" },
+    "tyreStack": { "name": "Reifenstapel" },
+    "pipeRail": { "name": "Rohrgeländer" },
+    "whirligig": { "name": "Windrad" },
     "hedge": { "name": "Hecke" },
     "juiceHut": { "name": "Safthütte" },
     "lowCastleWall": { "name": "Niedrige Burgmauer" },
@@ -693,7 +699,12 @@
       "hint": "Bring die Schildkröten zum Meer",
       "countLabel": "Schildkröten im Meer"
     },
-    "robotKennel": { "name": "Roboter|heim", "countLabel": "Glückliche Roboter" }
+    "robotKennel": { "name": "Roboter|heim", "countLabel": "Glückliche Roboter" },
+    "scrapyardRun": {
+      "name": "Schrott|labyrinth",
+      "hint": "Repariere Roboter, wenn ihnen schwindlig ist",
+      "countLabel": "Geschaffte Labyrinthe"
+    }
   },
   "activityGroups": { "game": "Spiele", "help": "Helfen", "sport": "Sport", "work": "Arbeit" },
   "levels": { "easy": "Leicht", "medium": "Mittel", "hard": "Schwer", "veryHard": "Sehr schwer" },
@@ -1305,6 +1316,21 @@
       "search": "roboterheim dusty öl akku erfinderhof"
     },
     "cute_robots": { "text": "Die kleinen Roboter sind so süß!", "search": "roboterheim dusty piep" },
+    "scrapyard_maze": {
+      "text": "Komm, wir gehen ins Schrottlabyrinth!",
+      "search": "roboter schwindlig schrauben räume reparieren erfinderhof"
+    },
+    "how_fix_robots": {
+      "text": "Wie repariert man die Roboter?",
+      "search": "schrottlabyrinth schrauben festziehen schwindlig"
+    },
+    "robot_dizzy": { "text": "Dem Roboter ist schwindlig!", "search": "jetzt schraube festziehen schrottlabyrinth" },
+    "robot_lands": {
+      "text": "Pass auf, da landet gleich ein Roboter!",
+      "search": "flecken warnung springen ausweichen schrottlabyrinth"
+    },
+    "all_fixed": { "text": "Wir haben alle Roboter repariert!", "search": "geschafft fertig schrottlabyrinth" },
+    "bumped": { "text": "Ein Roboter hat mich angerempelt!", "search": "getroffen autsch schrottlabyrinth" },
     "beep": { "text": "Piep piep!", "search": "roboter roboterheim" },
     "walking_house": { "text": "Das Haus hat Beine!", "search": "laufendes erfinderhof leiter maschine" },
     "giant_cog": { "text": "Schau mal, das riesige Zahnrad!", "search": "erfinderhof riesenzahnrad" },

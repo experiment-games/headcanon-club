@@ -57,7 +57,7 @@ export function addHangingRope(
 
 /** Adds a round pole between two points, which gets thinner by the taper towards its end. Start a shape first. */
 export function addPole(
-  { addCylinder, turnParts }: ShapeBuilder,
+  { addCylinder, turnParts }: Pick<ShapeBuilder, 'addCylinder' | 'turnParts'>,
   [from, to]: [Point3D, Point3D],
   radius: number,
   colour: string,

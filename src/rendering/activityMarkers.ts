@@ -10,7 +10,7 @@ import { getLift } from '../world/animation';
 import { getHeight, player } from '../world/characters';
 import { clock } from '../world/state';
 import { getClearArea } from './clearArea';
-import { fillTile, getCharacterPosition, toScreen } from './view';
+import { fillTile, getCharacterPosition, getTileCorner, toScreen } from './view';
 
 // Everything that activities and quests show in the room.
 
@@ -216,6 +216,8 @@ export function drawLitTiles(context: Context2D): void {
       fillTile(context, tile, 16, 'rgba(20,16,44,.45)');
     }
   }
+
+  play.activity?.drawOnFloor?.(context, getTileCorner);
 }
 
 function isOverlapping(first: Box, second: Box): boolean {

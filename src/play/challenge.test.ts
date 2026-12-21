@@ -54,6 +54,7 @@ describe('levels', () => {
       'runawayBooks',
       'cases',
       'oddMachine',
+      'scrapyardRun',
       'treasureMaps',
     ]);
   });

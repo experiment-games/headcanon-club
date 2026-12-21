@@ -5,7 +5,8 @@ import { BEAT_SECONDS } from '../sound';
 import type { Character, Furniture, Room, Wire } from '../types';
 import { player } from '../world/characters';
 import { useFurniture } from '../world/furnitureActions';
-import { clock, ownRooms, room } from '../world/state';
+import { findPublicRoom } from '../world/publicRooms';
+import { clock, room } from '../world/state';
 import { layPublicWires, listWiresFrom } from './wires';
 
 // A spark does what a hand does: whatever it reaches does what it also does when someone touches it. Then it goes on along
@@ -201,7 +202,7 @@ function updateClocks(): void {
 
 /** Starts again without sparks in another room. Whoever is already on something there doesn't count as new. */
 function enterRoom(): void {
-  if (sparksRoom && !ownRooms.includes(sparksRoom)) {
+  if (sparksRoom && findPublicRoom(sparksRoom)) {
     layPublicWires(sparksRoom);
   }
 

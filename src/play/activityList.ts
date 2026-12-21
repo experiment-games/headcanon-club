@@ -16,6 +16,7 @@ import { RAFT_RACE } from './raftRace/raftRace';
 import { ROBOT_KENNEL } from './robotKennel';
 import { ROOFTOP_RUN } from './rooftopRun/rooftopRun';
 import { RUNAWAY_BOOKS } from './runawayBooks';
+import { SCRAPYARD_RUN } from './scrapyardRun/scrapyardRun';
 import { SPACE_VISITORS } from './spaceVisitors/spaceVisitors';
 import { TREASURE_MAPS } from './treasureMaps';
 import { TURTLE_BEACH } from './turtleBeach';
@@ -37,6 +38,7 @@ export const ACTIVITIES: Activity[] = [
   RUNAWAY_BOOKS,
   CASES,
   ODD_MACHINE,
+  SCRAPYARD_RUN,
   TREASURE_MAPS,
   GARDEN,
   ANIMAL_SHELTER,

@@ -3,7 +3,7 @@ import type { IconName } from '../drawing/icons';
 import type { Area } from '../drawing/paint';
 import { texts } from '../languages/texts';
 import type { MagicShape } from '../magic/shapes';
-import type { Character, Context2D, Furniture, Point, Point3D, Room } from '../types';
+import type { Character, Context2D, Furniture, Point, Point3D, Room, Sprite, Vector } from '../types';
 import type { Level } from './level';
 
 /** The parts of the Play menu, in alphabetical order, which is how they are shown. */
@@ -54,6 +54,25 @@ export interface FlyingProp extends Point3D {
   /** What floats above it, in a row. Only the first one matters now, so that stands out. */
   icons?: IconName[];
 }
+
+/** Something that an activity draws standing in the room, such as a robot, which the player can click. */
+export interface Figure {
+  /** Given back to clickFigure(). Two figures that are shown at the same time never have the same one. */
+  id: number;
+  sprite: Sprite;
+  /** Where the feet are inside the sprite. */
+  feetX: number;
+  feetY: number;
+  /** Where its feet are: x and y like those of a character, z in pixels above the floor. */
+  x: number;
+  y: number;
+  z: number;
+  /** Whether a click goes through it, to what is behind it. */
+  ignoresClicks?: boolean;
+}
+
+/** Where a point of a tile is on the screen: 0 and 1 are the edges of the tile along x and y. */
+export type TileCorner = (tile: Point, acrossX: number, acrossY: number) => Vector;
 
 /** A bar with a marker that goes back and forth. Everything is between 0 and 1. */
 export interface Aim {
@@ -136,6 +155,16 @@ export interface Activity {
   listMarkers?: () => Marker[];
   listLitTiles?: () => LitTile[];
   listFlyingProps?: () => FlyingProp[];
+  listFigures?: () => Figure[];
+  /** Goes before clicks on the floor. Returns whether it did something. */
+  clickFigure?: (id: number) => boolean;
+  /** Draws on the floor, before everything that stands there. */
+  drawOnFloor?: (context: Context2D, corner: TileCorner) => void;
+  /**
+   * Whether a room belongs to this activity, because it made it. The activity goes on when the player goes there, and
+   * stops when they go anywhere else.
+   */
+  ownsRoom?: (candidate: Room) => boolean;
   getAim?: () => Aim | null;
   /**
    * For what is played with the wand, which the player then holds all the time. Gets what they drew, or null if that was

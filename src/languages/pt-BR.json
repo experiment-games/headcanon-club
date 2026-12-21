@@ -196,7 +196,7 @@
     },
     "inventors": {
       "name": "Invenções",
-      "description": "Fios e máquinas, consertar a máquina esquisita, empilhar caixas, a loja de consertos e cuidar dos robozinhos."
+      "description": "Fios e máquinas, consertar a máquina esquisita, empilhar caixas, a loja de consertos, cuidar dos robozinhos e o labirinto do ferro-velho."
     },
     "sport": {
       "name": "Esportes",
@@ -469,6 +469,12 @@
     "gymHall": { "name": "Ginásio" },
     "headphoneStand": { "name": "Suporte de fones" },
     "scrapHeap": { "name": "Monte de peças" },
+    "scrapGate": { "name": "Portão da engrenagem" },
+    "scrapPanel": { "name": "Parede remendada" },
+    "crateStack": { "name": "Pilha de caixotes" },
+    "tyreStack": { "name": "Pilha de pneus" },
+    "pipeRail": { "name": "Grade de canos" },
+    "whirligig": { "name": "Cata-vento" },
     "hedge": { "name": "Cerca viva" },
     "juiceHut": { "name": "Barraca de sucos" },
     "lowCastleWall": { "name": "Mureta do castelo" },
@@ -706,7 +712,12 @@
       "hint": "Leve as tartarugas até o mar",
       "countLabel": "Tartarugas no mar"
     },
-    "robotKennel": { "name": "Canil dos robôs", "countLabel": "Robôs felizes" }
+    "robotKennel": { "name": "Canil dos robôs", "countLabel": "Robôs felizes" },
+    "scrapyardRun": {
+      "name": "Labirinto do ferro-velho",
+      "hint": "Conserte os robôs tontos",
+      "countLabel": "Labirintos concluídos"
+    }
   },
   "activityGroups": { "game": "Jogos", "help": "Ajudar", "sport": "Esportes", "work": "Trabalho" },
   "levels": { "easy": "Fácil", "medium": "Médio", "hard": "Difícil", "veryHard": "Muito difícil" },
@@ -1288,6 +1299,21 @@
     "spring_please": { "text": "Uma mola, por favor!", "search": "loja conserto oficina pedido" },
     "help_robots": { "text": "Vamos ajudar os robozinhos!", "search": "canil dusty oleo pilha cuidar robos robo" },
     "cute_robots": { "text": "Os robozinhos são muito fofos!", "search": "canil dusty bip robos robo" },
+    "scrapyard_maze": {
+      "text": "Vamos ao labirinto do ferro-velho!",
+      "search": "robos tontos parafusos salas consertar invencoes"
+    },
+    "how_fix_robots": {
+      "text": "Como a gente conserta os robôs?",
+      "search": "labirinto ferro velho parafusos apertar tontos"
+    },
+    "robot_dizzy": { "text": "Aquele robô está tonto!", "search": "agora parafuso apertar labirinto ferro velho" },
+    "robot_lands": {
+      "text": "Cuidado, um robô vai pousar ali!",
+      "search": "manchas aviso pular desviar labirinto ferro velho"
+    },
+    "all_fixed": { "text": "Consertamos todos os robôs!", "search": "conseguimos labirinto ferro velho" },
+    "bumped": { "text": "Um robô esbarrou em mim!", "search": "bateu ai labirinto ferro velho" },
     "beep": { "text": "Bip bip!", "search": "robo bop canil" },
     "walking_house": { "text": "Aquela casa tem pernas!", "search": "anda andar invençoes patio escada maquina" },
     "giant_cog": { "text": "Olha aquela engrenagem gigante!", "search": "invençoes patio roda" },

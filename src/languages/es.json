@@ -196,7 +196,7 @@
     },
     "inventors": {
       "name": "Inventos",
-      "description": "Los cables y las máquinas, arreglar la máquina rara, apilar cajas, el taller de reparaciones y cuidar a los robotitos."
+      "description": "Los cables y las máquinas, arreglar la máquina rara, apilar cajas, el taller de reparaciones, cuidar a los robotitos y el laberinto de chatarra."
     },
     "sport": {
       "name": "Deporte",
@@ -477,6 +477,12 @@
     "gymHall": { "name": "Gimnasio" },
     "headphoneStand": { "name": "Soporte de auriculares" },
     "scrapHeap": { "name": "Montón de piezas" },
+    "scrapGate": { "name": "Puerta del engranaje" },
+    "scrapPanel": { "name": "Pared remendada" },
+    "crateStack": { "name": "Pila de cajas" },
+    "tyreStack": { "name": "Pila de neumáticos" },
+    "pipeRail": { "name": "Barandilla de tubos" },
+    "whirligig": { "name": "Molinillo de viento" },
     "hedge": { "name": "Seto" },
     "juiceHut": { "name": "Puesto de jugos" },
     "lowCastleWall": { "name": "Muro bajo del castillo" },
@@ -709,7 +715,12 @@
       "hint": "Lleva las tortugas al mar",
       "countLabel": "Tortugas en el mar"
     },
-    "robotKennel": { "name": "Casita de los robots", "countLabel": "Robots felices" }
+    "robotKennel": { "name": "Casita de los robots", "countLabel": "Robots felices" },
+    "scrapyardRun": {
+      "name": "Laberinto de chatarra",
+      "hint": "Arregla los robots mareados",
+      "countLabel": "Laberintos superados"
+    }
   },
   "activityGroups": { "game": "Juegos", "help": "Ayudar", "sport": "Deporte", "work": "Trabajo" },
   "levels": { "easy": "Fácil", "medium": "Medio", "hard": "Difícil", "veryHard": "Muy difícil" },
@@ -1354,6 +1365,21 @@
       "search": "robot robots casita dusty aceite bateria cuidar inventos"
     },
     "cute_robots": { "text": "¡Qué tiernos son los robotitos!", "search": "robot robots casita dusty bip" },
+    "scrapyard_maze": {
+      "text": "¡Vamos al laberinto de chatarra!",
+      "search": "robots mareados tornillos salas arreglar inventos"
+    },
+    "how_fix_robots": {
+      "text": "¿Cómo se arreglan los robots?",
+      "search": "laberinto chatarra tornillos apretar mareados"
+    },
+    "robot_dizzy": { "text": "¡Ese robot está mareado!", "search": "ahora tornillo apretar laberinto chatarra" },
+    "robot_lands": {
+      "text": "¡Cuidado, ahí va a caer un robot!",
+      "search": "manchas aviso saltar esquivar laberinto chatarra"
+    },
+    "all_fixed": { "text": "¡Arreglamos todos los robots!", "search": "lo logramos laberinto chatarra" },
+    "bumped": { "text": "¡Un robot me chocó!", "search": "golpe ay laberinto chatarra" },
     "beep": { "text": "¡Bip bip!", "search": "robot bop casita" },
     "walking_house": { "text": "¡Esa casa tiene patas!", "search": "camina piernas patio inventos escalera maquina" },
     "giant_cog": { "text": "¡Mira ese engranaje gigante!", "search": "patio inventos rueda" },

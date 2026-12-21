@@ -5,7 +5,7 @@ import { restoreClothes } from './clothing/wardrobe';
 import { FLOORS, WALLS } from './drawing/palette';
 import { CATALOGUE, isScenery } from './furniture/catalogue';
 import { getInitialState, isValidState } from './furniture/states';
-import { createPlaySave, type PlaySave, restorePlay } from './play/playState';
+import { createPlaySave, play, type PlaySave, restorePlay } from './play/playState';
 import type { Furniture, Look, Room, Vector } from './types';
 import { createWalletSave, isUnlocked, isUsableWallet, restoreWallet, type WalletSave } from './unlocks';
 import { movePlayerTo, player } from './world/characters';
@@ -62,13 +62,27 @@ function createRoomSave(savedRoom: Room): RoomSave {
   };
 }
 
+/**
+ * Where the player is, as it is saved. A room that an activity made is gone after a restart, so that counts as the room
+ * where the activity starts.
+ */
+function getSavedPlace(): number | string {
+  if (ownRooms.includes(room)) {
+    return ownRooms.indexOf(room);
+  }
+
+  const publicRoom = findPublicRoom(room) ?? (play.activity && findPublicRoom(play.activity.home));
+
+  return publicRoom?.id ?? findPublicRoom(grounds)!.id;
+}
+
 export function createSaveData(): SaveData {
   return {
     version: 1,
     name: player.name,
     look: player.look,
     rooms: ownRooms.map(createRoomSave),
-    currentRoom: findPublicRoom(room)?.id ?? ownRooms.indexOf(room),
+    currentRoom: getSavedPlace(),
     play: createPlaySave(),
     wallet: createWalletSave(),
   };

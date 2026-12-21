@@ -1,0 +1,408 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { createRandom } from '../../random';
+import { createSaveData } from '../../save';
+import type { Point } from '../../types';
+import { getCoins, restoreWallet } from '../../unlocks';
+import { updateSparks } from '../../wires/sparks';
+import { getPosition, player, walkTo } from '../../world/characters';
+import { furnishPublicRooms } from '../../world/publicRooms';
+import { goToRoom, travelTo } from '../../world/rooms';
+import { clock, clubhouse, inventorsYard, room } from '../../world/state';
+import { toggleHelp } from '../challenge';
+import { type Level, LEVEL_NAMES } from '../level';
+import { play, restorePlay } from '../playState';
+import { startActivity, stopActivity } from '../runActivity';
+import { runFor, runUntil } from '../simulate';
+import { createDungeon, getTakenSpots, isInArea, isOnEdge, measureSteps } from './dungeon';
+import {
+  canBeTapped,
+  CHAMBERS_PER_RUN,
+  getFairSeconds,
+  HITS_TO_LOSE,
+  isFriendly,
+  listWarnings,
+  REACTION_SECONDS,
+  run,
+  tapRobot,
+} from './run';
+import { isMapReady, SCRAPYARD_RUN } from './scrapyardRun';
+import { listSpotsInCircle } from './warnings';
+
+const keyOf = ({ x, y }: Point) => `${x},${y}`;
+
+function getSpot({ x, y }: Point): Point {
+  return { x: Math.round(x), y: Math.round(y) };
+}
+
+function getDistance(first: Point, second: Point): number {
+  return Math.max(Math.abs(first.x - second.x), Math.abs(first.y - second.y));
+}
+
+function getPlayerSpot(): Point {
+  const [x, y] = getPosition(player);
+
+  return getSpot({ x, y });
+}
+
+/** Goes where the run takes the player, as the screen does in the game. */
+function takeTrip(): void {
+  const trip = play.trip!;
+  play.trip = null;
+  travelTo(trip);
+}
+
+function begin(level: Level, hasHelp = false): void {
+  goToRoom(inventorsYard);
+  startActivity(SCRAPYARD_RUN, level);
+
+  if (hasHelp) {
+    toggleHelp();
+  }
+
+  takeTrip();
+  runUntil(isMapReady, 1);
+}
+
+/** Walks out of a warning, if the player is in one. Returns whether they had to. */
+function dodge(): boolean {
+  const unsafe = new Set(listWarnings().map(({ tile }) => keyOf(tile)));
+  const spot = getPlayerSpot();
+
+  if (!unsafe.has(keyOf(spot))) {
+    return false;
+  }
+
+  const steps = measureSteps(run.taken, spot);
+  let safest: Point | null = null;
+
+  steps.forEach((row, y) =>
+    row.forEach((step, x) => {
+      if (step !== null && !unsafe.has(keyOf({ x, y })) && (!safest || step < steps[safest.y][safest.x]!)) {
+        safest = { x, y };
+      }
+    }),
+  );
+
+  if (safest) {
+    walkTo(player, (safest as Point).x, (safest as Point).y);
+  }
+
+  return true;
+}
+
+/** Walks out of a warning, and otherwise tightens the bolts of the nearest dizzy robot, a few times a second. */
+function playWell(): void {
+  if (dodge()) {
+    return;
+  }
+
+  const dizzy = run.robots.find(({ state, looseBolts }) => (state === 'dizzy' || state === 'jolt') && looseBolts > 0);
+
+  if (dizzy) {
+    tapRobot(dizzy.id);
+  }
+}
+
+function playUntil(isDone: () => boolean, seconds: number): boolean {
+  for (let time = 0; time < seconds && !isDone(); time += 0.3) {
+    playWell();
+    runFor(0.3);
+  }
+
+  return isDone();
+}
+
+/** Walks into the chamber that is next, through the corridor that just opened. */
+function walkIntoNextChamber(): void {
+  const { entrance } = run.dungeon!.chambers[run.chamberIndex];
+  walkTo(player, entrance.x, entrance.y);
+  expect(
+    runUntil(() => run.robots.some(({ state }) => state !== 'asleep' && !isFriendly({ state } as never)), 30),
+  ).toBe(true);
+}
+
+beforeEach(() => {
+  goToRoom(clubhouse);
+  stopActivity();
+  play.trip = null;
+  restorePlay(undefined);
+  restoreWallet();
+  furnishPublicRooms();
+});
+
+describe('the maps of the scrapyard', () => {
+  const dungeons = Array.from({ length: 40 }, (_value, i) => createDungeon(createRandom(i), 3, 3));
+
+  it('have chambers and an arena that zigzag: along x and along y in turns', () => {
+    for (const { chambers } of dungeons) {
+      expect(chambers).toHaveLength(4);
+      expect(chambers.map(({ isArena }) => isArena)).toEqual([false, false, false, true]);
+
+      chambers.slice(1).forEach((chamber, i) => {
+        const previous = chambers[i];
+        const isAlongX = chamber.left >= previous.left + previous.size;
+        const isAlongY = chamber.top >= previous.top + previous.size;
+
+        expect(isAlongX).toBe(i % 2 === 0);
+        expect(isAlongY).toBe(i % 2 === 1);
+      });
+    }
+  });
+
+  it('have chambers small enough to see all of one on a phone', () => {
+    for (const { chambers } of dungeons) {
+      expect(Math.max(...chambers.map(({ size }) => size))).toBeLessThanOrEqual(10);
+    }
+  });
+
+  it('have a track along the whole edge of every chamber', () => {
+    for (const { chambers, shape } of dungeons) {
+      for (const chamber of chambers) {
+        for (let y = chamber.top; y < chamber.top + chamber.size; y++) {
+          for (let x = chamber.left; x < chamber.left + chamber.size; x++) {
+            expect(shape.tiles[y][x]).toBe(isOnEdge({ x, y }, chamber) ? '=' : 'm');
+          }
+        }
+      }
+    }
+  });
+
+  it('can be walked through once the barricades are gone, and leave no spot closed in', () => {
+    for (const { shape, furniture, chambers } of dungeons) {
+      const barricades = chambers.flatMap(({ barricade }) => barricade);
+      const taken = getTakenSpots(
+        shape.tiles,
+        furniture.filter((piece) => !barricades.includes(piece)),
+      );
+      const steps = measureSteps(taken, { x: shape.door[0], y: shape.door[1] });
+
+      expect(taken.flat().filter((isTaken) => !isTaken).length).toBe(
+        steps.flat().filter((step) => step !== null).length,
+      );
+    }
+  });
+
+  it('close the way to the next chamber with a barricade', () => {
+    for (const { shape, furniture, chambers } of dungeons) {
+      const steps = measureSteps(getTakenSpots(shape.tiles, furniture), { x: shape.door[0], y: shape.door[1] });
+
+      for (const chamber of chambers.slice(1)) {
+        expect(steps[chamber.entrance.y][chamber.entrance.x]).toBeNull();
+      }
+    }
+  });
+
+  it('start robots on the floor of their chamber, away from where the player comes in', () => {
+    for (const { shape, furniture, chambers } of dungeons) {
+      for (const chamber of chambers.filter(({ isArena }) => !isArena)) {
+        const steps = measureSteps(getTakenSpots(shape.tiles, furniture), chamber.entrance);
+
+        expect(chamber.robotStarts).toHaveLength(3);
+
+        for (const start of chamber.robotStarts) {
+          expect(isInArea(start, chamber) && !isOnEdge(start, chamber)).toBe(true);
+          expect(steps[start.y][start.x]).toBeGreaterThanOrEqual(3);
+        }
+      }
+    }
+  });
+
+  it('leave room around the big robot', () => {
+    for (const { shape, furniture, chambers } of dungeons) {
+      const taken = getTakenSpots(shape.tiles, furniture);
+      const [middle] = chambers.at(-1)!.robotStarts;
+
+      for (const { tile } of listSpotsInCircle(middle, 3)) {
+        expect(taken[tile.y][tile.x]).toBe(false);
+      }
+    }
+  });
+});
+
+describe('a warning', () => {
+  it('lasts long enough to walk out of the middle of it', () => {
+    const shapes = [{ spots: listSpotsInCircle({ x: 5, y: 5 }, 2), outerRing: 2 }];
+
+    expect(getFairSeconds(shapes, 0)).toBeGreaterThanOrEqual(3 * 0.39 + REACTION_SECONDS);
+  });
+
+  it('lasts at least as long as the level asks', () => {
+    expect(getFairSeconds([{ spots: [], outerRing: 0 }], 3)).toBe(3);
+  });
+});
+
+describe('the scrapyard run', () => {
+  it('takes the player into a map of its own, and keeps going there', () => {
+    begin('medium');
+
+    expect(room).not.toBe(inventorsYard);
+    expect(SCRAPYARD_RUN.ownsRoom!(room)).toBe(true);
+    expect(play.activity).toBe(SCRAPYARD_RUN);
+  });
+
+  it('only wakes the robots of the chamber that the player is in', () => {
+    begin('medium');
+    runFor(1);
+
+    for (const robot of run.robots) {
+      expect(robot.state === 'asleep').toBe(robot.chamber > 0);
+    }
+  });
+
+  it.each(LEVEL_NAMES)('can be won at the level %s', (level) => {
+    begin(level);
+    const coins = getCoins();
+
+    expect(playUntil(() => run.chamberIndex > 0, 120)).toBe(true);
+    expect(getCoins()).toBeGreaterThan(coins);
+  });
+
+  it('can be won with help', () => {
+    begin('veryHard', true);
+
+    expect(playUntil(() => run.chamberIndex > 0, 120)).toBe(true);
+  });
+
+  it('keeps every robot in its chamber, on a spot of its own, also where they land and warn', () => {
+    begin('veryHard');
+    let checks = 0;
+
+    for (let step = 0; step < 600; step++) {
+      // The robots keep their wires crossed, so that they keep on landing.
+      if (step % 3 === 0) {
+        dodge();
+      }
+
+      runFor(0.1);
+      const attacks = run.robots.flatMap(({ attack }) => (attack ? [attack] : []));
+      const landings = attacks.map(({ landing }) => keyOf(landing));
+      const warned = attacks.flatMap(({ shapes }) =>
+        shapes.flatMap(({ spots }) => spots.map(({ tile }) => keyOf(tile))),
+      );
+      const standing = run.robots.filter(({ path, state }) => !path.length && state !== 'leap');
+
+      expect(new Set(landings).size).toBe(landings.length);
+      expect(new Set(warned).size).toBe(warned.length);
+      expect(new Set(standing.map((robot) => keyOf(getSpot(robot)))).size).toBe(standing.length);
+
+      for (const robot of run.robots.filter((candidate) => !isFriendly(candidate))) {
+        expect(isInArea(getSpot(robot), run.dungeon!.chambers[robot.chamber])).toBe(true);
+      }
+
+      checks += attacks.length > 1 ? 1 : 0;
+    }
+
+    // Robots also warned at the same time, or the test would prove nothing.
+    expect(checks).toBeGreaterThan(0);
+  });
+
+  it('pushes the player out of where a robot lands', () => {
+    begin('easy');
+    let spotWhenHit = getPlayerSpot();
+
+    runUntil(() => {
+      spotWhenHit = run.hits ? spotWhenHit : getPlayerSpot();
+
+      return run.hits > 0;
+    }, 60);
+    runFor(1);
+
+    // Another robot can land on the player right after, which also pushes them on.
+    expect(run.hits).toBeGreaterThan(0);
+    expect(keyOf(getPlayerSpot())).not.toBe(keyOf(spotWhenHit));
+  });
+
+  it('starts the chamber over after a few hits, but gives nothing for it', () => {
+    begin('hard');
+    const robotIds = run.robots.filter(({ chamber }) => chamber === 0).map(({ id }) => id);
+    let hits = 0;
+
+    // Two robots can land on the player at the same moment, so the count can skip a number before it starts over.
+    const isStartedOver = runUntil(() => {
+      hits = Math.max(hits, run.hits);
+
+      return run.robots.every(({ id }) => !robotIds.includes(id));
+    }, 120);
+
+    expect(isStartedOver).toBe(true);
+    expect(hits).toBeGreaterThan(0);
+    expect(hits).toBeLessThan(HITS_TO_LOSE);
+    expect(run.hits).toBe(0);
+    expect(run.chamberIndex).toBe(0);
+    expect(getCoins()).toBe(0);
+  });
+
+  it('opens the way to every next chamber, then to the big robot, and in the end to a new map', () => {
+    begin('easy');
+
+    for (let index = 0; index < CHAMBERS_PER_RUN; index++) {
+      const { barricade } = run.dungeon!.chambers[index];
+
+      expect(playUntil(() => run.chamberIndex > index, 120)).toBe(true);
+      expect(room.furniture.filter(({ x, y }) => barricade.some(([, bx, by]) => bx === x && by === y))).toEqual([]);
+      walkIntoNextChamber();
+    }
+
+    expect(run.robots.filter(({ isBig, state }) => isBig && state !== 'asleep')).toHaveLength(1);
+    expect(playUntil(() => run.isDone, 180)).toBe(true);
+
+    const previousRoom = room;
+    walkTo(player, run.dungeon!.exit.x, run.dungeon!.exit.y);
+    expect(runUntil(() => play.trip !== null, 30)).toBe(true);
+    updateSparks();
+    takeTrip();
+    runUntil(isMapReady, 1);
+
+    // Every frame of the game does this, also right after the player went from one map of the run to the next.
+    expect(updateSparks).not.toThrow();
+    expect(room).not.toBe(previousRoom);
+  });
+
+  it('keeps the robots that were fixed on the track, out of the way, where taps go through them', () => {
+    begin('easy');
+    expect(playUntil(() => run.chamberIndex > 0, 120)).toBe(true);
+    runFor(6);
+
+    const helpers = run.robots.filter(({ state }) => state === 'follow');
+
+    expect(helpers.length).toBeGreaterThan(0);
+    expect(helpers.some(canBeTapped)).toBe(false);
+
+    for (const helper of helpers.filter(({ path }) => !path.length)) {
+      const { x, y } = getSpot(helper);
+
+      expect(run.dungeon!.shape.tiles[y][x]).toBe('=');
+      expect(getDistance(getSpot(helper), getPlayerSpot())).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('lets the helpers cheer when a chamber is done', () => {
+    begin('easy');
+    expect(playUntil(() => run.chamberIndex > 0, 120)).toBe(true);
+
+    expect(run.cheerUntil).toBeGreaterThan(clock.now);
+  });
+
+  it('takes the player back to the inventors yard when they stop', () => {
+    begin('medium');
+    stopActivity();
+    takeTrip();
+
+    expect(room).toBe(inventorsYard);
+  });
+
+  it('stops when the player goes somewhere else', () => {
+    begin('medium');
+    goToRoom(clubhouse);
+
+    expect(play.activity).toBeNull();
+    expect(play.trip).toBeNull();
+    expect(room).toBe(clubhouse);
+  });
+
+  it('is saved as the inventors yard, because its maps are new every time', () => {
+    begin('medium');
+
+    expect(createSaveData().currentRoom).toBe('inventorsYard');
+  });
+});

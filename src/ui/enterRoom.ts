@@ -1,4 +1,5 @@
 import { removeAllBubbles } from '../chat/bubbles';
+import { play } from '../play/playState';
 import { resizeRoom } from '../rendering/renderRoom';
 import { saveGame } from '../save';
 import type { Destination, Room } from '../types';
@@ -29,5 +30,15 @@ export function travel(destination: Destination): void {
 export function enterRoom(newRoom: Room): void {
   if (newRoom !== room) {
     travel({ room: newRoom, tile: newRoom.shape.door });
+  }
+}
+
+/** Goes where an activity takes the player, such as into the next room that it made. */
+export function takeTrips(): void {
+  const { trip } = play;
+
+  if (trip) {
+    play.trip = null;
+    travel(trip);
   }
 }

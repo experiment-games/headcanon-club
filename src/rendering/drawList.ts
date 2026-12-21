@@ -10,7 +10,7 @@ import { getFootprint } from '../furniture/geometry';
 import { getVariant } from '../furniture/states';
 import { getCharmColour, isFrog } from '../magic/charms';
 import { getFurnitureLift, getGlow, getWakefulness, listShownPieces } from '../magic/enchantments';
-import type { FlyingProp } from '../play/activity';
+import type { Figure, FlyingProp } from '../play/activity';
 import { play } from '../play/playState';
 import type { AnimalLook, Character, Context2D, Furniture, Look, RoomShape, Sprite, Vector } from '../types';
 import { getPlacementSpot } from '../ui/placementSpot';
@@ -38,6 +38,10 @@ export interface DrawItem {
   y: number;
   furniture?: Furniture;
   character?: Character;
+  /** The id of a figure of the activity. */
+  figure?: number;
+  /** Whether a click goes through it, to what is behind it. */
+  ignoresClicks?: boolean;
   /** Preview of furniture that is being placed. */
   isPreview?: boolean;
 }
@@ -262,6 +266,19 @@ function createFlyingItem({ prop, x, y, z }: FlyingProp): DrawItem {
   };
 }
 
+function createFigureItem({ id, sprite, feetX, feetY, x, y, z, ignoresClicks }: Figure): DrawItem {
+  const [screenX, screenY] = toScreen(x + 0.5, y + 0.5, z);
+
+  return {
+    depth: x + y + LOW_CHARACTER_DEPTH_OFFSET,
+    sprite,
+    x: Math.round(screenX) - feetX,
+    y: Math.round(screenY) - feetY,
+    figure: id,
+    ignoresClicks,
+  };
+}
+
 /** The furniture that is being placed. */
 function createPreviewItems(): DrawItem[] {
   const { placement } = uiState;
@@ -337,6 +354,7 @@ export function listSpriteSteps(): Step[] {
 /** Draws everything that stands in the current room, from back to front. */
 export function drawStandingItems(context: Context2D): void {
   const flyingItems = (play.activity?.listFlyingProps?.() ?? []).map(createFlyingItem);
+  const figureItems = (play.activity?.listFigures?.() ?? []).map(createFigureItem);
   const origin: Vector = [view.originX, view.originY];
   const surroundings = getSurroundings();
   const items = [
@@ -346,6 +364,7 @@ export function drawStandingItems(context: Context2D): void {
     ]),
     ...room.characters.flatMap(createCharacterItems),
     ...flyingItems,
+    ...figureItems,
     ...createPreviewItems(),
   ];
   lastDrawList = sortItems(items.filter(isInView));
@@ -373,7 +392,9 @@ function isDrawnAt({ sprite, x, y }: DrawItem, screenX: number, screenY: number)
 
 /** Finds what is drawn on top at a screen position. */
 export function findItemAt(screenX: number, screenY: number): DrawItem | null {
-  return lastDrawList.findLast((item) => !item.isPreview && isDrawnAt(item, screenX, screenY)) ?? null;
+  return (
+    lastDrawList.findLast((item) => !item.isPreview && !item.ignoresClicks && isDrawnAt(item, screenX, screenY)) ?? null
+  );
 }
 
 /** Whether the furniture that is being placed is at a screen position, also behind something else. */

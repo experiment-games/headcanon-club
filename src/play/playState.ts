@@ -1,4 +1,5 @@
 import { isValidSong, type Song } from '../songParts';
+import type { Destination } from '../types';
 import type { Activity } from './activity';
 import type { Level } from './level';
 
@@ -48,6 +49,8 @@ export const play = {
   collecting: {} as Record<string, Collecting>,
   /** What the player made in the studio. */
   song: null as Song | null,
+  /** Where an activity takes the player next. The screen shows the trip, and then this is null again. */
+  trip: null as Destination | null,
 };
 
 /** It starts with one wish at a time, and gets busier as the player fulfils more of them. */
