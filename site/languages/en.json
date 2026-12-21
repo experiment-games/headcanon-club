@@ -9,17 +9,17 @@
     "app": "Download for your computer",
     "whatThereIsToDo": "What there is to do",
     "tagline": "A holiday club in your browser, where everyone is welcome.",
-    "madeFor": "Made for children from 6 to 9. Free, without accounts or adverts.",
+    "madeFor": "For ages 6 and up. Free, without accounts or adverts.",
     "madeBy": "Made by Experiment Games",
     "sourceCode": "Source code",
     "fontLicenses": "Font licenses"
   },
   "front": {
-    "pageTitle": "Headcanon Club - A free game for children from 6 to 9",
-    "description": "A free game in your browser for children from 6 to 9. No other people, no adverts, no account and nothing to buy with real money.",
+    "pageTitle": "Headcanon Club - A free game for ages 6 and up",
+    "description": "A free game in your browser for ages 6 and up. No other people, no adverts, no account and nothing to buy with real money.",
     "picture": "The square of the club, above the lake. Someone dances by the fountain, others sit on the benches, and someone waves from the pier.",
     "title": "A club where your child can play, without the usual worries",
-    "introduction": "For children from 6 to 9. There are no strangers, because everyone else in the club is a computer character. No adverts, no account, and nothing to buy with real money.",
+    "introduction": "For ages 6 and up. There are no strangers, because everyone else in the club is a computer character. No adverts, no account, and nothing to buy with real money.",
     "explore": {
       "title": "A whole club to explore",
       "text": "Serve coffee, look after a little dragon, race a raft or just sit by the fountain. Your child never has to hurry, except in the challenges that they choose themselves."
@@ -85,7 +85,7 @@
     "pageTitle": "For parents - Headcanon Club",
     "description": "What parents should know: who is in the club, what can go wrong, and what stays in your own browser.",
     "title": "What to know before your child plays",
-    "introduction": "The club is made for children from 6 to 9, who play on their own. You don't have to set anything up.",
+    "introduction": "Children from 6 can play in the club on their own. You don't have to set anything up.",
     "onThisPage": {
       "label": "On this page",
       "guests": "Who is in the club",
@@ -204,11 +204,11 @@
       },
       "habbo": {
         "question": "Is Headcanon Club like Habbo Hotel?",
-        "answer": "In some ways. Headcanon Club was inspired by hotel games such as Habbo: you walk around, talk to the other guests, choose your clothes and furnish rooms of your own. But Habbo is for people from 13, who meet other real people there. Headcanon Club is made for children from 6 to 9. Your child is the only real person in the club, and there is nothing to buy with real money."
+        "answer": "In some ways. Headcanon Club was inspired by hotel games such as Habbo: you walk around, talk to the other guests, choose your clothes and furnish rooms of your own. But Habbo is for people from 13, who meet other real people there. Headcanon Club is for ages 6 and up, and the words in it are short and simple. Your child is the only real person in the club, so they can't meet their friends there. There is nothing to buy with real money either."
       },
       "themes": {
         "question": "Can I turn off parts of the game?",
-        "answer": "Yes. You can turn off themes such as pirates, magic and sport, and your child no longer sees them in the game. You don't have to: everything is made for this age.",
+        "answer": "Yes. You can turn off themes such as pirates, magic and sport, and your child no longer sees them in the game. You don't have to: everything in the game is suitable for children from 6.",
         "link": "Choose the themes"
       },
       "insights": {

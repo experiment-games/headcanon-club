@@ -9,17 +9,17 @@
     "app": "Baixar para o computador",
     "whatThereIsToDo": "O que dá para fazer",
     "tagline": "Um clube de férias no seu navegador, onde há lugar para todo mundo.",
-    "madeFor": "Feito para crianças de 6 a 9 anos. Grátis, sem contas nem anúncios.",
+    "madeFor": "A partir de 6 anos. Grátis, sem contas nem anúncios.",
     "madeBy": "Feito pela Experiment Games",
     "sourceCode": "Código-fonte",
     "fontLicenses": "Licenças das fontes"
   },
   "front": {
-    "pageTitle": "Headcanon Club - Um jogo grátis para crianças de 6 a 9 anos",
-    "description": "Um jogo grátis no navegador para crianças de 6 a 9 anos. Sem outras pessoas, sem anúncios, sem conta e sem nada para comprar com dinheiro de verdade.",
+    "pageTitle": "Headcanon Club - Um jogo grátis a partir de 6 anos",
+    "description": "Um jogo grátis no navegador a partir de 6 anos. Sem outras pessoas, sem anúncios, sem conta e sem nada para comprar com dinheiro de verdade.",
     "picture": "A praça do clube, acima do lago. Alguém dança perto do chafariz, outros estão sentados nos bancos, e alguém acena do píer.",
     "title": "Um clube onde a criança pode brincar, sem as preocupações de sempre",
-    "introduction": "Para crianças de 6 a 9 anos. Não há estranhos, porque todos os outros no clube são personagens do computador. Sem anúncios, sem conta e sem nada para comprar com dinheiro de verdade.",
+    "introduction": "A partir de 6 anos. Não há estranhos, porque todos os outros no clube são personagens do computador. Sem anúncios, sem conta e sem nada para comprar com dinheiro de verdade.",
     "explore": {
       "title": "Um clube inteiro para explorar",
       "text": "Servir café, cuidar de um dragãozinho, apostar uma corrida de jangada ou só sentar perto do chafariz. A criança nunca precisa ter pressa, a não ser nos desafios que ela mesma escolher."
@@ -75,7 +75,7 @@
     "pageTitle": "Para os pais - Headcanon Club",
     "description": "O que os pais devem saber: quem está no clube, o que pode dar errado e o que fica no seu próprio navegador.",
     "title": "O que saber antes de a criança jogar",
-    "introduction": "O clube é feito para crianças de 6 a 9 anos, que jogam por conta própria. Você não precisa configurar nada.",
+    "introduction": "Crianças a partir de 6 anos podem jogar no clube por conta própria. Você não precisa configurar nada.",
     "onThisPage": {
       "label": "Nesta página",
       "guests": "Quem está no clube",
@@ -194,11 +194,11 @@
       },
       "habbo": {
         "question": "O Headcanon Club é parecido com o Habbo Hotel?",
-        "answer": "Em algumas coisas, sim. O Headcanon Club foi inspirado em jogos de hotel como o Habbo: você anda por aí, conversa com os outros, escolhe suas roupas e decora seus próprios quartos. Mas o Habbo é para quem tem 13 anos ou mais, e lá se encontram outras pessoas de verdade. O Headcanon Club foi feito para crianças de 6 a 9 anos. A criança é a única pessoa de verdade no clube, e não há nada para comprar com dinheiro de verdade."
+        "answer": "Em algumas coisas, sim. O Headcanon Club foi inspirado em jogos de hotel como o Habbo: você anda por aí, conversa com os outros, escolhe suas roupas e decora seus próprios quartos. Mas o Habbo é para quem tem 13 anos ou mais, e lá se encontram outras pessoas de verdade. O Headcanon Club é para todos a partir de 6 anos, e os textos dele são curtos e simples. A criança é a única pessoa de verdade no clube, então não dá para encontrar os amigos lá. Também não há nada para comprar com dinheiro de verdade."
       },
       "themes": {
         "question": "Posso desligar partes do jogo?",
-        "answer": "Sim. Você pode desligar temas como piratas, magia e esportes, e a criança não os vê mais no jogo. Mas não é preciso: tudo é feito para esta idade.",
+        "answer": "Sim. Você pode desligar temas como piratas, magia e esportes, e a criança não os vê mais no jogo. Mas não é preciso: tudo no jogo é adequado para crianças a partir de 6 anos.",
         "link": "Escolher os temas"
       },
       "insights": {

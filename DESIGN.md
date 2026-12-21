@@ -2,7 +2,7 @@
 
 What the game has to be like, and what never goes in it. How to work on the code is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-The game is for children from 6 to 9, who play on their own. All guests are computer characters. It is calm and kind, and a child can stop at any time without missing anything.
+The game is for children from 6 and up, who play on their own. All guests are computer characters. It is calm and kind, and a child can stop at any time without missing anything.
 
 ## Safety
 
@@ -116,8 +116,11 @@ Players may not read well yet.
 
 ## Text for players
 
-Write everything that players read as a friend would say it to a child of eight.
+Write everything that players read as one guest of the club would say it to another. A child of six can read it, and a teenager doesn't feel that it is for little children.
 
+- Keep the words simple, and not the ideas. Use short sentences and everyday words, but no baby talk, and no words such as "little" or "cosy" that are only there to make something sweet. Dry jokes are welcome.
+- Only use an exclamation mark where someone would call it out. Hints, warnings, steps and buttons are calm: "Throw when it's green", not "Throw when it's green!"
+- Guests are glad for someone, but don't call everything amazing.
 - Say what happens in the world, not how the controls work: "have a look around", not "click any tile to walk".
 - Never use words that only a developer or a manual would, such as tile, item, mode, rotate or panel. Say spot, thing or turn, or name the thing itself. Add a word to `src/playerText.test.ts` when another one slips through.
 - Only explain what players can't see or find out by trying, in at most four words.

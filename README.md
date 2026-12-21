@@ -2,7 +2,7 @@
 
 ![The player waves at the guests by the fountain of the club and says "Hi everyone!". Buildings stand around it, and the menu is at the bottom of the screen.](.github/screenshot.png)
 
-A calm browser game with pixel graphics for children from 6 to 9, inspired by classic hotel chat games. You walk around a holiday club, work in its café, look after little dragons, solve mysteries, and build and furnish rooms of your own.
+A calm browser game with pixel graphics for ages 6 and up, inspired by classic hotel chat games. You walk around a holiday club, work in its café, look after little dragons, solve mysteries, and build and furnish rooms of your own.
 
 It is for one player: all other guests are computer characters. There are no accounts, adverts or purchases, and everything is saved on your own device. Parents can choose what is in the club and how long their child can play.
 

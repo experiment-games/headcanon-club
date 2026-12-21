@@ -1,6 +1,6 @@
 # Instructions for agents
 
-Headcanon Club is a browser game in TypeScript: an isometric pixel graphics holiday club for children from 6 to 9, who play on their own among computer characters. Read [CONTRIBUTING.md](CONTRIBUTING.md) before changing code, and [DESIGN.md](DESIGN.md) before designing or changing anything that players notice. [README.md](README.md) only says what the game is and how to start it: it has no plans and no list of files.
+Headcanon Club is a browser game in TypeScript: an isometric pixel graphics holiday club for children from 6 and up, who play on their own among computer characters. Read [CONTRIBUTING.md](CONTRIBUTING.md) before changing code, and [DESIGN.md](DESIGN.md) before designing or changing anything that players notice. [README.md](README.md) only says what the game is and how to start it: it has no plans and no list of files.
 
 ## Commands
 

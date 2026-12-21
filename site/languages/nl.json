@@ -9,17 +9,17 @@
     "app": "Download voor je computer",
     "whatThereIsToDo": "Wat er te doen is",
     "tagline": "Een vakantieclub in je browser, waar iedereen welkom is.",
-    "madeFor": "Gemaakt voor kinderen van 6 tot en met 9 jaar. Gratis, zonder accounts of reclame.",
+    "madeFor": "Vanaf 6 jaar. Gratis, zonder accounts of reclame.",
     "madeBy": "Gemaakt door Experiment Games",
     "sourceCode": "Broncode",
     "fontLicenses": "Licenties van lettertypen"
   },
   "front": {
-    "pageTitle": "Headcanon Club - Een gratis spel voor kinderen van 6 tot en met 9 jaar",
-    "description": "Een gratis spel in je browser voor kinderen van 6 tot en met 9 jaar. Geen andere mensen, geen reclame, geen account en niets te koop voor echt geld.",
+    "pageTitle": "Headcanon Club - Een gratis spel vanaf 6 jaar",
+    "description": "Een gratis spel in je browser vanaf 6 jaar. Geen andere mensen, geen reclame, geen account en niets te koop voor echt geld.",
     "picture": "Het plein van de club, boven het meer. Iemand danst bij de fontein, anderen zitten op de bankjes en iemand zwaait vanaf de steiger.",
     "title": "Een club waar je kind kan spelen, zonder de gebruikelijke zorgen",
-    "introduction": "Voor kinderen van 6 tot en met 9 jaar. Er zijn geen vreemden, want alle anderen in de club zijn computerfiguren. Geen reclame, geen account en niets te koop voor echt geld.",
+    "introduction": "Vanaf 6 jaar. Er zijn geen vreemden, want alle anderen in de club zijn computerfiguren. Geen reclame, geen account en niets te koop voor echt geld.",
     "explore": {
       "title": "Een hele club om te ontdekken",
       "text": "Schenk koffie, zorg voor een draakje, doe een vlottenrace of ga gewoon bij de fontein zitten. Je kind hoeft zich nooit te haasten, behalve bij uitdagingen die het zelf kiest."
@@ -78,7 +78,7 @@
     "pageTitle": "Voor ouders - Headcanon Club",
     "description": "Wat ouders moeten weten: wie er in de club zijn, wat er mis kan gaan en wat in je eigen browser blijft.",
     "title": "Wat je moet weten voordat je kind speelt",
-    "introduction": "De club is gemaakt voor kinderen van 6 tot en met 9 jaar, die in hun eentje spelen. Je hoeft niets in te stellen.",
+    "introduction": "Kinderen vanaf 6 jaar kunnen in hun eentje in de club spelen. Je hoeft niets in te stellen.",
     "onThisPage": {
       "label": "Op deze pagina",
       "guests": "Wie er in de club zijn",
@@ -197,11 +197,11 @@
       },
       "habbo": {
         "question": "Lijkt Headcanon Club op Habbo Hotel?",
-        "answer": "Op sommige punten wel. Headcanon Club is geïnspireerd op hotelspellen zoals Habbo: je loopt rond, praat met de andere gasten, kiest je kleren en richt je eigen kamers in. Maar Habbo is voor mensen vanaf 13 jaar, die daar andere echte mensen ontmoeten. Headcanon Club is gemaakt voor kinderen van 6 tot en met 9 jaar. Je kind is de enige echte persoon in de club, en er valt niets te kopen met echt geld."
+        "answer": "Op sommige punten wel. Headcanon Club is geïnspireerd op hotelspellen zoals Habbo: je loopt rond, praat met de andere gasten, kiest je kleren en richt je eigen kamers in. Maar Habbo is voor mensen vanaf 13 jaar, die daar andere echte mensen ontmoeten. Headcanon Club is voor iedereen vanaf 6 jaar, en de woorden erin zijn kort en eenvoudig. Je kind is de enige echte persoon in de club, en kan daar dus niet met vrienden afspreken. Er valt ook niets te kopen met echt geld."
       },
       "themes": {
         "question": "Kan ik delen van het spel uitzetten?",
-        "answer": "Ja. Je kunt thema’s zoals piraten, magie en sport uitzetten, en dan ziet je kind ze niet meer in het spel. Het hoeft niet: alles is gemaakt voor deze leeftijd.",
+        "answer": "Ja. Je kunt thema’s zoals piraten, magie en sport uitzetten, en dan ziet je kind ze niet meer in het spel. Het hoeft niet: alles in het spel is geschikt voor kinderen vanaf 6 jaar.",
         "link": "Kies de thema’s"
       },
       "insights": {
