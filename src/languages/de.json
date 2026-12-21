@@ -405,6 +405,10 @@
     "petPortraits": { "name": "Tierbilder", "searchWords": "tier gemälde bild katze hund kaninchen wand" },
     "polishTable": { "name": "Poliertisch", "searchWords": "drache schuppen glanz sauber tuch politur" },
     "robotBed": { "name": "Roboterbett", "searchWords": "laden akku schlafen dusty staubsauger" },
+    "robotLamp": { "name": "Roboterlampe", "searchWords": "licht glühbirne leuchten erfinder nacht" },
+    "cogClock": { "name": "Zahnraduhr", "searchWords": "zeit zahnräder drehen ticken standuhr erfinder" },
+    "springChair": { "name": "Sprung|feder|sessel", "searchWords": "stuhl sitzen hüpfen feder erfinder" },
+    "helperBot": { "name": "Roboterkumpel", "searchWords": "freund helfer winken blinzeln schrottplatz" },
     "strawNest": { "name": "Strohnest", "searchWords": "tier drache bett schlafen heu" },
     "toyBasket": { "name": "Spielzeugkorb", "searchWords": "tier ball spielen katze hund" },
     "bunting": { "name": "Wimpelkette", "searchWords": "fahne party girlande" },
@@ -570,6 +574,7 @@
     "noodleHat": { "name": "Nudel|becher-Hut", "searchWords": "schüssel essen suppe lustig" },
     "studioHeadphones": { "name": "Studiokopfhörer", "searchWords": "groß musik leuchten lied" },
     "propellerHat": { "name": "Propellermütze", "searchWords": "erfinder fliegen drehen hubschrauber lustig" },
+    "antennaBand": { "name": "Antennen|reif", "searchWords": "haarreif roboter lämpchen leuchten feder erfinder" },
     "catEars": { "name": "Katzenohren", "searchWords": "kätzchen tier" },
     "flowerWreath": { "name": "Blumenkranz", "searchWords": "blüten frühling" },
     "partyHat": { "name": "Partyhut", "searchWords": "geburtstag" },
@@ -599,6 +604,7 @@
     "neonJacket": { "name": "Neonjacke", "searchWords": "leuchten licht stadt rollschuhe handschuhe" },
     "longCoat": { "name": "Langer Mantel", "searchWords": "detektiv trenchcoat rätsel hinweis" },
     "dragonJacket": { "name": "Drachenjacke", "searchWords": "gold stadt nudeln" },
+    "rivetJacket": { "name": "Nietenjacke", "searchWords": "arbeitsjacke roboter lampe schrauben messing erfinder" },
     "robe": { "name": "Zauberumhang", "searchWords": "zauberer hexe magie robe" },
     "trousers": { "name": "Hose" },
     "shorts": { "name": "Kurze Hose" },
@@ -612,6 +618,7 @@
     "boots": { "name": "Stiefel" },
     "seaBoots": { "name": "Seestiefel", "searchWords": "pirat hoch" },
     "highTops": { "name": "Hohe Turnschuhe", "searchWords": "leuchten sneaker stadt rollschuhe" },
+    "springBoots": { "name": "Sprung|feder|stiefel", "searchWords": "hüpfen springen feder schuhe erfinder" },
     "lightUpShoes": { "name": "Leuchtschuhe", "searchWords": "blinken turnschuhe sneaker" },
     "scarf": { "name": "Schal" },
     "backpack": { "name": "Rucksack" },
@@ -621,6 +628,7 @@
     "starKeyboard": { "name": "Sternen-Keyboard", "searchWords": "musik klavier lied gitarre" },
     "toolBelt": { "name": "Werk|zeug|gürtel", "searchWords": "erfinder reparieren schraubenschlüssel hammer tasche" },
     "mechanicalWings": { "name": "Mechanische Flügel", "searchWords": "erfinder fliegen gold maschine zahnrad" },
+    "windUpKey": { "name": "Aufzieh|schlüssel", "searchWords": "roboter spielzeug drehen rücken uhrwerk erfinder" },
     "cape": { "name": "Cape", "searchWords": "umhang held" },
     "butterflyWings": { "name": "Schmetter|lings|flügel", "searchWords": "flügel fee insekt" }
   },
@@ -1336,6 +1344,26 @@
     "giant_cog": { "text": "Schau mal, das riesige Zahnrad!", "search": "erfinderhof riesenzahnrad" },
     "propeller_hat": { "text": "Deine Propellermütze ist toll!", "search": "propeller hut kleidung erfinder lustig" },
     "metal_wings": { "text": "Die Flügel sind so cool!", "search": "mechanische gold metall kleidung erfinder" },
+    "collecting_parts": {
+      "text": "Ich sammle Teile, um etwas zu bauen!",
+      "search": "bauplan schrottlabyrinth bauen roboterlampe zahnraduhr sessel kumpel"
+    },
+    "built_it": {
+      "text": "Ich habe etwas aus den Teilen gebaut!",
+      "search": "bauplan fertig schrottlabyrinth roboterlampe zahnraduhr sessel kumpel"
+    },
+    "spring_boots": {
+      "text": "Deine Sprungfederstiefel sind so federnd!",
+      "search": "stiefel schuhe federn kleidung erfinder"
+    },
+    "wind_up_key": {
+      "text": "Dein Aufziehschlüssel ist toll!",
+      "search": "schlüssel rücken kleidung roboter erfinder"
+    },
+    "robot_outfit": {
+      "text": "Du siehst aus wie ein Roboter!",
+      "search": "antenne reif nietenjacke kleidung erfinder piep"
+    },
     "quest_go": { "text": "Komm, wir gehen auf Abenteuer!", "search": "quest geschichte aufgabe spielen" },
     "quest_which": {
       "text": "Welches Abenteuer magst du am liebsten?",

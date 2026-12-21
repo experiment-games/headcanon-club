@@ -1,16 +1,19 @@
 import { texts } from '../../languages/texts';
 import { createRandom, randomBelow } from '../../random';
 import type { Point3D, Room } from '../../types';
+import { player } from '../../world/characters';
 import { createFurniture } from '../../world/room';
 import { createShape } from '../../world/roomShapes';
-import { createRoom, inventorsYard, room } from '../../world/state';
-import type { Activity, Figure } from '../activity';
+import { clock, createRoom, inventorsYard, room } from '../../world/state';
+import type { Activity, Figure, Marker } from '../activity';
+import { findGoal, getProgress } from '../collection';
 import { play } from '../playState';
 import { BIG_FRAME_COUNTS, type BigPose } from './bigRobot';
 import { createDungeon, type Dungeon } from './dungeon';
 import {
   canBeTapped,
   CHAMBERS_PER_RUN,
+  countHeldParts,
   countRobots,
   type FlyingPart,
   getPartPoint,
@@ -18,6 +21,7 @@ import {
   isCheering,
   listAwakeRobots,
   listWarnings,
+  PARTS_PER_PIECE,
   resetRun,
   type Robot,
   run,
@@ -37,6 +41,9 @@ const FRAMES_PER_SECOND = 6;
 
 /** The colour of the exit once it is open. */
 const EXIT_COLOUR = '#9fe7c4';
+
+/** How long the progress of the blueprint shows above the player after they caught a part, in seconds. */
+const PROGRESS_SECONDS = 1.6;
 
 /** The map that the player is in or on the way to, and whether its robots are there yet. */
 interface RunMap {
@@ -165,6 +172,7 @@ export const SCRAPYARD_RUN: Activity = {
   countIcon: 'robot',
   countLabel: texts.activities.scrapyardRun.countLabel,
   home: inventorsYard,
+  stepsPerGoal: PARTS_PER_PIECE,
 
   start() {
     resetRun();
@@ -176,6 +184,7 @@ export const SCRAPYARD_RUN: Activity = {
       play.trip = { room: inventorsYard, tile: inventorsYard.shape.door };
     }
 
+    countHeldParts(SCRAPYARD_RUN);
     current = null;
     resetRun();
   },
@@ -225,6 +234,18 @@ export const SCRAPYARD_RUN: Activity = {
     for (const { tile, fill } of listWarnings()) {
       drawWarningSpot(context, (acrossX, acrossY) => corner(tile, acrossX, acrossY), fill);
     }
+  },
+
+  listMarkers(): Marker[] {
+    const isRecent = clock.now - run.lastCatchAt < PROGRESS_SECONDS;
+
+    if (!isInRun() || !isRecent || !findGoal(SCRAPYARD_RUN)) {
+      return [];
+    }
+
+    const progress = Math.min(1, (getProgress(SCRAPYARD_RUN) + run.heldParts) / PARTS_PER_PIECE);
+
+    return [{ target: player, icon: 'cog', kind: 'source', progress, staysInPlace: true }];
   },
 
   listLitTiles: () => (isInRun() && run.isDone && current ? [{ tile: current.dungeon.exit, colour: EXIT_COLOUR }] : []),

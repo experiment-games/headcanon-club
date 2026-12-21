@@ -405,6 +405,10 @@
     "petPortraits": { "name": "Dierportretten", "searchWords": "dier schilderij foto kat hond konijn muur" },
     "polishTable": { "name": "Poetstafel", "searchWords": "draak schubben glimmen schoon doek" },
     "robotBed": { "name": "Robotbed", "searchWords": "opvang opladen slapen dusty stofzuiger" },
+    "robotLamp": { "name": "Robotlamp", "searchWords": "licht gloeilamp peertje uitvinder nacht" },
+    "cogClock": { "name": "Tandwielklok", "searchWords": "tijd tandwielen draaien tikken staande klok uitvinder" },
+    "springChair": { "name": "Spring|veer|stoel", "searchWords": "luie stoel zitten stuiteren veren uitvinder" },
+    "helperBot": { "name": "Robotmaatje", "searchWords": "vriend hulpje zwaaien knipperen schroot" },
     "strawNest": { "name": "Nest van stro", "searchWords": "dier draak bed slapen hooi" },
     "toyBasket": { "name": "Speelgoed|mand", "searchWords": "dier bal spelen kat hond" },
     "bunting": { "name": "Vlaggetjes", "searchWords": "vlag feest slinger vlaggenlijn" },
@@ -570,6 +574,7 @@
     "noodleHat": { "name": "Noedelbekerhoed", "searchWords": "kom eten soep grappig hoed" },
     "studioHeadphones": { "name": "Grote koptelefoon", "searchWords": "studio muziek licht liedje" },
     "propellerHat": { "name": "Propellerpet", "searchWords": "uitvinder vliegen draaien helikopter grappig hoed" },
+    "antennaBand": { "name": "Antenne|haarband", "searchWords": "robot lampje licht veer diadeem uitvinder" },
     "catEars": { "name": "Kattenoren", "searchWords": "kat poes kitten dier oortjes" },
     "flowerWreath": { "name": "Bloemenkrans", "searchWords": "bloemen krans lente" },
     "partyHat": { "name": "Feesthoed", "searchWords": "verjaardag feestmuts jarig" },
@@ -599,6 +604,7 @@
     "neonJacket": { "name": "Neonjas", "searchWords": "licht stad skate handschoenen" },
     "longCoat": { "name": "Lange jas", "searchWords": "detective regenjas raadsel aanwijzing" },
     "dragonJacket": { "name": "Drakenjas", "searchWords": "draak bomberjack goud stad noedels" },
+    "rivetJacket": { "name": "Klink|nagel|jas", "searchWords": "werkjas robot lampje bouten koper uitvinder" },
     "robe": { "name": "Mantel", "searchWords": "tovenaar heks magie gewaad jurk" },
     "trousers": { "name": "Broek" },
     "shorts": { "name": "Korte broek" },
@@ -612,6 +618,7 @@
     "boots": { "name": "Laarzen" },
     "seaBoots": { "name": "Zeelaarzen", "searchWords": "piraat piraten hoog hoge" },
     "highTops": { "name": "Hoge sneakers", "searchWords": "licht gympen stad skate schoenen" },
+    "springBoots": { "name": "Spring|veer|laarzen", "searchWords": "stuiteren springen veren schoenen uitvinder" },
     "lightUpShoes": { "name": "Schoenen met lichtjes", "searchWords": "lampjes gympen sneakers" },
     "scarf": { "name": "Sjaal" },
     "backpack": { "name": "Rugzak" },
@@ -624,6 +631,7 @@
       "searchWords": "uitvinder repareren sleutel hamer gereedschapsriem"
     },
     "mechanicalWings": { "name": "Metalen vleugels", "searchWords": "uitvinder vliegen goud koper machine tandwiel" },
+    "windUpKey": { "name": "Opwind|sleutel", "searchWords": "robot speelgoed draaien rug uurwerk uitvinder" },
     "cape": { "name": "Cape", "searchWords": "held superheld" },
     "butterflyWings": { "name": "Vlindervleugels", "searchWords": "fee elfje insect" }
   },
@@ -1347,6 +1355,23 @@
       "search": "propeller hoed draaien kleren uitvinder grappig jouw"
     },
     "metal_wings": { "text": "Die vleugels zijn zo cool!", "search": "metalen goud kleren uitvinder" },
+    "collecting_parts": {
+      "text": "Ik verzamel onderdelen om iets te bouwen!",
+      "search": "bouwtekening schrootdoolhof bouwen robotlamp tandwielklok stoel maatje"
+    },
+    "built_it": {
+      "text": "Ik heb iets gebouwd van de onderdelen!",
+      "search": "bouwtekening klaar schrootdoolhof robotlamp tandwielklok stoel maatje"
+    },
+    "spring_boots": {
+      "text": "Wat verend, die springveerlaarzen!",
+      "search": "laarzen schoenen veren kleren uitvinder"
+    },
+    "wind_up_key": { "text": "Wat een leuke opwindsleutel!", "search": "sleutel rug kleren robot uitvinder" },
+    "robot_outfit": {
+      "text": "Je lijkt wel een robot!",
+      "search": "antenne haarband klinknagel jas kleren uitvinder biep"
+    },
     "quest_go": { "text": "Kom, we gaan op avontuur!", "search": "verhaal helpen spelen quest" },
     "quest_which": { "text": "Welk avontuur vind jij het leukst?", "search": "verhaal favoriet favoriete quest" },
     "quest_stuck": { "text": "Wat moeten we nu zoeken?", "search": "avontuur vast vinden quest" },

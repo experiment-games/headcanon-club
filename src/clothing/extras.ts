@@ -219,6 +219,51 @@ export const EXTRAS = {
     },
   },
 
+  windUpKey: {
+    firstColour: '#ffc94d',
+    foundAt: 'activity',
+    collectedWith: 'scrapyardRun',
+    pictureFacing: 4,
+
+    build(
+      { startShape, addBox, addBall, addCylinder, addMark, turnParts },
+      { x, y, front, back, bottom, top },
+      colour,
+    ) {
+      const hub = { x: back - 0.03, y, z: (bottom + top) / 2 + 1.5 };
+      const grip = hub.x - 0.2;
+      const dark = shadeColour(colour, -0.35);
+
+      // The plate that the key goes into
+      startShape(BODY_LAYER);
+      addBox(back - 0.03, y - 0.12, hub.z - 3.5, x, y + 0.12, hub.z + 3.5, '#8d96b3', { chamfer: 0.04 });
+
+      turnParts(hub, { forward: 90 }, () => {
+        startShape(BODY_LAYER);
+        addCylinder(hub.x, hub.y, 0.05, hub.z, hub.z + 4.2, '#4b4866');
+      });
+
+      // Its two wings stand at an angle, as if it was let go a moment ago
+      turnParts({ ...hub, x: grip }, { sideways: 24 }, () => {
+        startShape(BODY_LAYER);
+
+        for (const side of [-1, 1]) {
+          const wing = { x: grip, y: y + side * 0.15, z: hub.z };
+          addBall(wing, { x: 0.04, y: 0.13, z: 4.6 }, colour, {}, { squareness: 2.4 });
+          addMark({ ...wing, x: grip - 0.04 }, 3, 4, dark);
+        }
+
+        addBox(grip - 0.04, y - 0.05, hub.z - 2, grip + 0.04, y + 0.05, hub.z + 2, colour);
+      });
+
+      startShape(BODY_LAYER);
+
+      for (const side of [-0.13, 0.13]) {
+        addBox(x, y + side - 0.025, bottom + 2, front + 0.02, y + side + 0.025, top, '#6b4a2f');
+      }
+    },
+  },
+
   cape: {
     isUnlockable: true,
     pictureFacing: 4,

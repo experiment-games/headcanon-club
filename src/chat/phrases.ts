@@ -687,6 +687,11 @@ export const TOPICS: Record<string, Topic> = {
         id: 'metal_wings',
         reply: 'compliment',
       },
+      { id: 'collecting_parts' },
+      { id: 'built_it', reply: 'success' },
+      { id: 'spring_boots', reply: 'compliment' },
+      { id: 'wind_up_key', reply: 'compliment' },
+      { id: 'robot_outfit', reply: 'compliment' },
     ],
   },
 

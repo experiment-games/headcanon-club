@@ -2,13 +2,14 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { createRandom } from '../../random';
 import { createSaveData } from '../../save';
 import type { Point } from '../../types';
-import { getCoins, restoreWallet } from '../../unlocks';
+import { getCoins, isUnlocked, restoreWallet } from '../../unlocks';
 import { updateSparks } from '../../wires/sparks';
 import { getPosition, player, walkTo } from '../../world/characters';
 import { furnishPublicRooms } from '../../world/publicRooms';
 import { goToRoom, travelTo } from '../../world/rooms';
 import { clock, clubhouse, inventorsYard, room } from '../../world/state';
 import { toggleHelp } from '../challenge';
+import { collection, findGoal, getProgress, getStepsPerGoal, listCollection } from '../collection';
 import { type Level, LEVEL_NAMES } from '../level';
 import { play, restorePlay } from '../playState';
 import { startActivity, stopActivity } from '../runActivity';
@@ -22,6 +23,7 @@ import {
   isFriendly,
   listWarnings,
   REACTION_SECONDS,
+  type Robot,
   run,
   tapRobot,
 } from './run';
@@ -90,22 +92,27 @@ function dodge(): boolean {
   return true;
 }
 
-/** Walks out of a warning, and otherwise tightens the bolts of the nearest dizzy robot, a few times a second. */
-function playWell(): void {
+/** Which robots the player tightens bolts of. */
+type Choice = (robot: Robot) => boolean;
+
+/** Walks out of a warning, and otherwise tightens a bolt of the nearest dizzy robot, a few times a second. */
+function playWell(isChosen: Choice): void {
   if (dodge()) {
     return;
   }
 
-  const dizzy = run.robots.find(({ state, looseBolts }) => (state === 'dizzy' || state === 'jolt') && looseBolts > 0);
+  const dizzy = run.robots.find(
+    (robot) => (robot.state === 'dizzy' || robot.state === 'jolt') && robot.looseBolts > 0 && isChosen(robot),
+  );
 
   if (dizzy) {
     tapRobot(dizzy.id);
   }
 }
 
-function playUntil(isDone: () => boolean, seconds: number): boolean {
+function playUntil(isDone: () => boolean, seconds: number, isChosen: Choice = () => true): boolean {
   for (let time = 0; time < seconds && !isDone(); time += 0.3) {
-    playWell();
+    playWell(isChosen);
     runFor(0.3);
   }
 
@@ -128,6 +135,7 @@ beforeEach(() => {
   restorePlay(undefined);
   restoreWallet();
   furnishPublicRooms();
+  collection.found = null;
 });
 
 describe('the maps of the scrapyard', () => {
@@ -381,6 +389,52 @@ describe('the scrapyard run', () => {
     expect(playUntil(() => run.chamberIndex > 0, 120)).toBe(true);
 
     expect(run.cheerUntil).toBeGreaterThan(clock.now);
+  });
+
+  it('fills the blueprint with every part that the player catches', () => {
+    begin('easy');
+    expect(playUntil(() => run.chamberIndex > 0, 120)).toBe(true);
+    runFor(3);
+
+    expect(run.caughtCount).toBeGreaterThan(0);
+    expect(getProgress(SCRAPYARD_RUN)).toBe(run.caughtCount);
+  });
+
+  it('finishes a piece only once the robots of the chamber are happy, when the card covers nothing', () => {
+    const goal = findGoal(SCRAPYARD_RUN)!;
+    play.collecting.scrapyardRun = { goal: goal.id, done: getStepsPerGoal(SCRAPYARD_RUN) - 1 };
+    begin('easy');
+    let isFoundWhileBusy = false;
+
+    playUntil(() => {
+      isFoundWhileBusy ||= collection.found !== null && run.chamberIndex === 0;
+
+      return run.chamberIndex > 0;
+    }, 120);
+    runFor(3);
+
+    expect(isFoundWhileBusy).toBe(false);
+    expect(collection.found).toMatchObject({ item: goal });
+    expect(isUnlocked(goal)).toBe(true);
+  });
+
+  it('counts the parts that waited for a calm moment when the player stops', () => {
+    const goal = findGoal(SCRAPYARD_RUN)!;
+    play.collecting.scrapyardRun = { goal: goal.id, done: getStepsPerGoal(SCRAPYARD_RUN) - 1 };
+    begin('easy');
+
+    // Tightens one bolt of a robot, which then still has its wires crossed when the part arrives.
+    const isHeld = playUntil(
+      () => run.heldParts > 0,
+      120,
+      (robot) => robot.looseBolts > 1,
+    );
+
+    expect(isHeld).toBe(true);
+    stopActivity();
+
+    expect(isUnlocked(goal)).toBe(true);
+    expect(listCollection(SCRAPYARD_RUN)).toContain(goal);
   });
 
   it('takes the player back to the inventors yard when they stop', () => {

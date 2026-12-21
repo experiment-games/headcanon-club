@@ -7,9 +7,12 @@ import { findPath, getFacing } from '../../world/pathfinding';
 import { removeFurniture } from '../../world/room';
 import { clock, room } from '../../world/state';
 import { countMistake, getCurrentEase } from '../challenge';
+import type { Activity } from '../activity';
+import { countTowardsGoal, isOneStepAway } from '../collection';
 import { completeTask } from '../completeTask';
 import { showEffect } from '../effects';
 import { type EaseRange, pickByEase } from '../level';
+import { play } from '../playState';
 import { type Drop, getDropSeconds, getDropState, placeDrops } from './drops';
 import { type Area, type Chamber, type Dungeon, getTakenSpots, isInArea, measureSteps } from './dungeon';
 import { SPARE_PARTS, type SparePart } from './spareParts';
@@ -56,6 +59,14 @@ const BIG_REACH = 2;
 
 const PARTS_PER_BOLT = 1;
 const PARTS_WHEN_FIXED = 2;
+/** The big robot shakes out a whole pile at the end of a run. */
+const PARTS_WHEN_BIG_IS_FIXED = 10;
+
+/**
+ * How many parts build a piece from a blueprint: about two or three runs. A run gives roughly 40 to 75 parts, more at a
+ * harder level, which also takes longer.
+ */
+export const PARTS_PER_PIECE = 120;
 
 /** Catching parts quickly one after another plays higher and higher notes. */
 const CHAIN_NOTES = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
@@ -169,6 +180,13 @@ export const run = {
   caughtCount: 0,
   /** Until when the helpers cheer, in the time of the clock. */
   cheerUntil: -Infinity,
+  /** When the player caught the last part. */
+  lastCatchAt: -Infinity,
+  /**
+   * Parts that would finish a piece while robots are still busy. They count once the chamber is done, because the card of
+   * a new piece covers part of the screen.
+   */
+  heldParts: 0,
 };
 
 const BODIES: BodyForm[] = ['can', 'box', 'ball'];
@@ -270,6 +288,8 @@ export function resetRun(): void {
     chain: { count: 0, lastAt: -Infinity },
     caughtCount: 0,
     cheerUntil: -Infinity,
+    lastCatchAt: -Infinity,
+    heldParts: 0,
   });
 }
 
@@ -792,12 +812,41 @@ function dropParts(robot: Robot, count: number): void {
   });
 }
 
+/** Whether robots of the chamber with the player are still awake with their wires crossed. */
+function isBusy(): boolean {
+  return !run.isDone && run.robots.some((robot) => robot.chamber === run.chamberIndex && canBeTapped(robot));
+}
+
+/** Counts a part towards the blueprint, unless it would finish the piece while robots are busy. */
+function countPart(): void {
+  const { activity } = play;
+
+  if (!activity) {
+    return;
+  }
+
+  if (isOneStepAway(activity) && isBusy()) {
+    run.heldParts++;
+  } else {
+    countTowardsGoal(activity);
+  }
+}
+
+/** Counts the parts that waited for a calm moment. Also when the player stops, so that nothing is lost. */
+export function countHeldParts(activity: Pick<Activity, 'id' | 'stepsPerGoal'>): void {
+  for (; run.heldParts > 0; run.heldParts--) {
+    countTowardsGoal(activity);
+  }
+}
+
 function catchPart(): void {
   const { chain } = run;
   chain.count = clock.now - chain.lastAt < CHAIN_PAUSE ? chain.count + 1 : 0;
   chain.lastAt = clock.now;
   run.caughtCount++;
+  run.lastCatchAt = clock.now;
   playChime(CHAIN_ROOT + CHAIN_NOTES[Math.min(chain.count, CHAIN_NOTES.length - 1)]);
+  countPart();
 }
 
 function updateParts(): void {
@@ -840,6 +889,10 @@ function clearChamber(): void {
   completeTask();
   cheer();
   run.hits = 0;
+
+  if (play.activity) {
+    countHeldParts(play.activity);
+  }
 
   if (chamber.isArena) {
     run.isDone = true;
@@ -915,7 +968,7 @@ function tighten(robot: Robot): void {
     return;
   }
 
-  dropParts(robot, PARTS_WHEN_FIXED);
+  dropParts(robot, robot.isBig ? PARTS_WHEN_BIG_IS_FIXED : PARTS_WHEN_FIXED);
   robot.fixedAt = clock.now;
   setState(robot, 'happy', HAPPY_SECONDS);
   showEffect(player, 'happy');

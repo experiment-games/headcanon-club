@@ -7,6 +7,8 @@ import { BODY_LAYER, getContrast, WHITE } from './patterns';
 
 const LEAF = '#5cb85f';
 const FLOWER_COUNT = 8;
+const BRASS = '#e0a63c';
+const LAMP = '#ffe27a';
 
 /** Where the rim of most hats is, as a part of the size of the head. */
 const RIM = 0.2;
@@ -274,6 +276,44 @@ export const HATS = {
 
       startShape(BODY_LAYER);
       addBall({ x, y: head.y, z: top + 5.4 }, { x: 0.05, y: 0.05, z: 1.3 }, WHITE);
+    },
+  },
+
+  antennaBand: {
+    firstColour: '#4fd1b8',
+    foundAt: 'activity',
+    collectedWith: 'scrapyardRun',
+    hairLimit: 1.2,
+
+    build(sculptor, head, colour) {
+      const { startShape, addBall, addCylinder, addMark, turnParts } = sculptor;
+      const root = { x: head.x - 0.015, y: head.y, z: Math.round(head.z + HEAD_RADII.z) + 1 };
+      addHeadCap(sculptor, head, colour, 0.1, (height) => (height >= 0 ? { minX: -0.06, maxX: 0.06 } : null));
+
+      // A bolt over each ear, like a robot has
+      for (const side of [-1, 1]) {
+        const ear = { x: head.x, y: head.y + side * (HEAD_RADII.y + 0.06), z: head.z - 0.5 };
+        startShape(BODY_LAYER);
+        addBall(ear, { x: 0.11, y: 0.06, z: 2.8 }, BRASS);
+        addMark({ ...ear, y: ear.y + side * 0.06 }, 1, 1, shadeColour(BRASS, -0.35));
+      }
+
+      // The antenna is a spring, so it leans a little
+      startShape(BODY_LAYER);
+      addCylinder(root.x, root.y, 0.075, root.z - 0.5, root.z + 1, BRASS);
+
+      turnParts(root, { sideways: 10, forward: 6 }, () => {
+        addCylinder(root.x, root.y, 0.028, root.z + 1, root.z + 5, '#4b4866');
+
+        for (const coil of [1.4, 3.2]) {
+          addCylinder(root.x, root.y, 0.05, root.z + coil, root.z + coil + 0.9, '#dfe5f4');
+        }
+
+        startShape(BODY_LAYER);
+        addBall({ ...root, z: root.z + 6.6 }, { x: 0.095, y: 0.095, z: 2.2 }, LAMP);
+        addCylinder(root.x, root.y, 0.07, root.z + 5.4, root.z + 7.8, LAMP, { isGlowing: true });
+        addMark({ x: root.x + 0.095, y: root.y, z: root.z + 7.2 }, 1, 1, WHITE, [-1, -1]);
+      });
     },
   },
 

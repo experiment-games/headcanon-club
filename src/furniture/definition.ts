@@ -127,8 +127,10 @@ interface BaseDefinition {
   category: Category;
   /** In coins. Without a price, the item is free. */
   unlockPrice?: number;
-  /** Free, but players have to find it on a treasure map first. */
-  foundAt?: 'treasure';
+  /** Free, but players have to find it first: on a treasure map, or by playing an activity. */
+  foundAt?: 'treasure' | 'activity';
+  /** The id of the activity that it is collected with. */
+  collectedWith?: string;
   /** Size in tiles, before rotation. */
   width: number;
   depth: number;

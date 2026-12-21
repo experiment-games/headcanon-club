@@ -259,6 +259,55 @@ export const TOPS = {
     },
   },
 
+  rivetJacket: {
+    firstColour: '#1f5c57',
+    firstTrim: '#6b4a2f',
+    foundAt: 'activity',
+    collectedWith: 'scrapyardRun',
+    hasLongSleeves: true,
+    gloves: '#6b4a2f',
+
+    addDetails({ startShape, addBox, addCylinder, addMark }, torso, colour, trim) {
+      const { x, y, front, back, shoulderWidth, bottom, top } = torso;
+      const dark = mixColours(colour, '#2a2740', 0.3);
+      const halfWidth = shoulderWidth - 0.02;
+
+      // A flap down the front, with a rivet in every corner
+      addBox(x, y - 0.06, bottom, front + 0.014, y + 0.06, top - 1, dark);
+
+      for (const side of [-1, 1]) {
+        for (const height of [1.5, 5, 8.5]) {
+          addMark({ x: front + 0.014, y: y + side * 0.05, z: bottom + height }, 1, 1, GOLD);
+        }
+      }
+
+      // The lamp on the chest, which robots have too
+      addBox(x, y + 0.085, top - 5.5, front + 0.02, y + 0.185, top - 2, '#f8ecd2');
+      addBox(x, y + 0.105, top - 4.6, front + 0.03, y + 0.165, top - 3, '#ffe27a', { isGlowing: true });
+
+      // A plate on the back, with slits that let the warm air out
+      addBox(back - 0.016, y - 0.11, bottom + 3, x, y + 0.11, top - 2.5, dark);
+
+      for (const height of [4.5, 6.5]) {
+        addBox(back - 0.02, y - 0.07, bottom + height, x, y + 0.07, bottom + height + 0.8, '#2a2740');
+      }
+
+      for (const side of [-1, 1]) {
+        addMark({ x: back - 0.016, y: y + side * 0.1, z: top - 3 }, 1, 1, GOLD);
+        addMark({ x: back - 0.016, y: y + side * 0.1, z: bottom + 3.5 }, 1, 1, GOLD);
+      }
+
+      startShape(BODY_LAYER);
+      addBox(back - 0.014, y - halfWidth, bottom - 1, front + 0.014, y + halfWidth, bottom + 1, trim, {
+        chamfer: 0.05,
+      });
+      addMark({ x: front + 0.014, y, z: bottom }, 2, 2, GOLD);
+
+      startShape(BODY_LAYER);
+      addCylinder(x, y, 0.22, top - 1, top + 1, trim);
+    },
+  },
+
   robe: {
     firstColour: '#2f376b',
     firstTrim: '#ffc94d',

@@ -135,7 +135,11 @@
     "wandTree": 2,
     "waterBarrel": 1,
     "waterCooler": 1,
-    "window": 1
+    "window": 1,
+    "robotLamp": 1,
+    "cogClock": 1,
+    "springChair": 1,
+    "helperBot": 1
   },
   "clothing": {
     "hat": [
@@ -153,7 +157,8 @@
       { "id": "catEars", "colour": "#ee5a5a" },
       { "id": "flowerWreath", "colour": "#ee5a5a" },
       { "id": "partyHat", "colour": "#ee5a5a" },
-      { "id": "wizardHat", "colour": "#ee5a5a" }
+      { "id": "wizardHat", "colour": "#ee5a5a" },
+      { "id": "antennaBand", "colour": "#ee5a5a" }
     ],
     "face": [
       { "id": "glasses", "colour": "#ee5a5a" },
@@ -183,7 +188,8 @@
       { "id": "neonJacket", "colour": "#ee5a5a", "trim": "#f6efe2" },
       { "id": "longCoat", "colour": "#ee5a5a", "trim": "#f6efe2" },
       { "id": "dragonJacket", "colour": "#ee5a5a", "trim": "#f6efe2" },
-      { "id": "robe", "colour": "#ee5a5a", "trim": "#f6efe2" }
+      { "id": "robe", "colour": "#ee5a5a", "trim": "#f6efe2" },
+      { "id": "rivetJacket", "colour": "#ee5a5a", "trim": "#f6efe2" }
     ],
     "bottoms": [
       { "id": "trousers", "colour": "#ee5a5a" },
@@ -200,7 +206,8 @@
       { "id": "boots", "colour": "#ee5a5a" },
       { "id": "seaBoots", "colour": "#ee5a5a" },
       { "id": "highTops", "colour": "#ee5a5a" },
-      { "id": "lightUpShoes", "colour": "#ee5a5a" }
+      { "id": "lightUpShoes", "colour": "#ee5a5a" },
+      { "id": "springBoots", "colour": "#ee5a5a" }
     ],
     "extra": [
       { "id": "scarf", "colour": "#ee5a5a" },
@@ -212,7 +219,8 @@
       { "id": "toolBelt", "colour": "#ee5a5a" },
       { "id": "mechanicalWings", "colour": "#ee5a5a" },
       { "id": "cape", "colour": "#ee5a5a" },
-      { "id": "butterflyWings", "colour": "#ee5a5a" }
+      { "id": "butterflyWings", "colour": "#ee5a5a" },
+      { "id": "windUpKey", "colour": "#ee5a5a" }
     ]
   },
   "unlocked": [
@@ -302,7 +310,15 @@
     "broom",
     "shovel",
     "spool",
-    "skates"
+    "skates",
+    "robotLamp",
+    "cogClock",
+    "springChair",
+    "helperBot",
+    "antennaBand",
+    "rivetJacket",
+    "springBoots",
+    "windUpKey"
   ],
   "roomShapes": ["small", "big", "long", "corner", "nook", "zigzag", "stage", "sunken", "terraces", "balcony"],
   "places": [

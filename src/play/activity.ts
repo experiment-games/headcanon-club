@@ -129,6 +129,11 @@ export interface Activity {
   coinsPerLevel?: Record<Level, number>;
   /** The public room where this can be done. */
   home: Room;
+  /**
+   * For an activity with things to collect: how many steps of its own earn one, instead of a few finished tasks. The
+   * activity counts those steps itself with countTowardsGoal(), such as every part that the player catches.
+   */
+  stepsPerGoal?: number;
   /** Whether it can start in every place outside, and goes on when the player goes somewhere else. */
   isEverywhere?: boolean;
   /** Whether this can also be done in a player's own room. */

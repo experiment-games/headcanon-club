@@ -31,7 +31,11 @@ export function completeTask(): void {
   play.doneThisTime++;
   play.doneCounts[activity.id] = (play.doneCounts[activity.id] ?? 0) + 1;
   countSuccess();
-  countTowardsGoal(activity);
+
+  if (!activity.stepsPerGoal) {
+    countTowardsGoal(activity);
+  }
+
   noteDeed({ kind: 'task', activityId: activity.id });
   giveCoins(countCoins(activity, play.level));
 }

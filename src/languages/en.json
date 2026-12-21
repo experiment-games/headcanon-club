@@ -844,6 +844,22 @@
       "name": "Robot bed",
       "searchWords": "kennel charge pad sleep dusty vacuum"
     },
+    "robotLamp": {
+      "name": "Robot lamp",
+      "searchWords": "light bulb glow inventor holds night"
+    },
+    "cogClock": {
+      "name": "Cog clock",
+      "searchWords": "time gears turn tick tall inventor"
+    },
+    "springChair": {
+      "name": "Spring chair",
+      "searchWords": "armchair seat sit bounce coil inventor"
+    },
+    "helperBot": {
+      "name": "Robot buddy",
+      "searchWords": "friend helper wave blink pet scrapyard"
+    },
     "strawNest": {
       "name": "Straw nest",
       "searchWords": "animal dragon bed sleep hay"
@@ -1246,6 +1262,10 @@
       "name": "Propeller hat",
       "searchWords": "inventor fly spin helicopter funny"
     },
+    "antennaBand": {
+      "name": "Antenna headband",
+      "searchWords": "robot bulb glow light spring inventor"
+    },
     "catEars": {
       "name": "Cat ears",
       "searchWords": "kitten animal"
@@ -1355,6 +1375,10 @@
       "name": "Dragon jacket",
       "searchWords": "bomber gold city noodles"
     },
+    "rivetJacket": {
+      "name": "Rivet jacket",
+      "searchWords": "work coat robot lamp bolts brass inventor"
+    },
     "robe": {
       "name": "Robe",
       "searchWords": "wizard witch magic gown"
@@ -1401,6 +1425,10 @@
       "name": "High tops",
       "searchWords": "glow trainers city skate"
     },
+    "springBoots": {
+      "name": "Spring boots",
+      "searchWords": "bounce jump coil shoes inventor"
+    },
     "lightUpShoes": {
       "name": "Light-up shoes",
       "searchWords": "glow trainers"
@@ -1434,6 +1462,10 @@
     "mechanicalWings": {
       "name": "Mechanical wings",
       "searchWords": "inventor fly gold brass machine cog"
+    },
+    "windUpKey": {
+      "name": "Wind-up key",
+      "searchWords": "robot toy turn back clockwork inventor"
     },
     "cape": {
       "name": "Cape",
@@ -3327,6 +3359,20 @@
     "metal_wings": {
       "text": "Those wings are so cool!",
       "search": "mechanical gold metal clothes inventor"
+    },
+    "collecting_parts": {
+      "text": "I'm collecting parts to build something!",
+      "search": "blueprint scrapyard maze build robot lamp cog clock spring chair buddy"
+    },
+    "built_it": {
+      "text": "I built something with the parts!",
+      "search": "blueprint finished scrapyard robot lamp cog clock spring chair buddy"
+    },
+    "spring_boots": { "text": "Your spring boots are so bouncy!", "search": "boots shoes springs clothes inventor" },
+    "wind_up_key": { "text": "I love your wind-up key!", "search": "key back clothes robot inventor" },
+    "robot_outfit": {
+      "text": "You look like a robot!",
+      "search": "antenna headband rivet jacket clothes inventor beep"
     },
     "quest_go": {
       "text": "Let's go on a quest!",

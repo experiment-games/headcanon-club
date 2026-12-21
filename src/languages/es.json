@@ -426,6 +426,10 @@
     "petPortraits": { "name": "Retratos de mascotas", "searchWords": "animal cuadro foto gato perro conejo pared" },
     "polishTable": { "name": "Mesa de abrillantar", "searchWords": "dragon escamas brillo limpiar trapo pulir" },
     "robotBed": { "name": "Cama para robots", "searchWords": "casita cargar dormir dusty aspiradora" },
+    "robotLamp": { "name": "Lámpara robot", "searchWords": "luz bombilla brillo inventos noche" },
+    "cogClock": { "name": "Reloj de engranajes", "searchWords": "hora tiempo girar tictac alto inventos" },
+    "springChair": { "name": "Sillón de resortes", "searchWords": "butaca silla sentar rebotar muelle inventos" },
+    "helperBot": { "name": "Robot amigo", "searchWords": "ayudante saluda parpadea mascota chatarra" },
     "strawNest": { "name": "Nido de heno", "searchWords": "animal dragon cama dormir" },
     "toyBasket": { "name": "Cesta de juguetes", "searchWords": "animal pelota jugar gato perro canasta" },
     "bunting": { "name": "Banderines", "searchWords": "bandera fiesta guirnalda" },
@@ -594,6 +598,7 @@
       "searchWords": "grandes musica brillo cancion audifonos cascos"
     },
     "propellerHat": { "name": "Gorra con hélice", "searchWords": "inventos volar girar helicoptero gracioso sombrero" },
+    "antennaBand": { "name": "Diadema con antena", "searchWords": "robot bombilla luz brillo resorte inventos" },
     "catEars": { "name": "Orejas de gato", "searchWords": "gatito animal" },
     "flowerWreath": { "name": "Corona de flores", "searchWords": "guirnalda primavera" },
     "partyHat": { "name": "Gorro de fiesta", "searchWords": "cumpleaños cono sombrero" },
@@ -623,6 +628,7 @@
     "neonJacket": { "name": "Abrigo neón", "searchWords": "chaqueta brillo luz ciudad patinar guantes" },
     "longCoat": { "name": "Abrigo largo", "searchWords": "detective gabardina misterio pista" },
     "dragonJacket": { "name": "Abrigo dragón", "searchWords": "chaqueta dorado oro ciudad fideos" },
+    "rivetJacket": { "name": "Chaqueta con remaches", "searchWords": "trabajo abrigo robot luz tornillos inventos" },
     "robe": { "name": "Túnica", "searchWords": "mago maga bruja brujo magia capa" },
     "trousers": { "name": "Pantalones" },
     "shorts": { "name": "Pantalones cortos" },
@@ -636,6 +642,7 @@
     "boots": { "name": "Botas" },
     "seaBoots": { "name": "Botas de mar", "searchWords": "pirata altas" },
     "highTops": { "name": "Zapatillas altas", "searchWords": "brillo tenis ciudad patinar" },
+    "springBoots": { "name": "Botas con resortes", "searchWords": "saltar rebotar muelle zapatos inventos" },
     "lightUpShoes": { "name": "Zapatos con luces", "searchWords": "brillo zapatillas tenis" },
     "scarf": { "name": "Bufanda" },
     "backpack": { "name": "Mochila" },
@@ -645,6 +652,7 @@
     "starKeyboard": { "name": "Teclado estrella", "searchWords": "musica piano cancion guitarra" },
     "toolBelt": { "name": "Cinturón de herra|mientas", "searchWords": "inventos reparar llave martillo bolsillo" },
     "mechanicalWings": { "name": "Alas mecánicas", "searchWords": "inventos volar doradas metal maquina engranaje" },
+    "windUpKey": { "name": "Llave de cuerda", "searchWords": "robot juguete girar espalda inventos" },
     "cape": { "name": "Capa", "searchWords": "manto" },
     "butterflyWings": { "name": "Alas de mariposa", "searchWords": "hada insecto" }
   },
@@ -1385,6 +1393,20 @@
     "giant_cog": { "text": "¡Mira ese engranaje gigante!", "search": "patio inventos rueda" },
     "propeller_hat": { "text": "¡Me encanta tu gorra con hélice!", "search": "girar ropa invento sombrero" },
     "metal_wings": { "text": "¡Qué alas tan geniales!", "search": "mecanicas doradas metal ropa invento" },
+    "collecting_parts": {
+      "text": "¡Estoy juntando piezas para construir algo!",
+      "search": "plano laberinto chatarra construir lampara robot reloj sillon amigo"
+    },
+    "built_it": {
+      "text": "¡Construí algo con las piezas!",
+      "search": "plano terminado laberinto chatarra lampara robot reloj sillon amigo"
+    },
+    "spring_boots": {
+      "text": "¡Tus botas con resortes rebotan muchísimo!",
+      "search": "botas zapatos resortes ropa inventos"
+    },
+    "wind_up_key": { "text": "¡Me encanta tu llave de cuerda!", "search": "llave espalda ropa robot inventos" },
+    "robot_outfit": { "text": "¡Pareces un robot!", "search": "antena diadema chaqueta remaches ropa inventos bip" },
     "quest_go": { "text": "¡Vamos a hacer una misión!", "search": "misiones aventura historia ayudar jugar" },
     "quest_which": { "text": "¿Qué misión te gusta más?", "search": "misiones aventura historia favorita" },
     "quest_stuck": { "text": "¿Qué tenemos que buscar ahora?", "search": "mision atascado atascada encontrar" },
