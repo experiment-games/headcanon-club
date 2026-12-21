@@ -18,14 +18,27 @@ export const EFFECT_SECONDS = 1.4;
 
 const FURNITURE_EFFECT_HEIGHT = 46;
 
+/** How far apart the icons in a stack are, in pixels. They overlap a little, like a pile of coins. */
+const STACK_STEP = 5;
+
 export const effects: Effect[] = [];
 
-export function showEffect(target: Character | Furniture, icon: IconName): void {
-  if ('path' in target) {
-    const [x, y] = getPosition(target);
-    effects.push({ icon, x, y, height: getHeight(target), createdAt: clock.now });
-  } else {
-    effects.push({ icon, ...getMiddle(target), height: FURNITURE_EFFECT_HEIGHT, createdAt: clock.now });
+function getCharacterPlace(character: Character): { x: number; y: number; height: number } {
+  const [x, y] = getPosition(character);
+
+  return { x, y, height: getHeight(character) };
+}
+
+function getFurniturePlace(furniture: Furniture): { x: number; y: number; height: number } {
+  return { ...getMiddle(furniture), height: FURNITURE_EFFECT_HEIGHT };
+}
+
+/** Shows an icon above someone or something. Several of them float up as a stack. */
+export function showEffect(target: Character | Furniture, icon: IconName, count = 1): void {
+  const { x, y, height } = 'path' in target ? getCharacterPlace(target) : getFurniturePlace(target);
+
+  for (let i = 0; i < count; i++) {
+    effects.push({ icon, x, y, height: height + i * STACK_STEP, createdAt: clock.now });
   }
 }
 

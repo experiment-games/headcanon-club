@@ -1095,6 +1095,10 @@ button {
   height: 18px;
   image-rendering: pixelated;
 }
+.icon-counts {
+  display: inline-flex;
+  gap: 14px;
+}
 .icon-count,
 #playStatus {
   display: inline-flex;

@@ -3,6 +3,7 @@ import { texts } from '../languages/texts';
 import { type Activity, ACTIVITY_GROUPS, type ActivityGroup } from '../play/activity';
 import { listActivities } from '../play/activityList';
 import { getBest, isChallenge, toggleHelp } from '../play/challenge';
+import { countCoins } from '../play/coins';
 import { type Level, LEVEL_NAMES, LEVELS } from '../play/level';
 import { getDoneCount, isNewTo, play } from '../play/playState';
 import { canPlayHere, startActivity, stopActivity } from '../play/runActivity';
@@ -51,6 +52,21 @@ function createCount(icon: IconName, label: string, amount: number): HTMLElement
 
 function createBest(activity: Activity, level: Level): HTMLElement {
   return createCount('star', texts.menus.mostInARow, getBest(activity, level));
+}
+
+/** The record at a level, and the coins for a task there if a harder level gives more. */
+function createLevelCounts(activity: Activity, level: Level): HTMLElement {
+  const best = createBest(activity, level);
+
+  if (!activity.coinsPerLevel) {
+    return best;
+  }
+
+  const counts = document.createElement('span');
+  counts.className = 'icon-counts';
+  counts.append(best, createCount('coin', texts.menus.coins, countCoins(activity, level)));
+
+  return counts;
 }
 
 /** Shows everything that there is to play. */
@@ -121,7 +137,7 @@ function createLevelCard(level: Level, close: () => void): HTMLElement {
   const { activity, onStart } = levelChoice!;
   const { icon, name } = LEVELS[level];
 
-  const card = createCard(icon, name, createBest(activity, level), () => {
+  const card = createCard(icon, name, createLevelCounts(activity, level), () => {
     goPlay(activity, level);
     onStart?.();
     close();

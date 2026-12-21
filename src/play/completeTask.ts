@@ -4,19 +4,23 @@ import { playBlip } from '../sound';
 import { earnCoin } from '../unlocks';
 import { player } from '../world/characters';
 import { countSuccess } from './challenge';
+import { countCoins } from './coins';
 import { countTowardsGoal } from './collection';
 import { showEffect } from './effects';
 import { play } from './playState';
 
-/** Gives the one coin that the player gets for a finished task, or for a step of a quest. */
-export function giveCoin(): void {
-  earnCoin();
-  showEffect(player, 'coin');
+/** Gives the coins that the player gets for a finished task, or the one for a step of a quest. */
+export function giveCoins(count = 1): void {
+  for (let i = 0; i < count; i++) {
+    earnCoin();
+  }
+
+  showEffect(player, 'coin', count);
   playBlip(880, 0.12);
   saveGame();
 }
 
-/** Rewards the player. Every activity calls this for each task, so that all of them earn the same. */
+/** Rewards the player. Every activity calls this for each task, so that all of them reward in the same way. */
 export function completeTask(): void {
   const { activity } = play;
 
@@ -29,5 +33,5 @@ export function completeTask(): void {
   countSuccess();
   countTowardsGoal(activity);
   noteDeed({ kind: 'task', activityId: activity.id });
-  giveCoin();
+  giveCoins(countCoins(activity, play.level));
 }

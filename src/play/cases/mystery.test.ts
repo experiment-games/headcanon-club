@@ -51,3 +51,13 @@ it('has more to think about at every level', () => {
   expect(mysteries.map(({ wrongClueCount }) => wrongClueCount)).toEqual([0, 0, 1, 1]);
   expect(mysteries.map(countNots)).toEqual([0, 1, 1, 2]);
 });
+
+it('has clues at very hard that each fit at least half of the suspects, so that no single one gives it away', () => {
+  for (let i = 0; i < 50; i++) {
+    const { suspects, clues } = createMystery('veryHard');
+
+    for (const clue of clues) {
+      expect(suspects.filter((suspect) => fits(suspect, clue)).length).toBeGreaterThanOrEqual(suspects.length / 2);
+    }
+  }
+});

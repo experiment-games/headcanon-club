@@ -29,21 +29,21 @@ export const MOUTH_DISTANCE = 13;
 /** How far outside of the picture fish turn around. */
 export const SIDE_MARGIN = 19;
 
-const SWIM_SPEED: EaseRange = { veryHard: 62, hard: 50, easy: 22 };
+const SWIM_SPEED: EaseRange = { veryHard: 72, hard: 50, easy: 22 };
 const FLEE_SPEED = 150;
 
 /** How far fish go up and down while they swim. */
-const WAVE_HEIGHT: EaseRange = { veryHard: 12, hard: 9, easy: 0 };
+const WAVE_HEIGHT: EaseRange = { veryHard: 14, hard: 9, easy: 0 };
 const WAVES_PER_SECOND = 0.3;
 
 /** How far above or below a fish the bait can be for the fish to notice it. */
-const REACH: EaseRange = { veryHard: 4, hard: 5, easy: 14 };
+const REACH: EaseRange = { veryHard: 3.5, hard: 5, easy: 14 };
 
 /** How close to the line the mouth of a fish has to be. It is more than a fish swims in one step of time. */
 const MOUTH_REACH = 2;
 
 /** A fish nibbles at least once, so that pulling all the time never works. */
-const MOST_NIBBLES: EaseRange = { veryHard: 4, hard: 3, medium: 2, easy: 1 };
+const MOST_NIBBLES: EaseRange = { veryHard: 5, hard: 3, medium: 2, easy: 1 };
 const SHORTEST_NIBBLE_SECONDS = 0.5;
 const EXTRA_NIBBLE_SECONDS = 0.7;
 

@@ -437,6 +437,7 @@ export const HURDLES: Activity = {
   hint: texts.activities.hurdles.hint,
   countIcon: 'shoe',
   countLabel: texts.activities.hurdles.countLabel,
+  coinsPerLevel: { easy: 1, medium: 1, hard: 2, veryHard: 2 },
   home: sportsGrounds,
 
   /** The run starts at the nearest end. Bots who are not there yet come running. */

@@ -70,22 +70,30 @@ interface Difficulty {
   /** How many clues tell what someone doesn't have. */
   notCount: number;
   wrongClueCount: number;
+  /**
+   * The share of the suspects that every clue has to fit, so that no single thing gives the culprit away. Every other
+   * suspect then just misses, and fits one clue less than the culprit. Without this, a clue fits at least two of them.
+   */
+  fitShare: number;
 }
 
 const DIFFICULTIES: Record<Level, Difficulty> = {
-  easy: { suspectCount: 4, clueCount: 2, notCount: 0, wrongClueCount: 0 },
-  medium: { suspectCount: 6, clueCount: 3, notCount: 1, wrongClueCount: 0 },
-  hard: { suspectCount: 8, clueCount: 4, notCount: 1, wrongClueCount: 1 },
-  veryHard: { suspectCount: 8, clueCount: 4, notCount: 2, wrongClueCount: 1 },
+  easy: { suspectCount: 4, clueCount: 2, notCount: 0, wrongClueCount: 0, fitShare: 0 },
+  medium: { suspectCount: 6, clueCount: 3, notCount: 1, wrongClueCount: 0, fitShare: 0 },
+  hard: { suspectCount: 8, clueCount: 4, notCount: 1, wrongClueCount: 1, fitShare: 0 },
+  veryHard: { suspectCount: 8, clueCount: 4, notCount: 2, wrongClueCount: 1, fitShare: 0.5 },
 };
 
 const MISSING_THINGS: IconName[] = ['cake', 'toy', 'bell', 'star', 'comic', 'cocoa', 'feather', 'basketball'];
 
-export function fits({ description }: Suspect, { trait, value, isNot }: Clue): boolean {
+/** Someone with a description, whether they are dressed yet or not. */
+type Described = Pick<Suspect, 'description'>;
+
+export function fits({ description }: Described, { trait, value, isNot }: Clue): boolean {
   return (description[trait] === value) !== isNot;
 }
 
-export function countFittingClues(suspect: Suspect, clues: Clue[]): number {
+export function countFittingClues(suspect: Described, clues: Clue[]): number {
   return clues.filter((clue) => fits(suspect, clue)).length;
 }
 
@@ -101,12 +109,88 @@ function createLook({ hat, face, extra, top, hair }: Description): Look {
   };
 }
 
-function createSuspect(): Suspect {
-  const description = Object.fromEntries(
-    TRAIT_NAMES.map((trait) => [trait, pickRandom<string>(TRAITS[trait])]),
-  ) as Description;
+function createDescription(): Description {
+  return Object.fromEntries(TRAIT_NAMES.map((trait) => [trait, pickRandom<string>(TRAITS[trait])])) as Description;
+}
 
-  return { description, look: createLook(description) };
+/** Suspects with a random look. They are only dressed once their case is fair, because many cases are thrown away. */
+function describeSuspects(count: number): Described[] {
+  return Array.from({ length: count }, () => ({ description: createDescription() }));
+}
+
+/** Someone who fits exactly the clues with these indexes. */
+function describeNearMiss(clues: Clue[], fitting: number[]): Described | null {
+  const description = createDescription();
+
+  for (const [i, clue] of clues.entries()) {
+    const values = TRAITS[clue.trait].filter(
+      (value) => fits({ description: { ...description, [clue.trait]: value } }, clue) === fitting.includes(i),
+    );
+
+    if (!values.length) {
+      return null;
+    }
+
+    description[clue.trait] = pickRandom<string>(values);
+  }
+
+  return { description };
+}
+
+/**
+ * Innocent suspects who each fit one clue less than the culprit, chosen so that every clue fits enough of all
+ * suspects. Null if that didn't work out.
+ */
+function describeNearMisses(
+  culprit: Described,
+  clues: Clue[],
+  { suspectCount, wrongClueCount, fitShare }: Difficulty,
+): Described[] | null {
+  const fewestFitting = Math.ceil(suspectCount * fitShare);
+  const clueIndexes = [...clues.keys()];
+
+  for (let attempt = 0; attempt < 50; attempt++) {
+    const fittings = Array.from({ length: suspectCount - 1 }, () =>
+      pickSome(clueIndexes, clues.length - wrongClueCount - 1),
+    );
+    const isEnough = clues.every(
+      (clue, i) =>
+        Number(fits(culprit, clue)) + fittings.filter((fitting) => fitting.includes(i)).length >= fewestFitting,
+    );
+    const innocents = isEnough ? fittings.map((fitting) => describeNearMiss(clues, fitting)) : [];
+
+    if (isEnough && innocents.every((innocent) => innocent !== null)) {
+      return innocents;
+    }
+  }
+
+  return null;
+}
+
+/** Everyone in a case, in a random order, and where the culprit is among them. Null if no case came out of it. */
+function describeCase(difficulty: Difficulty): { described: Described[]; culprit: number; clues: Clue[] } | null {
+  const { suspectCount, fitShare } = difficulty;
+
+  if (!fitShare) {
+    const described = describeSuspects(suspectCount);
+    const culprit = randomBelow(suspectCount);
+    const clues = createClues(described[culprit], difficulty);
+
+    return clues && { described, culprit, clues };
+  }
+
+  const [culpritDescribed] = describeSuspects(1);
+  const clues = createClues(culpritDescribed, difficulty);
+  const innocents = clues && describeNearMisses(culpritDescribed, clues, difficulty);
+
+  if (!clues || !innocents) {
+    return null;
+  }
+
+  const culprit = randomBelow(suspectCount);
+  const described = innocents.toSpliced(culprit, 0, culpritDescribed);
+
+  return { described, culprit, clues };
 }
 
 /** Picks a few different ones, in a random order. */
@@ -117,7 +201,7 @@ function pickSome<Item>(items: readonly Item[], count: number): Item[] {
 }
 
 /** Makes up a clue that is right or wrong about someone. Null if nothing can be said about this trait. */
-function createClue({ description }: Suspect, trait: Trait, isNot: boolean, isRight: boolean): Clue | null {
+function createClue({ description }: Described, trait: Trait, isNot: boolean, isRight: boolean): Clue | null {
   const own = description[trait];
   const isOwn = isNot !== isRight;
   const values = TRAITS[trait].filter((value) => value !== 'none' && (value === own) === isOwn);
@@ -125,7 +209,7 @@ function createClue({ description }: Suspect, trait: Trait, isNot: boolean, isRi
   return values.length ? { trait, value: pickRandom<string>(values), isNot } : null;
 }
 
-function createClues(culprit: Suspect, { clueCount, notCount, wrongClueCount }: Difficulty): Clue[] | null {
+function createClues(culprit: Described, { clueCount, notCount, wrongClueCount }: Difficulty): Clue[] | null {
   const traits = pickSome(TRAIT_NAMES, clueCount);
 
   // The wrong one can be any of them.
@@ -136,11 +220,19 @@ function createClues(culprit: Suspect, { clueCount, notCount, wrongClueCount }: 
 }
 
 /** Whether only the culprit fits, every clue is of use, and none of them gives it away. */
-function isFair(suspects: Suspect[], culprit: number, clues: Clue[], wrongClueCount: number): boolean {
+function isFair(
+  suspects: Described[],
+  culprit: number,
+  clues: Clue[],
+  { wrongClueCount, fitShare }: Difficulty,
+): boolean {
   const wanted = clues.length - wrongClueCount;
   const counts = suspects.map((suspect) => countFittingClues(suspect, clues));
   const isUnique = counts.every((count, i) => (i === culprit ? count === wanted : count < wanted));
-  const isEveryClueOpen = clues.every((clue) => suspects.filter((suspect) => fits(suspect, clue)).length >= 2);
+  const fewestFitting = Math.max(2, Math.ceil(suspects.length * fitShare));
+  const isEveryClueOpen = clues.every(
+    (clue) => suspects.filter((suspect) => fits(suspect, clue)).length >= fewestFitting,
+  );
 
   // With a wrong clue in between, leaving one out always changes everything.
   const isEveryClueNeeded =
@@ -160,16 +252,15 @@ export function createMystery(level: Level): Mystery {
   const { suspectCount, wrongClueCount } = difficulty;
 
   for (;;) {
-    const suspects = Array.from({ length: suspectCount }, createSuspect);
-    const culprit = randomBelow(suspectCount);
-    const clues = createClues(suspects[culprit], difficulty);
+    const made = describeCase(difficulty);
 
-    if (clues && isFair(suspects, culprit, clues, wrongClueCount)) {
-      const others = [...suspects.keys()].filter((index) => index !== culprit);
+    if (made && isFair(made.described, made.culprit, made.clues, difficulty)) {
+      const { described, culprit, clues } = made;
+      const others = [...described.keys()].filter((index) => index !== culprit);
 
       return {
         missing: pickRandom(MISSING_THINGS),
-        suspects,
+        suspects: described.map(({ description }) => ({ description, look: createLook(description) })),
         clues,
         wrongClueCount,
         culprit,

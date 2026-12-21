@@ -38,10 +38,10 @@ const SPOTS: Vector[] = [
 const SPOT_COLOUR = '#ffc94d';
 
 /** How long the marker takes to go to the other side and back. */
-const AIM_SECONDS = 2.2;
+const AIM_SECONDS: EaseRange = { veryHard: 1.5, hard: 2.2, easy: 2.2 };
 
 /** How much of the bar is right. */
-const TARGET_SIZE: EaseRange = { veryHard: 0.1, hard: 0.16, easy: 0.56 };
+const TARGET_SIZE: EaseRange = { veryHard: 0.08, hard: 0.16, easy: 0.56 };
 
 const THROW_SECONDS = 0.75;
 const FALL_SECONDS = 0.4;
@@ -58,7 +58,8 @@ interface Throw {
 }
 
 let spot: Point | null = null;
-let aim: { seconds: number; targetStart: number; targetEnd: number } | null = null;
+/** The marker keeps its speed until the throw, also when the player turns on help. */
+let aim: { seconds: number; roundSeconds: number; targetStart: number; targetEnd: number } | null = null;
 let flight: Throw | null = null;
 
 function findHoop(): Furniture | undefined {
@@ -146,10 +147,11 @@ function startAiming(): void {
     return;
   }
 
-  const size = pickByEase(TARGET_SIZE, getCurrentEase());
+  const ease = getCurrentEase();
+  const size = pickByEase(TARGET_SIZE, ease);
   const targetStart = (1 - size) * (0.25 + Math.random() * 0.5);
   facePoint(hoop);
-  aim = { seconds: 0, targetStart, targetEnd: targetStart + size };
+  aim = { seconds: 0, roundSeconds: pickByEase(AIM_SECONDS, ease), targetStart, targetEnd: targetStart + size };
 }
 
 function goToSpot(): void {
@@ -178,9 +180,9 @@ function getAim(): Aim | null {
     return null;
   }
 
-  const { seconds, targetStart, targetEnd } = aim;
+  const { seconds, roundSeconds, targetStart, targetEnd } = aim;
 
-  return { position: 0.5 - 0.5 * Math.cos((seconds / AIM_SECONDS) * Math.PI * 2), targetStart, targetEnd };
+  return { position: 0.5 - 0.5 * Math.cos((seconds / roundSeconds) * Math.PI * 2), targetStart, targetEnd };
 }
 
 function throwBall({ position, targetStart, targetEnd }: Aim): void {
@@ -254,6 +256,7 @@ export const BASKETBALL: Activity = {
   hint: texts.activities.basketball.hint,
   countIcon: 'basketball',
   countLabel: texts.activities.basketball.countLabel,
+  coinsPerLevel: { easy: 1, medium: 1, hard: 1, veryHard: 2 },
   home: gym,
   start: chooseSpot,
   stop,

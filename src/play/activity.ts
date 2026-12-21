@@ -4,6 +4,7 @@ import type { Area } from '../drawing/paint';
 import { texts } from '../languages/texts';
 import type { MagicShape } from '../magic/shapes';
 import type { Character, Context2D, Furniture, Point, Point3D, Room } from '../types';
+import type { Level } from './level';
 
 /** The parts of the Play menu, in alphabetical order, which is how they are shown. */
 export const ACTIVITY_GROUPS = {
@@ -103,6 +104,8 @@ export interface Activity {
   /** What is counted: an icon, and what it stands for. */
   countIcon: IconName;
   countLabel: string;
+  /** Coins for a finished task at every level, for a game where a harder level asks more for each task. Otherwise one. */
+  coinsPerLevel?: Record<Level, number>;
   /** The public room where this can be done. */
   home: Room;
   /** Whether it can start in every place outside, and goes on when the player goes somewhere else. */

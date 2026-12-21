@@ -3,7 +3,7 @@ import { CATALOGUE } from '../furniture/catalogue';
 import { getModelHeight } from '../furniture/model';
 import { keepSpell } from '../magic/enchantments';
 import type { Marker } from '../play/activity';
-import { giveCoin } from '../play/completeTask';
+import { giveCoins } from '../play/completeTask';
 import { isPlaying, play } from '../play/playState';
 import { saveGame } from '../save';
 import type { Character, Furniture } from '../types';
@@ -58,7 +58,7 @@ export function startQuest(quest: Quest): void {
 function finishStep(quest: Quest): void {
   play.quests[quest.id] = countDoneSteps(quest) + 1;
   announce(quest);
-  giveCoin();
+  giveCoins();
 }
 
 /** Lets someone answer when the player talks to them about a quest. Null if they have nothing special to say. */

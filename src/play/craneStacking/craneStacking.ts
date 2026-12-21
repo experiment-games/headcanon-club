@@ -64,6 +64,7 @@ export const CRANE_STACKING: Activity = {
   hint: texts.activities.craneStacking.hint,
   countIcon: 'crane',
   countLabel: texts.activities.craneStacking.countLabel,
+  coinsPerLevel: { easy: 1, medium: 1, hard: 2, veryHard: 3 },
   home: inventorsYard,
   startsAt: CRANE_TYPE,
   start: () => goToCrane(findCrane()),

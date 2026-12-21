@@ -99,6 +99,7 @@ export const SPACE_VISITORS: Activity = {
   group: 'game',
   countIcon: 'visitor',
   countLabel: texts.activities.spaceVisitors.countLabel,
+  coinsPerLevel: { easy: 1, medium: 1, hard: 1, veryHard: 2 },
   home: clubhouse,
   isForOwnRooms: true,
   hasFurnitureFor: (candidate) => listCabinets(candidate).length > 0,

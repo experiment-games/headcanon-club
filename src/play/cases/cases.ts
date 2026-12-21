@@ -90,6 +90,7 @@ export const CASES: Activity = {
   hint: texts.activities.cases.hint,
   countIcon: 'magnifier',
   countLabel: texts.activities.cases.countLabel,
+  coinsPerLevel: { easy: 1, medium: 1, hard: 2, veryHard: 2 },
   home: detectiveAgency,
   startsAt: BOARD_TYPE,
   start: () => goToBoard(findBoard()),

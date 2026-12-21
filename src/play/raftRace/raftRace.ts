@@ -104,6 +104,7 @@ export const RAFT_RACE: Activity = {
   hint: texts.activities.raftRace.hint,
   countIcon: 'raft',
   countLabel: texts.activities.raftRace.countLabel,
+  coinsPerLevel: { easy: 1, medium: 1, hard: 2, veryHard: 3 },
   home: pirateCove,
   startsAt: RAFT_TYPE,
   start: () => goToRaft(listRafts()[0]),

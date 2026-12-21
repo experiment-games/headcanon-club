@@ -98,6 +98,7 @@ export const ODD_MACHINE: Activity = {
   hint: texts.activities.oddMachine.hint,
   countIcon: 'cog',
   countLabel: texts.activities.oddMachine.countLabel,
+  coinsPerLevel: { easy: 1, medium: 1, hard: 2, veryHard: 3 },
   home: inventorsYard,
   startsAt: MACHINE_TYPE,
   start: () => goToMachine(findMachine()),

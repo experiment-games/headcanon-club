@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { restoreWallet } from '../unlocks';
+import { getCoins, restoreWallet } from '../unlocks';
 import { goToRoom } from '../world/rooms';
 import { clubhouse } from '../world/state';
 import type { Activity } from './activity';
@@ -7,6 +7,8 @@ import { ACTIVITIES } from './activityList';
 import { BASKETBALL } from './basketball';
 import { countMistake, getBest, getCurrentEase, isChallenge, toggleHelp } from './challenge';
 import { completeTask } from './completeTask';
+import { DANCE_STEPS } from './danceSteps';
+import { HURDLES } from './hurdles';
 import { GARDEN } from './garden';
 import { getEase, type Level, LEVEL_NAMES, MAXIMUM_EASE, MINIMUM_EASE } from './level';
 import { createPlaySave, play, restorePlay } from './playState';
@@ -118,6 +120,43 @@ describe('help', () => {
     stopActivity();
     startActivity(BASKETBALL);
     expect(play).toMatchObject({ isHelpOffered: false, hasHelp: false, mistakeCount: 0 });
+  });
+});
+
+describe('the coins for a task', () => {
+  it('are those of the level, also with help', () => {
+    const coins = LEVEL_NAMES.map((level) => {
+      begin(HURDLES, level);
+      toggleHelp();
+      restoreWallet();
+      completeTask();
+
+      return getCoins();
+    });
+
+    expect(coins).toEqual(LEVEL_NAMES.map((level) => HURDLES.coinsPerLevel![level]));
+    expect(coins.at(-1)).toBeGreaterThan(coins[0]);
+  });
+
+  it('are one at every level for an activity that gives no more for a harder one', () => {
+    const coins = LEVEL_NAMES.map((level) => {
+      begin(DANCE_STEPS, level);
+      restoreWallet();
+      completeTask();
+
+      return getCoins();
+    });
+
+    expect(coins).toEqual(LEVEL_NAMES.map(() => 1));
+  });
+
+  it('are one for helping, whatever level was played last', () => {
+    begin(HURDLES, 'veryHard');
+    begin(GARDEN);
+    restoreWallet();
+    completeTask();
+
+    expect(getCoins()).toBe(1);
   });
 });
 

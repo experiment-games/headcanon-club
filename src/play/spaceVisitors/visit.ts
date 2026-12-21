@@ -34,7 +34,7 @@ const SIDE_MARGIN = 10;
 /** Visitors march in steps. They take them faster when there are fewer of them. */
 const STEP_WIDTH = 3;
 const STEP_HEIGHT = 5;
-const STEP_SECONDS: EaseRange = { veryHard: 0.25, hard: 0.3, easy: 0.5 };
+const STEP_SECONDS: EaseRange = { veryHard: 0.17, hard: 0.3, easy: 0.5 };
 const FASTEST_STEP = 0.35;
 
 const ROCKET_SPEED = 280;
@@ -44,11 +44,11 @@ const SHOT_PAUSE_SECONDS = 0.16;
 const MAXIMUM_SHOTS = 3;
 
 /** How far next to a visitor a star still counts. */
-const SHOT_MARGIN: EaseRange = { veryHard: 0.5, hard: 1, easy: 4 };
+const SHOT_MARGIN: EaseRange = { veryHard: 0, hard: 1, easy: 4 };
 
 /** The blobs that visitors drop. */
-const BLOB_SPEED: EaseRange = { veryHard: 80, hard: 68, easy: 38 };
-const BLOB_PAUSE_SECONDS: EaseRange = { veryHard: 0.7, hard: 0.9, easy: 2.8 };
+const BLOB_SPEED: EaseRange = { veryHard: 105, hard: 68, easy: 38 };
+const BLOB_PAUSE_SECONDS: EaseRange = { veryHard: 0.4, hard: 0.9, easy: 2.8 };
 
 /** How long the rocket can't do anything after a hit, and how long nothing can hit it. */
 const DIZZY_SECONDS = 0.9;

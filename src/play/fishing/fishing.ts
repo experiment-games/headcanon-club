@@ -105,6 +105,7 @@ export const FISHING: Activity = {
   hint: texts.activities.fishing.hint,
   countIcon: 'fish',
   countLabel: texts.activities.fishing.countLabel,
+  coinsPerLevel: { easy: 1, medium: 1, hard: 1, veryHard: 2 },
   home: grounds,
   startsAt: SPOT_TYPE,
   start: goToWater,

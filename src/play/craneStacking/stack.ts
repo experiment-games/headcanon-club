@@ -16,10 +16,10 @@ export const REACH = 66;
 export const HANGING_HEIGHT = 62;
 
 /** In pixels per second. */
-const SPEED: EaseRange = { veryHard: 190, hard: 152, medium: 108, easy: 66 };
+const SPEED: EaseRange = { veryHard: 172, hard: 152, medium: 108, easy: 66 };
 
 /** How far a crate can be to a side of the one below it. */
-const LARGEST_MISS: EaseRange = { veryHard: 5, hard: 7, medium: 10, easy: 13 };
+const LARGEST_MISS: EaseRange = { veryHard: 6, hard: 7, medium: 10, easy: 13 };
 
 const GRAVITY = 620;
 

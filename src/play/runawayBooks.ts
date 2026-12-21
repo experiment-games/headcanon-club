@@ -212,6 +212,7 @@ export const RUNAWAY_BOOKS: Activity = {
   hint: texts.activities.runawayBooks.hint,
   countIcon: 'runawayBook',
   countLabel: texts.activities.runawayBooks.countLabel,
+  coinsPerLevel: { easy: 1, medium: 1, hard: 2, veryHard: 2 },
   home: castleHall,
   startsAt: 'shelf',
   start() {
