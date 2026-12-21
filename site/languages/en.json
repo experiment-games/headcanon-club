@@ -53,12 +53,12 @@
       "text": "Take the rowing boat, the monorail or the crane with a basket. Or pick a place on the map, and you are there right away."
     },
     "mazes": {
-      "title": "Adventures without fighting",
-      "text": "Each maze is different every time. Your child helps the characters in it instead of fighting them, and chooses how hard it is. If a room goes wrong, your child keeps what they found and tries that room again.",
+      "title": "A new maze every time",
+      "text": "A maze has new rooms every time, and you choose how hard it is. If a room goes wrong, you keep what you found and try that room again.",
       "scrapyardRun": {
-        "text": "Robots with crossed wires hop and zoom around the scrapyard. Your child stays out of their way, and tightens their bolts while they are dizzy. Every robot that is fixed comes along to cheer, and its spare parts build furniture and clothing.",
+        "text": "Robots with crossed wires hop and zoom around the scrapyard. Stay out of their way, and tighten their bolts while they are dizzy. Every robot that is fixed comes along to cheer, and its spare parts build furniture and clothing.",
         "warning": "Red stripes on the ground show where a robot is going to land.",
-        "fixing": "A dizzy robot stands still, so your child can tighten its bolts.",
+        "fixing": "A dizzy robot stands still, so you can tighten its bolts.",
         "bigRobot": "At the end, a big robot is waiting with lots of loose bolts."
       }
     },

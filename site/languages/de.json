@@ -49,12 +49,12 @@
       "text": "Nimm das Ruderboot, die Schwebebahn oder den Kran mit Korb. Oder such dir einen Ort auf der Karte aus, dann bist du sofort da."
     },
     "mazes": {
-      "title": "Abenteuer ohne Kämpfen",
-      "text": "Ein Labyrinth sieht jedes Mal anders aus. Dein Kind hilft den Figuren darin, statt gegen sie zu kämpfen, und wählt selbst, wie schwierig es ist. Wenn es in einem Raum schiefgeht, behält dein Kind, was es gefunden hat, und versucht diesen Raum noch einmal.",
+      "title": "Jedes Mal ein neues Labyrinth",
+      "text": "Ein Labyrinth hat jedes Mal neue Räume, und du wählst selbst, wie schwierig es ist. Wenn es in einem Raum schiefgeht, behältst du, was du gefunden hast, und versuchst diesen Raum noch einmal.",
       "scrapyardRun": {
-        "text": "Roboter mit vertauschten Kabeln hüpfen und flitzen über den Schrottplatz. Dein Kind geht ihnen aus dem Weg und zieht ihre Schrauben fest, solange ihnen schwindlig ist. Jeder reparierte Roboter kommt mit und feuert an, und aus seinen Ersatzteilen entstehen Möbel und Kleidung.",
+        "text": "Roboter mit vertauschten Kabeln hüpfen und flitzen über den Schrottplatz. Geh ihnen aus dem Weg, und zieh ihre Schrauben fest, solange ihnen schwindlig ist. Jeder reparierte Roboter kommt mit und feuert an, und aus seinen Ersatzteilen entstehen Möbel und Kleidung.",
         "warning": "Rote Streifen auf dem Boden zeigen, wo gleich ein Roboter landet.",
-        "fixing": "Wenn einem Roboter schwindlig ist, steht er still. Dann kann dein Kind seine Schrauben festziehen.",
+        "fixing": "Wenn einem Roboter schwindlig ist, steht er still. Dann kannst du seine Schrauben festziehen.",
         "bigRobot": "Am Ende wartet ein großer Roboter mit vielen losen Schrauben."
       }
     },

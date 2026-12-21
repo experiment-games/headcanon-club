@@ -49,12 +49,12 @@
       "text": "Toma la barca de remos, el monorraíl o la grúa con cesta. O elige un lugar en el mapa y llegas al instante."
     },
     "mazes": {
-      "title": "Aventuras sin peleas",
-      "text": "Los laberintos cambian cada vez. Tu peque ayuda a los personajes que hay dentro en vez de pelear con ellos, y elige lo difícil que es. Si algo sale mal en una sala, tu peque se queda con lo que encontró y vuelve a intentar esa sala.",
+      "title": "Un laberinto nuevo cada vez",
+      "text": "Los laberintos tienen salas nuevas cada vez, y tú eliges lo difícil que es. Si algo sale mal en una sala, te quedas con lo que encontraste y vuelves a intentar esa sala.",
       "scrapyardRun": {
-        "text": "Unos robots con los cables cruzados saltan y corren por la chatarrería. Tu peque se aparta de su camino y les aprieta los tornillos mientras están mareados. Cada robot arreglado se une para animar, y con sus piezas de repuesto se construyen muebles y ropa.",
+        "text": "Unos robots con los cables cruzados saltan y corren por la chatarrería. Apártate de su camino y apriétales los tornillos mientras están mareados. Cada robot arreglado se une para animar, y con sus piezas de repuesto se construyen muebles y ropa.",
         "warning": "Las rayas rojas en el suelo muestran dónde va a caer un robot.",
-        "fixing": "Un robot mareado se queda quieto, y así tu peque puede apretarle los tornillos.",
+        "fixing": "Un robot mareado se queda quieto, y así puedes apretarle los tornillos.",
         "bigRobot": "Al final espera un robot grande con muchos tornillos sueltos."
       }
     },

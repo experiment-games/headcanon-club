@@ -49,12 +49,12 @@
       "text": "Neem de roeiboot, de monorail of de kraan met een mand. Of kies een plek op de kaart, en je bent er meteen."
     },
     "mazes": {
-      "title": "Avonturen zonder vechten",
-      "text": "Een doolhof is elke keer anders. Je kind helpt de figuren erin in plaats van tegen ze te vechten, en kiest zelf hoe moeilijk het is. Gaat het mis in een kamer, dan houdt je kind wat het gevonden heeft en probeert het die kamer opnieuw.",
+      "title": "Elke keer een nieuw doolhof",
+      "text": "Een doolhof heeft elke keer nieuwe kamers, en je kiest zelf hoe moeilijk het is. Gaat het mis in een kamer, dan houd je wat je gevonden hebt en probeer je die kamer opnieuw.",
       "scrapyardRun": {
-        "text": "Robots met verwisselde draden springen en zoeven over de schroothoop. Je kind gaat ze uit de weg, en draait hun bouten vast als ze duizelig zijn. Elke gerepareerde robot komt mee om aan te moedigen, en van zijn reserveonderdelen bouw je meubels en kleren.",
+        "text": "Robots met verwisselde draden springen en zoeven over de schroothoop. Ga ze uit de weg, en draai hun bouten vast als ze duizelig zijn. Elke gerepareerde robot komt mee om aan te moedigen, en van zijn reserveonderdelen bouw je meubels en kleren.",
         "warning": "Rode strepen op de grond laten zien waar zo een robot landt.",
-        "fixing": "Een duizelige robot staat stil, zodat je kind zijn bouten kan vastdraaien.",
+        "fixing": "Een duizelige robot staat stil, zodat je zijn bouten kunt vastdraaien.",
         "bigRobot": "Aan het eind wacht een grote robot met een heleboel losse bouten."
       }
     },

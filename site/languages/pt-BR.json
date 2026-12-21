@@ -49,12 +49,12 @@
       "text": "Vá de barco a remo, de monotrilho ou no guindaste com cesto. Ou escolha um lugar no mapa e chegue lá na hora."
     },
     "mazes": {
-      "title": "Aventuras sem brigas",
-      "text": "Os labirintos mudam a cada vez. A criança ajuda os personagens que estão lá em vez de brigar com eles, e escolhe o quanto é difícil. Se algo dá errado em uma sala, a criança fica com o que encontrou e tenta aquela sala de novo.",
+      "title": "Um labirinto novo a cada vez",
+      "text": "Os labirintos têm salas novas a cada vez, e você escolhe o quanto é difícil. Se algo dá errado em uma sala, você fica com o que encontrou e tenta aquela sala de novo.",
       "scrapyardRun": {
-        "text": "Robôs com os fios trocados pulam e correm pelo ferro-velho. A criança sai do caminho deles e aperta os parafusos enquanto eles estão tontos. Cada robô consertado vai junto para torcer, e as peças de reposição viram móveis e roupas.",
+        "text": "Robôs com os fios trocados pulam e correm pelo ferro-velho. Saia do caminho deles e aperte os parafusos enquanto eles estão tontos. Cada robô consertado vai junto para torcer, e as peças de reposição viram móveis e roupas.",
         "warning": "Listras vermelhas no chão mostram onde um robô vai pousar.",
-        "fixing": "Um robô tonto fica parado, e assim a criança pode apertar os parafusos dele.",
+        "fixing": "Um robô tonto fica parado, e assim dá para apertar os parafusos dele.",
         "bigRobot": "No final, um robô grande espera com um monte de parafusos soltos."
       }
     },
