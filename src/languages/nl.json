@@ -3,7 +3,7 @@
     "chatPlaceholder": "Zeg iets…",
     "search": "Zoeken…",
     "start": "Start",
-    "drawOnSomething": "Teken ergens op!",
+    "drawOnSomething": "Teken ergens op",
     "connect": "Verbinden",
     "fly": "Vliegen",
     "dig": "Graven",
@@ -67,9 +67,9 @@
     "all": "Alles",
     "stir": "Roeren",
     "minutes": "{minutes} min",
-    "almostTimeToGo": "Bijna tijd om te stoppen!",
+    "almostTimeToGo": "Bijna tijd om te stoppen",
     "finishFirst": "Maak af waar je mee bezig bent",
-    "timeIsUp": "De speeltijd voor vandaag is om!",
+    "timeIsUp": "De speeltijd voor vandaag is om",
     "everythingIsSaved": "Alles is bewaard. Tot de volgende keer!",
     "forParents": "Voor ouders",
     "back": "Terug",
@@ -80,7 +80,7 @@
     "myRooms": "Mijn kamers",
     "guesthouse": "Logeerhuis",
     "club": "Club",
-    "thisIsYou": "Dit ben jij!",
+    "thisIsYou": "Dit ben jij",
     "name": "Naam",
     "chooseAName": "Kies een naam",
     "hoursAndMinutes": "{hours} u {minutes} min",
@@ -93,7 +93,7 @@
     "questDone": "Avontuur klaar!",
     "readTheStory": "Lees het verhaal",
     "stepsDone": "{count} van de {total} klaar",
-    "letsGo": "Kom op!",
+    "letsGo": "Aan de slag",
     "reallyEmpty": "Alles weghalen?",
     "music": "Muziek",
     "sounds": "Geluiden",
@@ -101,8 +101,8 @@
     "lessMovement": "Minder beweging",
     "language": "Taal",
     "wholeScreen": "Hele scherm",
-    "pickTwoThings": "Kies twee dingen!",
-    "pullBetweenTwoThings": "Trek draad tussen twee dingen!",
+    "pickTwoThings": "Kies twee dingen",
+    "pullBetweenTwoThings": "Trek draad tussen twee dingen",
     "nameOfPlayer": "{name} (jij)",
     "nameOfCustomer": "{name} (klant)",
     "aCoin": "Een munt",
@@ -649,27 +649,27 @@
     "juiceBar": { "name": "Sapbar" },
     "noodles": { "name": "Noedel|kraam" },
     "repairShop": { "name": "Repa|ratie|winkel" },
-    "danceSteps": { "name": "Dans|pasjes", "hint": "Doe de lichtjes na!", "countLabel": "Dansjes" },
-    "basketball": { "name": "Basketbal", "hint": "Gooi als het groen is!", "countLabel": "Ballen in de basket" },
-    "hurdles": { "name": "Horde|lopen", "hint": "Spring als het groen is!", "countLabel": "Races gewonnen" },
+    "danceSteps": { "name": "Dans|pasjes", "hint": "Doe de lichtjes na", "countLabel": "Dansjes" },
+    "basketball": { "name": "Basketbal", "hint": "Gooi als het groen is", "countLabel": "Ballen in de basket" },
+    "hurdles": { "name": "Horde|lopen", "hint": "Spring als het groen is", "countLabel": "Races gewonnen" },
     "tableFootball": { "name": "Tafel|voetbal", "countLabel": "Doelpunten" },
-    "fishing": { "name": "Vissen", "hint": "Trek als een vis bijt!", "countLabel": "Vissen gevangen en vrijgelaten" },
-    "broomFlight": { "name": "Bezem|vlucht", "hint": "Vlieg door de ringen!", "countLabel": "Vluchten" },
-    "raftRace": { "name": "Vlotten|race", "hint": "Stuur langs de rotsen!", "countLabel": "Races gewonnen" },
+    "fishing": { "name": "Vissen", "hint": "Trek als een vis bijt", "countLabel": "Vissen gevangen en vrijgelaten" },
+    "broomFlight": { "name": "Bezem|vlucht", "hint": "Vlieg door de ringen", "countLabel": "Vluchten" },
+    "raftRace": { "name": "Vlotten|race", "hint": "Stuur langs de rotsen", "countLabel": "Races gewonnen" },
     "rooftopRun": {
       "name": "Dakskaten",
-      "hint": "Spring, en draai een rondje!",
+      "hint": "Spring, en draai een rondje",
       "countLabel": "Ritten zonder te vallen"
     },
     "craneStacking": {
       "name": "Kisten stapelen",
-      "hint": "Laat de kist boven de stapel los!",
+      "hint": "Laat de kist boven de stapel los",
       "countLabel": "Stapels afgemaakt"
     },
     "spaceVisitors": { "name": "Ruimte|bezoekers", "countLabel": "Groepen bezoekers naar huis gestuurd" },
     "runawayBooks": {
       "name": "Ontsnapte boeken",
-      "hint": "Teken de eerste vorm!",
+      "hint": "Teken de eerste vorm",
       "countLabel": "Boeken terug op de plank"
     },
     "cases": {
@@ -682,13 +682,13 @@
       "hint": "Welke onderdelen missen er?",
       "countLabel": "Machines gerepareerd"
     },
-    "treasureMaps": { "name": "Schat|kaarten", "hint": "Graaf bij de X!", "countLabel": "Schatten gevonden" },
+    "treasureMaps": { "name": "Schat|kaarten", "hint": "Graaf bij de X", "countLabel": "Schatten gevonden" },
     "garden": { "name": "Tuin", "countLabel": "Keren dat je een plant hielp" },
     "animalShelter": { "name": "Dieren|opvang", "countLabel": "Blije dieren" },
     "dragonNursery": { "name": "Draken|crèche", "countLabel": "Blije draken" },
     "turtleBeach": {
       "name": "Schild|pad|strand",
-      "hint": "Breng de schildpadjes naar zee!",
+      "hint": "Breng de schildpadden naar zee",
       "countLabel": "Schildpadden in zee"
     },
     "robotKennel": { "name": "Robot|opvang", "countLabel": "Blije robots" }
@@ -777,7 +777,7 @@
         },
         "treasure": {
           "task": "Graaf een schat op",
-          "story": "Je legde de stukjes aan elkaar, volgde de kaart en ging graven. Daar was een kistje!"
+          "story": "Je legde de stukjes aan elkaar, volgde de kaart en ging graven. Daar lag een kistje."
         },
         "tell": {
           "task": "Vertel het aan Barnacle",
@@ -813,7 +813,7 @@
     "bye": "Doei",
     "reply": "Antwoord",
     "kind": "Aardig",
-    "fun": "Gek",
+    "fun": "Lol",
     "dance": "Muziek",
     "room": "De kamer",
     "places": "Plekken",
@@ -1592,7 +1592,7 @@
       "We gaan dicht als de zon opkomt.",
       "Pas op voor de robot."
     ],
-    "cheer": ["hoera!", "het is je gelukt!", "wat een verhaal!", "dat was geweldig!"],
+    "cheer": ["nice!", "het is je gelukt!", "wat een verhaal!", "die was goed!"],
     "charmed": [
       "ligt het aan mij, of zie ik er anders uit?",
       "beste mengsel ooit!",
@@ -1613,7 +1613,7 @@
     "laugh": ["haha", "lol", "hihi"],
     "boundary": ["o, sorry!", "oké, natuurlijk", "oké, fijn dat je het zegt"],
     "comfort": ["dat heb ik ook weleens", "dat kan iedereen gebeuren", "maakt niet uit!", "het is helemaal oké"],
-    "success": ["hoera!", "het is je gelukt!", "wat geweldig!", "goed gedaan!"],
+    "success": ["lekker bezig!", "het is je gelukt!", "moet je zien!", "goed gedaan!"],
     "thanks": ["altijd!", "graag gedaan!", "met plezier!"],
     "compliment": ["ah, dank je!", "wat lief van je", "daar word ik blij van"],
     "wellbeing": [

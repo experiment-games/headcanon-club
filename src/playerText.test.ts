@@ -61,6 +61,13 @@ describe('text for players', () => {
     expect(texts.filter((text) => text.split(/\s+/).length > MAXIMUM_WORDS)).toEqual([]);
   });
 
+  it('has no exclamation marks in hints and the steps of quests', () => {
+    const tasks = QUESTS.flatMap(({ steps }) => steps.map(({ task }) => task));
+    const texts = [...ACTIVITIES.flatMap(({ hint }) => hint ?? []), ...tasks];
+
+    expect(texts.filter((text) => text.includes('!'))).toEqual([]);
+  });
+
   it.each(Object.entries(MENU_CODE))('is in the files of the languages, and not in %s', (_file, source) => {
     expect(listTextsInCode(source).filter((text) => !NOT_TEXT.includes(text))).toEqual([]);
   });

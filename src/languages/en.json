@@ -3,7 +3,7 @@
     "chatPlaceholder": "Say something…",
     "search": "Search…",
     "start": "Start",
-    "drawOnSomething": "Draw on something!",
+    "drawOnSomething": "Draw on something",
     "connect": "Connect",
     "fly": "Fly",
     "dig": "Dig",
@@ -67,9 +67,9 @@
     "all": "All",
     "stir": "Stir",
     "minutes": "{minutes} min",
-    "almostTimeToGo": "Almost time to stop!",
+    "almostTimeToGo": "Almost time to stop",
     "finishFirst": "Finish what you are doing",
-    "timeIsUp": "Playing time is over for today!",
+    "timeIsUp": "Playing time is over for today",
     "everythingIsSaved": "Everything is saved. See you next time!",
     "forParents": "For parents",
     "back": "Back",
@@ -80,7 +80,7 @@
     "myRooms": "My rooms",
     "guesthouse": "Guesthouse",
     "club": "Club",
-    "thisIsYou": "This is you!",
+    "thisIsYou": "This is you",
     "name": "Name",
     "chooseAName": "Choose a name",
     "hoursAndMinutes": "{hours} h {minutes} min",
@@ -93,7 +93,7 @@
     "questDone": "Quest done!",
     "readTheStory": "Read the story",
     "stepsDone": "{count} of {total} done",
-    "letsGo": "Let's go!",
+    "letsGo": "Let's go",
     "reallyEmpty": "Remove everything?",
     "music": "Music",
     "sounds": "Sounds",
@@ -101,8 +101,8 @@
     "lessMovement": "Less movement",
     "language": "Language",
     "wholeScreen": "Whole screen",
-    "pickTwoThings": "Pick two things!",
-    "pullBetweenTwoThings": "Pull wire between things!",
+    "pickTwoThings": "Pick two things",
+    "pullBetweenTwoThings": "Pull wire between things",
     "nameOfPlayer": "{name} (you)",
     "nameOfCustomer": "{name} (customer)",
     "aCoin": "A coin",
@@ -1484,17 +1484,17 @@
     },
     "danceSteps": {
       "name": "Dance steps",
-      "hint": "Copy the lights!",
+      "hint": "Copy the lights",
       "countLabel": "Dances"
     },
     "basketball": {
       "name": "Basketball",
-      "hint": "Throw when it's green!",
+      "hint": "Throw when it's green",
       "countLabel": "Balls in the hoop"
     },
     "hurdles": {
       "name": "Hurdles",
-      "hint": "Jump when it's green!",
+      "hint": "Jump when it's green",
       "countLabel": "Races won"
     },
     "tableFootball": {
@@ -1503,27 +1503,27 @@
     },
     "fishing": {
       "name": "Fishing",
-      "hint": "Pull when it bites!",
+      "hint": "Pull when it bites",
       "countLabel": "Fish caught and let go"
     },
     "broomFlight": {
       "name": "Broom flight",
-      "hint": "Fly through the rings!",
+      "hint": "Fly through the rings",
       "countLabel": "Flights"
     },
     "raftRace": {
       "name": "Raft race",
-      "hint": "Steer around the rocks!",
+      "hint": "Steer around the rocks",
       "countLabel": "Races won"
     },
     "rooftopRun": {
       "name": "Rooftop skating",
-      "hint": "Jump, then spin around!",
+      "hint": "Jump, then spin around",
       "countLabel": "Runs without falling"
     },
     "craneStacking": {
       "name": "Crane stacking",
-      "hint": "Drop crates on top!",
+      "hint": "Drop crates on top",
       "countLabel": "Stacks finished"
     },
     "spaceVisitors": {
@@ -1532,7 +1532,7 @@
     },
     "runawayBooks": {
       "name": "Runaway books",
-      "hint": "Draw the first shape!",
+      "hint": "Draw the first shape",
       "countLabel": "Books back on the shelf"
     },
     "cases": {
@@ -1547,7 +1547,7 @@
     },
     "treasureMaps": {
       "name": "Treasure maps",
-      "hint": "Dig at the X!",
+      "hint": "Dig at the X",
       "countLabel": "Treasures found"
     },
     "garden": {
@@ -1564,7 +1564,7 @@
     },
     "turtleBeach": {
       "name": "Turtle beach",
-      "hint": "Lead turtles to sea!",
+      "hint": "Lead turtles to sea",
       "countLabel": "Turtles in the sea"
     },
     "robotKennel": {
@@ -1683,7 +1683,7 @@
         },
         "treasure": {
           "task": "Dig up a treasure",
-          "story": "You put the pieces together, followed the map and dug. There was a small chest!"
+          "story": "You put the pieces together, followed the map and dug. There was a small chest."
         },
         "tell": {
           "task": "Tell Barnacle",
@@ -1725,7 +1725,7 @@
     "bye": "Goodbye",
     "reply": "Reply",
     "kind": "Be kind",
-    "fun": "Silly",
+    "fun": "Fun",
     "dance": "Music",
     "room": "The room",
     "places": "Places",
@@ -3698,7 +3698,7 @@
       "We close when the sun comes up.",
       "Mind the robot."
     ],
-    "cheer": ["hooray!", "you did it!", "what a story!", "that was amazing!"],
+    "cheer": ["nice!", "you did it!", "what a story!", "that was a good one!"],
     "charmed": ["is it me, or do I look different?", "best mix yet!", "ooh, it tickles", "one more! one more!"],
     "frog": ["ribbit!", "I have always wanted to be a frog", "do frogs have pockets?", "ribbit. I mean, hello"],
     "float": ["whoa, up it goes!", "that is one way to clean under it", "it is flying!", "do it again!"],
@@ -3714,7 +3714,7 @@
     "laugh": ["haha", "lol", "hehe"],
     "boundary": ["oh, sorry!", "okay, of course", "okay, thanks for telling me"],
     "comfort": ["that happens to me too", "that happens to the best of us", "no worries!", "it is all okay"],
-    "success": ["hooray!", "you did it!", "that is amazing!", "well done!"],
+    "success": ["nice one!", "you did it!", "look at that!", "well done!"],
     "thanks": ["any time!", "you are welcome!", "happy to!"],
     "compliment": ["aw, thanks!", "that is so kind", "that made my day"],
     "wellbeing": [

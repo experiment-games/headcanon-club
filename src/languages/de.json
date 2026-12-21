@@ -3,7 +3,7 @@
     "chatPlaceholder": "Sag etwas …",
     "search": "Suchen …",
     "start": "Start",
-    "drawOnSomething": "Zeichne auf etwas!",
+    "drawOnSomething": "Zeichne auf etwas",
     "connect": "Verbinden",
     "fly": "Fliegen",
     "dig": "Graben",
@@ -67,9 +67,9 @@
     "all": "Alles",
     "stir": "Rühren",
     "minutes": "{minutes} Min.",
-    "almostTimeToGo": "Gleich ist Schluss!",
+    "almostTimeToGo": "Gleich ist Schluss",
     "finishFirst": "Mach in Ruhe fertig, was du gerade machst",
-    "timeIsUp": "Die Spielzeit für heute ist um!",
+    "timeIsUp": "Die Spielzeit für heute ist um",
     "everythingIsSaved": "Alles ist gespeichert. Bis zum nächsten Mal!",
     "forParents": "Für Eltern",
     "back": "Zurück",
@@ -80,7 +80,7 @@
     "myRooms": "Meine Zimmer",
     "guesthouse": "Gästehaus",
     "club": "Club",
-    "thisIsYou": "Das bist du!",
+    "thisIsYou": "Das bist du",
     "name": "Name",
     "chooseAName": "Such dir einen Namen aus",
     "hoursAndMinutes": "{hours} Std. {minutes} Min.",
@@ -93,7 +93,7 @@
     "questDone": "Abenteuer geschafft!",
     "readTheStory": "Lies die Geschichte",
     "stepsDone": "{count} von {total} geschafft",
-    "letsGo": "Los geht’s!",
+    "letsGo": "Los geht’s",
     "reallyEmpty": "Alles wegräumen?",
     "music": "Musik",
     "sounds": "Geräusche",
@@ -101,8 +101,8 @@
     "lessMovement": "Weniger Bewegung",
     "language": "Sprache",
     "wholeScreen": "Ganzer Bildschirm",
-    "pickTwoThings": "Such zwei Dinge aus!",
-    "pullBetweenTwoThings": "Zieh ein Kabel zwischen zwei Dingen!",
+    "pickTwoThings": "Such zwei Dinge aus",
+    "pullBetweenTwoThings": "Zieh ein Kabel zwischen zwei Dingen",
     "nameOfPlayer": "{name} (du)",
     "nameOfCustomer": "{name} (Kundschaft)",
     "aCoin": "Eine Münze",
@@ -646,31 +646,31 @@
     "juiceBar": { "name": "Saftbar" },
     "noodles": { "name": "Nudel|stand" },
     "repairShop": { "name": "Repara|tur|laden" },
-    "danceSteps": { "name": "Tanz|schritte", "hint": "Folge den Lichtern!", "countLabel": "Tänze" },
-    "basketball": { "name": "Basketball", "hint": "Wirf, wenn es grün ist!", "countLabel": "Bälle im Korb" },
-    "hurdles": { "name": "Hürden|lauf", "hint": "Spring, wenn es grün ist!", "countLabel": "Gewonnene Rennen" },
+    "danceSteps": { "name": "Tanz|schritte", "hint": "Folge den Lichtern", "countLabel": "Tänze" },
+    "basketball": { "name": "Basketball", "hint": "Wirf, wenn es grün ist", "countLabel": "Bälle im Korb" },
+    "hurdles": { "name": "Hürden|lauf", "hint": "Spring, wenn es grün ist", "countLabel": "Gewonnene Rennen" },
     "tableFootball": { "name": "Tisch|kicker", "countLabel": "Tore" },
     "fishing": {
       "name": "Angeln",
-      "hint": "Zieh, wenn einer anbeißt!",
+      "hint": "Zieh, wenn einer anbeißt",
       "countLabel": "Gefangene und freigelassene Fische"
     },
-    "broomFlight": { "name": "Besenflug", "hint": "Flieg durch die Ringe!", "countLabel": "Flüge" },
-    "raftRace": { "name": "Floß|rennen", "hint": "Fahr um die Felsen!", "countLabel": "Gewonnene Rennen" },
+    "broomFlight": { "name": "Besenflug", "hint": "Flieg durch die Ringe", "countLabel": "Flüge" },
+    "raftRace": { "name": "Floß|rennen", "hint": "Fahr um die Felsen", "countLabel": "Gewonnene Rennen" },
     "rooftopRun": {
       "name": "Skaten auf Dächern",
-      "hint": "Spring und dreh dich dann!",
+      "hint": "Spring und dreh dich dann",
       "countLabel": "Fahrten ohne Sturz"
     },
     "craneStacking": {
       "name": "Kisten stapeln",
-      "hint": "Lass die Kiste über dem Stapel los!",
+      "hint": "Lass die Kiste über dem Stapel los",
       "countLabel": "Fertige Stapel"
     },
     "spaceVisitors": { "name": "Besuch aus dem All", "countLabel": "Nach Hause geschickte Besuchergruppen" },
     "runawayBooks": {
       "name": "Ent|wischte Bücher",
-      "hint": "Zeichne die erste Form!",
+      "hint": "Zeichne die erste Form",
       "countLabel": "Bücher zurück im Regal"
     },
     "cases": { "name": "Wer war das?", "hint": "Auf wen passen die Hinweise?", "countLabel": "Gelöste Rätsel" },
@@ -679,13 +679,13 @@
       "hint": "Welche Teile fehlen?",
       "countLabel": "Reparierte Maschinen"
     },
-    "treasureMaps": { "name": "Schatz|karten", "hint": "Grab beim X!", "countLabel": "Gefundene Schätze" },
+    "treasureMaps": { "name": "Schatz|karten", "hint": "Grab beim X", "countLabel": "Gefundene Schätze" },
     "garden": { "name": "Garten", "countLabel": "So oft Pflanzen geholfen" },
     "animalShelter": { "name": "Tierheim", "countLabel": "Glückliche Tiere" },
     "dragonNursery": { "name": "Drachen|hort", "countLabel": "Glückliche Drachen" },
     "turtleBeach": {
       "name": "Schild|kröten-Strand",
-      "hint": "Bring die Schildkröten zum Meer!",
+      "hint": "Bring die Schildkröten zum Meer",
       "countLabel": "Schildkröten im Meer"
     },
     "robotKennel": { "name": "Roboter|heim", "countLabel": "Glückliche Roboter" }
@@ -780,7 +780,7 @@
         },
         "treasure": {
           "task": "Grab einen Schatz aus",
-          "story": "Du hast die Stücke zusammengelegt, bist der Karte gefolgt und hast gegraben. Da war eine kleine Truhe!"
+          "story": "Du hast die Stücke zusammengelegt, bist der Karte gefolgt und hast gegraben. Da war eine kleine Truhe."
         },
         "tell": {
           "task": "Erzähl es Barnacle",
@@ -819,7 +819,7 @@
     "bye": "Tschüss",
     "reply": "Antworten",
     "kind": "Nett sein",
-    "fun": "Quatsch",
+    "fun": "Spaß",
     "dance": "Musik",
     "room": "Das Zimmer",
     "places": "Orte",
@@ -1568,7 +1568,7 @@
       "Wir machen zu, wenn die Sonne aufgeht.",
       "Vorsicht, Roboter."
     ],
-    "cheer": ["hurra!", "du hast es geschafft!", "was für eine Geschichte!", "das war der Wahnsinn!"],
+    "cheer": ["cool!", "du hast es geschafft!", "was für eine Geschichte!", "das war richtig gut!"],
     "charmed": [
       "liegt das an mir, oder sehe ich anders aus?",
       "beste Mischung bisher!",
@@ -1599,7 +1599,7 @@
     "laugh": ["haha", "lol", "hihi"],
     "boundary": ["oh, Entschuldigung!", "okay, na klar", "okay, danke, dass du es sagst"],
     "comfort": ["das kenne ich auch", "das passiert den Besten", "macht doch nichts!", "alles ist gut"],
-    "success": ["hurra!", "du hast es geschafft!", "das ist der Wahnsinn!", "gut gemacht!"],
+    "success": ["nicht schlecht!", "du hast es geschafft!", "schau dir das an!", "gut gemacht!"],
     "thanks": ["immer gern!", "gern geschehen!", "kein Ding!"],
     "compliment": ["oh, danke!", "das ist so lieb von dir", "jetzt ist mein Tag gleich noch schöner"],
     "wellbeing": [
