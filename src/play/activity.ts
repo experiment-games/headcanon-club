@@ -69,6 +69,14 @@ export interface Figure {
   z: number;
   /** Whether a click goes through it, to what is behind it. */
   ignoresClicks?: boolean;
+  /** Shows a bar above it, with how far along something is from 0 to 1, such as fixing a big robot. */
+  bar?: number;
+  /** How high the bar is above the feet, in pixels. Without this, it is at the top of the sprite. */
+  barHeight?: number;
+  /** What the bar is about, at its start. */
+  barIcon?: IconName;
+  /** In how many equal parts the bar is divided, such as one for every bolt of a big robot. */
+  barSections?: number;
 }
 
 /** Where a point of a tile is on the screen: 0 and 1 are the edges of the tile along x and y. */

@@ -1,5 +1,6 @@
 import { withAlpha } from '../drawing/colour';
-import { drawIcon, type IconName } from '../drawing/icons';
+import { drawIcon, ICON_SIZE, type IconName } from '../drawing/icons';
+import type { Figure } from '../play/activity';
 import { getMiddle } from '../furniture/middle';
 import type { Aim, Marker } from '../play/activity';
 import { EFFECT_SECONDS, effects } from '../play/effects';
@@ -282,9 +283,98 @@ function drawIconRow(context: Context2D, icons: IconName[], { left, top, width, 
   context.globalAlpha = 1;
 }
 
+/** The size of the bar above a figure, inside its frame, in pixels. */
+const FIGURE_BAR_WIDTH = 64;
+const FIGURE_BAR_HEIGHT = 5;
+
+/** A frame of brass around the bar, which is lighter at the top. */
+const BAR_FRAME = '#e0a63c';
+const BAR_FRAME_SHADE = '#a8702c';
+const BAR_RIVET = '#f7d583';
+const BAR_SHINE = '#9ff3e2';
+const BAR_SHADE = '#2f9c8a';
+
+/** How fast a bar slides to a new value: the share of the way that it goes in a second. */
+const BAR_SPEED = 8;
+
+/** What each bar shows right now, by the id of its figure, so that it slides instead of jumping. */
+const shownBars = new Map<number, number>();
+let lastBarTime = 0;
+
+function slideBar(id: number, value: number, seconds: number): number {
+  const shown = shownBars.get(id) ?? value;
+  const next = shown + (value - shown) * Math.min(1, seconds * BAR_SPEED);
+  shownBars.set(id, next);
+
+  return next;
+}
+
+/** Draws a bar right above a figure, with how far along something is: a gauge in a frame of brass. */
+function drawFigureBar(context: Context2D, figure: Figure, seconds: number): void {
+  const { id, x, y, z, feetY, barHeight = feetY, barIcon, barSections = 1 } = figure;
+  const value = slideBar(id, Math.max(0, Math.min(1, figure.bar ?? 0)), seconds);
+  const [screenX, screenY] = toScreen(x + 0.5, y + 0.5, z);
+  const left = Math.round(screenX) - FIGURE_BAR_WIDTH / 2;
+  const top = Math.round(screenY) - barHeight - FIGURE_BAR_HEIGHT;
+  const filled = Math.round(FIGURE_BAR_WIDTH * value);
+
+  context.fillStyle = INK;
+  context.fillRect(left - 3, top - 3, FIGURE_BAR_WIDTH + 6, FIGURE_BAR_HEIGHT + 6);
+  context.fillStyle = BAR_FRAME;
+  context.fillRect(left - 2, top - 2, FIGURE_BAR_WIDTH + 4, FIGURE_BAR_HEIGHT + 4);
+  context.fillStyle = BAR_FRAME_SHADE;
+  context.fillRect(left - 2, top + FIGURE_BAR_HEIGHT + 1, FIGURE_BAR_WIDTH + 4, 1);
+  context.fillStyle = BAR_RIVET;
+  context.fillRect(left - 2, top + 2, 1, 1);
+  context.fillRect(left + FIGURE_BAR_WIDTH + 1, top + 2, 1, 1);
+
+  context.fillStyle = INK;
+  context.fillRect(left - 1, top - 1, FIGURE_BAR_WIDTH + 2, FIGURE_BAR_HEIGHT + 2);
+  context.fillStyle = EMPTY;
+  context.fillRect(left, top, FIGURE_BAR_WIDTH, FIGURE_BAR_HEIGHT);
+  context.fillStyle = TARGET;
+  context.fillRect(left, top, filled, FIGURE_BAR_HEIGHT);
+  context.fillStyle = BAR_SHINE;
+  context.fillRect(left, top, filled, 1);
+  context.fillStyle = BAR_SHADE;
+  context.fillRect(left, top + FIGURE_BAR_HEIGHT - 1, filled, 1);
+
+  // A notch between the sections
+  context.fillStyle = INK;
+
+  for (let i = 1; i < barSections; i++) {
+    context.fillRect(left + Math.round((FIGURE_BAR_WIDTH * i) / barSections), top, 1, FIGURE_BAR_HEIGHT);
+  }
+
+  if (barIcon) {
+    const iconLeft = left - ICON_SIZE - 1;
+    const iconTop = top + Math.floor((FIGURE_BAR_HEIGHT - ICON_SIZE) / 2);
+    context.fillStyle = INK;
+    context.fillRect(iconLeft - 2, iconTop - 2, ICON_SIZE + 4, ICON_SIZE + 4);
+    context.fillStyle = BAR_FRAME;
+    context.fillRect(iconLeft - 1, iconTop - 1, ICON_SIZE + 2, ICON_SIZE + 2);
+    drawIcon(context, barIcon, iconLeft, iconTop);
+  }
+}
+
+/** Draws the bars of figures, which can be about something that takes a while, such as fixing a big robot. */
+function drawFigureBars(context: Context2D): void {
+  const seconds = Math.max(0, clock.now - lastBarTime);
+  lastBarTime = clock.now;
+  const figures = (play.activity?.listFigures?.() ?? []).filter(({ bar }) => bar !== undefined);
+  figures.forEach((figure) => drawFigureBar(context, figure, seconds));
+
+  for (const id of shownBars.keys()) {
+    if (!figures.some((figure) => figure.id === id)) {
+      shownBars.delete(id);
+    }
+  }
+}
+
 export function drawActivityMarkers(context: Context2D): void {
   const markers = listMarkers();
   const aim = play.activity?.getAim?.();
+  drawFigureBars(context);
   drawEffects(context);
   placeIconRows().forEach(({ icons, box }) => drawIconRow(context, icons, box));
   markers.filter(({ kind }) => kind === 'source').forEach((marker) => drawSource(context, marker));

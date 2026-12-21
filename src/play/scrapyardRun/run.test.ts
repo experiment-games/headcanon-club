@@ -19,8 +19,10 @@ import {
   canBeTapped,
   CHAMBERS_PER_RUN,
   getFairSeconds,
+  getRepairShare,
   HITS_TO_LOSE,
   isFriendly,
+  isStunned,
   listWarnings,
   REACTION_SECONDS,
   type Robot,
@@ -302,6 +304,64 @@ describe('the scrapyard run', () => {
 
     // Robots also warned at the same time, or the test would prove nothing.
     expect(checks).toBeGreaterThan(0);
+  });
+
+  /** Makes a robot dizzy right where the player stands, so that a tap reaches it. */
+  function putDizzyRobotAtPlayer(robot: Robot): void {
+    const { x, y } = getPlayerSpot();
+    Object.assign(robot, { x, y, state: 'dizzy', timeLeft: 30, path: [], attack: null });
+  }
+
+  it('stuns the player after a hit, so that tapping a robot fixes nothing until that is over', () => {
+    begin('hard');
+    expect(runUntil(() => run.hits > 0, 60)).toBe(true);
+    const robot = run.robots.find((candidate) => candidate.chamber === 0 && canBeTapped(candidate))!;
+    const repairs = robot.repairsLeft;
+
+    expect(isStunned()).toBe(true);
+    putDizzyRobotAtPlayer(robot);
+    tapRobot(robot.id);
+    expect(robot.repairsLeft).toBe(repairs);
+
+    expect(runUntil(() => !isStunned(), 10)).toBe(true);
+    putDizzyRobotAtPlayer(robot);
+    tapRobot(robot.id);
+    expect(robot.repairsLeft).toBe(repairs - 1);
+  });
+
+  it('stuns the player longer at a harder level', () => {
+    begin('easy');
+    expect(runUntil(() => run.hits > 0, 60)).toBe(true);
+    const easySeconds = run.stunSeconds;
+    stopActivity();
+    play.trip = null;
+
+    begin('veryHard');
+    expect(runUntil(() => run.hits > 0, 60)).toBe(true);
+
+    expect(run.stunSeconds).toBeGreaterThan(easySeconds);
+  });
+
+  it('takes many taps to fix the big robot, which shows how far along that is', () => {
+    begin('medium');
+    const big = run.robots.find(({ isBig }) => isBig)!;
+    const shares: number[] = [];
+    let taps = 0;
+
+    expect(big.repairsNeeded).toBeGreaterThanOrEqual(40);
+
+    while (big.repairsLeft > 0 && taps < 100) {
+      putDizzyRobotAtPlayer(big);
+      tapRobot(big.id);
+      shares.push(getRepairShare(big));
+      taps++;
+    }
+
+    expect(taps).toBe(big.repairsNeeded);
+    expect(shares).toEqual(shares.toSorted((first, second) => first - second));
+    expect(shares.at(-1)).toBe(1);
+    expect(big.looseBolts).toBe(0);
+    expect(isFriendly(big)).toBe(true);
   });
 
   it('pushes the player out of where a robot lands', () => {

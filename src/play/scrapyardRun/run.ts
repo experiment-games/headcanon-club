@@ -1,6 +1,6 @@
 import { pickRandom, randomBelow } from '../../random';
 import { isCalm } from '../../settings';
-import { playBlip, playChime } from '../../sound';
+import { playBlip, playChime, playErrorBlip } from '../../sound';
 import type { Point, Point3D } from '../../types';
 import { getPosition, leapTo, player, stopMoving, walkTo } from '../../world/characters';
 import { findPath, getFacing } from '../../world/pathfinding';
@@ -13,6 +13,7 @@ import { completeTask } from '../completeTask';
 import { showEffect } from '../effects';
 import { type EaseRange, pickByEase } from '../level';
 import { play } from '../playState';
+import { MOST_BIG_LOOSE_BOLTS } from './bigRobot';
 import { type Drop, getDropSeconds, getDropState, placeDrops } from './drops';
 import { type Area, type Chamber, type Dungeon, getTakenSpots, isInArea, measureSteps } from './dungeon';
 import { SPARE_PARTS, type SparePart } from './spareParts';
@@ -81,7 +82,10 @@ const TRACK = '=';
 
 const ROBOT_COUNTS: EaseRange = { veryHard: 4, hard: 3, easy: 2 };
 const BOLT_COUNTS: EaseRange = { veryHard: 3, hard: 3, easy: 2 };
-const BIG_BOLT_COUNTS: EaseRange = { veryHard: 5, hard: 5, easy: 3 };
+/** How many taps the big robot takes to fix, so that the end of a run feels like a real challenge. */
+const BIG_REPAIR_COUNTS: EaseRange = { veryHard: 60, hard: 50, easy: 40 };
+/** How long the player can't tighten bolts after a robot landed on them, in seconds. */
+const STUN_SECONDS: EaseRange = { veryHard: 2.5, hard: 2, medium: 1.4, easy: 0.8 };
 const WARNING_SECONDS: EaseRange = { veryHard: 1.1, hard: 1.5, easy: 2.6 };
 const DIZZY_SECONDS: EaseRange = { veryHard: 1.8, hard: 2.6, easy: 5 };
 const ROAM_SECONDS: EaseRange = { veryHard: 1.2, hard: 2, easy: 3.6 };
@@ -121,6 +125,9 @@ export interface Robot {
   y: number;
   facing: number;
   looseBolts: number;
+  /** How many taps it still takes to fix, and took at first. For a little robot, that is a tap for every bolt. */
+  repairsLeft: number;
+  repairsNeeded: number;
   state: RobotState;
   /** Seconds until the state changes, if it changes by itself. */
   timeLeft: number;
@@ -150,7 +157,8 @@ export interface FlyingPart {
 interface Settings {
   robotCount: number;
   boltCount: number;
-  bigBoltCount: number;
+  bigRepairCount: number;
+  stunSeconds: number;
   warningSeconds: number;
   dizzySeconds: number;
   roamSeconds: number;
@@ -180,6 +188,10 @@ export const run = {
   caughtCount: 0,
   /** Until when the helpers cheer, in the time of the clock. */
   cheerUntil: -Infinity,
+  /** Until when the player is dizzy after a robot landed on them, and can't tighten bolts. */
+  stunnedUntil: -Infinity,
+  /** How long that is in all, for what the player sees of it. */
+  stunSeconds: 0,
   /** When the player caught the last part. */
   lastCatchAt: -Infinity,
   /**
@@ -211,7 +223,8 @@ function getSettings(): Settings {
   return {
     robotCount: Math.round(pick(ROBOT_COUNTS)),
     boltCount: Math.round(pick(BOLT_COUNTS)),
-    bigBoltCount: Math.round(pick(BIG_BOLT_COUNTS)),
+    bigRepairCount: Math.round(pick(BIG_REPAIR_COUNTS)),
+    stunSeconds: pick(STUN_SECONDS),
     warningSeconds: pick(WARNING_SECONDS),
     dizzySeconds: pick(DIZZY_SECONDS),
     roamSeconds: pick(ROAM_SECONDS),
@@ -231,7 +244,7 @@ function getChamber(index: number): Chamber {
   return run.dungeon!.chambers[index];
 }
 
-function createRobot(start: Point, chamber: number, isBig: boolean, looseBolts: number): Robot {
+function createRobot(start: Point, chamber: number, isBig: boolean, repairs: number): Robot {
   return {
     id: run.nextId++,
     isBig,
@@ -240,7 +253,9 @@ function createRobot(start: Point, chamber: number, isBig: boolean, looseBolts: 
     x: start.x,
     y: start.y,
     facing: randomBelow(8),
-    looseBolts,
+    looseBolts: isBig ? MOST_BIG_LOOSE_BOLTS : repairs,
+    repairsLeft: repairs,
+    repairsNeeded: repairs,
     state: 'asleep',
     timeLeft: 0,
     dizzyLeft: 0,
@@ -255,10 +270,10 @@ function createRobot(start: Point, chamber: number, isBig: boolean, looseBolts: 
 
 /** Robots with their wires crossed where a chamber starts, asleep until the player comes in. */
 function createChamberRobots(index: number): Robot[] {
-  const { boltCount, bigBoltCount } = getSettings();
+  const { boltCount, bigRepairCount } = getSettings();
   const { robotStarts, isArena } = getChamber(index);
 
-  return robotStarts.map((start) => createRobot(start, index, isArena, isArena ? bigBoltCount : boltCount));
+  return robotStarts.map((start) => createRobot(start, index, isArena, isArena ? bigRepairCount : boltCount));
 }
 
 /** Starts a run through a map, which is the current room. */
@@ -288,6 +303,8 @@ export function resetRun(): void {
     chain: { count: 0, lastAt: -Infinity },
     caughtCount: 0,
     cheerUntil: -Infinity,
+    stunnedUntil: -Infinity,
+    stunSeconds: 0,
     lastCatchAt: -Infinity,
     heldParts: 0,
   });
@@ -632,11 +649,23 @@ function startChamberOver(): void {
   wakeUp(index);
 }
 
+/** Whether the player is still dizzy from a robot that landed on them. */
+export function isStunned(): boolean {
+  return clock.now < run.stunnedUntil;
+}
+
+/** How much of being dizzy is left, from 1 right after the hit to 0. */
+export function getStunShare(): number {
+  return isStunned() ? (run.stunnedUntil - clock.now) / run.stunSeconds : 0;
+}
+
 function hitPlayer(spots: Point[]): void {
   run.hits++;
   countMistake();
   showEffect(player, 'spiral');
   playBlip(260, 0.12);
+  run.stunSeconds = getSettings().stunSeconds;
+  run.stunnedUntil = clock.now + run.stunSeconds;
 
   if (run.hits >= HITS_TO_LOSE) {
     startChamberOver();
@@ -955,15 +984,34 @@ function canReach(robot: Robot): boolean {
   return getDistance(getPlayerSpot(), getSpot(robot)) <= (robot.isBig ? BIG_REACH : SMALL_REACH);
 }
 
-function tighten(robot: Robot): void {
-  robot.looseBolts--;
-  dropParts(robot, PARTS_PER_BOLT);
-  playBlip(660, 0.06);
-  cheer();
+/** How many bolts are still loose, which the big robot loses one by one while it is being fixed. */
+function countLooseBolts({ isBig, repairsLeft, repairsNeeded }: Robot): number {
+  return isBig ? Math.ceil((repairsLeft / repairsNeeded) * MOST_BIG_LOOSE_BOLTS) : repairsLeft;
+}
 
-  if (robot.looseBolts > 0) {
-    robot.dizzyLeft = robot.state === 'jolt' ? robot.dizzyLeft : robot.timeLeft;
-    setState(robot, 'jolt', JOLT_SECONDS);
+/** How far a robot is fixed, from 0 to 1. */
+export function getRepairShare({ repairsLeft, repairsNeeded }: Robot): number {
+  return 1 - repairsLeft / repairsNeeded;
+}
+
+function tighten(robot: Robot): void {
+  robot.repairsLeft--;
+  const looseBolts = countLooseBolts(robot);
+  const isBoltDone = looseBolts < robot.looseBolts;
+  robot.looseBolts = looseBolts;
+  playBlip(isBoltDone ? 660 : 520 + getRepairShare(robot) * 300, 0.06);
+
+  if (isBoltDone) {
+    dropParts(robot, PARTS_PER_BOLT);
+    cheer();
+  }
+
+  if (robot.repairsLeft > 0) {
+    // The big robot only jolts when a bolt comes out, or it would never stop shaking while the player taps.
+    if (isBoltDone) {
+      robot.dizzyLeft = robot.state === 'jolt' ? robot.dizzyLeft : robot.timeLeft;
+      setState(robot, 'jolt', JOLT_SECONDS);
+    }
 
     return;
   }
@@ -976,7 +1024,7 @@ function tighten(robot: Robot): void {
 }
 
 function canTighten(robot: Robot): boolean {
-  return (robot.state === 'dizzy' || robot.state === 'jolt') && robot.looseBolts > 0;
+  return (robot.state === 'dizzy' || robot.state === 'jolt') && robot.repairsLeft > 0 && !isStunned();
 }
 
 /** Tightens a bolt if the robot is dizzy and close by, or else walks up to it. */
@@ -990,6 +1038,8 @@ export function tapRobot(id: number): boolean {
   if (canReach(robot)) {
     if (canTighten(robot)) {
       tighten(robot);
+    } else if (isStunned()) {
+      playErrorBlip();
     }
 
     return true;

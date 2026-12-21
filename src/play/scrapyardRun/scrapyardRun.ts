@@ -8,7 +8,7 @@ import { clock, createRoom, inventorsYard, room } from '../../world/state';
 import type { Activity, Figure, Marker } from '../activity';
 import { findGoal, getProgress } from '../collection';
 import { play } from '../playState';
-import { BIG_FRAME_COUNTS, type BigPose } from './bigRobot';
+import { BIG_FRAME_COUNTS, type BigPose, MOST_BIG_LOOSE_BOLTS } from './bigRobot';
 import { createDungeon, type Dungeon } from './dungeon';
 import {
   canBeTapped,
@@ -17,8 +17,11 @@ import {
   countRobots,
   type FlyingPart,
   getPartPoint,
+  getRepairShare,
+  getStunShare,
   isAtExit,
   isCheering,
+  isStunned,
   listAwakeRobots,
   listWarnings,
   PARTS_PER_PIECE,
@@ -41,6 +44,9 @@ const FRAMES_PER_SECOND = 6;
 
 /** The colour of the exit once it is open. */
 const EXIT_COLOUR = '#9fe7c4';
+
+/** How high the bar above the big robot is, in pixels: right above its head, below its steam and raised arms. */
+const BIG_BAR_HEIGHT = 66;
 
 /** How long the progress of the blueprint shows above the player after they caught a part, in seconds. */
 const PROGRESS_SECONDS = 1.6;
@@ -127,8 +133,25 @@ function createRobotFigure(robot: Robot): Figure {
     const pose = getBigPose(robot);
     const stance = { pose, frame: getFrame(robot, BIG_FRAME_COUNTS[pose]), looseBolts, isBlinking: isBlinking(robot) };
     const sprite = getBigRobotSprite(facing, stance);
+    const isBeingFixed = robot.state !== 'asleep' && robot.state !== 'follow' && robot.state !== 'stay';
+    const bar = isBeingFixed ? getRepairShare(robot) : undefined;
 
-    return { id, sprite, feetX: BIG_SIZE.feetX, feetY: BIG_SIZE.feetY, x, y, z: 0, ignoresClicks };
+    const { feetX, feetY } = BIG_SIZE;
+
+    return {
+      id,
+      sprite,
+      feetX,
+      feetY,
+      x,
+      y,
+      z: 0,
+      ignoresClicks,
+      bar,
+      barHeight: BIG_BAR_HEIGHT,
+      barIcon: 'wrench',
+      barSections: MOST_BIG_LOOSE_BOLTS,
+    };
   }
 
   const pose = getSmallPose(robot);
@@ -237,6 +260,11 @@ export const SCRAPYARD_RUN: Activity = {
   },
 
   listMarkers(): Marker[] {
+    if (isInRun() && isStunned()) {
+      // The player is dizzy and can't tighten bolts, and sees how long that lasts.
+      return [{ target: player, icon: 'spiral', kind: 'source', progress: getStunShare(), staysInPlace: true }];
+    }
+
     const isRecent = clock.now - run.lastCatchAt < PROGRESS_SECONDS;
 
     if (!isInRun() || !isRecent || !findGoal(SCRAPYARD_RUN)) {
