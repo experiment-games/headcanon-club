@@ -41,13 +41,16 @@ The game is free and earns nothing. It never pushes a child to keep playing.
 
 ### Coins
 
-- Every finished task and every step of a quest gives one coin, and nothing else does. Coins are never lost, except by unlocking something.
-- Tasks take about as long in every activity, and every level earns the same, so that a child can do what they like best.
+- Every finished task gives coins, and every step of a quest gives one. Nothing else gives coins. Coins are never lost, except by unlocking something.
+- A harder level may give more coins for a task, so that skill pays off. A child still earns the most at a level where they win most of the time: playing above their skill never pays better.
+- How many coins a task gives depends on its level, and never on help.
+- Tasks take about as long in every activity, so that a child can do what they like best.
 - What is unlocked stays unlocked, and can be used as often as a player likes. Its price never changes.
-- Keep every price low. There is no limit to what everything costs together, so that there is always something left to save up for.
+- Most prices are low. A large project, such as a new kind of room, may cost a lot. There is no limit to what everything costs together, so that there is always something left to save up for.
 - Most furniture is free, with enough of every kind for a complete room. So is at least half of the clothing in every slot. What costs coins is a playful extra, such as a fish tank or a dinosaur hoodie.
 - Whatever is needed to play is free: workstations, the parts of machines, and what gives a thing, such as the wand rack.
-- Clothing that is collected by playing can look as cool as we can make it. Everyone can get all of it, at every level.
+- Clothing that is collected by playing can look as cool as we can make it. Everyone can get it at every level, apart from looks and trophies that only skill can earn.
+- What only skill can earn is never needed to play. A player doesn't see it as something locked before they have won once at the level that gives it.
 
 ## Clothing and bodies
 
