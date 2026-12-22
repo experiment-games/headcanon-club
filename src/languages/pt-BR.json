@@ -1084,7 +1084,6 @@
     "pretty_fish": { "text": "Que peixe lindo!", "search": "pescaria pescar" },
     "fish_escaped": { "text": "O peixe fugiu!", "search": "pescaria pescar escapou perdi" },
     "bye_fish": { "text": "Tchau, peixinho!", "search": "pescaria peixe soltar nadar" },
-    "fish_bread": { "text": "Peixe adora pão!", "search": "pescaria pescar isca" },
     "fish_quiet": { "text": "Psiu, os peixes estão ouvindo.", "search": "pescaria silencio quieto piada bobeira" },
     "arcade_free": { "text": "O fliperama está livre?", "search": "jogo maquina arcade" },
     "try_arcade": { "text": "Quero jogar no fliperama!", "search": "jogo maquina arcade videogame" },
@@ -1472,7 +1471,7 @@
     "grounds": [
       "eu podia ficar o dia todo perto do chafariz",
       "o lago está tão calminho hoje",
-      "eu solto todos os peixes. acho que eles gostam do pão",
+      "eu solto todos os peixes. eles nem parecem se importar",
       "na pousada tem lugar para todo mundo",
       "cada casa daqui foi uma ideia maluca de alguém",
       "você já viu os animais? eles estão atrás da porta com a patinha",

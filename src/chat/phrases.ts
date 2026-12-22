@@ -314,7 +314,6 @@ export const TOPICS: Record<string, Topic> = {
       { id: 'pretty_fish', reply: 'admiration' },
       { id: 'fish_escaped', reply: 'comfort' },
       { id: 'bye_fish' },
-      { id: 'fish_bread' },
       { id: 'fish_quiet' },
     ],
   },
