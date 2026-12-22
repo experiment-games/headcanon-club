@@ -10,6 +10,7 @@ export default defineConfig({
     // few seconds while all others run too.
     testTimeout: 20_000,
     hookTimeout: 20_000,
+    setupFiles: ['src/testSetup.ts'],
   },
   build: {
     rolldownOptions: {

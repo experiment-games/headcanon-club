@@ -542,6 +542,31 @@ describe('the scrapyard run', () => {
     expect(keyOf(getPlayerSpot())).not.toBe(keyOf(spotWhenHit));
   });
 
+  it('pushes the player out of every warning after a hit, and not into the next one', () => {
+    begin('veryHard');
+    let pushes = 0;
+
+    for (let seconds = 0; seconds < 240; seconds += 0.05) {
+      const hits = run.hits;
+      const attacks = run.creatures.flatMap(({ attack }) => (attack ? [attack] : []));
+      runFor(0.05);
+
+      // The third hit starts the room over, which puts the player at the entrance and isn't a push. Only the warnings
+      // that were there before the hit and are still to come matter: a newer one gives the player all its time.
+      if (run.hits > hits && player.nextTile) {
+        const coming = attacks.filter((attack) => run.creatures.some((robot) => robot.attack === attack));
+        const warned = coming.flatMap(({ shapes }) =>
+          shapes.flatMap(({ spots }) => spots.map(({ tile }) => keyOf(tile))),
+        );
+
+        expect(warned).not.toContain(keyOf(player.nextTile));
+        pushes++;
+      }
+    }
+
+    expect(pushes).toBeGreaterThan(10);
+  });
+
   it('starts the chamber over after a few hits, but gives nothing for it', () => {
     begin('hard');
     const robotIds = run.creatures.filter(({ chamber }) => chamber === 0).map(({ id }) => id);

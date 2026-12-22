@@ -667,9 +667,8 @@ function faceTowards(creature: Creature, target: Point): void {
   }
 }
 
-/** The free spot nearest to the player that isn't in a warning, to push them to. */
-function findSafeSpot(spots: Point[]): Point | null {
-  const unsafe = new Set(spots.map(keyOf));
+/** The free spot nearest to the player that isn't in one of the spots, or null if there is none. */
+function findNearestSpotOutside(unsafe: Set<string>): Point | null {
   const steps = measureSteps(run.taken, getPlayerSpot());
   let safest: Point | null = null;
   let fewest = Infinity;
@@ -684,6 +683,17 @@ function findSafeSpot(spots: Point[]): Point | null {
   );
 
   return safest;
+}
+
+/**
+ * Where to push the player after a creature landed on them: out of its spots, and also out of all other warnings, or
+ * the push could land them in the next hit before they can do anything.
+ */
+function findSafeSpot(spots: Point[]): Point | null {
+  const unsafe = new Set(spots.map(keyOf));
+  const warned = new Set([...unsafe, ...listWarnings().map(({ tile }) => keyOf(tile))]);
+
+  return findNearestSpotOutside(warned) ?? findNearestSpotOutside(unsafe);
 }
 
 /** Wakes the creatures of a chamber, which start to roam. */

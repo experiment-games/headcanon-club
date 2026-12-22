@@ -24,6 +24,10 @@ Readable beats compact.
 - Write comments for what the code can't say, such as why something is done.
 - Code that is for every item, activity or piece of clothing never checks for the id of one. Extend its definition instead.
 
+## Tests
+
+The tests get the same random numbers in every run, from [src/testSetup.ts](src/testSetup.ts), so a test fails on every computer or on none. A test that plays the game can still pass only because of the numbers it happens to get, and then fail after an unrelated change. Run a new test like that with other numbers too, such as `TEST_SEED=2 npm test` (in PowerShell: `$env:TEST_SEED = 2; npm test`). When it fails with some of them, fix the game or the test, and not the numbers.
+
 ## Tools for developers
 
 These only work with `npm run dev`, and aren't in the built game.
