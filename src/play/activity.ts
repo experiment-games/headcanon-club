@@ -50,6 +50,8 @@ export interface LitTile {
 
 /** Something in the air. The position is that of its bottom: x and y in tiles, z in pixels. */
 export interface FlyingProp extends Point3D {
+  /** Given back to clickFlyingProp(). Two that are shown at the same time never have the same one. */
+  id?: number;
   prop: PropName;
   /** What floats above it, in a row. Only the first one matters now, so that stands out. */
   icons?: IconName[];
@@ -191,5 +193,12 @@ export interface Activity {
    * there is space for that. Not needed for what has a marker, because those wait at the edge of the screen.
    */
   listSights?: () => Point3D[];
+  /**
+   * What the view looks at when the sights don't all fit on the screen with space around them, such as the flying book
+   * that the player picked. The icons of the others then wait at the edge of the screen.
+   */
+  getMainSight?: () => Point3D | null;
+  /** Goes before clicks on the floor, for a click on the icons above something that flies. Returns whether it did something. */
+  clickFlyingProp?: (id: number) => boolean;
   getCloseUp?: () => CloseUp | null;
 }

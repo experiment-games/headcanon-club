@@ -1,6 +1,6 @@
 import { projectPoint } from '../drawing/pixels';
 import { play } from '../play/playState';
-import type { Vector } from '../types';
+import type { Point3D, Vector } from '../types';
 import { getFloorUnder, getPosition, player } from '../world/characters';
 import { getFloorHeight } from '../world/roomShapes';
 import { clock, room } from '../world/state';
@@ -30,11 +30,12 @@ let panStart: Vector = [0, 0];
 function getWatchedFocus(stage: Stage): Vector {
   const [x, y] = getPosition(player);
   const focus = projectPoint([0, 0], x + 0.5, y + 0.5, getFloorUnder(player) + EYE_HEIGHT);
-  const sights = (play.activity?.listSights?.() ?? []).map((sight) =>
-    projectPoint([0, 0], sight.x, sight.y, sight.z + getFloorHeight(room.shape, sight.x, sight.y)),
-  );
+  const project = (sight: Point3D) =>
+    projectPoint([0, 0], sight.x, sight.y, sight.z + getFloorHeight(room.shape, sight.x, sight.y));
+  const sights = (play.activity?.listSights?.() ?? []).map(project);
+  const main = play.activity?.getMainSight?.();
 
-  return sights.length ? getFocusOn(sights, focus, stage, view.scale) : focus;
+  return sights.length ? getFocusOn(sights, focus, stage, view.scale, main ? project(main) : null) : focus;
 }
 
 /** Moves the view along with the player, if the room is too large to fit in it. Called every frame. */

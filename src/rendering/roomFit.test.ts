@@ -125,4 +125,25 @@ describe('getFocusOn', () => {
       )[0],
     ).toBe(200);
   });
+
+  it('looks right at the main sight if not everything fits', () => {
+    const books: Vector[] = [
+      [0, 0],
+      [200, 40],
+    ];
+
+    expect(getFocusOn(books, [100, 100], PHONE, 3, [200, 40])).toEqual([200, 40]);
+  });
+
+  it('keeps space around the main sight if everything fits', () => {
+    const books: Vector[] = [
+      [0, 0],
+      [20, 10],
+    ];
+    const [x] = getFocusOn(books, [100, 0], PHONE, 3, [20, 10]);
+    const halfWidth = PHONE.free.width / 3 / 2;
+
+    expect(x - halfWidth).toBeLessThan(-30);
+    expect(x + halfWidth).toBeGreaterThan(50);
+  });
 });

@@ -1,6 +1,7 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { IconName } from '../drawing/icons';
 import { type MagicShape, SHAPES } from '../magic/shapes';
+import { createRandom } from '../random';
 import { getCoins, restoreWallet } from '../unlocks';
 import { furnishPublicRooms } from '../world/publicRooms';
 import { goToRoom } from '../world/rooms';
@@ -49,6 +50,8 @@ beforeEach(() => {
   startActivity(RUNAWAY_BOOKS);
 });
 
+afterEach(() => vi.restoreAllMocks());
+
 describe('runaway books', () => {
   it('go back to the shelf for a coin once all of their shapes are drawn', () => {
     runUntil(() => listRows().length > 0);
@@ -93,6 +96,28 @@ describe('runaway books', () => {
     expect(play.mistakeCount).toBe(1);
     expect(getCoins()).toBe(0);
     expect(room.furniture).toHaveLength(length);
+  });
+
+  it('are followed one at a time, until the player picks another one', () => {
+    runUntil(() => listRows().length > 1);
+    const [first, second] = RUNAWAY_BOOKS.listFlyingProps!();
+
+    expect(RUNAWAY_BOOKS.getMainSight!()).toMatchObject({ x: first.x, y: first.y });
+    expect(RUNAWAY_BOOKS.clickFlyingProp!(second.id!)).toBe(true);
+    expect(RUNAWAY_BOOKS.getMainSight!()).toMatchObject({ x: second.x, y: second.y });
+  });
+
+  it('are followed from the one that was sent back to the one that is closest to the door', () => {
+    // Other books can have the same shapes, and these don't.
+    vi.spyOn(Math, 'random').mockImplementation(createRandom(1));
+    runUntil(() => listRows().length > 2);
+    const [first, second] = RUNAWAY_BOOKS.listFlyingProps!();
+    RUNAWAY_BOOKS.clickFlyingProp!(second.id!);
+    second.icons!.forEach(draw);
+    const [closest] = RUNAWAY_BOOKS.listFlyingProps!().filter(({ icons = [] }) => icons.length);
+
+    expect(closest.id).toBe(first.id);
+    expect(RUNAWAY_BOOKS.getMainSight!()).toMatchObject({ x: closest.x, y: closest.y });
   });
 
   it.each(LEVEL_NAMES)('only have shapes of the level %s', (level) => {

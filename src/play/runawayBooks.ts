@@ -14,6 +14,7 @@ import { play } from './playState';
 
 // Books fly off the shelves, on their way to the door. Each has a row of shapes above it. The player draws the first one
 // with the wand, which counts for every book that has it in front. A book without any shapes left goes back to its shelf.
+// On a small screen, the view follows one book. The shapes of the others wait at the edge, where a tap picks that book.
 
 /** What a level asks for: how many shapes a book has, and which ones there are. */
 const LEVEL_SHAPES: Record<Level, { count: number; shapes: MagicShape[] }> = {
@@ -43,7 +44,11 @@ const DETOUR = 3.5;
 
 const BOB_HEIGHT = 4;
 
+/** The middle of a book and the shapes above it, above its bottom, in pixels. */
+const SIGHT_HEIGHT = 12;
+
 interface Book {
+  id: number;
   shelf: Furniture;
   /** What still has to be drawn, in this order. */
   shapes: MagicShape[];
@@ -60,6 +65,10 @@ interface Book {
 
 let books: Book[] = [];
 let secondsSinceBook = 0;
+let nextId = 0;
+
+/** What the view follows when not every book fits on the screen. */
+let watched: Book | null = null;
 
 function listShelves(): Furniture[] {
   return room.furniture.filter(({ type }) => type === 'shelf');
@@ -94,6 +103,12 @@ function getFlightPoint({ shelf, detour, progress, turnedAt, returnProgress }: B
   return mixPoints(mixPoints(start, detour, progress), mixPoints(detour, getDoorPoint(), progress), progress);
 }
 
+function getSight(book: Book): Point3D {
+  const point = getFlightPoint(book);
+
+  return { ...point, z: point.z + SIGHT_HEIGHT };
+}
+
 function getBookPoint(book: Book): Point3D {
   const point = getFlightPoint(book);
 
@@ -123,6 +138,7 @@ function releaseBook(): void {
   const getDetour = (middle: number) => middle + (Math.random() - 0.5) * 2 * DETOUR;
 
   books.push({
+    id: nextId++,
     shelf: pickRandom(freeShelves),
     shapes: createShapes(),
     detour: { x: getDetour(width / 2), y: getDetour(depth / 2), z: HALL_HEIGHT },
@@ -137,6 +153,19 @@ function releaseBook(): void {
 
 function listRunaways(): Book[] {
   return books.filter(({ turnedAt }) => !turnedAt);
+}
+
+/** Keeps following the same book until it is sent back or gets away, and then the one that is closest to the door. */
+function updateWatched(): void {
+  if (!watched || !listRunaways().includes(watched)) {
+    watched = listRunaways().sort((first, second) => second.progress - first.progress)[0] ?? null;
+  }
+}
+
+function watchBook(id: number): boolean {
+  watched = listRunaways().find((book) => book.id === id) ?? watched;
+
+  return watched?.id === id;
 }
 
 /** Crosses off a shape of every book that has it in front. A shape that nobody needs does nothing, so guessing is fine. */
@@ -155,6 +184,7 @@ function drawShape(shape: MagicShape | null): boolean {
   if (hitBooks.length) {
     pointWandAt(player, getFlightPoint(hitBooks[0]));
     playSlide(440, 880, 0.15);
+    updateWatched();
   }
 
   return hitBooks.length > 0;
@@ -192,6 +222,8 @@ function update(seconds: number): void {
   if (secondsSinceBook > (listRunaways().length ? BOOK_SECONDS : SHORTEST_BOOK_SECONDS)) {
     releaseBook();
   }
+
+  updateWatched();
 }
 
 function createFlyingBook(book: Book): FlyingProp {
@@ -199,6 +231,7 @@ function createFlyingBook(book: Book): FlyingProp {
 
   return {
     ...getBookPoint(book),
+    id: book.id,
     prop: isUp ? 'bookWingsUp' : 'bookWingsDown',
     icons: book.turnedAt ? [] : book.shapes.map((shape) => SHAPES[shape].icon),
   };
@@ -217,10 +250,12 @@ export const RUNAWAY_BOOKS: Activity = {
   startsAt: 'shelf',
   start() {
     books = [];
+    watched = null;
     secondsSinceBook = SHORTEST_BOOK_SECONDS - FIRST_BOOK_SECONDS;
   },
   stop() {
     books = [];
+    watched = null;
   },
   update,
   // A shelf starts the game, but not again while it is going on.
@@ -228,5 +263,7 @@ export const RUNAWAY_BOOKS: Activity = {
   drawShape,
   listShapes: () => LEVEL_SHAPES[play.level].shapes,
   listFlyingProps: () => books.map(createFlyingBook),
-  listSights: () => listRunaways().map(getFlightPoint),
+  listSights: () => listRunaways().map(getSight),
+  getMainSight: () => watched && getSight(watched),
+  clickFlyingProp: watchBook,
 };

@@ -11,7 +11,7 @@ import { talkAboutQuest } from '../quests/questProgress';
 import { panBy, startPanning } from '../rendering/camera';
 import { roomCanvas } from '../rendering/canvases';
 import { findItemAt } from '../rendering/drawList';
-import { findMarkerTargetAt, isCharacter } from '../rendering/activityMarkers';
+import { findIconRowAt, findMarkerTargetAt, isCharacter } from '../rendering/activityMarkers';
 import { getFreeSize } from '../rendering/renderRoom';
 import type { Size } from '../rendering/roomFit';
 import { getTileAt, view } from '../rendering/view';
@@ -359,6 +359,12 @@ function handlePlayClick(position: Vector, tile: Point, wallPoint: WallPoint | n
   }
 
   if (activity?.clickAnywhere?.()) {
+    return;
+  }
+
+  const flyingId = findIconRowAt(position);
+
+  if (flyingId !== undefined && activity?.clickFlyingProp?.(flyingId)) {
     return;
   }
 

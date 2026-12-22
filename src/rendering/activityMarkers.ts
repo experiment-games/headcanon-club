@@ -44,6 +44,9 @@ const AIM_BAR_HEIGHT = 7;
 /** Space between a marker and the edge of the screen, for its outline and the tip of a balloon. */
 const EDGE_MARGIN = 4;
 
+/** How far the arrow beside a row of icons sticks out, which points to where its flying thing is. */
+const ROW_ARROW_LENGTH = 4;
+
 /** How far an arrow sticks out above its marker. */
 const ARROW_HEIGHT = 11;
 
@@ -230,9 +233,34 @@ function isOverlapping(first: Box, second: Box): boolean {
   );
 }
 
-/** Where the icons above flying things go: inside the clear part of the view, and never on top of each other. */
-function placeIconRows(): { icons: IconName[]; box: Box }[] {
-  const placed: { icons: IconName[]; box: Box }[] = [];
+/** The side of the screen past which a flying thing is, or null if it is on the screen. */
+type Side = 'left' | 'right' | 'top' | 'bottom' | null;
+
+interface IconRow {
+  id?: number;
+  icons: IconName[];
+  box: Box;
+  side: Side;
+}
+
+function findSide([x, y]: Vector, { left, top, width, height }: Box): Side {
+  if (x < left || x > left + width) {
+    return x < left ? 'left' : 'right';
+  }
+
+  if (y < top || y > top + height) {
+    return y < top ? 'top' : 'bottom';
+  }
+
+  return null;
+}
+
+/**
+ * Where the icons above flying things go: inside the clear part of the view, and never on top of each other. The icons
+ * of what isn't on the screen wait at the edge, with room for an arrow that points to it.
+ */
+function placeIconRows(): IconRow[] {
+  const placed: IconRow[] = [];
   const propsWithIcons = (play.activity?.listFlyingProps?.() ?? []).filter(({ icons }) => icons?.length);
 
   if (!propsWithIcons.length) {
@@ -240,15 +268,16 @@ function placeIconRows(): { icons: IconName[]; box: Box }[] {
   }
 
   const area = getClearArea();
+  const margin = EDGE_MARGIN + ROW_ARROW_LENGTH;
 
-  for (const { x, y, z, icons = [] } of propsWithIcons) {
+  for (const { id, x, y, z, icons = [] } of propsWithIcons) {
     const [screenX, screenY] = toScreen(x, y, z + FLYING_ICONS_HEIGHT);
     const width = icons.length * ICON_STEP + 3;
-    const lastLeft = area.left + area.width - width - EDGE_MARGIN;
-    const lastTop = area.top + area.height - ICON_ROW_HEIGHT - EDGE_MARGIN;
+    const lastLeft = area.left + area.width - width - margin;
+    const lastTop = area.top + area.height - ICON_ROW_HEIGHT - margin;
     const box: Box = {
-      left: Math.round(clamp(screenX - width / 2, area.left + EDGE_MARGIN, lastLeft)),
-      top: Math.round(clamp(screenY - ICON_ROW_HEIGHT, area.top + EDGE_MARGIN, lastTop)),
+      left: Math.round(clamp(screenX - width / 2, area.left + margin, lastLeft)),
+      top: Math.round(clamp(screenY - ICON_ROW_HEIGHT, area.top + margin, lastTop)),
       width,
       height: ICON_ROW_HEIGHT,
     };
@@ -258,10 +287,44 @@ function placeIconRows(): { icons: IconName[]; box: Box }[] {
       box.top = isOverlapping(box, other) ? other.top + other.height + 1 : box.top;
     }
 
-    placed.push({ icons, box });
+    placed.push({ id, icons, box, side: findSide(toScreen(x, y, z), area) });
   }
 
   return placed;
+}
+
+/** Draws an arrow beside a row of icons, which points to the side of the screen where its flying thing is. */
+function drawRowArrow(context: Context2D, { left, top, width, height }: Box, side: Side): void {
+  if (!side) {
+    return;
+  }
+
+  const isAcross = side === 'left' || side === 'right';
+  const middle = isAcross ? top + Math.floor(height / 2) : left + Math.floor(width / 2);
+  const edges = { left: left - 1, right: left + width, top: top - 1, bottom: top + height };
+  const direction = side === 'left' || side === 'top' ? -1 : 1;
+
+  // Each step away from the row is narrower, for the outline and the arrow inside it.
+  for (let step = 1; step <= ROW_ARROW_LENGTH; step++) {
+    const along = edges[side] + direction * step;
+
+    for (const [colour, halfWidth] of [
+      [INK, ROW_ARROW_LENGTH - step],
+      [HIGHLIGHT, ROW_ARROW_LENGTH - step - 1],
+    ] as const) {
+      if (halfWidth >= 0) {
+        context.fillStyle = colour;
+        const across = middle - halfWidth;
+        const length = halfWidth * 2 + 1;
+        context.fillRect(
+          isAcross ? along : across,
+          isAcross ? across : along,
+          isAcross ? 1 : length,
+          isAcross ? length : 1,
+        );
+      }
+    }
+  }
 }
 
 /** Draws a row of icons, with light behind the first one because that is what the player needs now. */
@@ -376,7 +439,10 @@ export function drawActivityMarkers(context: Context2D): void {
   const aim = play.activity?.getAim?.();
   drawFigureBars(context);
   drawEffects(context);
-  placeIconRows().forEach(({ icons, box }) => drawIconRow(context, icons, box));
+  placeIconRows().forEach(({ icons, box, side }) => {
+    drawIconRow(context, icons, box);
+    drawRowArrow(context, box, side);
+  });
   markers.filter(({ kind }) => kind === 'source').forEach((marker) => drawSource(context, marker));
   markers.filter(({ kind }) => kind !== 'source').forEach((marker) => drawBalloon(context, marker));
   markers.filter(({ hasArrow }) => hasArrow).forEach((marker) => drawArrow(context, marker));
@@ -388,6 +454,19 @@ export function drawActivityMarkers(context: Context2D): void {
 
 function isInBox([x, y]: Vector, { left, top, width, height }: Box): boolean {
   return x >= left - 1 && x <= left + width && y >= top - 1 && y <= top + height + 1;
+}
+
+/** The id of the flying thing whose icons are at a screen position, also when it isn't on the screen itself. */
+export function findIconRowAt(position: Vector): number | undefined {
+  const isNear = ({ left, top, width, height }: Box) =>
+    isInBox(position, {
+      left: left - ROW_ARROW_LENGTH,
+      top: top - ROW_ARROW_LENGTH,
+      width: width + ROW_ARROW_LENGTH * 2,
+      height: height + ROW_ARROW_LENGTH * 2,
+    });
+
+  return placeIconRows().findLast(({ box }) => isNear(box))?.id;
 }
 
 /**

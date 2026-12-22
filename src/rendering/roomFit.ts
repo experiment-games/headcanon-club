@@ -23,6 +23,9 @@ const RAISE = 14;
 /** Space to keep between what the player has to see and the edges of the screen, in low-resolution pixels. */
 const SIGHT_MARGIN = 6;
 
+/** The same with a main sight, which has icons around it that are drawn on, such as a flying book. */
+const MAIN_SIGHT_MARGIN = 36;
+
 /** Space below the middle of the view for the legs of the player, in low-resolution pixels. */
 const LEGS_HEIGHT = 30;
 
@@ -129,22 +132,32 @@ function getFocusAlong(player: number, sights: number[], reach: number): number 
   return Math.max(last - reach, Math.min(first + reach, middle));
 }
 
-/** Where to look to see everything that the player has to see, and the player too if that fits. */
-export function getFocusOn(sights: Vector[], [playerX, playerY]: Vector, stage: Stage, scale: number): Vector {
+function isWithin(values: number[], reach: number): boolean {
+  return Math.max(...values) - Math.min(...values) <= reach * 2;
+}
+
+/**
+ * Where to look to see everything that the player has to see, and the player too if that fits. If it doesn't fit, the
+ * view looks at the main sight, if there is one.
+ */
+export function getFocusOn(
+  sights: Vector[],
+  [playerX, playerY]: Vector,
+  stage: Stage,
+  scale: number,
+  main: Vector | null = null,
+): Vector {
   const { free, clear } = stage;
   const middleY = getMiddleY(stage, scale);
-  const getReach = (length: number) => length / scale - SIGHT_MARGIN;
+  const margin = main ? MAIN_SIGHT_MARGIN : SIGHT_MARGIN;
+  const reachX = free.width / 2 / scale - margin;
+  const reachY = Math.min(middleY - clear.top, clear.bottom - middleY) / scale - margin;
+  const sightsX = sights.map(([x]) => x);
+  const sightsY = sights.map(([, y]) => y);
 
-  return [
-    getFocusAlong(
-      playerX,
-      sights.map(([x]) => x),
-      getReach(free.width / 2),
-    ),
-    getFocusAlong(
-      playerY,
-      sights.map(([, y]) => y),
-      getReach(Math.min(middleY - clear.top, clear.bottom - middleY)),
-    ),
-  ];
+  if (main && !(isWithin(sightsX, reachX) && isWithin(sightsY, reachY))) {
+    return main;
+  }
+
+  return [getFocusAlong(playerX, sightsX, reachX), getFocusAlong(playerY, sightsY, reachY)];
 }
