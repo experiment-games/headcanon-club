@@ -54,7 +54,8 @@ const BLOB_PAUSE_SECONDS: EaseRange = { veryHard: 0.4, hard: 0.9, easy: 2.8 };
 const DIZZY_SECONDS = 0.9;
 const SAFE_SECONDS = 2;
 
-export const PUFF_SECONDS = 0.35;
+/** How long a visitor takes to fly off the screen, on their way home. */
+export const DEPARTURE_SECONDS = 0.6;
 const CLEARED_SECONDS = 1.3;
 
 /** Short enough for nothing to skip over something else. */
@@ -65,8 +66,9 @@ interface Visitor {
   row: number;
 }
 
-/** Where a visitor was when it went away. */
-interface Puff extends Point {
+/** A visitor on their way home, from where the star reached them. */
+interface Departure extends Point {
+  look: number;
   seconds: number;
 }
 
@@ -92,7 +94,7 @@ export interface Visit {
   secondsSinceHit: number;
   shots: Point[];
   blobs: Point[];
-  puffs: Puff[];
+  departures: Departure[];
 }
 
 /** Something that went well or wrong for the player. */
@@ -123,7 +125,7 @@ export function createVisit(): Visit {
     secondsSinceHit: Infinity,
     shots: [],
     blobs: [],
-    puffs: [],
+    departures: [],
   };
 }
 
@@ -133,6 +135,11 @@ function enterPhase(visit: Visit, phase: Visit['phase']): void {
 
 export function getVisitorPosition({ fleet }: Visit, { column, row }: Visitor): Point {
   return { x: fleet.x + column * COLUMN_WIDTH, y: fleet.y + row * ROW_HEIGHT };
+}
+
+/** Which shape and colour a visitor has. Each row of a fleet looks alike. */
+export function getVisitorLook({ fleetNumber }: Visit, { row }: Visitor): number {
+  return row + fleetNumber;
 }
 
 export function isDizzy({ secondsSinceHit }: Visit): boolean {
@@ -246,10 +253,10 @@ function moveShots(visit: Visit, ease: number, seconds: number): void {
   visit.blobs = visit.blobs.map(({ x, y }) => ({ x, y: y + blobDistance })).filter(({ y }) => y < SCREEN.height);
 }
 
-function updatePuffs(visit: Visit, seconds: number): void {
-  visit.puffs = visit.puffs
-    .map((puff) => ({ ...puff, seconds: puff.seconds + seconds }))
-    .filter((puff) => puff.seconds < PUFF_SECONDS);
+function updateDepartures(visit: Visit, seconds: number): void {
+  visit.departures = visit.departures
+    .map((departure) => ({ ...departure, seconds: departure.seconds + seconds }))
+    .filter((departure) => departure.seconds < DEPARTURE_SECONDS);
 }
 
 function isTouching(first: Point, second: Point, distanceX: number, distanceY: number): boolean {
@@ -267,7 +274,11 @@ function hitVisitors(visit: Visit, ease: number): void {
 
     if (visitor) {
       visit.visitors = visit.visitors.filter((other) => other !== visitor);
-      visit.puffs.push({ ...getVisitorPosition(visit, visitor), seconds: 0 });
+      visit.departures.push({
+        ...getVisitorPosition(visit, visitor),
+        look: getVisitorLook(visit, visitor),
+        seconds: 0,
+      });
       playBlip(520, 0.07);
     }
 
@@ -324,7 +335,7 @@ function updatePlaying(visit: Visit, ease: number, seconds: number): VisitEvent 
 function updateStep(visit: Visit, ease: number, seconds: number): VisitEvent | null {
   visit.seconds += seconds;
   moveRocket(visit, seconds);
-  updatePuffs(visit, seconds);
+  updateDepartures(visit, seconds);
 
   if (visit.phase === 'playing') {
     return updatePlaying(visit, ease, seconds);

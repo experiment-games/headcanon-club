@@ -1,16 +1,30 @@
 import { shadeColour, withAlpha } from '../../drawing/colour';
 import { drawIcon, ICON_SIZE } from '../../drawing/icons';
 import { createLayer, createShades, fill, fillGradient, isDithered } from '../../drawing/paint';
-import { fillEllipse, fillPolygon } from '../../drawing/pixels';
+import { fillPolygon } from '../../drawing/pixels';
 import { createRandom } from '../../random';
 import type { Context2D, Point } from '../../types';
 import { MARKER } from '../closeUpParts';
 import { drawRocketShape, drawVisitor, VISITOR_COLOURS, VISITOR_SHAPES } from './shapes';
-import { getVisitorPosition, isDizzy, isSafe, PUFF_SECONDS, ROCKET, ROCKET_Y, SCREEN, type Visit } from './visit';
+import {
+  DEPARTURE_SECONDS,
+  getVisitorLook,
+  getVisitorPosition,
+  isDizzy,
+  isSafe,
+  ROCKET,
+  ROCKET_Y,
+  SCREEN,
+  VISITOR,
+  type Visit,
+} from './visit';
 
 // What is on the screen of the cabinet, and the glass in front of it.
 
 const SLIME = '#b9cf3a';
+
+/** How long the trail of a visitor on their way home gets, in pixels. */
+const MAXIMUM_TRAIL_LENGTH = 10;
 
 /** How much of the rocket shows while nothing can hit it. */
 const SAFE_ROCKET_OPACITY = 0.45;
@@ -122,29 +136,22 @@ function drawStars(context: Context2D, now: number): void {
 
 function drawFleet(context: Context2D, visit: Visit): void {
   for (const visitor of visit.visitors) {
-    const look = visitor.row + visit.fleetNumber;
+    const look = getVisitorLook(visit, visitor);
     const colour = VISITOR_COLOURS[look % VISITOR_COLOURS.length];
     const position = getVisitorPosition(visit, visitor);
     drawVisitor(context, position, look % VISITOR_SHAPES.length, colour, visit.stepCount % 2);
   }
 }
 
-/** A flash, and sparks that fly apart and burn out. */
-function drawPuffs(context: Context2D, { puffs }: Visit): void {
-  for (const { x, y, seconds } of puffs) {
-    const progress = seconds / PUFF_SECONDS;
-
-    if (progress < 0.35) {
-      fillEllipse(context, Math.round(x), Math.round(y), 5, 4, progress < 0.18 ? '#fffbe6' : MARKER);
-    }
-
-    for (let i = 0; i < 8; i++) {
-      const angle = (i / 8) * Math.PI * 2 + 0.4;
-      const distance = 3 + progress * (i % 2 ? 8 : 12);
-      const size = progress < 0.55 ? 2 : 1;
-      const colour = i % 2 ? '#ff8f5a' : MARKER;
-      fill(context, x + Math.cos(angle) * distance - 1, y + Math.sin(angle) * distance - 1, size, size, colour);
-    }
+/** Visitors fly up and away, faster and faster, with a trail behind them. */
+function drawDepartures(context: Context2D, { departures }: Visit): void {
+  for (const { x, y: startY, look, seconds } of departures) {
+    const progress = seconds / DEPARTURE_SECONDS;
+    const y = Math.round(startY - (startY + VISITOR.height) * progress ** 2);
+    const colour = VISITOR_COLOURS[look % VISITOR_COLOURS.length];
+    const trailLength = Math.min(startY - y, MAXIMUM_TRAIL_LENGTH);
+    fill(context, x - 0.5, y + VISITOR.height / 2, 1, trailLength, withAlpha(colour, 0.5));
+    drawVisitor(context, { x, y }, look % VISITOR_SHAPES.length, colour, 0);
   }
 }
 
@@ -285,7 +292,7 @@ export function drawScreen(context: Context2D, visit: Visit, now: number): void 
   drawSpace(context);
   drawStars(context, now);
   drawFleet(context, visit);
-  drawPuffs(context, visit);
+  drawDepartures(context, visit);
   drawShots(context, visit);
   drawRocket(context, visit);
 
