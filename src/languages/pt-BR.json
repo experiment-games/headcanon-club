@@ -1313,6 +1313,10 @@
       "text": "Vamos ao labirinto do ferro-velho!",
       "search": "robos tontos parafusos salas consertar invencoes"
     },
+    "maze_changes": {
+      "text": "O labirinto é diferente toda vez!",
+      "search": "labirinto ferro-velho salas formato novo"
+    },
     "how_fix_robots": {
       "text": "Como a gente conserta os robôs?",
       "search": "labirinto ferro velho parafusos apertar tontos"

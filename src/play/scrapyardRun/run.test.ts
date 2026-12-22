@@ -15,10 +15,19 @@ import { type Level, LEVEL_NAMES } from '../level';
 import { play, restorePlay } from '../playState';
 import { startActivity, stopActivity } from '../runActivity';
 import { runFor, runUntil } from '../simulate';
-import { createDungeon, getTakenSpots, isInArea, isOnEdge, measureSteps } from './dungeon';
+import {
+  type Chamber,
+  createDungeon,
+  type Dungeon,
+  getTakenSpots,
+  isInArea,
+  isOnEdge,
+  listFloor,
+  listSpots,
+  measureSteps,
+} from './dungeon';
 import {
   canBeTapped,
-  CHAMBERS_PER_RUN,
   getFairSeconds,
   getRepairShare,
   HITS_TO_LOSE,
@@ -142,37 +151,72 @@ beforeEach(() => {
 });
 
 describe('the maps of the scrapyard', () => {
-  const dungeons = Array.from({ length: 40 }, (_value, i) => createDungeon(createRandom(i), 3, 3));
+  const chamberCounts = Array.from({ length: 60 }, (_value, i) => 3 + (i % 5));
+  const dungeons = chamberCounts.map((count, i) => createDungeon(createRandom(i), count, 3));
 
-  it('have chambers and an arena that zigzag: along x and along y in turns', () => {
+  /** Which way the corridor goes from each room to the next. */
+  const listDirections = ({ chambers }: Dungeon) =>
+    chambers.slice(1).map(({ entrance }, i) => {
+      const [, gateX, gateY] = chambers[i].barricade[0];
+      const deltaX = entrance.x - gateX;
+      const deltaY = entrance.y - gateY;
+
+      return Math.abs(deltaX) > Math.abs(deltaY) ? (deltaX > 0 ? '+x' : '-x') : deltaY > 0 ? '+y' : '-y';
+    });
+
+  it('have the chambers that are asked for, and then an arena', () => {
+    dungeons.forEach(({ chambers }, i) => {
+      expect(chambers.map(({ isArena }) => isArena)).toEqual([...Array(chamberCounts[i]).fill(false), true]);
+    });
+  });
+
+  it('never cross themselves, and keep every room apart from the others', () => {
     for (const { chambers } of dungeons) {
-      expect(chambers).toHaveLength(4);
-      expect(chambers.map(({ isArena }) => isArena)).toEqual([false, false, false, true]);
+      chambers.forEach((chamber, i) =>
+        chambers.slice(i + 1).forEach((other) => {
+          const distance = Math.min(
+            ...listSpots(chamber).flatMap(({ x, y }) =>
+              listSpots(other).map((spot) => Math.max(Math.abs(spot.x - x), Math.abs(spot.y - y))),
+            ),
+          );
 
-      chambers.slice(1).forEach((chamber, i) => {
-        const previous = chambers[i];
-        const isAlongX = chamber.left >= previous.left + previous.size;
-        const isAlongY = chamber.top >= previous.top + previous.size;
-
-        expect(isAlongX).toBe(i % 2 === 0);
-        expect(isAlongY).toBe(i % 2 === 1);
-      });
+          expect(distance).toBeGreaterThanOrEqual(3);
+        }),
+      );
     }
+  });
+
+  it('go in every direction, sometimes straight on and sometimes around a corner', () => {
+    const directions = dungeons.map(listDirections);
+    const turns = directions.flatMap((row) => row.slice(1).map((direction, i) => direction !== row[i]));
+
+    expect(new Set(directions.flat())).toEqual(new Set(['+x', '-x', '+y', '-y']));
+    expect(turns).toContain(true);
+    expect(turns).toContain(false);
+  });
+
+  it('have rooms of all kinds of shapes and sizes', () => {
+    const chambers = dungeons.flatMap((dungeon) => dungeon.chambers);
+    const isBox = ({ spots, width, depth }: Chamber) => spots.size === width * depth;
+
+    expect(chambers.some(isBox)).toBe(true);
+    expect(chambers.filter((chamber) => !isBox(chamber)).length).toBeGreaterThan(chambers.length / 3);
+    expect(new Set(chambers.map(({ width, depth }) => `${width}x${depth}`)).size).toBeGreaterThan(10);
   });
 
   it('have chambers small enough to see all of one on a phone', () => {
     for (const { chambers } of dungeons) {
-      expect(Math.max(...chambers.map(({ size }) => size))).toBeLessThanOrEqual(10);
+      for (const { isArena, width, depth } of chambers) {
+        expect(width + depth).toBeLessThanOrEqual(isArena ? 20 : 16);
+      }
     }
   });
 
   it('have a track along the whole edge of every chamber', () => {
     for (const { chambers, shape } of dungeons) {
       for (const chamber of chambers) {
-        for (let y = chamber.top; y < chamber.top + chamber.size; y++) {
-          for (let x = chamber.left; x < chamber.left + chamber.size; x++) {
-            expect(shape.tiles[y][x]).toBe(isOnEdge({ x, y }, chamber) ? '=' : 'm');
-          }
+        for (const spot of listSpots(chamber)) {
+          expect(shape.tiles[spot.y][spot.x]).toBe(isOnEdge(spot, chamber) ? '=' : 'm');
         }
       }
     }
@@ -208,7 +252,7 @@ describe('the maps of the scrapyard', () => {
       for (const chamber of chambers.filter(({ isArena }) => !isArena)) {
         const steps = measureSteps(getTakenSpots(shape.tiles, furniture), chamber.entrance);
 
-        expect(chamber.robotStarts).toHaveLength(3);
+        expect(chamber.robotStarts.length).toBeGreaterThan(0);
 
         for (const start of chamber.robotStarts) {
           expect(isInArea(start, chamber) && !isOnEdge(start, chamber)).toBe(true);
@@ -216,6 +260,17 @@ describe('the maps of the scrapyard', () => {
         }
       }
     }
+  });
+
+  it('have more robots in a larger chamber, and never a crowd', () => {
+    const chambers = dungeons.flatMap((dungeon) => dungeon.chambers.filter(({ isArena }) => !isArena));
+    const bySize = chambers.toSorted((first, second) => listFloor(first).length - listFloor(second).length);
+    const counts = bySize.map(({ robotStarts }) => robotStarts.length);
+
+    expect(counts).toEqual(counts.toSorted((first, second) => first - second));
+    expect(counts[0]).toBeLessThan(3);
+    expect(counts.at(-1)).toBeGreaterThan(3);
+    expect(counts.at(-1)).toBeLessThanOrEqual(4);
   });
 
   it('leave room around the big robot', () => {
@@ -249,6 +304,21 @@ describe('the scrapyard run', () => {
     expect(room).not.toBe(inventorsYard);
     expect(SCRAPYARD_RUN.ownsRoom!(room)).toBe(true);
     expect(play.activity).toBe(SCRAPYARD_RUN);
+  });
+
+  it('has more chambers at a harder level', () => {
+    const leastCounts: Record<Level, number> = { easy: 3, medium: 4, hard: 5, veryHard: 6 };
+
+    for (const level of LEVEL_NAMES) {
+      for (let tries = 0; tries < 4; tries++) {
+        begin(level);
+        const count = run.dungeon!.chambers.filter(({ isArena }) => !isArena).length;
+
+        expect(count).toBeGreaterThanOrEqual(leastCounts[level]);
+        expect(count).toBeLessThanOrEqual(leastCounts[level] + 1);
+        stopActivity();
+      }
+    }
   });
 
   it('only wakes the robots of the chamber that the player is in', () => {
@@ -368,7 +438,7 @@ describe('the scrapyard run', () => {
   it('turns the big robot towards the player', () => {
     begin('easy');
 
-    for (let index = 0; index < CHAMBERS_PER_RUN; index++) {
+    for (let index = 0; index < run.dungeon!.chambers.length - 1; index++) {
       expect(playUntil(() => run.chamberIndex > index, 120)).toBe(true);
       walkIntoNextChamber();
     }
@@ -424,7 +494,7 @@ describe('the scrapyard run', () => {
   it('opens the way to every next chamber, then to the big robot, and in the end to a new map', () => {
     begin('easy');
 
-    for (let index = 0; index < CHAMBERS_PER_RUN; index++) {
+    for (let index = 0; index < run.dungeon!.chambers.length - 1; index++) {
       const { barricade } = run.dungeon!.chambers[index];
 
       expect(playUntil(() => run.chamberIndex > index, 120)).toBe(true);
@@ -504,11 +574,12 @@ describe('the scrapyard run', () => {
     play.collecting.scrapyardRun = { goal: goal.id, done: getStepsPerGoal(SCRAPYARD_RUN) - 1 };
     begin('easy');
 
-    // Tightens one bolt of a robot, which then still has its wires crossed when the part arrives.
+    // Tightens one bolt of a robot, which then still has its wires crossed when the part arrives. A tap while the
+    // player walks to a robot would tighten another bolt when they get there.
     const isHeld = playUntil(
       () => run.heldParts > 0,
       120,
-      (robot) => robot.looseBolts > 1,
+      (robot) => robot.looseBolts > 1 && !player.goal,
     );
 
     expect(isHeld).toBe(true);

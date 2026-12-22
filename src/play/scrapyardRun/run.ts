@@ -26,9 +26,6 @@ import { getSpotFill, listSpotsInCircle, listSpotsInLine, type WarningSpot } fro
 // follows the player without getting in the way. Being where a robot lands only pushes the player away, but after a few
 // times the robots of the chamber get their wires crossed again and it starts over. What fell out stays.
 
-/** Chambers with little robots in a run. The arena of the big robot comes after them. */
-export const CHAMBERS_PER_RUN = 3;
-
 /** How often the player can be where a robot lands before the chamber starts over. */
 export const HITS_TO_LOSE = 3;
 
@@ -63,10 +60,7 @@ const PARTS_WHEN_FIXED = 2;
 /** The big robot shakes out a whole pile at the end of a run. */
 const PARTS_WHEN_BIG_IS_FIXED = 10;
 
-/**
- * How many parts build a piece from a blueprint: about two or three runs. A run gives roughly 40 to 75 parts, more at a
- * harder level, which also takes longer.
- */
+/** How many parts build a piece from a blueprint. */
 export const PARTS_PER_PIECE = 120;
 
 /** Catching parts quickly one after another plays higher and higher notes. */
@@ -74,12 +68,21 @@ const CHAIN_NOTES = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
 const CHAIN_ROOT = 72;
 const CHAIN_PAUSE = 1.2;
 
+/** How many points of a straight line are checked for each spot that it goes. */
+const WAY_SAMPLES = 16;
+
 /** At most this many robots follow the player. The others stay on the track of their own chamber. */
 const MOST_HELPERS = 4;
 
 /** The letter of the track in the tiles of the map. */
 const TRACK = '=';
 
+/**
+ * How many chambers with little robots a run has at least. It can have one more. The arena of the big robot comes after
+ * them.
+ */
+const CHAMBER_COUNTS: EaseRange = { veryHard: 6, hard: 5, medium: 4, easy: 3 };
+/** How many robots a chamber of the usual size has. A smaller one has fewer, and a larger one more. */
 const ROBOT_COUNTS: EaseRange = { veryHard: 4, hard: 3, easy: 2 };
 const BOLT_COUNTS: EaseRange = { veryHard: 3, hard: 3, easy: 2 };
 /** How many taps the big robot takes to fix, so that the end of a run feels like a real challenge. */
@@ -235,7 +238,12 @@ function getSettings(): Settings {
   };
 }
 
-/** How many robots a chamber has at the current level. */
+/** How many chambers a new run has at the current level, before the arena. */
+export function countChambers(): number {
+  return Math.round(pickByEase(CHAMBER_COUNTS, getCurrentEase())) + randomBelow(2);
+}
+
+/** How many robots a chamber of the usual size has at the current level. */
 export function countRobots(): number {
   return getSettings().robotCount;
 }
@@ -373,15 +381,39 @@ function isOpenFor(spot: Point, claimed: Set<string>, area: Area): boolean {
   return isFree(spot) && isInArea(spot, area) && !claimed.has(keyOf(spot));
 }
 
-/** The spot nearest to a target in an area that nobody else claims, or null if there is none close by. */
-function findLanding(target: Point, claimed: Set<string>, area: Area): Point | null {
+/**
+ * Whether something that goes in a straight line from one spot to another stays above its area all the way. A room
+ * can have a part cut away, which a robot doesn't cross.
+ */
+function isWayInArea(from: Point, to: Point, area: Area): boolean {
+  const samples = getDistance(from, to) * WAY_SAMPLES;
+
+  for (let sample = 1; sample < samples; sample++) {
+    const share = sample / samples;
+    const spot = getSpot({ x: from.x + (to.x - from.x) * share, y: from.y + (to.y - from.y) * share });
+
+    if (!isInArea(spot, area)) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+/**
+ * The spot nearest to a target in an area that nobody else claims and that a robot can leap to in a straight line, or
+ * null if there is none close by.
+ */
+function findLanding(from: Point, target: Point, claimed: Set<string>, area: Area): Point | null {
   for (let reach = 0; reach <= LANDING_REACH; reach++) {
     const ring: Point[] = [];
 
     for (let y = target.y - reach; y <= target.y + reach; y++) {
       for (let x = target.x - reach; x <= target.x + reach; x++) {
-        if (getDistance({ x, y }, target) === reach && isOpenFor({ x, y }, claimed, area)) {
-          ring.push({ x, y });
+        const spot = { x, y };
+
+        if (getDistance(spot, target) === reach && isOpenFor(spot, claimed, area) && isWayInArea(from, spot, area)) {
+          ring.push(spot);
         }
       }
     }
@@ -401,7 +433,7 @@ function keepOpenSpots(spots: WarningSpot[], claimed: Set<string>, area: Area): 
 /** Leaps onto the player, or as close as it can get, with a circle around where it lands. */
 function planHop(robot: Robot, settings: Settings, claimed: Set<string>): Attack | null {
   const area = getChamber(robot.chamber);
-  const landing = findLanding(getPlayerSpot(), claimed, area);
+  const landing = findLanding(getSpot(robot), getPlayerSpot(), claimed, area);
 
   if (!landing) {
     return null;
@@ -424,12 +456,11 @@ function planZoom(robot: Robot, settings: Settings, claimed: Set<string>): Attac
     return null;
   }
 
+  const start = getSpot(robot);
   let length = 0;
+  const getNext = () => ({ x: start.x + step.x * (length + 1), y: start.y + step.y * (length + 1) });
 
-  while (
-    length < settings.zoomLength &&
-    isOpenFor({ x: robot.x + step.x * (length + 1), y: robot.y + step.y * (length + 1) }, claimed, area)
-  ) {
+  while (length < settings.zoomLength && isOpenFor(getNext(), claimed, area) && isWayInArea(start, getNext(), area)) {
     length++;
   }
 
@@ -437,7 +468,7 @@ function planZoom(robot: Robot, settings: Settings, claimed: Set<string>): Attac
     return null;
   }
 
-  const spots = listSpotsInLine({ x: robot.x, y: robot.y }, step, length);
+  const spots = listSpotsInLine(start, step, length);
   const shapes = [{ spots, outerRing: length - 1 }];
 
   // Walking out of a line takes one step, wherever in it the player is.

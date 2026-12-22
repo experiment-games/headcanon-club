@@ -3,16 +3,54 @@ import { getFootprint } from '../../furniture/geometry';
 import type { Placement, Point, ShapeData } from '../../types';
 
 // The map of a run through the scrapyard, which is new every time: a few chambers with robots, and an arena with the big
-// robot at the end, joined by short corridors. The corridors go along x and y in turns, so that the way zigzags down
-// the screen. A gate closes each corridor until the chamber before it is done. Every chamber has a track along
-// its edge, where the robots that were fixed roll along without getting in the way. A wall of scrap stands around all
-// of it. It is high at the back, and low wherever someone could be behind it.
+// robot at the end, joined by short straight corridors. Each next room goes off in any direction from the one before
+// it, and keeps away from every room and corridor that it isn't joined to, so the way never crosses itself. Rooms are
+// boxes with parts cut away at their corners or out of a side, which makes all kinds of shapes. A gate closes each
+// corridor until the chamber before it is done. Every chamber has a track along its edge, where the robots that were
+// fixed roll along without getting in the way. A wall of scrap stands around all of it. It is high at the back, and
+// low wherever someone could be behind it.
 
-/** How many spots a chamber is across, with its track, so that it fits on the screen of a phone. */
-const CHAMBER_SIZE = 8;
-const ARENA_SIZE = 10;
-const CORRIDOR_LENGTH = 3;
+/**
+ * How large the box around a room may be, with its track. Its width and depth together are limited, so that the whole
+ * room fits on the screen of a phone.
+ */
+interface Sides {
+  least: number;
+  most: number;
+  sum: number;
+}
+
+const CHAMBER_SIDES: Sides = { least: 6, most: 10, sum: 16 };
+const ARENA_SIDES: Sides = { least: 9, most: 11, sum: 20 };
+
+/** How wide a room is at least anywhere, with its track on both sides, so that there is floor in between. */
+const NARROWEST = 4;
+
+/** How much is cut away from the box of a room at least, across and along. */
+const SMALLEST_CUT = 2;
+
+/** How many spots of floor a room has at least, inside its track. */
+const SMALLEST_FLOOR = 12;
+
+/** How many spots of floor a chamber of the usual size has. How many robots and things it has goes by this. */
+const USUAL_FLOOR = 24;
+
+/** How long a corridor can be. At its shortest, the rooms that it joins are as far apart as GAP. */
+const CORRIDOR_LENGTHS = [2, 3, 3, 4];
 const CORRIDOR_WIDTH = 3;
+
+/** How far apart walkable spots that aren't joined stay at least, so that there is a wall on each side of the gap. */
+const GAP = 3;
+
+/**
+ * How much more likely the way goes on straight than that it turns one way. A map picks one, so that some maps zigzag
+ * and turn a lot, and others mostly go in a line.
+ */
+const STRAIGHTNESSES = [0.3, 1, 4];
+
+const SHAPE_TRIES = 30;
+const ROOM_TRIES = 40;
+const LAYOUT_TRIES = 30;
 
 /** How many steps a robot starts at least from where the player comes into its chamber. */
 const ROBOT_START_DISTANCE = 3;
@@ -20,10 +58,18 @@ const ROBOT_START_DISTANCE = 3;
 /** How far around the big robot nothing stands, so that the player can get away from its stomps. */
 const ARENA_REACH = 3;
 
-const FENCE_COUNT = 1;
 const CLUTTER_COUNT = 2;
 const ARENA_CLUTTER_COUNT = 3;
 const TRIES_PER_PIECE = 30;
+
+/** How much floor a chamber has at least for a heap of scrap and a low fence. */
+const ROOMY_FLOOR = 24;
+
+/** How many spots further to the front than the back of its floor the heap of scrap in a chamber can be. */
+const HEAP_REACH = 2;
+
+/** How many columns of the screen the heap of scrap in the back of a chamber covers on each side of its own. */
+const HEAP_COLUMNS = 2;
 
 /**
  * The letters of the ground: the floor of a chamber, its track and the corridors, the strip around them that the wall
@@ -127,13 +173,26 @@ const LANDMARK_COLUMNS = 4;
 /** How far landmarks are apart at least, in spots. */
 const LANDMARK_GAP = 7;
 
+const DIRECTIONS: Point[] = [
+  { x: 1, y: 0 },
+  { x: -1, y: 0 },
+  { x: 0, y: 1 },
+  { x: 0, y: -1 },
+];
+
 type Random = () => number;
 
-/** A square part of the map. */
-export interface Area {
+interface Box {
   left: number;
   top: number;
-  size: number;
+  width: number;
+  depth: number;
+}
+
+/** A part of the map with a shape of its own, and the box around it. */
+export interface Area extends Box {
+  /** The keys of the spots that it covers. */
+  spots: Set<string>;
 }
 
 export interface Chamber extends Area {
@@ -156,8 +215,21 @@ export interface Dungeon {
 
 const keyOf = ({ x, y }: Point) => `${x},${y}`;
 
+function add(first: Point, second: Point, times = 1): Point {
+  return { x: first.x + second.x * times, y: first.y + second.y * times };
+}
+
 function pickWhole(random: Random, limit: number): number {
   return Math.floor(random() * limit);
+}
+
+/** A whole number from the least to the most, both included. */
+function pickBetween(random: Random, least: number, most: number): number {
+  return least + pickWhole(random, most - least + 1);
+}
+
+function pickOne<Item>(random: Random, items: readonly Item[]): Item {
+  return items[pickWhole(random, items.length)];
 }
 
 function pickChoice(random: Random, choices: Choice[]): Choice {
@@ -175,20 +247,55 @@ function pickChoice(random: Random, choices: Choice[]): Choice {
   return choices[0];
 }
 
-export function isInArea({ x, y }: Point, { left, top, size }: Area): boolean {
-  return x >= left && y >= top && x < left + size && y < top + size;
+function createArea(spots: Point[]): Area {
+  const left = Math.min(...spots.map(({ x }) => x));
+  const top = Math.min(...spots.map(({ y }) => y));
+  const width = Math.max(...spots.map(({ x }) => x)) - left + 1;
+  const depth = Math.max(...spots.map(({ y }) => y)) - top + 1;
+
+  return { left, top, width, depth, spots: new Set(spots.map(keyOf)) };
 }
 
-/** Whether a spot is on the edge of an area, which is the track of a chamber. */
-export function isOnEdge(spot: Point, { left, top, size }: Area): boolean {
-  return (
-    isInArea(spot, { left, top, size }) &&
-    (spot.x === left || spot.y === top || spot.x === left + size - 1 || spot.y === top + size - 1)
-  );
+export function listSpots({ spots }: Area): Point[] {
+  return [...spots].map((key) => {
+    const [x, y] = key.split(',').map(Number);
+
+    return { x, y };
+  });
 }
 
-function getMiddle({ left, top, size }: Area): Point {
-  return { x: left + Math.floor(size / 2), y: top + Math.floor(size / 2) };
+function moveArea(area: Area, by: Point): Area {
+  return createArea(listSpots(area).map((spot) => add(spot, by)));
+}
+
+export function isInArea(spot: Point, { spots }: Area): boolean {
+  return spots.has(keyOf(spot));
+}
+
+/** Whether a spot is on the edge of an area, which is the track of a chamber. Inner corners are on it too. */
+export function isOnEdge(spot: Point, area: Area): boolean {
+  if (!isInArea(spot, area)) {
+    return false;
+  }
+
+  for (let deltaY = -1; deltaY <= 1; deltaY++) {
+    for (let deltaX = -1; deltaX <= 1; deltaX++) {
+      if (!isInArea({ x: spot.x + deltaX, y: spot.y + deltaY }, area)) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
+
+/** The spots of an area inside its track. */
+export function listFloor(area: Area): Point[] {
+  return listSpots(area).filter((spot) => !isOnEdge(spot, area));
+}
+
+function getMiddle({ left, top, width, depth }: Box): Point {
+  return { x: left + Math.floor(width / 2), y: top + Math.floor(depth / 2) };
 }
 
 function listCovered([type, x, y, rotation]: Placement): Point[] {
@@ -252,25 +359,135 @@ export function measureSteps(grid: boolean[][], start: Point): (number | null)[]
   return steps;
 }
 
-/** Lays out the chambers, each next to the one before it along x or y in turns, with their middles in line. */
-function layOutChambers(chamberCount: number): Area[] {
-  const areas: Area[] = [{ left: 0, top: 0, size: CHAMBER_SIZE }];
+/** The parts to cut away from a box of a size: none, some of its corners, or a notch out of the middle of a side. */
+function pickCuts(random: Random, width: number, depth: number): Box[] {
+  const style = random();
 
-  for (let i = 1; i <= chamberCount; i++) {
-    const previous = areas[i - 1];
-    const size = i === chamberCount ? ARENA_SIZE : CHAMBER_SIZE;
-    const middle = getMiddle(previous);
-    const isAlongX = i % 2 === 1;
-    const across = (isAlongX ? middle.y : middle.x) - Math.floor(size / 2);
-    const along = (isAlongX ? previous.left : previous.top) + previous.size + CORRIDOR_LENGTH;
-    areas.push(isAlongX ? { left: along, top: across, size } : { left: across, top: along, size });
+  if (style < 0.25) {
+    return [];
   }
 
-  // Nothing may be at a negative spot, so the whole map moves if a larger area sticks out. The wall is around it.
-  const shiftX = MARGIN - Math.min(...areas.map(({ left }) => left));
-  const shiftY = MARGIN - Math.min(...areas.map(({ top }) => top));
+  const side = pickWhole(random, 4);
+  const isAlongX = side < 2;
+  const length = isAlongX ? width : depth;
+  const other = isAlongX ? depth : width;
 
-  return areas.map(({ left, top, size }) => ({ left: left + shiftX, top: top + shiftY, size }));
+  if (style > 0.75 && length - 2 * NARROWEST >= SMALLEST_CUT) {
+    const along = pickBetween(random, SMALLEST_CUT, length - 2 * NARROWEST);
+    const across = pickBetween(random, SMALLEST_CUT, other - NARROWEST);
+    const start = pickBetween(random, NARROWEST, length - NARROWEST - along);
+    const end = side % 2 ? other - across : 0;
+
+    return [
+      isAlongX
+        ? { left: start, top: end, width: along, depth: across }
+        : { left: end, top: start, width: across, depth: along },
+    ];
+  }
+
+  const corners = [0, 1, 2, 3].filter(() => random() < 0.5);
+  const cutCorners = corners.length ? corners : [pickWhole(random, 4)];
+
+  return cutCorners.map((corner) => {
+    const cutWidth = pickBetween(random, SMALLEST_CUT, width - NARROWEST);
+    const cutDepth = pickBetween(random, SMALLEST_CUT, depth - NARROWEST);
+
+    return {
+      left: corner % 2 ? width - cutWidth : 0,
+      top: corner < 2 ? 0 : depth - cutDepth,
+      width: cutWidth,
+      depth: cutDepth,
+    };
+  });
+}
+
+/**
+ * Whether a room can be played in: enough floor, which is in one piece and nowhere narrower than two spots, so that
+ * robots can get around. An arena also has free floor all around the big robot in its middle.
+ */
+function isPlayable(area: Area, isArena: boolean): boolean {
+  const floor = listFloor(area);
+  const floorKeys = new Set(floor.map(keyOf));
+  const isFloor = (spot: Point) => floorKeys.has(keyOf(spot));
+
+  if (floor.length < SMALLEST_FLOOR) {
+    return false;
+  }
+
+  // Every spot of the floor is in a square of four spots of floor.
+  const isWideEnough = floor.every((spot) =>
+    [-1, 0].some((deltaY) =>
+      [-1, 0].some((deltaX) =>
+        [0, 1].every((stepY) =>
+          [0, 1].every((stepX) => isFloor({ x: spot.x + deltaX + stepX, y: spot.y + deltaY + stepY })),
+        ),
+      ),
+    ),
+  );
+
+  const reached = new Set([keyOf(floor[0])]);
+  const queue = [floor[0]];
+
+  for (const spot of queue) {
+    for (const direction of DIRECTIONS) {
+      const next = add(spot, direction);
+
+      if (isFloor(next) && !reached.has(keyOf(next))) {
+        reached.add(keyOf(next));
+        queue.push(next);
+      }
+    }
+  }
+
+  const middle = getMiddle(area);
+  const hasRoomAroundMiddle = [...Array(2 * ARENA_REACH + 1).keys()].every((stepY) =>
+    [...Array(2 * ARENA_REACH + 1).keys()].every((stepX) =>
+      isFloor({ x: middle.x - ARENA_REACH + stepX, y: middle.y - ARENA_REACH + stepY }),
+    ),
+  );
+
+  return isWideEnough && reached.size === floor.length && (!isArena || hasRoomAroundMiddle);
+}
+
+/** A room of a new shape, which still has to be moved to its place on the map. A plain one is a box with nothing cut away. */
+function createRoom(random: Random, isArena: boolean, isPlain: boolean): Area {
+  const sides = isArena ? ARENA_SIDES : CHAMBER_SIDES;
+
+  for (let tries = 0; tries < SHAPE_TRIES; tries++) {
+    const width = pickBetween(random, sides.least, sides.most);
+    const depth = pickBetween(random, sides.least, Math.min(sides.most, sides.sum - width));
+    const cuts = isPlain ? [] : pickCuts(random, width, depth);
+    const spots: Point[] = [];
+
+    for (let y = 0; y < depth; y++) {
+      for (let x = 0; x < width; x++) {
+        if (!cuts.some((cut) => x >= cut.left && y >= cut.top && x < cut.left + cut.width && y < cut.top + cut.depth)) {
+          spots.push({ x, y });
+        }
+      }
+    }
+
+    const area = createArea(spots);
+
+    if (isPlayable(area, isArena)) {
+      return area;
+    }
+  }
+
+  const size = Math.floor(sides.sum / 2);
+
+  return createArea([...Array(size * size).keys()].map((i) => ({ x: i % size, y: Math.floor(i / size) })));
+}
+
+/**
+ * The spots of an area where a corridor can go out in a direction: the middle of a straight stretch of its edge that
+ * faces that way, as wide as a corridor with a spot to spare on each side.
+ */
+function listDoorways(area: Area, direction: Point): Point[] {
+  const across = { x: Math.abs(direction.y), y: Math.abs(direction.x) };
+  const isFacing = (spot: Point) => isInArea(spot, area) && !isInArea(add(spot, direction), area);
+
+  return listSpots(area).filter((spot) => [-2, -1, 0, 1, 2].every((step) => isFacing(add(spot, across, step))));
 }
 
 interface Corridor {
@@ -281,24 +498,142 @@ interface Corridor {
   end: Point;
 }
 
-/** A straight corridor from the middle of one chamber's side to the next chamber. */
-function createCorridor(from: Area, to: Area): Corridor {
-  const middle = getMiddle(from);
-  const isAlongX = to.left >= from.left + from.size;
-  const start = isAlongX ? from.left + from.size : from.top + from.size;
+/** A straight corridor from a doorway out in a direction, which is as long as a number of spots. */
+function createCorridor(doorway: Point, direction: Point, length: number): Corridor {
+  const across = { x: Math.abs(direction.y), y: Math.abs(direction.x) };
   const halfWidth = Math.floor(CORRIDOR_WIDTH / 2);
   const tiles: Point[] = [];
 
-  for (let along = start; along < start + CORRIDOR_LENGTH; along++) {
-    for (let across = -halfWidth; across <= halfWidth; across++) {
-      tiles.push(isAlongX ? { x: along, y: middle.y + across } : { x: middle.x + across, y: along });
+  for (let along = 1; along <= length; along++) {
+    for (let step = -halfWidth; step <= halfWidth; step++) {
+      tiles.push(add(add(doorway, direction, along), across, step));
     }
   }
 
-  const mouth = tiles.slice(0, CORRIDOR_WIDTH);
-  const end = isAlongX ? { x: to.left, y: middle.y } : { x: middle.x, y: to.top };
+  return { tiles, mouth: tiles.slice(0, CORRIDOR_WIDTH), end: add(doorway, direction, length + 1) };
+}
 
-  return { tiles, mouth, end };
+/** The direction of the next corridor: on in the same direction, or a turn, but never back. */
+function pickDirection(random: Random, previous: Point | null, straightness: number): Point {
+  if (!previous) {
+    return pickOne(random, DIRECTIONS);
+  }
+
+  const turns = DIRECTIONS.filter(({ x, y }) => x * previous.x + y * previous.y === 0);
+  const isStraight = straightness === Infinity || random() * (straightness + turns.length) < straightness;
+
+  return isStraight ? previous : pickOne(random, turns);
+}
+
+interface Layout {
+  areas: Area[];
+  corridors: Corridor[];
+}
+
+/**
+ * Lays out a row of rooms, each one next to the one before it with a corridor in between, or null if it got stuck.
+ * The way can go in any direction, but every new room and corridor keeps away from what was there.
+ */
+function tryToLayOut(random: Random, chamberCount: number, isPlain: boolean): Layout | null {
+  const straightness = isPlain ? Infinity : pickOne(random, STRAIGHTNESSES);
+  // Which room or corridor is on each spot: room i is 2i, and the corridor after it is 2i + 1.
+  const owners = new Map<string, number>();
+  const claim = (spots: Point[], owner: number) => spots.forEach((spot) => owners.set(keyOf(spot), owner));
+  const areas = [createRoom(random, false, isPlain)];
+  const corridors: Corridor[] = [];
+  let direction: Point | null = null;
+  claim(listSpots(areas[0]), 0);
+
+  /** Whether a spot is close to one that is already taken, other than those that may be. */
+  const isCrowded = (spot: Point, mayBeNear: (owner: number, near: Point) => boolean) => {
+    for (let deltaY = 1 - GAP; deltaY < GAP; deltaY++) {
+      for (let deltaX = 1 - GAP; deltaX < GAP; deltaX++) {
+        const near = { x: spot.x + deltaX, y: spot.y + deltaY };
+        const owner = owners.get(keyOf(near));
+
+        if (owner !== undefined && !mayBeNear(owner, near)) {
+          return true;
+        }
+      }
+    }
+
+    return false;
+  };
+
+  for (let index = 1; index <= chamberCount; index++) {
+    const previous = areas[index - 1];
+    let isPlaced = false;
+
+    for (let tries = 0; tries < ROOM_TRIES && !isPlaced; tries++) {
+      const next = pickDirection(random, direction, straightness);
+      const doorways = listDoorways(previous, next);
+      const room = createRoom(random, index === chamberCount, isPlain);
+      const entries = listDoorways(room, { x: -next.x, y: -next.y });
+
+      if (!doorways.length || !entries.length) {
+        continue;
+      }
+
+      const doorway = pickOne(random, doorways);
+      const corridor = createCorridor(doorway, next, pickOne(random, CORRIDOR_LENGTHS));
+      const entry = pickOne(random, entries);
+      const placed = moveArea(room, { x: corridor.end.x - entry.x, y: corridor.end.y - entry.y });
+      const along = ({ x, y }: Point) => x * next.x + y * next.y;
+      const isNearCorridor = (spot: Point) =>
+        corridor.tiles.some(({ x, y }) => Math.max(Math.abs(x - spot.x), Math.abs(y - spot.y)) < GAP);
+
+      // The corridor may only be close to the room that it leaves, where that room is behind the doorway.
+      const isCorridorCrowded = corridor.tiles.some((tile) =>
+        isCrowded(tile, (owner, near) => owner === 2 * (index - 1) && along(near) <= along(doorway)),
+      );
+      // The new room may only be close to its own corridor, where that is in front of its entry.
+      const isRoomCrowded = listSpots(placed).some(
+        (spot) => isCrowded(spot, () => false) || (along(spot) < along(corridor.end) && isNearCorridor(spot)),
+      );
+
+      if (!isCorridorCrowded && !isRoomCrowded) {
+        claim(corridor.tiles, 2 * index - 1);
+        claim(listSpots(placed), 2 * index);
+        areas.push(placed);
+        corridors.push(corridor);
+        direction = next;
+        isPlaced = true;
+      }
+    }
+
+    if (!isPlaced) {
+      return null;
+    }
+  }
+
+  return { areas, corridors };
+}
+
+/** Lays out the rooms, and moves them all so that the map starts at its margin. */
+function layOut(random: Random, chamberCount: number): Layout {
+  let layout: Layout | null = null;
+
+  for (let tries = 0; tries < LAYOUT_TRIES && !layout; tries++) {
+    layout = tryToLayOut(random, chamberCount, false);
+  }
+
+  // Boxes in a straight line always fit.
+  layout ??= tryToLayOut(random, chamberCount, true)!;
+
+  const spots = [...layout.areas.flatMap(listSpots), ...layout.corridors.flatMap(({ tiles }) => tiles)];
+  const shift = {
+    x: MARGIN - Math.min(...spots.map(({ x }) => x)),
+    y: MARGIN - Math.min(...spots.map(({ y }) => y)),
+  };
+
+  return {
+    areas: layout.areas.map((area) => moveArea(area, shift)),
+    corridors: layout.corridors.map(({ tiles, mouth, end }) => ({
+      tiles: tiles.map((tile) => add(tile, shift)),
+      mouth: mouth.map((tile) => add(tile, shift)),
+      end: add(end, shift),
+    })),
+  };
 }
 
 /** Puts a strip of ground right around everything that can be walked on, for the wall. */
@@ -316,15 +651,14 @@ function addWallStrip(rows: string[][]): void {
 }
 
 function createTiles(areas: Area[], corridors: Corridor[]): string[] {
-  const width = Math.max(...areas.map(({ left, size }) => left + size)) + MARGIN;
-  const depth = Math.max(...areas.map(({ top, size }) => top + size)) + MARGIN;
+  const spots = [...areas.flatMap(listSpots), ...corridors.flatMap(({ tiles }) => tiles)];
+  const width = Math.max(...spots.map(({ x }) => x)) + 1 + MARGIN;
+  const depth = Math.max(...spots.map(({ y }) => y)) + 1 + MARGIN;
   const rows = Array.from({ length: depth }, () => Array<string>(width).fill(NOTHING));
 
   for (const area of areas) {
-    for (let y = area.top; y < area.top + area.size; y++) {
-      for (let x = area.left; x < area.left + area.size; x++) {
-        rows[y][x] = isOnEdge({ x, y }, area) ? TRACK : FLOOR;
-      }
+    for (const spot of listSpots(area)) {
+      rows[spot.y][spot.x] = isOnEdge(spot, area) ? TRACK : FLOOR;
     }
   }
 
@@ -365,24 +699,14 @@ function tryToPlace(
   return false;
 }
 
-/** A spot of the floor of a chamber, which is inside its track. */
-function pickFloorSpot(random: Random, { left, top, size }: Area): Point {
-  return { x: left + 1 + pickWhole(random, size - 2), y: top + 1 + pickWhole(random, size - 2) };
-}
-
-/** Spots for robots in a chamber, as far apart as the chamber allows. */
+/**
+ * Spots for robots on the floor of a chamber, as far apart as the chamber allows. They are away from where the player
+ * comes in, or as far away as a small chamber has room for.
+ */
 function pickRobotStarts(random: Random, steps: (number | null)[][], area: Area, count: number): Point[] {
-  const candidates: Point[] = [];
-
-  steps.forEach((row, y) =>
-    row.forEach((step, x) => {
-      const spot = { x, y };
-
-      if (step !== null && step >= ROBOT_START_DISTANCE && isInArea(spot, area) && !isOnEdge(spot, area)) {
-        candidates.push(spot);
-      }
-    }),
-  );
+  const floor = listFloor(area).filter(({ x, y }) => steps[y][x] !== null);
+  const furthest = Math.max(...floor.map(({ x, y }) => steps[y][x]!));
+  const candidates = floor.filter(({ x, y }) => steps[y][x]! >= Math.min(ROBOT_START_DISTANCE, furthest));
 
   const starts: Point[] = [];
 
@@ -401,6 +725,16 @@ function pickRobotStarts(random: Random, steps: (number | null)[][], area: Area,
   return starts;
 }
 
+/**
+ * How many robots a chamber has: as many as asked for one of the usual size, and fewer or more by its floor. A large one
+ * has at most one more, so that it doesn't get crowded.
+ */
+function countChamberRobots(area: Area, robotsPerChamber: number): number {
+  const bySize = Math.round((robotsPerChamber * listFloor(area).length) / USUAL_FLOOR);
+
+  return Math.max(1, Math.min(robotsPerChamber + 1, bySize));
+}
+
 /** A gate across the mouth of a corridor, which is one piece. */
 function createBarricade({ mouth }: Corridor): Placement[] {
   const [first, second] = mouth;
@@ -410,9 +744,14 @@ function createBarricade({ mouth }: Corridor): Placement[] {
 
 /**
  * How far below the nearest spot behind it a spot of the wall is on the screen, in pixels. Anything higher than that
- * would hide who is there. It is infinite where nobody can be behind it.
+ * would hide who is there. It is infinite where nobody can be behind it. Only spots that count are looked at.
  */
-function getClearance(tiles: string[], { x, y }: Point, coveredColumns = COVERED_COLUMNS): number {
+function getClearance(
+  tiles: string[],
+  { x, y }: Point,
+  coveredColumns = COVERED_COLUMNS,
+  counts: (spot: Point) => boolean = () => true,
+): number {
   let clearance = Infinity;
 
   tiles.forEach((row, behindY) =>
@@ -420,7 +759,7 @@ function getClearance(tiles: string[], { x, y }: Point, coveredColumns = COVERED
       const steps = x + y - behindX - behindY;
       const isInColumn = Math.abs(x - y - (behindX - behindY)) <= coveredColumns;
 
-      if (isWalkable(letter) && isInColumn && steps > 0) {
+      if (isWalkable(letter) && isInColumn && steps > 0 && counts({ x: behindX, y: behindY })) {
         clearance = Math.min(clearance, steps * PIXELS_PER_STEP);
       }
     }),
@@ -545,29 +884,51 @@ function placeLandmarks(random: Random, tiles: string[]): Placement[] {
   return landmarks;
 }
 
-/** Places what stands in a chamber: a heap of scrap in its back corner, which hides nothing, and low things on its floor. */
+/**
+ * Places what stands in a chamber: a heap of scrap at the back of its floor, where it hides nobody outside the chamber,
+ * and low things on its floor, fewer in a small chamber.
+ */
 function furnishChamber(
   random: Random,
   tiles: string[],
   furniture: Placement[],
   area: Area,
+  isArena: boolean,
   keepFree: Set<string>,
   door: Point,
 ): void {
-  const isArena = area.size === ARENA_SIZE;
   const middle = getMiddle(area);
+  const floor = listFloor(area);
   const isAllowed = (tile: Point) =>
     isInArea(tile, area) &&
     !isOnEdge(tile, area) &&
     !keepFree.has(keyOf(tile)) &&
     !(isArena && Math.max(Math.abs(tile.x - middle.x), Math.abs(tile.y - middle.y)) <= ARENA_REACH);
   const place = (piece: Placement) => tryToPlace(tiles, furniture, piece, isAllowed, door);
+  const isOutside = (spot: Point) => !isInArea(spot, area);
 
-  place(['scrapHeap', area.left + 1, area.top + 1, 0]);
+  const back = Math.min(...floor.map(({ x, y }) => x + y));
+  const heapSpots = floor
+    .filter(({ x, y }) => x + y <= back + HEAP_REACH)
+    .toSorted((first, second) => first.x + first.y - second.x - second.y);
+  const isRoomy = floor.length >= ROOMY_FLOOR;
 
-  for (let placed = 0; placed < (isArena ? 0 : FENCE_COUNT); placed++) {
+  for (const spot of isRoomy ? heapSpots : []) {
+    if (
+      getClearance(tiles, spot, HEAP_COLUMNS, isOutside) >= CLEARANCES.high &&
+      place(['scrapHeap', spot.x, spot.y, 0])
+    ) {
+      break;
+    }
+  }
+
+  const share = floor.length / USUAL_FLOOR;
+  const fenceCount = isArena || !isRoomy ? 0 : 1;
+  const clutterCount = isArena ? ARENA_CLUTTER_COUNT : Math.max(1, Math.round(CLUTTER_COUNT * share));
+
+  for (let placed = 0; placed < fenceCount; placed++) {
     for (let tries = 0; tries < TRIES_PER_PIECE; tries++) {
-      const { x, y } = pickFloorSpot(random, area);
+      const { x, y } = pickOne(random, floor);
 
       if (place(['lowFence', x, y, pickWhole(random, 2)])) {
         break;
@@ -575,9 +936,9 @@ function furnishChamber(
     }
   }
 
-  for (let placed = 0; placed < (isArena ? ARENA_CLUTTER_COUNT : CLUTTER_COUNT); placed++) {
+  for (let placed = 0; placed < clutterCount; placed++) {
     for (let tries = 0; tries < TRIES_PER_PIECE; tries++) {
-      const { x, y } = pickFloorSpot(random, area);
+      const { x, y } = pickOne(random, floor);
       const [type, state] = pickChoice(random, CLUTTER);
 
       if (place([type, x, y, pickWhole(random, 4), state])) {
@@ -600,35 +961,57 @@ function listAround({ x, y }: Point): string[] {
   return keys;
 }
 
-/** A new map with a number of chambers before the arena, and a number of robots in each of them. */
-export function createDungeon(random: Random, chamberCount: number, robotCount: number): Dungeon {
-  const areas = layOutChambers(chamberCount);
-  const corridors = areas.slice(1).map((area, i) => createCorridor(areas[i], area));
+/** The spot of the track of an area along a straight part of its edge that is furthest from a point. */
+function findFarEdge(area: Area, from: Point): Point {
+  const isStraightEdge = (spot: Point) =>
+    DIRECTIONS.filter((direction) => !isInArea(add(spot, direction), area)).length === 1;
+  const distance = ({ x, y }: Point) => Math.hypot(x - from.x, y - from.y);
+
+  return listSpots(area)
+    .filter(isStraightEdge)
+    .reduce((first, second) => (distance(second) > distance(first) ? second : first));
+}
+
+/**
+ * A new map with a number of chambers before the arena. A chamber of the usual size has the number of robots that is
+ * asked for, and a smaller or larger one fewer or more.
+ */
+export function createDungeon(random: Random, chamberCount: number, robotsPerChamber: number): Dungeon {
+  const { areas, corridors } = layOut(random, chamberCount);
   const tiles = createTiles(areas, corridors);
-  const door = { x: areas[0].left, y: areas[0].top + areas[0].size - 2 };
+  const door = findFarEdge(areas[0], corridors[0].mouth[1]);
   const entrances = [door, ...corridors.map(({ end }) => end)];
-  const lastArea = areas.at(-1)!;
-  const exit = { x: lastArea.left + lastArea.size - 1, y: getMiddle(lastArea).y };
-  const keepFree = new Set([...entrances, exit, ...corridors.map(({ mouth }) => mouth[1])].flatMap(listAround));
+  const exit = findFarEdge(areas.at(-1)!, entrances.at(-1)!);
+  const isArena = (i: number) => i === areas.length - 1;
+  // Robots get their spots before anything stands in the chambers, so that every chamber has room for them.
+  const robotStarts = areas.map((area, i) =>
+    isArena(i)
+      ? [getMiddle(area)]
+      : pickRobotStarts(
+          random,
+          measureSteps(getTakenSpots(tiles, []), entrances[i]),
+          area,
+          countChamberRobots(area, robotsPerChamber),
+        ),
+  );
+  const keepFree = new Set([
+    ...[...entrances, exit, ...corridors.map(({ mouth }) => mouth[1])].flatMap(listAround),
+    ...robotStarts.flat().map(keyOf),
+  ]);
   const furniture: Placement[] = [];
 
   // The pieces are tried with the whole map open, before there are any barricades.
-  areas.forEach((area) => furnishChamber(random, tiles, furniture, area, keepFree, door));
+  areas.forEach((area, i) => furnishChamber(random, tiles, furniture, area, isArena(i), keepFree, door));
 
   const barricades = corridors.map(createBarricade);
 
-  const chambers = areas.map((area, i): Chamber => {
-    const isArena = i === areas.length - 1;
-    const fromEntrance = measureSteps(getTakenSpots(tiles, furniture), entrances[i]);
-
-    return {
-      ...area,
-      isArena,
-      entrance: entrances[i],
-      robotStarts: isArena ? [getMiddle(area)] : pickRobotStarts(random, fromEntrance, area, robotCount),
-      barricade: barricades[i] ?? [],
-    };
-  });
+  const chambers = areas.map((area, i): Chamber => ({
+    ...area,
+    isArena: isArena(i),
+    entrance: entrances[i],
+    robotStarts: robotStarts[i],
+    barricade: barricades[i] ?? [],
+  }));
 
   return {
     shape: {

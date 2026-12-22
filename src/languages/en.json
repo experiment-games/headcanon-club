@@ -3328,6 +3328,10 @@
       "text": "Let's do the scrapyard maze!",
       "search": "robots dizzy bolts rooms fix run dungeon inventors"
     },
+    "maze_changes": {
+      "text": "The maze is different every time!",
+      "search": "scrapyard maze rooms shape new different"
+    },
     "how_fix_robots": { "text": "How do you fix the robots?", "search": "scrapyard maze bolts tighten dizzy" },
     "robot_dizzy": { "text": "That robot is dizzy!", "search": "now bolt tighten scrapyard maze" },
     "robot_lands": {

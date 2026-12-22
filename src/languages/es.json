@@ -1376,6 +1376,10 @@
       "text": "¡Vamos al laberinto de chatarra!",
       "search": "robots mareados tornillos salas arreglar inventos"
     },
+    "maze_changes": {
+      "text": "¡El laberinto es diferente cada vez!",
+      "search": "laberinto chatarra salas forma nuevo distinto"
+    },
     "how_fix_robots": {
       "text": "¿Cómo se arreglan los robots?",
       "search": "laberinto chatarra tornillos apretar mareados"

@@ -12,7 +12,7 @@ import { BIG_FRAME_COUNTS, type BigPose, MOST_BIG_LOOSE_BOLTS } from './bigRobot
 import { createDungeon, type Dungeon } from './dungeon';
 import {
   canBeTapped,
-  CHAMBERS_PER_RUN,
+  countChambers,
   countHeldParts,
   countRobots,
   type FlyingPart,
@@ -65,7 +65,7 @@ const runRooms = new WeakSet<Room>();
 let roomCount = 0;
 
 function createRunMap(): RunMap {
-  const dungeon = createDungeon(createRandom(randomBelow(2 ** 31)), CHAMBERS_PER_RUN, countRobots());
+  const dungeon = createDungeon(createRandom(randomBelow(2 ** 31)), countChambers(), countRobots());
   roomCount++;
   const newRoom = createRoom(createShape(`scrapyardRun${roomCount}`, dungeon.shape), 0, 0, inventorsYard.fixedHour);
   newRoom.name = texts.activities.scrapyardRun.name;

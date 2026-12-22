@@ -1338,6 +1338,7 @@
       "text": "Kom, we gaan naar het schrootdoolhof!",
       "search": "robots duizelig bouten kamers repareren uitvinders"
     },
+    "maze_changes": { "text": "Het doolhof is elke keer anders!", "search": "schrootdoolhof kamers vorm nieuw" },
     "how_fix_robots": { "text": "Hoe repareer je de robots?", "search": "schrootdoolhof bouten vastdraaien duizelig" },
     "robot_dizzy": { "text": "Die robot is duizelig!", "search": "nu bout vastdraaien schrootdoolhof" },
     "robot_lands": {

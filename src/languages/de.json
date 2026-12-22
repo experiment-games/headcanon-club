@@ -1327,6 +1327,10 @@
       "text": "Komm, wir gehen ins Schrottlabyrinth!",
       "search": "roboter schwindlig schrauben räume reparieren erfinderhof"
     },
+    "maze_changes": {
+      "text": "Das Labyrinth ist jedes Mal anders!",
+      "search": "schrottlabyrinth räume form neu anders"
+    },
     "how_fix_robots": {
       "text": "Wie repariert man die Roboter?",
       "search": "schrottlabyrinth schrauben festziehen schwindlig"
