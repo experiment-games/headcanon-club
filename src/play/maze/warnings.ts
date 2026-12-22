@@ -1,9 +1,9 @@
 import { fillPolygon } from '../../drawing/pixels';
 import type { Context2D, Point, Vector } from '../../types';
 
-// Spots on the floor where a robot is about to land or zoom. A shape fills from its edge to its middle, and the robot
-// lands when it is full, so the player can see how much time is left without anything that blinks. Stripes show the
-// spots to players who can't tell the colours apart.
+// Spots on the floor where a creature is about to land or zoom. A shape fills from its edge to its middle, and the
+// creature lands when it is full, so the player can see how much time is left without anything that blinks. Stripes
+// show the spots to players who can't tell the colours apart.
 
 export const WARNING_COLOURS = {
   edge: '#e8502f',
@@ -43,7 +43,7 @@ export function listSpotsInCircle(middle: Point, radius: number): WarningSpot[] 
   return spots;
 }
 
-/** The spots that a robot zooms over, from where it starts. The last one is the middle, because it stops there. */
+/** The spots that a creature zooms over, from where it starts. The last one is the middle, because it stops there. */
 export function listSpotsInLine(start: Point, step: Point, length: number): WarningSpot[] {
   return Array.from({ length }, (_value, i) => ({
     tile: { x: start.x + step.x * (i + 1), y: start.y + step.y * (i + 1) },

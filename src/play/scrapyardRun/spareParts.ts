@@ -5,6 +5,7 @@ import type { Turn } from '../../drawing/turns';
 import { addPole } from '../../furniture/beamShape';
 import { INVENTOR, WAY_COLOURS } from '../../furniture/inventorShape';
 import type { Point3D } from '../../types';
+import { TUMBLE_FRAME_COUNT } from '../maze/drops';
 
 // The spare parts that robots shake out, which fill a blueprint. Each has a shape and a colour of its own, so that
 // they can be told apart from a few pixels. They are built around their middle, so that they can tumble through the air.
@@ -12,12 +13,6 @@ import type { Point3D } from '../../types';
 export const SPARE_PARTS = ['cog', 'spring', 'bolt', 'plate', 'bulb', 'wire'] as const;
 
 export type SparePart = (typeof SPARE_PARTS)[number];
-
-/** How many frames it takes to tumble around once. */
-export const TUMBLE_FRAME_COUNT = 4;
-
-/** Where the middle of a part is, in pixels above the floor, when it lies still. */
-export const PART_REST_HEIGHT = 5;
 
 /** Turns a part that looks towards +x to the player. */
 const TO_PLAYER = 45;

@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { getDropSeconds, getDropState, placeDrops } from './drops';
-import { PART_REST_HEIGHT } from './spareParts';
+import { getDropSeconds, getDropState, PART_REST_HEIGHT, placeDrops } from './drops';
 import { getSpotFill, listSpotsInCircle, listSpotsInLine } from './warnings';
 
 describe('warnings', () => {
-  it('fill from the outer ring to the middle, which is full when the robot lands', () => {
+  it('fill from the outer ring to the middle, which is full when the creature lands', () => {
     expect(getSpotFill(0.5, 2, 2)).toBe(1);
     expect(getSpotFill(0.5, 0, 2)).toBe(0);
     expect(getSpotFill(1, 0, 2)).toBe(1);
@@ -22,7 +21,7 @@ describe('warnings', () => {
     expect(spots.filter(({ ring }) => ring === 1)).toHaveLength(4);
   });
 
-  it('end a line where the robot stops', () => {
+  it('end a line where the creature stops', () => {
     const spots = listSpotsInLine({ x: 0, y: 0 }, { x: 1, y: 0 }, 3);
 
     expect(spots.at(-1)).toEqual({ tile: { x: 3, y: 0 }, ring: 0 });

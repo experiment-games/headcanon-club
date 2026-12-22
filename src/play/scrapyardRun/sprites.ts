@@ -2,7 +2,8 @@ import { createSculptor, type Sculptor } from '../../drawing/solids';
 import { createTurnedSprites, type SpriteSize } from '../../drawing/turnedSprites';
 import type { Sprite } from '../../types';
 import { type BigStance, buildBigRobot } from './bigRobot';
-import { buildSparePart, PART_REST_HEIGHT, type SparePart } from './spareParts';
+import { PART_REST_HEIGHT } from '../maze/drops';
+import { buildSparePart, type SparePart } from './spareParts';
 import { buildTangledRobot, type TangledLook, type TangledStance } from './tangledRobot';
 
 export const TANGLED_SIZE: SpriteSize = { width: 50, height: 68, feetX: 25, feetY: 57 };

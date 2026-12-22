@@ -2,14 +2,14 @@ import { CATALOGUE } from '../../furniture/catalogue';
 import { getFootprint } from '../../furniture/geometry';
 import type { Placement, Point, ShapeData } from '../../types';
 
-// The map of a run through the scrapyard, which is new every time: a few chambers with robots, and an arena with the big
-// robot at the end, joined by short straight corridors. Each next room goes off in any direction from the one before
+// The map of a run through a maze, which is new every time: a few chambers with creatures, and an arena with a big
+// creature at the end, joined by short straight corridors. Each next room goes off in any direction from the one before
 // it, and keeps away from every room and corridor that it isn't joined to, so the way never crosses itself. Rooms are
-// boxes with parts cut away at their corners or out of a side, which makes all kinds of shapes. A gate closes each
-// corridor until the chamber before it is done. Every chamber has a track along its edge, where the robots that were
-// fixed roll along without getting in the way. A wall of scrap stands around all of it. It is high at the back, and
-// low wherever someone could be behind it. A swirl gate in the wall at the back of the first chamber is where the
-// player comes in, and one at the back of the arena is the way to the next map.
+// boxes with parts cut away at their corners or out of a side, which makes all kinds of shapes. A barricade closes each
+// corridor until the chamber before it is done. Every chamber has a track along its edge, where the creatures that were
+// helped go along without getting in the way. A wall stands around all of it. It is high at the back, and low wherever
+// someone could be behind it. A gate in the wall at the back of the first chamber is where the player comes in, and one
+// at the back of the arena is the way to the next map. What it is all made of depends on the style of the maze.
 
 /**
  * How large the box around a room may be, with its track. Its width and depth together are limited, so that the whole
@@ -33,7 +33,7 @@ const SMALLEST_CUT = 2;
 /** How many spots of floor a room has at least, inside its track. */
 const SMALLEST_FLOOR = 12;
 
-/** How many spots of floor a chamber of the usual size has. How many robots and things it has goes by this. */
+/** How many spots of floor a chamber of the usual size has. How many creatures and things it has goes by this. */
 const USUAL_FLOOR = 24;
 
 /** How long a corridor can be. At its shortest, the rooms that it joins are as far apart as GAP. */
@@ -58,39 +58,37 @@ const LAYOUT_TRIES = 30;
  */
 const GATE_TRIES = 10;
 
-const GATE_TYPE = 'swirlGate';
-
 /** The sides of a room at the back, where something tall in the wall hides nobody. */
 const BACK_DIRECTIONS: Point[] = [
   { x: -1, y: 0 },
   { x: 0, y: -1 },
 ];
 
-/** How many steps a robot starts at least from where the player comes into its chamber. */
-const ROBOT_START_DISTANCE = 3;
+/** How many steps a creature starts at least from where the player comes into its chamber. */
+const START_DISTANCE = 3;
 
-/** How far around the big robot nothing stands, so that the player can get away from its stomps. */
+/** How far around the big creature nothing stands, so that the player can get away from its stomps. */
 const ARENA_REACH = 3;
 
 const CLUTTER_COUNT = 2;
 const ARENA_CLUTTER_COUNT = 3;
 const TRIES_PER_PIECE = 30;
 
-/** How much floor a chamber has at least for a heap of scrap and a low fence. */
+/** How much floor a chamber has at least for a heap and a fence. */
 const ROOMY_FLOOR = 24;
 
-/** How many spots further to the front than the back of its floor the heap of scrap in a chamber can be. */
+/** How many spots further to the front than the back of its floor the heap in a chamber can be. */
 const HEAP_REACH = 2;
 
-/** How many columns of the screen the heap of scrap in the back of a chamber covers on each side of its own. */
+/** How many columns of the screen the heap in the back of a chamber covers on each side of its own. */
 const HEAP_COLUMNS = 2;
 
 /**
- * The letters of the ground: the floor of a chamber, its track and the corridors, the strip around them that the wall
- * stands on, and nothing in between.
+ * The letters of the plan of a map: the floor of a chamber, its track and the corridors, the strip around them that the
+ * wall stands on, and nothing in between. The ground of the room has the letters of the style instead.
  */
 const FLOOR = 'm';
-const TRACK = '=';
+export const TRACK = '=';
 const WALL_STRIP = ',';
 const NOTHING = '.';
 
@@ -104,76 +102,46 @@ const PIXELS_PER_STEP = 8;
 const COVERED_COLUMNS = 1;
 
 /** How high a piece may be for its clearance: nothing behind it at all, something far behind it, or something close. */
-type WallHeight = 'high' | 'middle' | 'low';
+export type WallHeight = 'high' | 'middle' | 'low';
 
 /** From how many pixels of clearance a piece of each height hides nobody further than their feet. */
 const CLEARANCES: Record<WallHeight, number> = { high: 48, middle: 24, low: 0 };
 
-/** A piece of scrap and its state, and how likely it is next to the others, as a share of their sum. */
-type Choice = [type: string, state: number, weight: number];
+/** A piece and its state, and how likely it is next to the others, as a share of their sum. */
+export type Choice = [type: string, state: number, weight: number];
 
-/** What the wall is made of along its straight parts. Only what is low stands where someone could be behind it. */
-const WALL_PIECES: Record<WallHeight, Choice[]> = {
-  high: [
-    ['scrapPanel', 0, 6],
-    ['scrapPanel', 1, 5],
-    ['scrapPanel', 2, 4],
-    ['scrapPanel', 3, 4],
-    ['tyreStack', 3, 2],
-    ['crateStack', 3, 1],
-  ],
-  middle: [
-    ['pipeRail', 0, 4],
-    ['tyreStack', 2, 3],
-    ['crateStack', 2, 3],
-  ],
-  low: [
-    ['pipeRail', 0, 10],
-    ['pipeRail', 1, 3],
-    ['pipeRail', 2, 2],
-    ['pipeRail', 3, 2],
-    ['tyreStack', 0, 1],
-    ['crateStack', 0, 1],
-  ],
-};
+/** What the maps of a maze are made of. Its pieces are scenery. */
+export interface MazeStyle {
+  /**
+   * The letters of the ground of the floor of a chamber, of its track and the corridors, and of the strip under the
+   * wall.
+   */
+  ground: { floor: string; track: string; strip: string };
+  /** What the wall is made of along its straight parts. Only what is low stands where someone could be behind it. */
+  wall: Record<WallHeight, Choice[]>;
+  /** What stands on a corner of the wall, where the pieces of two directions meet. */
+  corners: Record<WallHeight, Choice[]>;
+  /** A high piece that is as long as LONG_WALL_LENGTH others, and how it is turned along y and along x. */
+  longWall: { type: string; rotations: [alongY: number, alongX: number] };
+  /** The low things on the floor of a chamber, which creatures and the player go around. */
+  clutter: Choice[];
+  /** Something tall of two by two spots at the back of a roomy chamber. */
+  heap: string;
+  /** Something low of one by two spots on the floor of a roomy chamber. */
+  fence: string;
+  /** What stands on the land behind the map, where it hides nothing. */
+  landmarks: string[];
+  /** What closes a corridor, which is one piece as wide as it. */
+  barricade: string;
+  /** The gate that the player comes out of, and goes through to the next map. It has a closed and an open state. */
+  gate: string;
+}
 
-/** What stands on a corner of the wall, where the pieces of two directions meet. */
-const CORNER_PIECES: Record<WallHeight, Choice[]> = {
-  high: [
-    ['tyreStack', 3, 3],
-    ['crateStack', 3, 3],
-    ['whirligig', 0, 2],
-    ['bulbLamp', 0, 2],
-  ],
-  middle: [
-    ['tyreStack', 2, 1],
-    ['crateStack', 2, 1],
-  ],
-  low: [
-    ['tyreStack', 0, 2],
-    ['tyreStack', 1, 2],
-    ['crateStack', 0, 1],
-    ['crateStack', 1, 2],
-  ],
-};
+/** A piece of high wall that is as long as this many others, which stands where nobody can be behind it. */
+const LONG_WALL_LENGTH = 3;
 
-/** The low things on the floor of a chamber, which robots and the player go around. */
-const CLUTTER: Choice[] = [
-  ['tyreStack', 0, 2],
-  ['tyreStack', 1, 2],
-  ['crateStack', 0, 1],
-  ['crateStack', 1, 2],
-  ['boulder', 0, 1],
-];
-
-/** The old fence of the yard is as long as this many pieces of wall. */
-const FENCE_LENGTH = 3;
-
-/** How often a stretch of high wall that is long enough is the old fence of the yard, from 0 to 1. */
-const FENCE_CHANCE = 0.3;
-
-/** What stands on the land behind the map, where it hides nothing. */
-const LANDMARKS = ['giantCog', 'scrapHeap', 'bulbLamp', 'scrapHeap', 'giantCog'];
+/** How often a stretch of high wall that is long enough is a long piece, from 0 to 1. */
+const LONG_WALL_CHANCE = 0.3;
 
 /** How far behind the wall a landmark stands at most, in spots. */
 const LANDMARK_REACH = 5;
@@ -213,19 +181,21 @@ export interface Chamber extends Area {
   isArena: boolean;
   /** Where the player comes in. */
   entrance: Point;
-  robotStarts: Point[];
+  creatureStarts: Point[];
   /** What closes the corridor to the next chamber. Empty for the arena. */
   barricade: Placement[];
 }
 
 export interface Dungeon {
+  /** The plan of the map, with a letter for every spot, as [y]. */
+  tiles: string[];
   shape: ShapeData;
   /** Everything that stands in it, also the barricades and the gates. */
   furniture: Placement[];
   chambers: Chamber[];
   /** The gate that the player comes out of, at the back of the first chamber. It is open. */
   entryGate: Placement;
-  /** The gate at the back of the arena, which opens to the next map once the big robot is happy. It is closed. */
+  /** The gate at the back of the arena, which opens to the next map once the big creature is happy. It is closed. */
   exitGate: Placement;
   /** The spot in front of the exit gate, where the player goes through it. */
   exit: Point;
@@ -329,7 +299,7 @@ function listCovered([type, x, y, rotation]: Placement): Point[] {
   return tiles;
 }
 
-/** Whether people and robots can be on a kind of ground. */
+/** Whether people and creatures can be on a kind of ground. */
 function isWalkable(letter: string | undefined): boolean {
   return letter === FLOOR || letter === TRACK;
 }
@@ -421,7 +391,7 @@ function pickCuts(random: Random, width: number, depth: number): Box[] {
 
 /**
  * Whether a room can be played in: enough floor, which is in one piece and nowhere narrower than two spots, so that
- * robots can get around. An arena also has free floor all around the big robot in its middle.
+ * creatures can get around. An arena also has free floor all around the big creature in its middle.
  */
 function isPlayable(area: Area, isArena: boolean): boolean {
   const floor = listFloor(area);
@@ -467,7 +437,10 @@ function isPlayable(area: Area, isArena: boolean): boolean {
   return isWideEnough && reached.size === floor.length && (!isArena || hasRoomAroundMiddle);
 }
 
-/** A room of a new shape, which still has to be moved to its place on the map. A plain one is a box with nothing cut away. */
+/**
+ * A room of a new shape, which still has to be moved to its place on the map. A plain one is a box with nothing cut
+ * away.
+ */
 function createRoom(random: Random, isArena: boolean, isPlain: boolean): Area {
   const sides = isArena ? ARENA_SIDES : CHAMBER_SIDES;
 
@@ -718,13 +691,13 @@ function tryToPlace(
 }
 
 /**
- * Spots for robots on the floor of a chamber, as far apart as the chamber allows. They are away from where the player
- * comes in, or as far away as a small chamber has room for.
+ * Spots for creatures on the floor of a chamber, as far apart as the chamber allows. They are away from where the
+ * player comes in, or as far away as a small chamber has room for.
  */
-function pickRobotStarts(random: Random, steps: (number | null)[][], area: Area, count: number): Point[] {
+function pickCreatureStarts(random: Random, steps: (number | null)[][], area: Area, count: number): Point[] {
   const floor = listFloor(area).filter(({ x, y }) => steps[y][x] !== null);
   const furthest = Math.max(...floor.map(({ x, y }) => steps[y][x]!));
-  const candidates = floor.filter(({ x, y }) => steps[y][x]! >= Math.min(ROBOT_START_DISTANCE, furthest));
+  const candidates = floor.filter(({ x, y }) => steps[y][x]! >= Math.min(START_DISTANCE, furthest));
 
   const starts: Point[] = [];
 
@@ -744,20 +717,20 @@ function pickRobotStarts(random: Random, steps: (number | null)[][], area: Area,
 }
 
 /**
- * How many robots a chamber has: as many as asked for one of the usual size, and fewer or more by its floor. A large one
- * has at most one more, so that it doesn't get crowded.
+ * How many creatures a chamber has: as many as asked for one of the usual size, and fewer or more by its floor. A large
+ * one has at most one more, so that it doesn't get crowded.
  */
-function countChamberRobots(area: Area, robotsPerChamber: number): number {
-  const bySize = Math.round((robotsPerChamber * listFloor(area).length) / USUAL_FLOOR);
+function countCreatures(area: Area, creaturesPerChamber: number): number {
+  const bySize = Math.round((creaturesPerChamber * listFloor(area).length) / USUAL_FLOOR);
 
-  return Math.max(1, Math.min(robotsPerChamber + 1, bySize));
+  return Math.max(1, Math.min(creaturesPerChamber + 1, bySize));
 }
 
 /** A gate across the mouth of a corridor, which is one piece. */
-function createBarricade({ mouth }: Corridor): Placement[] {
+function createBarricade({ mouth }: Corridor, type: string): Placement[] {
   const [first, second] = mouth;
 
-  return [['scrapGate', first.x, first.y, second.x > first.x ? 1 : 0]];
+  return [[type, first.x, first.y, second.x > first.x ? 1 : 0]];
 }
 
 /**
@@ -825,7 +798,7 @@ function listWallSpots(tiles: string[]): WallSpot[] {
 
 /** The spots of a stretch of high wall that starts here and is as long as the old fence, if there is one. */
 function findFenceStretch(spots: Map<string, WallSpot>, start: WallSpot, used: Set<string>): WallSpot[] | null {
-  const stretch = Array.from({ length: FENCE_LENGTH }, (_value, i) =>
+  const stretch = Array.from({ length: LONG_WALL_LENGTH }, (_value, i) =>
     spots.get(keyOf(start.isAlongY ? { x: start.x, y: start.y + i } : { x: start.x + i, y: start.y })),
   );
   const fits = stretch.every(
@@ -839,7 +812,7 @@ function findFenceStretch(spots: Map<string, WallSpot>, start: WallSpot, used: S
  * Builds the wall around the map: a piece on every spot of its strip. The pieces are picked by how much they may hide,
  * so the wall is only high where nobody can be behind it.
  */
-function buildWall(random: Random, tiles: string[], gates: Placement[]): Placement[] {
+function buildWall(random: Random, tiles: string[], gates: Placement[], style: MazeStyle): Placement[] {
   const spots = listWallSpots(tiles);
   const spotsByKey = new Map(spots.map((spot) => [keyOf(spot), spot]));
   const used = new Set(gates.flatMap(listCovered).map(keyOf));
@@ -852,15 +825,15 @@ function buildWall(random: Random, tiles: string[], gates: Placement[]): Placeme
 
     const stretch = spot.isAlongY === null ? null : findFenceStretch(spotsByKey, spot, used);
 
-    if (stretch && random() < FENCE_CHANCE) {
+    if (stretch && random() < LONG_WALL_CHANCE) {
+      const [alongY, alongX] = style.longWall.rotations;
       stretch.forEach((covered) => used.add(keyOf(covered)));
-      // The fence looks to the inside of the map from both of the sides at the back.
-      wall.push(['yardFence', spot.x, spot.y, spot.isAlongY ? 0 : 3]);
+      wall.push([style.longWall.type, spot.x, spot.y, spot.isAlongY ? alongY : alongX]);
 
       continue;
     }
 
-    const choices = spot.isAlongY === null ? CORNER_PIECES : WALL_PIECES;
+    const choices = spot.isAlongY === null ? style.corners : style.wall;
     const [type, state] = pickChoice(random, choices[spot.height]);
     used.add(keyOf(spot));
     wall.push([type, spot.x, spot.y, spot.isAlongY === false ? 1 : 0, state]);
@@ -870,7 +843,7 @@ function buildWall(random: Random, tiles: string[], gates: Placement[]): Placeme
 }
 
 /** Picks spots behind the map for large things. They stand apart, and where they hide nothing and nothing is. */
-function placeLandmarks(random: Random, tiles: string[]): Placement[] {
+function placeLandmarks(random: Random, tiles: string[], types: string[]): Placement[] {
   const hasGround = (x: number, y: number) => (tiles[y]?.[x] ?? NOTHING) !== NOTHING;
   const isFarFromGround = (x: number, y: number) =>
     !LANDMARK_SPACE.some((stepY) => LANDMARK_SPACE.some((stepX) => hasGround(x + stepX, y + stepY)));
@@ -888,7 +861,7 @@ function placeLandmarks(random: Random, tiles: string[]): Placement[] {
 
   const landmarks: Placement[] = [];
 
-  for (const type of LANDMARKS) {
+  for (const type of types) {
     const free = candidates.filter(({ x, y }) =>
       landmarks.every(([, otherX, otherY]) => Math.hypot(otherX - x, otherY - y) >= LANDMARK_GAP),
     );
@@ -903,7 +876,7 @@ function placeLandmarks(random: Random, tiles: string[]): Placement[] {
 }
 
 /**
- * Places what stands in a chamber: a heap of scrap at the back of its floor, where it hides nobody outside the chamber,
+ * Places what stands in a chamber: a heap at the back of its floor, where it hides nobody outside the chamber,
  * and low things on its floor, fewer in a small chamber.
  */
 function furnishChamber(
@@ -914,6 +887,7 @@ function furnishChamber(
   isArena: boolean,
   keepFree: Set<string>,
   door: Point,
+  style: MazeStyle,
 ): void {
   const middle = getMiddle(area);
   const floor = listFloor(area);
@@ -934,7 +908,7 @@ function furnishChamber(
   for (const spot of isRoomy ? heapSpots : []) {
     if (
       getClearance(tiles, spot, HEAP_COLUMNS, isOutside) >= CLEARANCES.high &&
-      place(['scrapHeap', spot.x, spot.y, 0])
+      place([style.heap, spot.x, spot.y, 0])
     ) {
       break;
     }
@@ -948,7 +922,7 @@ function furnishChamber(
     for (let tries = 0; tries < TRIES_PER_PIECE; tries++) {
       const { x, y } = pickOne(random, floor);
 
-      if (place(['lowFence', x, y, pickWhole(random, 2)])) {
+      if (place([style.fence, x, y, pickWhole(random, 2)])) {
         break;
       }
     }
@@ -957,7 +931,7 @@ function furnishChamber(
   for (let placed = 0; placed < clutterCount; placed++) {
     for (let tries = 0; tries < TRIES_PER_PIECE; tries++) {
       const { x, y } = pickOne(random, floor);
-      const [type, state] = pickChoice(random, CLUTTER);
+      const [type, state] = pickChoice(random, style.clutter);
 
       if (place([type, x, y, pickWhole(random, 4), state])) {
         break;
@@ -990,7 +964,7 @@ interface GateSpot {
  * nobody, and as far from a point as it can be. Returns the gate, closed, and the spot of the track in front of its
  * middle. Null if there is no such place. Only a gate that has to be there may hide someone.
  */
-function findGate(tiles: string[], area: Area, from: Point, mayHide: boolean): GateSpot | null {
+function findGate(tiles: string[], area: Area, from: Point, mayHide: boolean, type: string): GateSpot | null {
   const distance = ({ x, y }: Point) => Math.hypot(x - from.x, y - from.y);
   let best: GateSpot | null = null;
 
@@ -1005,7 +979,7 @@ function findGate(tiles: string[], area: Area, from: Point, mayHide: boolean): G
 
       if (fits && (!best || distance(front) > distance(best.front))) {
         // It looks into the map, like the pieces of the wall around it.
-        best = { gate: [GATE_TYPE, covered[0].x, covered[0].y, direction.x ? 0 : 1, 0], front };
+        best = { gate: [type, covered[0].x, covered[0].y, direction.x ? 0 : 1, 0], front };
       }
     }
   }
@@ -1014,77 +988,91 @@ function findGate(tiles: string[], area: Area, from: Point, mayHide: boolean): G
 }
 
 /**
- * A new map with a number of chambers before the arena. A chamber of the usual size has the number of robots that is
+ * A new map with a number of chambers before the arena. A chamber of the usual size has the number of creatures that is
  * asked for, and a smaller or larger one fewer or more.
  */
-export function createDungeon(random: Random, chamberCount: number, robotsPerChamber: number): Dungeon {
+export function createDungeon(
+  random: Random,
+  chamberCount: number,
+  creaturesPerChamber: number,
+  style: MazeStyle,
+): Dungeon {
   for (let tries = 0; tries <= GATE_TRIES; tries++) {
     const isLast = tries === GATE_TRIES;
     const layout = layOut(random, chamberCount, isLast);
     const tiles = createTiles(layout.areas, layout.corridors);
-    const entry = findGate(tiles, layout.areas[0], layout.corridors[0].mouth[1], isLast);
-    const exit = findGate(tiles, layout.areas.at(-1)!, layout.corridors.at(-1)!.end, isLast);
+    const entry = findGate(tiles, layout.areas[0], layout.corridors[0].mouth[1], isLast, style.gate);
+    const exit = findGate(tiles, layout.areas.at(-1)!, layout.corridors.at(-1)!.end, isLast, style.gate);
 
     if (entry && exit) {
-      return furnishDungeon(random, { ...layout, tiles }, entry, exit, robotsPerChamber);
+      return furnishDungeon(random, { ...layout, tiles }, entry, exit, creaturesPerChamber, style);
     }
   }
 
   throw new Error('Boxes in a line always have a free side at the back of the first and the last one.');
 }
 
-/** Puts robots, furniture, a wall and the gates in a map that is laid out. The player comes out of the entry gate. */
+/**
+ * Puts creatures, furniture, a wall and the gates in a map that is laid out. The player comes out of the entry gate.
+ */
 function furnishDungeon(
   random: Random,
   { areas, corridors, tiles }: Layout & { tiles: string[] },
   { gate: [type, x, y, rotation], front: door }: GateSpot,
   { gate: exitGate, front: exit }: GateSpot,
-  robotsPerChamber: number,
+  creaturesPerChamber: number,
+  style: MazeStyle,
 ): Dungeon {
   const entryGate: Placement = [type, x, y, rotation, 1];
   const gates = [entryGate, exitGate];
   const entrances = [door, ...corridors.map(({ end }) => end)];
   const isArena = (i: number) => i === areas.length - 1;
-  // Robots get their spots before anything stands in the chambers, so that every chamber has room for them.
-  const robotStarts = areas.map((area, i) =>
+  // Creatures get their spots before anything stands in the chambers, so that every chamber has room for them.
+  const creatureStarts = areas.map((area, i) =>
     isArena(i)
       ? [getMiddle(area)]
-      : pickRobotStarts(
+      : pickCreatureStarts(
           random,
           measureSteps(getTakenSpots(tiles, []), entrances[i]),
           area,
-          countChamberRobots(area, robotsPerChamber),
+          countCreatures(area, creaturesPerChamber),
         ),
   );
   const keepFree = new Set([
     ...[...entrances, exit, ...corridors.map(({ mouth }) => mouth[1])].flatMap(listAround),
-    ...robotStarts.flat().map(keyOf),
+    ...creatureStarts.flat().map(keyOf),
   ]);
   const furniture: Placement[] = [];
 
   // The pieces are tried with the whole map open, before there are any barricades.
-  areas.forEach((area, i) => furnishChamber(random, tiles, furniture, area, isArena(i), keepFree, door));
+  areas.forEach((area, i) => furnishChamber(random, tiles, furniture, area, isArena(i), keepFree, door, style));
 
-  const barricades = corridors.map(createBarricade);
+  const barricades = corridors.map((corridor) => createBarricade(corridor, style.barricade));
+  const groundLetters: Record<string, string> = {
+    [FLOOR]: style.ground.floor,
+    [TRACK]: style.ground.track,
+    [WALL_STRIP]: style.ground.strip,
+  };
 
   const chambers = areas.map((area, i): Chamber => ({
     ...area,
     isArena: isArena(i),
     entrance: entrances[i],
-    robotStarts: robotStarts[i],
+    creatureStarts: creatureStarts[i],
     barricade: barricades[i] ?? [],
   }));
 
   return {
+    tiles,
     shape: {
       door: [door.x, door.y],
-      tiles,
+      tiles: tiles.map((row) => [...row].map((letter) => groundLetters[letter] ?? letter).join('')),
       levels: tiles.map((row) => '0'.repeat(row.length)),
       isOutdoors: true,
       isAlwaysSummer: true,
-      landmarks: placeLandmarks(random, tiles),
+      landmarks: placeLandmarks(random, tiles, style.landmarks),
     },
-    furniture: [...furniture, ...buildWall(random, tiles, gates), ...barricades.flat(), ...gates],
+    furniture: [...furniture, ...buildWall(random, tiles, gates, style), ...barricades.flat(), ...gates],
     chambers,
     entryGate,
     exitGate,

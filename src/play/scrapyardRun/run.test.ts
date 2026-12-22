@@ -26,22 +26,23 @@ import {
   listFloor,
   listSpots,
   measureSteps,
-} from './dungeon';
+} from '../maze/dungeon';
 import {
   canBeTapped,
   getFairSeconds,
-  getRepairShare,
+  getHelpShare,
   HITS_TO_LOSE,
   isFriendly,
   isStunned,
   listWarnings,
   REACTION_SECONDS,
-  type Robot,
+  type Creature,
   run,
-  tapRobot,
-} from './run';
+  tapCreature,
+} from '../maze/run';
 import { isMapReady, SCRAPYARD_RUN } from './scrapyardRun';
-import { listSpotsInCircle } from './warnings';
+import { SCRAPYARD_STYLE } from './style';
+import { listSpotsInCircle } from '../maze/warnings';
 
 const keyOf = ({ x, y }: Point) => `${x},${y}`;
 
@@ -108,7 +109,7 @@ function dodge(): boolean {
 }
 
 /** Which robots the player tightens bolts of. */
-type Choice = (robot: Robot) => boolean;
+type Choice = (robot: Creature) => boolean;
 
 /** Walks out of a warning, and otherwise tightens a bolt of the nearest dizzy robot, a few times a second. */
 function playWell(isChosen: Choice): void {
@@ -116,12 +117,12 @@ function playWell(isChosen: Choice): void {
     return;
   }
 
-  const dizzy = run.robots.find(
-    (robot) => (robot.state === 'dizzy' || robot.state === 'jolt') && robot.looseBolts > 0 && isChosen(robot),
+  const dizzy = run.creatures.find(
+    (robot) => (robot.state === 'dazed' || robot.state === 'jolt') && robot.marks > 0 && isChosen(robot),
   );
 
   if (dizzy) {
-    tapRobot(dizzy.id);
+    tapCreature(dizzy.id);
   }
 }
 
@@ -162,7 +163,7 @@ function walkIntoNextChamber(): void {
   const { entrance } = run.dungeon!.chambers[run.chamberIndex];
   walkTo(player, entrance.x, entrance.y);
   expect(
-    runUntil(() => run.robots.some(({ state }) => state !== 'asleep' && !isFriendly({ state } as never)), 30),
+    runUntil(() => run.creatures.some(({ state }) => state !== 'asleep' && !isFriendly({ state } as never)), 30),
   ).toBe(true);
 }
 
@@ -178,7 +179,7 @@ beforeEach(() => {
 
 describe('the maps of the scrapyard', () => {
   const chamberCounts = Array.from({ length: 60 }, (_value, i) => 3 + (i % 5));
-  const dungeons = chamberCounts.map((count, i) => createDungeon(createRandom(i), count, 3));
+  const dungeons = chamberCounts.map((count, i) => createDungeon(createRandom(i), count, 3, SCRAPYARD_STYLE));
 
   /** Which way the corridor goes from each room to the next. */
   const listDirections = ({ chambers }: Dungeon) =>
@@ -278,9 +279,9 @@ describe('the maps of the scrapyard', () => {
       for (const chamber of chambers.filter(({ isArena }) => !isArena)) {
         const steps = measureSteps(getTakenSpots(shape.tiles, furniture), chamber.entrance);
 
-        expect(chamber.robotStarts.length).toBeGreaterThan(0);
+        expect(chamber.creatureStarts.length).toBeGreaterThan(0);
 
-        for (const start of chamber.robotStarts) {
+        for (const start of chamber.creatureStarts) {
           expect(isInArea(start, chamber) && !isOnEdge(start, chamber)).toBe(true);
           expect(steps[start.y][start.x]).toBeGreaterThanOrEqual(3);
         }
@@ -291,7 +292,7 @@ describe('the maps of the scrapyard', () => {
   it('have more robots in a larger chamber, and never a crowd', () => {
     const chambers = dungeons.flatMap((dungeon) => dungeon.chambers.filter(({ isArena }) => !isArena));
     const bySize = chambers.toSorted((first, second) => listFloor(first).length - listFloor(second).length);
-    const counts = bySize.map(({ robotStarts }) => robotStarts.length);
+    const counts = bySize.map(({ creatureStarts }) => creatureStarts.length);
 
     expect(counts).toEqual(counts.toSorted((first, second) => first - second));
     expect(counts[0]).toBeLessThan(3);
@@ -331,7 +332,7 @@ describe('the maps of the scrapyard', () => {
   it('leave room around the big robot', () => {
     for (const { shape, furniture, chambers } of dungeons) {
       const taken = getTakenSpots(shape.tiles, furniture);
-      const [middle] = chambers.at(-1)!.robotStarts;
+      const [middle] = chambers.at(-1)!.creatureStarts;
 
       for (const { tile } of listSpotsInCircle(middle, 3)) {
         expect(taken[tile.y][tile.x]).toBe(false);
@@ -395,7 +396,7 @@ describe('the scrapyard run', () => {
     begin('medium');
     runFor(1);
 
-    for (const robot of run.robots) {
+    for (const robot of run.creatures) {
       expect(robot.state === 'asleep').toBe(robot.chamber > 0);
     }
   });
@@ -425,18 +426,18 @@ describe('the scrapyard run', () => {
       }
 
       runFor(0.1);
-      const attacks = run.robots.flatMap(({ attack }) => (attack ? [attack] : []));
+      const attacks = run.creatures.flatMap(({ attack }) => (attack ? [attack] : []));
       const landings = attacks.map(({ landing }) => keyOf(landing));
       const warned = attacks.flatMap(({ shapes }) =>
         shapes.flatMap(({ spots }) => spots.map(({ tile }) => keyOf(tile))),
       );
-      const standing = run.robots.filter(({ path, state }) => !path.length && state !== 'leap');
+      const standing = run.creatures.filter(({ path, state }) => !path.length && state !== 'leap');
 
       expect(new Set(landings).size).toBe(landings.length);
       expect(new Set(warned).size).toBe(warned.length);
       expect(new Set(standing.map((robot) => keyOf(getSpot(robot)))).size).toBe(standing.length);
 
-      for (const robot of run.robots.filter((candidate) => !isFriendly(candidate))) {
+      for (const robot of run.creatures.filter((candidate) => !isFriendly(candidate))) {
         expect(isInArea(getSpot(robot), run.dungeon!.chambers[robot.chamber])).toBe(true);
       }
 
@@ -448,26 +449,26 @@ describe('the scrapyard run', () => {
   });
 
   /** Makes a robot dizzy right where the player stands, so that a tap reaches it. */
-  function putDizzyRobotAtPlayer(robot: Robot): void {
+  function putDazedCreatureAtPlayer(robot: Creature): void {
     const { x, y } = getPlayerSpot();
-    Object.assign(robot, { x, y, state: 'dizzy', timeLeft: 30, path: [], attack: null });
+    Object.assign(robot, { x, y, state: 'dazed', timeLeft: 30, path: [], attack: null });
   }
 
   it('stuns the player after a hit, so that tapping a robot fixes nothing until that is over', () => {
     begin('hard');
     expect(runUntil(() => run.hits > 0, 60)).toBe(true);
-    const robot = run.robots.find((candidate) => candidate.chamber === 0 && canBeTapped(candidate))!;
-    const repairs = robot.repairsLeft;
+    const robot = run.creatures.find((candidate) => candidate.chamber === 0 && canBeTapped(candidate))!;
+    const repairs = robot.needsLeft;
 
     expect(isStunned()).toBe(true);
-    putDizzyRobotAtPlayer(robot);
-    tapRobot(robot.id);
-    expect(robot.repairsLeft).toBe(repairs);
+    putDazedCreatureAtPlayer(robot);
+    tapCreature(robot.id);
+    expect(robot.needsLeft).toBe(repairs);
 
     expect(runUntil(() => !isStunned(), 10)).toBe(true);
-    putDizzyRobotAtPlayer(robot);
-    tapRobot(robot.id);
-    expect(robot.repairsLeft).toBe(repairs - 1);
+    putDazedCreatureAtPlayer(robot);
+    tapCreature(robot.id);
+    expect(robot.needsLeft).toBe(repairs - 1);
   });
 
   it('stuns the player longer at a harder level', () => {
@@ -485,23 +486,23 @@ describe('the scrapyard run', () => {
 
   it('takes many taps to fix the big robot, which shows how far along that is', () => {
     begin('medium');
-    const big = run.robots.find(({ isBig }) => isBig)!;
+    const big = run.creatures.find(({ isBig }) => isBig)!;
     const shares: number[] = [];
     let taps = 0;
 
-    expect(big.repairsNeeded).toBeGreaterThanOrEqual(40);
+    expect(big.needsTotal).toBeGreaterThanOrEqual(40);
 
-    while (big.repairsLeft > 0 && taps < 100) {
-      putDizzyRobotAtPlayer(big);
-      tapRobot(big.id);
-      shares.push(getRepairShare(big));
+    while (big.needsLeft > 0 && taps < 100) {
+      putDazedCreatureAtPlayer(big);
+      tapCreature(big.id);
+      shares.push(getHelpShare(big));
       taps++;
     }
 
-    expect(taps).toBe(big.repairsNeeded);
+    expect(taps).toBe(big.needsTotal);
     expect(shares).toEqual(shares.toSorted((first, second) => first - second));
     expect(shares.at(-1)).toBe(1);
-    expect(big.looseBolts).toBe(0);
+    expect(big.marks).toBe(0);
     expect(isFriendly(big)).toBe(true);
   });
 
@@ -513,7 +514,7 @@ describe('the scrapyard run', () => {
       walkIntoNextChamber();
     }
 
-    const big = run.robots.find(({ isBig }) => isBig)!;
+    const big = run.creatures.find(({ isBig }) => isBig)!;
     const getFacingToPlayer = () => {
       const spot = getPlayerSpot();
 
@@ -543,14 +544,14 @@ describe('the scrapyard run', () => {
 
   it('starts the chamber over after a few hits, but gives nothing for it', () => {
     begin('hard');
-    const robotIds = run.robots.filter(({ chamber }) => chamber === 0).map(({ id }) => id);
+    const robotIds = run.creatures.filter(({ chamber }) => chamber === 0).map(({ id }) => id);
     let hits = 0;
 
     // Two robots can land on the player at the same moment, so the count can skip a number before it starts over.
     const isStartedOver = runUntil(() => {
       hits = Math.max(hits, run.hits);
 
-      return run.robots.every(({ id }) => !robotIds.includes(id));
+      return run.creatures.every(({ id }) => !robotIds.includes(id));
     }, 120);
 
     expect(isStartedOver).toBe(true);
@@ -572,7 +573,7 @@ describe('the scrapyard run', () => {
       walkIntoNextChamber();
     }
 
-    expect(run.robots.filter(({ isBig, state }) => isBig && state !== 'asleep')).toHaveLength(1);
+    expect(run.creatures.filter(({ isBig, state }) => isBig && state !== 'asleep')).toHaveLength(1);
     expect(playUntil(() => run.isDone, 180)).toBe(true);
     runFor(0.1);
 
@@ -628,7 +629,7 @@ describe('the scrapyard run', () => {
     expect(playUntil(() => run.chamberIndex > 0, 120)).toBe(true);
     runFor(6);
 
-    const helpers = run.robots.filter(({ state }) => state === 'follow');
+    const helpers = run.creatures.filter(({ state }) => state === 'follow');
 
     expect(helpers.length).toBeGreaterThan(0);
     expect(helpers.some(canBeTapped)).toBe(false);
@@ -685,7 +686,7 @@ describe('the scrapyard run', () => {
     const isHeld = playUntil(
       () => run.heldParts > 0,
       120,
-      (robot) => robot.looseBolts > 1 && !player.goal,
+      (robot) => robot.marks > 1 && !player.goal,
     );
 
     expect(isHeld).toBe(true);

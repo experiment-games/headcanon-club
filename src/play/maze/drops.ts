@@ -1,8 +1,14 @@
 import type { Point, Point3D } from '../../types';
-import { PART_REST_HEIGHT, TUMBLE_FRAME_COUNT } from './spareParts';
 
-// How spare parts come out of a robot: they pop out in an arc, bounce twice, lie still for a moment, and then fly to the
-// player faster and faster, like to a magnet. They first shy back a little, which makes the pull feel stronger. For players who asked for less movement, they glide without arcs.
+// How parts come out of a creature in a maze, such as the spare parts of a robot: they pop out in an arc, bounce twice,
+// lie still for a moment, and then fly to the player faster and faster, like to a magnet. They first shy back a little,
+// which makes the pull feel stronger. For players who asked for less movement, they glide without arcs.
+
+/** How many frames it takes a part to tumble around once. */
+export const TUMBLE_FRAME_COUNT = 4;
+
+/** Where the middle of a part is, in pixels above the floor, when it lies still. */
+export const PART_REST_HEIGHT = 5;
 
 /** In seconds. */
 export const DROP_TIMES = {
@@ -33,7 +39,7 @@ const TUMBLE_SPEED = 10;
 /** How much later each next part is pulled, so that the player catches them one by one. */
 const PULL_GAP = 0.08;
 
-/** Where parts land around a robot, in tiles. */
+/** Where parts land around a creature, in tiles. */
 const LANDING_REACH = [0.7, 1];
 
 export interface Drop {
@@ -52,7 +58,7 @@ export interface DropState {
   isCaught: boolean;
 }
 
-/** Spreads parts evenly around a robot, so that none of them land on each other. */
+/** Spreads parts evenly around a creature, so that none of them land on each other. */
 export function placeDrops(from: Point3D, count: number, firstAngle = 0): Drop[] {
   return Array.from({ length: count }, (_value, i) => {
     const angle = firstAngle + (i / count) * Math.PI * 2;
