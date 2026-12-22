@@ -688,7 +688,7 @@
       "countLabel": "Bücher zurück im Regal"
     },
     "cases": {
-      "name": "Wer war das?",
+      "name": "Wer hat's geliehen?",
       "hint": "Auf wen passen die Hinweise?",
       "countLabel": "Gelöste Rätsel",
       "wrongClue": "Ein Hinweis ist falsch"
@@ -1252,8 +1252,8 @@
       "search": "skaten rollschuh dächer hingefallen"
     },
     "solve_case": {
-      "text": "Komm, wir finden raus, wer das war!",
-      "search": "detektiv detektivbüro rätsel fall hinweis kuchen geklaut genommen"
+      "text": "Komm, wir finden raus, wer es geliehen hat!",
+      "search": "detektiv detektivbüro rätsel fall hinweis kuchen geklaut genommen geliehen"
     },
     "clue_wrong": { "text": "Einer der Hinweise ist falsch!", "search": "detektiv rätsel fall schwer spur" },
     "clue_hat": { "text": "Ich glaube, es war jemand mit Hut!", "search": "detektiv rätsel fall hinweis spur" },
@@ -1441,7 +1441,7 @@
       "hier nimmt niemand etwas weg, um gemein zu sein. es war wieder der Kuchen",
       "einer der Hinweise ist falsch. das spüre ich",
       "ich habe mal einen Fall gelöst. der Kuchen stand hinter dem Sofa",
-      "wer das war, plant bestimmt eine Überraschung. so ist es immer",
+      "wer es geliehen hat, plant bestimmt eine Überraschung. so ist es immer",
       "psst, ich denke gerade mit dem ganzen Mantel nach"
     ],
     "musicStudio": [
@@ -1458,7 +1458,7 @@
       "ich habe mich in der Luft einmal ganz gedreht! na ja, fast ganz",
       "immer der Nase nach, dann kommen die Nudeln",
       "der Aufzug fährt zu den allerhöchsten Dächern",
-      "jemand hat den Kuchen aus dem Detektivbüro geholt. schon wieder",
+      "der Kuchen im Detektivbüro ist schon wieder weg. irgendwo gibt es bestimmt eine Party",
       "die Schwebebahn summt ein kleines Lied. hör mal",
       "mein Lied hat drei Trommeln und einen sehr mutigen Ton",
       "im Regal sind Rollschuhe für alle",

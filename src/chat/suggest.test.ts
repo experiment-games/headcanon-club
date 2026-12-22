@@ -57,7 +57,7 @@ describe('suggestPhrases', () => {
     ['night city', "Let's go to the night city!"],
     ['skating', "Let's go skating!"],
     ['ramen', 'Who wants noodles?'],
-    ['detective', "Let's find out who took it!"],
+    ['detective', "Let's find out who borrowed it!"],
     ['inventors yard', "Let's go to the inventors' yard!"],
     ['lever', 'Pull the lever!'],
     ['crane stacking', 'Want to try crane stacking?'],

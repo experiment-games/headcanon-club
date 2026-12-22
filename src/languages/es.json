@@ -708,7 +708,7 @@
       "countLabel": "Libros de vuelta en el estante"
     },
     "cases": {
-      "name": "¿Quién se lo llevó?",
+      "name": "¿Quién lo tomó prestado?",
       "hint": "¿Quién encaja con las pistas?",
       "countLabel": "Misterios resueltos",
       "wrongClue": "Una pista es falsa"
@@ -1304,8 +1304,8 @@
     "skate_row": { "text": "¡Seis trucos seguidos!", "search": "azoteas patinaje patines patinar yupi" },
     "skate_fell": { "text": "¡Ups! Me caí, pero ya me levanté.", "search": "patines patinar azoteas caida cai" },
     "solve_case": {
-      "text": "¡Vamos a descubrir quién se lo llevó!",
-      "search": "detective agencia detectives misterio caso pista pastel"
+      "text": "¡Vamos a descubrir quién lo tomó prestado!",
+      "search": "detective agencia detectives misterio caso pista pastel prestado"
     },
     "clue_wrong": { "text": "¡Una de estas pistas es falsa!", "search": "pista detective misterio caso dificil" },
     "clue_hat": { "text": "¡Creo que fue quien lleva sombrero!", "search": "detective misterio caso pista adivinar" },
@@ -1481,7 +1481,7 @@
       "aquí nadie se lleva nada con mala idea. otra vez era pastel",
       "una de estas pistas es falsa. lo presiento",
       "una vez resolví un caso. el pastel estaba detrás del sofá",
-      "quien se lo llevó preparaba una sorpresa. siempre es así",
+      "quien lo tomó prestado preparaba una sorpresa. siempre es así",
       "shh, estoy pensando con todo el abrigo"
     ],
     "musicStudio": [
@@ -1498,7 +1498,7 @@
       "¡di una vuelta entera en el aire! bueno, casi entera",
       "sigue tu nariz hasta los fideos",
       "el ascensor sube a las azoteas más altas de todas",
-      "alguien se llevó el pastel de la agencia de detectives. otra vez",
+      "el pastel de la agencia de detectives desapareció otra vez. seguro que hay una fiesta en algún lado",
       "el monorraíl tararea una melodía. escucha",
       "mi canción son tres tambores y una nota muy valiente",
       "en el estante hay patines para todo el mundo",

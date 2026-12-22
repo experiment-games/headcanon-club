@@ -687,7 +687,7 @@
       "countLabel": "Boeken terug op de plank"
     },
     "cases": {
-      "name": "Wie heeft het gepakt?",
+      "name": "Wie heeft het geleend?",
       "hint": "Bij wie passen de aanwijzingen?",
       "countLabel": "Raadsels opgelost",
       "wrongClue": "Eén aanwijzing klopt niet"
@@ -1263,8 +1263,8 @@
       "search": "skaten dakskaten gevallen gemist wiebel"
     },
     "solve_case": {
-      "text": "Kom, we zoeken uit wie het heeft gepakt!",
-      "search": "detective detectivebureau raadsel aanwijzing uitzoeken taart"
+      "text": "Kom, we zoeken uit wie het heeft geleend!",
+      "search": "detective detectivebureau raadsel aanwijzing uitzoeken taart geleend"
     },
     "clue_wrong": {
       "text": "Een van deze aanwijzingen klopt niet!",
@@ -1461,7 +1461,7 @@
       "niemand pakt hier iets om gemeen te doen. het was weer de taart",
       "een van deze aanwijzingen klopt niet. dat voel ik",
       "ik heb een keer een raadsel opgelost. de taart stond achter de bank",
-      "wie het ook heeft gepakt, het was voor een verrassing. dat is altijd zo",
+      "wie het ook heeft geleend, het was voor een verrassing. dat is altijd zo",
       "sst, ik denk na met mijn hele jas"
     ],
     "musicStudio": [
@@ -1478,7 +1478,7 @@
       "ik heb een heel rondje gedraaid in de lucht! nou ja, bijna heel",
       "volg je neus maar naar de noedels",
       "de lift gaat naar de allerhoogste daken",
-      "iemand heeft de taart van het detectivebureau gepakt. alweer",
+      "de taart van het detectivebureau is alweer weg. er is vast ergens een feestje",
       "de monorail neuriet een liedje. luister maar",
       "mijn liedje is drie trommels en één heel dappere noot",
       "er staan skates voor iedereen in het rek",

@@ -701,7 +701,7 @@
       "countLabel": "Livros de volta na estante"
     },
     "cases": {
-      "name": "Quem pegou?",
+      "name": "Quem pegou emprestado?",
       "hint": "Quem combina com as pistas?",
       "countLabel": "Mistérios resolvidos",
       "wrongClue": "Uma pista está errada"
@@ -1243,7 +1243,10 @@
     },
     "skate_row": { "text": "Seis manobras seguidas!", "search": "telhados patins patinar eba" },
     "skate_fell": { "text": "Ops! Caí, mas já levantei.", "search": "patins patinar telhados errei cai" },
-    "solve_case": { "text": "Vamos descobrir quem pegou!", "search": "detetive agencia misterio caso pista bolo" },
+    "solve_case": {
+      "text": "Vamos descobrir quem pegou emprestado!",
+      "search": "detetive agencia misterio caso pista bolo emprestado"
+    },
     "clue_wrong": { "text": "Uma dessas pistas está errada!", "search": "detetive misterio caso dificil" },
     "clue_hat": { "text": "Acho que foi quem estava de chapéu!", "search": "detetive misterio caso pista palpite" },
     "case_done": { "text": "Mistério resolvido!", "search": "detetive caso pista descobri eba" },
@@ -1403,7 +1406,7 @@
       "aqui ninguém pega nada por mal. foi bolo de novo",
       "uma dessas pistas está errada. eu sinto isso",
       "uma vez eu resolvi um caso. o bolo estava atrás do sofá",
-      "quem pegou estava preparando uma surpresa. é sempre assim",
+      "quem pegou emprestado estava preparando uma surpresa. é sempre assim",
       "psiu, estou pensando com o casaco inteiro"
     ],
     "musicStudio": [
@@ -1420,7 +1423,7 @@
       "eu dei uma volta inteira no ar! bom, quase inteira",
       "é só seguir o cheiro do macarrão",
       "o elevador sobe até os telhados mais altos de todos",
-      "alguém pegou o bolo da agência de detetives. de novo",
+      "o bolo da agência de detetives sumiu de novo. deve ter uma festa em algum lugar",
       "o monotrilho cantarola uma musiquinha. escuta só",
       "a minha música tem três tambores e uma nota muito corajosa",
       "tem patins para todo mundo no suporte",

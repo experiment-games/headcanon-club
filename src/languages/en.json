@@ -1586,7 +1586,7 @@
       "countLabel": "Books back on the shelf"
     },
     "cases": {
-      "name": "Who took it?",
+      "name": "Who borrowed it?",
       "hint": "Who fits the clues?",
       "countLabel": "Mysteries solved",
       "wrongClue": "One clue is wrong"
@@ -3157,8 +3157,8 @@
       "search": "skate skating rooftop missed wobble"
     },
     "solve_case": {
-      "text": "Let's find out who took it!",
-      "search": "detective agency mystery case clue who cake"
+      "text": "Let's find out who borrowed it!",
+      "search": "detective agency mystery case clue who cake borrowed took"
     },
     "clue_wrong": {
       "text": "One of these clues is wrong!",
@@ -3598,7 +3598,7 @@
       "nobody here takes things to be mean. it was the cake again",
       "one of these clues is wrong. I can feel it",
       "I solved a case once. the cake was behind the sofa",
-      "whoever took it was planning a surprise. they always are",
+      "whoever borrowed it was planning a surprise. they always are",
       "shh, I am thinking with my whole coat"
     ],
     "musicStudio": [
@@ -3615,7 +3615,7 @@
       "I did a whole turn in the air! well, most of one",
       "follow your nose to the noodles",
       "the lift goes up to the highest roofs of all",
-      "somebody took the cake from the detective agency. again",
+      "the cake at the detective agency is gone again. there must be a party somewhere",
       "the monorail hums a little tune. listen",
       "my song is three drums and one very brave note",
       "there are skates for everyone on the rack",

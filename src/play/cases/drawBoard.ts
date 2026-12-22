@@ -193,16 +193,19 @@ function drawPortraits(context: Context2D, board: Board, { leftOut, now }: Setti
     fill(context, photo.left, photo.top + photo.height - 9, photo.width, 9, shadeColour(PHOTO, -0.22));
     drawPerson(context, look, getStance(board, i, now), photo);
 
+    // Faded, and never crossed out, because they are guests of the club.
     if (leftOut.includes(i) || (picked !== null && i === picked && !isFound)) {
       fill(context, photo.left, photo.top, photo.width, photo.height, withAlpha(PAPER, 0.5));
-      drawCross(context, place);
     }
 
     // They only borrowed it, for a surprise.
     if (isFound) {
       const bubble = { left: left + width - 10, top: top - 8, width: ICON_SIZE + 6, height: ICON_SIZE + 6 };
+      const heartBubble = { ...bubble, left: left - 6 };
       drawPaper(context, bubble, PAPER);
       drawIcon(context, mystery.missing, bubble.left + 3, bubble.top + 3);
+      drawPaper(context, heartBubble, PAPER);
+      drawIcon(context, 'heart', heartBubble.left + 3, heartBubble.top + 3);
     }
 
     drawPin(context, Math.round(left + width / 2), top, ['#5ec8ff', '#6cc873', '#b58cff'][i % 3]);
