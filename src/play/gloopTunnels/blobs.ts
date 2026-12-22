@@ -1,6 +1,6 @@
 import { type BallForm, getBallWidth, type Sculptor } from '../../drawing/solids';
 import type { Point3D } from '../../types';
-import { addStar } from '../scrapyardRun/effects';
+import { addStar, addStarRing } from '../scrapyardRun/effects';
 import { buildLostThing, LOST_THINGS } from './lostThings';
 
 // A blob of the gloop tunnels: a wobbly lump of see-through jelly with a curl on top, which slumps into a puddle at its
@@ -356,10 +356,19 @@ export function createBlobParts(look: BlobLook, stance: BlobStance, isBig: boole
   const isGlad = posture.eyes === 'happy' || posture.mouth === 'puff';
   const hasTwinkle = stance.pose === 'chomp' && stance.frame < 2;
   const hasJoy = stance.pose === 'happy' && (stance.frame === 1 || stance.frame === 2);
+  // Stars go around a blob that is dazed after it landed, like around a dizzy robot, so that it is clear when to feed it.
+  const isDazed = stance.pose === 'aah';
 
-  /** A twinkle above a blob that gulps a snack, and one on each side of a blob that jumps for joy. */
+  /**
+   * Stars around a blob that is dazed, a twinkle above a blob that gulps a snack, and one on each side of a blob that
+   * jumps for joy.
+   */
   const addEffects = (sculptor: Sculptor) => {
     const above = { x: 0.5, y: 0.5, z: feet.z + height + 7 * scale };
+
+    if (isDazed) {
+      addStarRing(sculptor, above, isBig ? 0.7 : 0.42, stance.frame, isBig ? 3 : 2);
+    }
 
     if (hasTwinkle) {
       addStar(sculptor, { ...above, y: 0.5 + radius * 0.8 }, 2 + stance.frame);
@@ -401,6 +410,6 @@ export function createBlobParts(look: BlobLook, stance: BlobStance, isBig: boole
       });
     },
 
-    addEffects: hasTwinkle || hasJoy ? addEffects : null,
+    addEffects: isDazed || hasTwinkle || hasJoy ? addEffects : null,
   };
 }
