@@ -1,4 +1,5 @@
 import { mixColours } from '../drawing/colour';
+import { isCalm } from '../settings';
 import type { Character } from '../types';
 import { clock } from '../world/state';
 import type { IngredientId } from './ingredients';
@@ -94,13 +95,15 @@ export function isJingling(character: Character): boolean {
   return hasIngredient(character, 'bell');
 }
 
-/** The colour that someone has right now, or null for their own. */
+/** The colour that someone has right now, or null for their own. When it is calm, it is the colour that they started with. */
 export function getCharmColour(character: Character): string | null {
-  if (!hasIngredient(character, 'rainbow')) {
+  const charm = getCharm(character);
+
+  if (!charm?.ingredients.has('rainbow')) {
     return null;
   }
 
-  const position = clock.now * COLOURS_PER_SECOND;
+  const position = (isCalm() ? charm.startedAt : clock.now) * COLOURS_PER_SECOND;
   const i = Math.floor(position);
 
   const step = Math.floor((position - i) * STEPS_BETWEEN_COLOURS) / STEPS_BETWEEN_COLOURS;

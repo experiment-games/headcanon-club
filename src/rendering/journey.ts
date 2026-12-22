@@ -146,7 +146,7 @@ export function createJourney(destination: Room): Journey {
   const hasSnow = isSnowy(place.shape);
 
   // The windows are lit, because it is dark on the way.
-  const surroundings: Surroundings = { musicOn: false, beat: 0, isDark: true, hasSnow, now: 0 };
+  const surroundings: Surroundings = { musicOn: false, beat: 0, isDark: true, hasSnow, now: 0, isCalm: false };
   const pathPictures: HTMLCanvasElement[] = [];
   const yard: { picture: HTMLCanvasElement; tile: Point }[] = [];
   let sprites: FurnitureSprite[] = [];

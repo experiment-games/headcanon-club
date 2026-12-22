@@ -22,7 +22,14 @@ export function createFlatImage(definition: FlatDefinition, rotation: number, va
     (width + depth) * TILE_HALF_HEIGHT + 2,
   );
   const floor = createFloorSurface(context, origin, { width, depth }, null);
-  const surroundings: Surroundings = { musicOn: false, beat: 0, isDark: false, hasSnow: false, now: 0 };
+  const surroundings: Surroundings = {
+    musicOn: false,
+    beat: 0,
+    isDark: false,
+    hasSnow: false,
+    now: 0,
+    isCalm: false,
+  };
   definition.draw(floor, surroundings, variant);
   definition.drawMoving?.(floor, surroundings, variant);
 

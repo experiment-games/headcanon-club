@@ -1,8 +1,9 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FISHING } from '../play/fishing/fishing';
 import { startActivity, stopActivity } from '../play/runActivity';
 import type { Character, Point } from '../types';
 import { getLift } from '../world/animation';
+import { changeSettings } from '../settings';
 import { addCharacter, placeAt, player, removeCharacter } from '../world/characters';
 import { takeOff } from '../world/flying';
 import { furnishPublicRooms } from '../world/publicRooms';
@@ -61,6 +62,7 @@ function cast(...ingredients: IngredientId[]): Character[] {
 }
 
 beforeEach(() => {
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
   goToRoom(grounds);
   stopActivity();
   furnishPublicRooms();
@@ -73,6 +75,11 @@ beforeEach(() => {
   guest = addCharacter({ name: 'Guest', ...findPlace((tile) => !isInCircle(tile) && isReachable(tile)) });
 
   return () => removeCharacter(guest);
+});
+
+afterEach(() => {
+  changeSettings({ isCalm: false });
+  vi.unstubAllGlobals();
 });
 
 describe('the cauldron', () => {
@@ -152,6 +159,17 @@ describe('a charm', () => {
     clock.now += CHARM_SECONDS;
     expect(getCharm(player)).toBeNull();
     expect(getLift(player)).toBe(0);
+  });
+
+  it('keeps one colour when it is calm', () => {
+    cast('rainbow');
+    changeSettings({ isCalm: true });
+    const calmColour = getCharmColour(player);
+    clock.now += 3;
+    expect(getCharmColour(player)).toBe(calmColour);
+
+    changeSettings({ isCalm: false });
+    expect(getCharmColour(player)).not.toBe(calmColour);
   });
 
   it('can be ended at any time', () => {

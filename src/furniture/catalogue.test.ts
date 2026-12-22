@@ -91,7 +91,7 @@ describe.each(items)('$name', (item) => {
   it('only uses the time for what moves on a floor or a wall', () => {
     for (let state = 0; state < (item.stateCount ?? 1); state++) {
       for (const isOn of [false, true]) {
-        const floorConditions: Surroundings = stopTime({ musicOn: isOn, isDark: isOn, hasSnow: isOn });
+        const floorConditions: Surroundings = stopTime({ musicOn: isOn, isDark: isOn, hasSnow: isOn, isCalm: isOn });
         const variant = getVariant(item, state, floorConditions);
 
         if (item.isFlat) {
@@ -115,7 +115,7 @@ describe.each(items)('$name', (item) => {
       for (const musicOn of [false, true]) {
         for (let frame = 0; frame < (item.frameCount ?? 1); frame++) {
           const { shapes, getCount } = createPartCounter();
-          const surroundings = { musicOn, beat: 0, isDark: musicOn, hasSnow: musicOn, now: 0 };
+          const surroundings = { musicOn, beat: 0, isDark: musicOn, hasSnow: musicOn, now: 0, isCalm: false };
           item.build(shapes, getVariant(item, state, surroundings), frame);
 
           expect(getCount()).toBeGreaterThan(0);

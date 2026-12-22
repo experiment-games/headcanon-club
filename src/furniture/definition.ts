@@ -31,6 +31,8 @@ export interface Surroundings {
   hasSnow: boolean;
   /** Seconds since the start. */
   now: number;
+  /** Whether less should move and change than usual. */
+  isCalm: boolean;
 }
 
 /** Room conditions that change how items on a wall look. */

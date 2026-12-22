@@ -8,9 +8,9 @@ function pickColour(tile: Point, step: number): string {
   return DANCE_COLOURS[(tile.x * 3 + tile.y * 5 + step) % DANCE_COLOURS.length];
 }
 
-/** The colour of a tile while there is music, which is the brightest right on the beat. */
-function getLitColour(tile: Point, { beat }: Surroundings): string {
-  return shadeColour(pickColour(tile, Math.floor(beat)), (1 - (beat % 1)) * 0.3);
+/** The colour of a tile while there is music, which is the brightest right on the beat. When it is calm, it stays as it is. */
+function getLitColour(tile: Point, { beat, isCalm }: Surroundings): string {
+  return isCalm ? pickColour(tile, 0) : shadeColour(pickColour(tile, Math.floor(beat)), (1 - (beat % 1)) * 0.3);
 }
 
 function drawTile({ fill }: FloorSurface, colour: string, isLit: boolean): void {

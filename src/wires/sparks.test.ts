@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CATALOGUE } from '../furniture/catalogue';
 import { BEAT_SECONDS } from '../sound';
 import type { Furniture } from '../types';
@@ -48,6 +48,7 @@ function findShortestGap(times: number[]): number {
 }
 
 beforeEach(() => {
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
   movePlayerTo(grounds);
   updateSparks();
   ownRooms.length = 0;
@@ -57,6 +58,8 @@ beforeEach(() => {
   clock.beat = 0;
   updateSparks();
 });
+
+afterEach(() => vi.unstubAllGlobals());
 
 describe('a wire', () => {
   it('goes away when it is made again, from either side', () => {
