@@ -21,6 +21,23 @@ This opens the game. Before you change something, read [CONTRIBUTING.md](CONTRIB
 
 ## License
 
-Headcanon Club is licensed under the [GNU Affero General Public License, version 3](LICENSE) (AGPL-3.0-only).
+Headcanon Club is licensed under the [GNU Affero General Public License, version 3](LICENSE) (AGPL-3.0-only), with the additional terms under "Name and logo" below, as section 7 of that license allows.
 
 The fonts, Figtree and Jersey 10, are not part of that: they have the [SIL Open Font License 1.1](public/font-licenses.txt).
+
+### Name and logo
+
+The license gives no rights to the name "Headcanon Club" or to its logo (section 7(e)). The logo files are not licensed under the AGPL, and all rights to them are reserved:
+
+- `src/brand/logo.svg`
+- `src/brand/logo.png`
+- `src/brand/icon.png`
+- `desktop/icon.png`
+
+If you change the game and share or host your version:
+
+- Give it a name of your own, which doesn't contain "Headcanon Club" and can't be mistaken for it.
+- Replace the logo files with a logo of your own.
+- Say clearly that your version is changed and is not the original Headcanon Club (section 7(c)).
+
+You may still say that your version is based on Headcanon Club, with a link to this repository.

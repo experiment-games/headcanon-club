@@ -118,6 +118,6 @@ The editor is only in English.
 ## Website
 
 - Take the pictures in `site/pictures/` again when a place looks different. They are from the running game, without the menus. Those of houses only show the house itself.
-- `src/brand/logo.svg` has the same pixels as `src/brand/logo.png`, for the header of the website and the README. Change both when the logo changes.
+- `src/brand/logo.svg` has the same pixels as `src/brand/logo.png`, for the header of the website and the README. Change both when the logo changes. Every file with the logo is listed under "Name and logo" in README.md, because those files are not under the AGPL.
 - The front page shows every public room, so give a new one a picture and a text there.
 - The front page also shows every maze, with a few pictures of it. Give a new one a heading of its own there, below the scrapyard maze.
