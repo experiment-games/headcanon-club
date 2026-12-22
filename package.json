@@ -4,7 +4,7 @@
   "description": "A calm pixel graphics game for ages 6 and up.",
   "author": "Experiment Games",
   "private": true,
-  "version": "1.3.0",
+  "version": "1.4.0",
   "license": "AGPL-3.0-only",
   "type": "module",
   "main": "desktop/main.js",
