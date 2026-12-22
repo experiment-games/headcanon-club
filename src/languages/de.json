@@ -728,8 +728,8 @@
         },
         "invite": {
           "task": "Lade Poppy ein",
-          "story": "Poppy hat Ja gesagt, bevor du zu Ende gefragt hattest.",
-          "reply": "Eine Party für Dusty? Ich bin dabei!"
+          "story": "Poppy fand die Idee toll, bevor du zu Ende gefragt hattest.",
+          "reply": "Eine Party für Dusty? Was für eine schöne Idee!"
         },
         "music": { "task": "Mach Musik an", "story": "Die Jukebox kannte genau das richtige Lied." },
         "dance": { "task": "Tanz mit Dusty", "story": "Dusty fuhr immer im Kreis herum. So tanzt Dusty nämlich." }

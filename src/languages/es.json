@@ -744,8 +744,8 @@
         },
         "invite": {
           "task": "Invita a Poppy",
-          "story": "Poppy dijo que sí antes de que terminaras de preguntar.",
-          "reply": "¿Una fiesta para Dusty? ¡Allí estaré!"
+          "story": "A Poppy le encantó la idea antes de que terminaras de preguntar.",
+          "reply": "¿Una fiesta para Dusty? ¡Qué buena idea!"
         },
         "music": { "task": "Pon música", "story": "La máquina de música sabía justo qué canción tocar." },
         "dance": { "task": "Baila con Dusty", "story": "Dusty dio vueltas y más vueltas. Así es como baila Dusty." }

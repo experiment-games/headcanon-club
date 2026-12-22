@@ -1655,8 +1655,8 @@
         },
         "invite": {
           "task": "Invite Poppy",
-          "story": "Poppy said yes before you were done asking.",
-          "reply": "A party for Dusty? I'll be there!"
+          "story": "Poppy loved the idea before you were done asking.",
+          "reply": "A party for Dusty? What a nice idea!"
         },
         "music": {
           "task": "Put on some music",

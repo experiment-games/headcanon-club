@@ -727,8 +727,8 @@
         },
         "invite": {
           "task": "Nodig Poppy uit",
-          "story": "Poppy zei al ja voordat je klaar was met vragen.",
-          "reply": "Een feestje voor Dusty? Ik kom!"
+          "story": "Poppy vond het al een goed idee voordat je klaar was met vragen.",
+          "reply": "Een feestje voor Dusty? Wat een leuk idee!"
         },
         "music": { "task": "Zet muziek aan", "story": "De jukebox wist precies het goede liedje." },
         "dance": { "task": "Dans met Dusty", "story": "Dusty ging rond en rond en rond. Zo danst Dusty." }
