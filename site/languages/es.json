@@ -18,7 +18,7 @@
     "pageTitle": "Headcanon Club - Un juego gratis a partir de 6 años",
     "description": "Un juego gratis en tu navegador a partir de 6 años. Sin otras personas, sin anuncios, sin cuenta y sin nada que comprar con dinero real.",
     "picture": "La plaza del club, sobre el lago. Alguien baila junto a la fuente, hay gente sentada en los bancos y alguien saluda desde el muelle.",
-    "title": "Un club donde tu peque puede jugar, sin las preocupaciones de siempre",
+    "title": "Un club donde tu peque juega sin desconocidos, sin anuncios y sin nada que comprar",
     "introduction": "A partir de 6 años. No hay gente desconocida, porque el resto del club son personajes controlados por el juego. Sin anuncios, sin cuenta y sin nada que comprar con dinero real.",
     "explore": {
       "title": "Todo un club por explorar",
@@ -70,7 +70,7 @@
       },
       "money": {
         "title": "Nada que comprar",
-        "text": "Las monedas se consiguen jugando. No se pueden comprar ni perder."
+        "text": "Las monedas solo se consiguen jugando, y no se pueden comprar. Perder una partida nunca cuesta monedas."
       },
       "adverts": { "title": "Sin anuncios", "text": "Nadie nos paga por enseñarle algo a tu peque." },
       "privacy": { "title": "No se nos envía nada", "text": "Lo que crea tu peque se queda en tu propio navegador." },
@@ -156,6 +156,11 @@
         "title": "Tu peque puede ver a un invitado como un amigo real",
         "text": "Los invitados son amables, pero no son personas reales. No se dan cuenta si tu peque está triste o necesita ayuda.",
         "help": "preguntar de vez en cuando qué pasó en el club y a quién conoció."
+      },
+      "light": {
+        "title": "Las luces en movimiento pueden molestar a algunos peques",
+        "text": "El juego tiene luces y colores que se mueven, como una pista de baile que cambia con la música. Evita los destellos rápidos, pero un peque al que le sientan mal las luces que parpadean o el movimiento puede notarlos igualmente.",
+        "help": "activar «Menos movimiento» en los ajustes del juego. El juego también lo activa solo si tu dispositivo está configurado para mostrar menos movimiento."
       }
     },
     "privacy": {
@@ -208,7 +213,7 @@
       },
       "themes": {
         "question": "¿Puedo desactivar partes del juego?",
-        "answer": "Sí. Puedes desactivar temas como los piratas, la magia y el deporte, y tu peque ya no los verá en el juego. No hace falta: todo en el juego es adecuado a partir de 6 años.",
+        "answer": "Sí. Puedes desactivar temas como los piratas, la magia y el deporte, y tu peque ya no los verá en el juego. No hace falta: hicimos cada tema para peques a partir de 6 años, pero tú sabes mejor qué le va a tu peque.",
         "link": "Elegir los temas"
       },
       "insights": {

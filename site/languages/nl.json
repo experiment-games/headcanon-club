@@ -18,7 +18,7 @@
     "pageTitle": "Headcanon Club - Een gratis spel vanaf 6 jaar",
     "description": "Een gratis spel in je browser vanaf 6 jaar. Geen andere mensen, geen reclame, geen account en niets te koop voor echt geld.",
     "picture": "Het plein van de club, boven het meer. Iemand danst bij de fontein, anderen zitten op de bankjes en iemand zwaait vanaf de steiger.",
-    "title": "Een club waar je kind kan spelen, zonder de gebruikelijke zorgen",
+    "title": "Een club waar je kind speelt zonder vreemden, reclame of iets te kopen",
     "introduction": "Vanaf 6 jaar. Er zijn geen vreemden, want alle anderen in de club zijn computerfiguren. Geen reclame, geen account en niets te koop voor echt geld.",
     "explore": {
       "title": "Een hele club om te ontdekken",
@@ -70,7 +70,7 @@
       },
       "money": {
         "title": "Niets te koop",
-        "text": "Munten krijg je door te spelen. Je kunt ze niet kopen of kwijtraken."
+        "text": "Munten krijg je alleen door te spelen, en je kunt ze niet kopen. Een spel verliezen kost nooit munten."
       },
       "adverts": { "title": "Geen reclame", "text": "Niemand betaalt ons om je kind iets te laten zien." },
       "privacy": {
@@ -159,6 +159,11 @@
         "title": "Je kind kan een gast als een echte vriend zien",
         "text": "De gasten zijn aardig, maar het zijn geen echte mensen. Ze merken het niet als je kind verdrietig is of hulp nodig heeft.",
         "help": "vraag af en toe wat er in de club is gebeurd, en wie je kind daar heeft ontmoet."
+      },
+      "light": {
+        "title": "Bewegend licht kan sommige kinderen hinderen",
+        "text": "In het spel bewegen lichten en kleuren, zoals een dansvloer die verandert met de muziek. Het spel vermijdt snel knipperen, maar een kind dat ziek wordt van knipperend licht of beweging kan het toch merken.",
+        "help": "zet “Minder beweging” aan in de instellingen van het spel. Het spel doet dat ook zelf als je apparaat is ingesteld op minder beweging."
       }
     },
     "privacy": {
@@ -211,7 +216,7 @@
       },
       "themes": {
         "question": "Kan ik delen van het spel uitzetten?",
-        "answer": "Ja. Je kunt thema’s zoals piraten, magie en sport uitzetten, en dan ziet je kind ze niet meer in het spel. Het hoeft niet: alles in het spel is geschikt voor kinderen vanaf 6 jaar.",
+        "answer": "Ja. Je kunt thema’s zoals piraten, magie en sport uitzetten, en dan ziet je kind ze niet meer in het spel. Het hoeft niet: we hebben elk thema voor kinderen vanaf 6 jaar gemaakt, maar jij weet het best wat bij je kind past.",
         "link": "Kies de thema’s"
       },
       "insights": {

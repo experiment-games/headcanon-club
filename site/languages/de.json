@@ -18,7 +18,7 @@
     "pageTitle": "Headcanon Club - Ein kostenloses Spiel ab 6 Jahren",
     "description": "Ein kostenloses Browserspiel ab 6 Jahren. Keine anderen Menschen, keine Werbung, kein Konto und nichts für echtes Geld zu kaufen.",
     "picture": "Der Platz des Clubs, oberhalb vom See. Jemand tanzt am Springbrunnen, andere sitzen auf den Bänken, und jemand winkt vom Steg.",
-    "title": "Ein Club, in dem dein Kind ohne die üblichen Sorgen spielen kann",
+    "title": "Ein Club, in dem dein Kind ohne Fremde, Werbung und Käufe spielt",
     "introduction": "Ab 6 Jahren. Es gibt keine Fremden, denn alle anderen im Club sind Computerfiguren. Keine Werbung, kein Konto und nichts für echtes Geld zu kaufen.",
     "explore": {
       "title": "Ein ganzer Club zum Entdecken",
@@ -70,7 +70,7 @@
       },
       "money": {
         "title": "Nichts zu kaufen",
-        "text": "Münzen bekommt man durchs Spielen. Man kann sie weder kaufen noch verlieren."
+        "text": "Münzen bekommt man nur durchs Spielen, und man kann sie nicht kaufen. Wer ein Spiel verliert, verliert keine Münzen."
       },
       "adverts": { "title": "Keine Werbung", "text": "Niemand bezahlt uns dafür, deinem Kind etwas zu zeigen." },
       "privacy": {
@@ -159,6 +159,11 @@
         "title": "Dein Kind sieht einen Gast vielleicht als echten Freund",
         "text": "Die Gäste sind nett, aber sie sind keine echten Menschen. Sie merken nicht, wenn dein Kind traurig ist oder Hilfe braucht.",
         "help": "Frag ab und zu, was im Club passiert ist und wen dein Kind getroffen hat."
+      },
+      "light": {
+        "title": "Bewegtes Licht kann manche Kinder stören",
+        "text": "Im Spiel gibt es Lichter und Farben, die sich bewegen, zum Beispiel eine Tanzfläche, die sich mit der Musik verändert. Das Spiel vermeidet schnelles Blinken, aber ein Kind, dem von blinkendem Licht oder Bewegung schlecht wird, kann es trotzdem merken.",
+        "help": "Schalte in den Einstellungen des Spiels „Weniger Bewegung“ ein. Das Spiel macht das auch von selbst, wenn dein Gerät auf weniger Bewegung eingestellt ist."
       }
     },
     "privacy": {
@@ -211,7 +216,7 @@
       },
       "themes": {
         "question": "Kann ich Teile des Spiels ausschalten?",
-        "answer": "Ja. Du kannst Themen wie Piraten, Magie und Sport ausschalten, dann sieht dein Kind sie im Spiel nicht mehr. Du musst das nicht tun: Alles im Spiel ist für Kinder ab 6 geeignet.",
+        "answer": "Ja. Du kannst Themen wie Piraten, Magie und Sport ausschalten, dann sieht dein Kind sie im Spiel nicht mehr. Du musst das nicht tun: Wir haben jedes Thema für Kinder ab 6 gemacht, aber du weißt am besten, was zu deinem Kind passt.",
         "link": "Themen auswählen"
       },
       "insights": {

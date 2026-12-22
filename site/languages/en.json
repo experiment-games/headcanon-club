@@ -18,7 +18,7 @@
     "pageTitle": "Headcanon Club - A free game for ages 6 and up",
     "description": "A free game in your browser for ages 6 and up. No other people, no adverts, no account and nothing to buy with real money.",
     "picture": "The square of the club, above the lake. Someone dances by the fountain, others sit on the benches, and someone waves from the pier.",
-    "title": "A club where your child can play, without the usual worries",
+    "title": "A club where your child plays without strangers, adverts or anything to buy",
     "introduction": "For ages 6 and up. There are no strangers, because everyone else in the club is a computer character. No adverts, no account, and nothing to buy with real money.",
     "explore": {
       "title": "A whole club to explore",
@@ -74,7 +74,7 @@
       },
       "money": {
         "title": "Nothing to buy",
-        "text": "Coins come from playing. They can't be bought or lost."
+        "text": "Coins only come from playing, and can't be bought. Losing a game never costs coins."
       },
       "adverts": {
         "title": "No adverts",
@@ -166,6 +166,11 @@
         "title": "Your child may see a guest as a real friend",
         "text": "The guests are kind, but they are not real people. They don't notice when your child is sad or needs help.",
         "help": "ask now and then what happened in the club, and who they met."
+      },
+      "light": {
+        "title": "Moving lights can bother some children",
+        "text": "The game has lights and colours that move, such as a dance floor that changes with the music. It avoids quick flashes, but a child who gets ill from flashing light or movement may still notice them.",
+        "help": "turn on \"Less movement\" in the settings of the game. The game also does this by itself when your device is set to show less movement."
       }
     },
     "privacy": {
@@ -218,7 +223,7 @@
       },
       "themes": {
         "question": "Can I turn off parts of the game?",
-        "answer": "Yes. You can turn off themes such as pirates, magic and sport, and your child no longer sees them in the game. You don't have to: everything in the game is suitable for children from 6.",
+        "answer": "Yes. You can turn off themes such as pirates, magic and sport, and your child no longer sees them in the game. You don't have to: we made every theme for children from 6, but you know best what suits your child.",
         "link": "Choose the themes"
       },
       "insights": {
