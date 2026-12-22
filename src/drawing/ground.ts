@@ -43,6 +43,10 @@ const ASPHALT = '#45435f';
 const PAVING = '#76728f';
 
 const PLATE = '#9c8a86';
+
+/** The stone of the quays in the storm drains under the night city, and the moss in its seams. */
+const QUAY = '#5f5c7c';
+const QUAY_MOSS = '#3f8f76';
 const BRASS_PLATE = '#b8925f';
 
 /** The lights of the city that shine in the puddles. */
@@ -255,6 +259,32 @@ function drawPlates(surface: FloorSurface): void {
   }
 }
 
+/** One wide stone that is worn smooth, with a rim along its sides and moss in a seam now and then. */
+function drawQuay(surface: FloorSurface): void {
+  const { context, fill, toScreen } = surface;
+  const random = createTileRandom(surface, 71, 37, 53);
+  const colour = shadeColour(QUAY, random() * 0.1 - 0.05);
+  const seam = shadeColour(QUAY, -0.3);
+  fill(0, colour);
+  fill(0.14, shadeColour(colour, 0.07));
+  drawLine(context, toScreen(0, 0), toScreen(1, 0), seam);
+  drawLine(context, toScreen(0, 0), toScreen(0, 1), seam);
+
+  for (let i = 0; i < 4; i++) {
+    const [x, y] = pickPixel(surface, random, 0.12);
+    context.fillStyle = shadeColour(colour, random() < 0.5 ? -0.14 : 0.16);
+    context.fillRect(x, y, 1 + Math.floor(random() * 2), 1);
+  }
+
+  if (random() < 0.35) {
+    const along = 0.15 + random() * 0.6;
+    const [x, y] = (random() < 0.5 ? toScreen(along, 0.03) : toScreen(0.03, along)).map(Math.round);
+    context.fillStyle = QUAY_MOSS;
+    context.fillRect(x - 1, y, 3, 1);
+    context.fillRect(x, y + 1, 2, 1);
+  }
+}
+
 export const GROUNDS: Record<GroundKind, GroundStyle> = {
   grass: { colour: GRASS, edge: EARTH, draw: drawGrass },
   path: { colour: GRAVEL, edge: EARTH, steps: STONE_STEP, draw: drawGardenPath },
@@ -266,4 +296,5 @@ export const GROUNDS: Record<GroundKind, GroundStyle> = {
   road: { colour: ASPHALT, edge: shadeColour(ASPHALT, -0.3), steps: PAVING, draw: drawRoad },
   pavement: { colour: PAVING, edge: shadeColour(PAVING, -0.3), steps: PAVING, draw: drawPavement },
   plates: { colour: PLATE, edge: shadeColour(PLATE, -0.4), steps: PLATE, draw: drawPlates },
+  quay: { colour: QUAY, edge: shadeColour(QUAY, 0.14), steps: QUAY, draw: drawQuay },
 };

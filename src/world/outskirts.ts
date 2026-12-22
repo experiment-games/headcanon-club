@@ -5,7 +5,8 @@ import { getGround, getHeightOn, hasTile, isWater } from './roomShapes';
 
 // The land around a place outside. It continues what is at the edge of the place: grass becomes a meadow and then woods,
 // water becomes a lake, and a path that reaches the edge goes on as a lane. A place on
-// top of a tower has the city around it, far below, and its roads go on over bridges.
+// top of a tower has the city around it, far below, and its roads go on over bridges. A quay stands in the dark water of
+// the storm drains.
 
 /** How far the land around a place is shown, in tiles. */
 export const OUTSKIRTS_REACH = 17;
@@ -18,6 +19,9 @@ const BEACH_WIDTH = 1.6;
 
 /** How far below the top of a tower the city is, in pixels. Its buildings are small because they are so far away. */
 const CITY_DROP = 150;
+
+/** How far below a quay the water of the storm drains is, in pixels. */
+const QUAY_DROP = 11;
 
 /** Above this number of its patch, a tile in the woods is part of a clearing. */
 const CLEARING_LIMIT = 0.68;
@@ -120,6 +124,10 @@ function chooseGround(water: 'water' | 'sea', edge: EdgeTile, distance: number, 
     return 'lane';
   }
 
+  if (edge.ground === 'quay') {
+    return 'canal';
+  }
+
   if (isHighUp(edge.ground)) {
     return 'city';
   }
@@ -196,8 +204,10 @@ function createOutskirts(shape: RoomShape): OuterTile[] {
         const ground = chooseGround(water, tile, distance, x, y);
         const floor = createFloor(shape, tile, isWater(ground) ? waterHeight : null, { x, y });
 
-        if (ground === 'city') {
-          Object.assign(floor, { height: floor.height - CITY_DROP, slopeX: 0, slopeY: 0 });
+        const drop = ground === 'city' ? CITY_DROP : ground === 'canal' ? QUAY_DROP : 0;
+
+        if (drop) {
+          Object.assign(floor, { height: floor.height - drop, slopeX: 0, slopeY: 0 });
         }
 
         const isUnderBridge = tile.ground === 'road' && (tile.x === x || tile.y === y);

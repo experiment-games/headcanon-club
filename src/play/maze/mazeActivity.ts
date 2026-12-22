@@ -67,6 +67,8 @@ export interface MazeDefinition extends Pick<
   'id' | 'name' | 'icon' | 'hint' | 'countIcon' | 'countLabel' | 'home'
 > {
   style: MazeStyle;
+  /** The piece in the home of the maze that leads into it, which the player walks to and goes through. */
+  homeGate: string;
   kind: MazeKind;
   /** The icon above the player that shows how far the piece is that they collect. */
   partIcon: IconName;
@@ -197,7 +199,7 @@ export function createMazeActivity(maze: MazeDefinition): { activity: Activity; 
 
   /** Walks into the gate in the home of the maze and through it to a new map, or goes there right away without one. */
   function enterMaze(): void {
-    const gate = room === home ? room.furniture.find(({ type }) => type === style.gate) : undefined;
+    const gate = room === home ? room.furniture.find(({ type }) => type === maze.homeGate) : undefined;
 
     if (!gate) {
       goToNewMap();
@@ -254,7 +256,7 @@ export function createMazeActivity(maze: MazeDefinition): { activity: Activity; 
     countLabel: maze.countLabel,
     home,
     stepsPerGoal: PARTS_PER_PIECE,
-    startsAt: style.gate,
+    startsAt: maze.homeGate,
 
     start() {
       resetRun();
@@ -316,7 +318,7 @@ export function createMazeActivity(maze: MazeDefinition): { activity: Activity; 
       }
 
       // The player went somewhere else on the way to the gate in the home of the maze.
-      if (furniture.type === style.gate && room === home) {
+      if (furniture.type === maze.homeGate && room === home) {
         enterMaze();
 
         return true;

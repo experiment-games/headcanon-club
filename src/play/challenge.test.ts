@@ -55,6 +55,7 @@ describe('levels', () => {
       'cases',
       'oddMachine',
       'scrapyardRun',
+      'gloopTunnels',
       'treasureMaps',
     ]);
   });

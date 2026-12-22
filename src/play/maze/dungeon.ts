@@ -1,5 +1,6 @@
 import { CATALOGUE } from '../../furniture/catalogue';
 import { getFootprint } from '../../furniture/geometry';
+import { JOINT_ARMS, JOINT_STATES } from '../../furniture/joints';
 import type { Placement, Point, ShapeData } from '../../types';
 
 // The map of a run through a maze, which is new every time: a few chambers with creatures, and an arena with a big
@@ -121,6 +122,11 @@ export interface MazeStyle {
   wall: Record<WallHeight, Choice[]>;
   /** What stands on a corner of the wall, where the pieces of two directions meet. */
   corners: Record<WallHeight, Choice[]>;
+  /**
+   * Pieces for the corners that join the wall of both directions, instead of those of `corners`. A state of such a piece
+   * is a sum of JOINT_ARMS, for every side on which the wall goes on. It has JOINT_STATES states for each of its looks.
+   */
+  joints?: Record<WallHeight, { type: string; looks: number }>;
   /** A high piece that is as long as LONG_WALL_LENGTH others, and how it is turned along y and along x. */
   longWall: { type: string; rotations: [alongY: number, alongX: number] };
   /** The low things on the floor of a chamber, which creatures and the player go around. */
@@ -808,6 +814,18 @@ function findFenceStretch(spots: Map<string, WallSpot>, start: WallSpot, used: S
   return fits ? (stretch as WallSpot[]) : null;
 }
 
+/** The state of a piece that joins the wall on a corner: the sides on which the wall goes on, and one of its looks. */
+function getJointState(spots: Map<string, WallSpot>, corner: WallSpot, looks: number): number {
+  const arms = JOINT_ARMS.filter(({ step }) => {
+    const next = spots.get(keyOf(add(corner, step)));
+
+    return next && (next.isAlongY === null || next.isAlongY === (step.y !== 0));
+  });
+  const look = (corner.x * 7 + corner.y * 13) % looks;
+
+  return arms.reduce((sum, { state }) => sum + state, 0) + look * JOINT_STATES;
+}
+
 /**
  * Builds the wall around the map: a piece on every spot of its strip. The pieces are picked by how much they may hide,
  * so the wall is only high where nobody can be behind it.
@@ -829,6 +847,14 @@ function buildWall(random: Random, tiles: string[], gates: Placement[], style: M
       const [alongY, alongX] = style.longWall.rotations;
       stretch.forEach((covered) => used.add(keyOf(covered)));
       wall.push([style.longWall.type, spot.x, spot.y, spot.isAlongY ? alongY : alongX]);
+
+      continue;
+    }
+
+    if (spot.isAlongY === null && style.joints) {
+      const { type, looks } = style.joints[spot.height];
+      used.add(keyOf(spot));
+      wall.push([type, spot.x, spot.y, 0, getJointState(spotsByKey, spot, looks)]);
 
       continue;
     }

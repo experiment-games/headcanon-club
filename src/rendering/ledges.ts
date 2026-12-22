@@ -2,6 +2,7 @@ import { TILE_HALF_WIDTH } from '../config';
 import { shadeColour } from '../drawing/colour';
 import { drawEarth, type EarthColours, type EarthSide } from '../drawing/earth';
 import { drawFacade } from '../drawing/facade';
+import { drawMasonry } from '../drawing/masonry';
 import { fillPolygon, projectPoint } from '../drawing/pixels';
 import type { Context2D, Point, TileFloor, Vector } from '../types';
 
@@ -31,6 +32,8 @@ export interface Land {
   earth?: Omit<EarthColours, 'foot'>;
   /** Whether it is the roof of a tower, with windows in a side that goes down far enough. */
   isTower?: boolean;
+  /** Whether it is a quay, with a side of bricks that stands in water. */
+  isQuay?: boolean;
   /** How much lower than its floor it looks, in pixels. Only for water. */
   bank: number;
 }
@@ -145,6 +148,8 @@ function drawSide(context: Context2D, origin: Vector, side: Side): void {
         bottoms: [bottoms[0], bottoms[1]],
       };
       drawEarth(context, earthSide, { ...high.earth, foot: low.earth?.overhang });
+    } else if (high.isQuay && heights[0] === heights[1]) {
+      drawMasonry(context, project(start, tops[0]), project(end, tops[1]), heights[0], colour, highTile);
     } else if (high.isTower && heights[0] >= FACADE_HEIGHT) {
       drawFacade(context, project(start, tops[0]), project(end, tops[1]), heights[0], colour, highTile);
     } else if (heights[0] === heights[1] && heights[0] >= LAYERED_HEIGHT) {

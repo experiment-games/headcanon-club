@@ -90,6 +90,7 @@
     ["Miso", 31, 8, 2]
   ],
   "furniture": [
+    ["manhole", 11, 6, 0],
     ["monorail", 12, 1, 1],
     ["monorailTrack", 0, 1, 1],
     ["monorailTrack", 4, 1, 1],

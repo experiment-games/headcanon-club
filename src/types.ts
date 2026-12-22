@@ -200,10 +200,10 @@ export interface Character {
 
 /** What a place outside is made of. Nobody can walk on water or on the sea. */
 export type GroundKind =
-  'grass' | 'path' | 'plaza' | 'sand' | 'water' | 'sea' | 'jetty' | 'road' | 'pavement' | 'plates';
+  'grass' | 'path' | 'plaza' | 'sand' | 'water' | 'sea' | 'jetty' | 'road' | 'pavement' | 'plates' | 'quay';
 
 /** What the land around a place outside is made of. Nobody can go there. */
-export type WildGround = 'meadow' | 'woods' | 'lane' | 'sand' | 'water' | 'sea' | 'city';
+export type WildGround = 'meadow' | 'woods' | 'lane' | 'sand' | 'water' | 'sea' | 'city' | 'canal';
 
 /** The type, x, y and rotation of a piece of furniture, and its state if that isn't the usual one. */
 export type Placement = [type: string, x: number, y: number, rotation: number, state?: number];

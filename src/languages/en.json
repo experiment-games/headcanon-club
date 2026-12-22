@@ -1035,6 +1035,24 @@
     "swirlGate": {
       "name": "Swirl gate"
     },
+    "drainWall": { "name": "Tunnel wall" },
+    "drainCorner": { "name": "Corner of a tunnel wall" },
+    "brickStub": { "name": "Low brick wall" },
+    "brickCorner": { "name": "Corner of a low brick wall" },
+    "drainRail": { "name": "Railing by the water" },
+    "railCorner": { "name": "Corner of a railing by the water" },
+    "tunnelArch": { "name": "Tunnel mouth" },
+    "drainGrate": { "name": "Tunnel grate" },
+    "drainLadder": { "name": "Ladder to the street" },
+    "manhole": { "name": "Manhole" },
+    "fallenSign": { "name": "Fallen neon sign" },
+    "roadBarrier": { "name": "Road barrier" },
+    "lostUmbrella": { "name": "Lost umbrella" },
+    "drainPillar": { "name": "Tunnel pillar" },
+    "gloopLump": { "name": "Floating gloop" },
+    "floatingDuck": { "name": "Floating rubber duck" },
+    "lostBoots": { "name": "Lost rain boots" },
+    "lostBall": { "name": "Lost beach ball" },
     "crateStack": {
       "name": "Pile of crates"
     },
@@ -1629,6 +1647,11 @@
       "name": "Scrapyard maze",
       "hint": "Fix dizzy robots",
       "countLabel": "Mazes cleared"
+    },
+    "gloopTunnels": {
+      "name": "Gloop tunnels",
+      "hint": "Feed hungry blobs",
+      "countLabel": "Tunnels cleared"
     }
   },
   "activityGroups": {
@@ -3191,6 +3214,23 @@
       "text": "Those noodles smell so good!",
       "search": "noodle stand soup food yummy tasty"
     },
+    "gloop_tunnels": {
+      "text": "Let's do the gloop tunnels!",
+      "search": "blobs jelly hungry feed snacks manhole drains maze night city"
+    },
+    "how_feed_blobs": { "text": "How do you feed the blobs?", "search": "gloop tunnels snack toss mouth open hungry" },
+    "blob_hungry": { "text": "That blob is hungry!", "search": "now snack toss mouth open gloop tunnels" },
+    "blob_lands": {
+      "text": "Watch out, a blob is going to land there!",
+      "search": "spots warning bounce dodge gloop tunnels"
+    },
+    "all_fed": { "text": "We fed all the blobs!", "search": "done cleared happy gloop tunnels" },
+    "blob_bumped": { "text": "A blob bumped into me!", "search": "hit ouch gloop tunnels" },
+    "ladder_open": {
+      "text": "Look, the ladder to the street is open!",
+      "search": "manhole exit way out next gloop tunnels"
+    },
+    "blobs_wobble": { "text": "The blobs are so wobbly!", "search": "jelly gloop cute see-through tunnels" },
     "make_song": {
       "text": "Let's make a song!",
       "search": "music studio drums bass beat tune"

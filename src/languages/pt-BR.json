@@ -476,6 +476,24 @@
     "scrapGate": { "name": "Portão da engrenagem" },
     "scrapPanel": { "name": "Parede remendada" },
     "swirlGate": { "name": "Portal de redemoinho" },
+    "drainWall": { "name": "Muro do túnel" },
+    "drainCorner": { "name": "Canto de um muro do túnel" },
+    "brickStub": { "name": "Muro baixo de tijolos" },
+    "brickCorner": { "name": "Canto de um muro baixo de tijolos" },
+    "drainRail": { "name": "Corrimão perto da água" },
+    "railCorner": { "name": "Canto de um corrimão perto da água" },
+    "tunnelArch": { "name": "Boca de túnel" },
+    "drainGrate": { "name": "Grade do túnel" },
+    "drainLadder": { "name": "Escada para a rua" },
+    "manhole": { "name": "Bueiro" },
+    "fallenSign": { "name": "Letreiro de neon caído" },
+    "roadBarrier": { "name": "Barreira de obra" },
+    "lostUmbrella": { "name": "Guarda-chuva perdido" },
+    "drainPillar": { "name": "Pilar do túnel" },
+    "gloopLump": { "name": "Gosma flutuante" },
+    "floatingDuck": { "name": "Patinho de borracha flutuante" },
+    "lostBoots": { "name": "Galochas perdidas" },
+    "lostBall": { "name": "Bola de praia perdida" },
     "crateStack": { "name": "Pilha de caixotes" },
     "tyreStack": { "name": "Pilha de pneus" },
     "pipeRail": { "name": "Grade de canos" },
@@ -726,6 +744,11 @@
       "name": "Labirinto do ferro-velho",
       "hint": "Conserte os robôs tontos",
       "countLabel": "Labirintos concluídos"
+    },
+    "gloopTunnels": {
+      "name": "Túneis de gosma",
+      "hint": "Alimente as gosmas famintas",
+      "countLabel": "Túneis concluídos"
     }
   },
   "activityGroups": { "game": "Jogos", "help": "Ajudar", "sport": "Esportes", "work": "Trabalho" },
@@ -1258,6 +1281,23 @@
       "text": "Esse macarrão está tão cheiroso!",
       "search": "barraca sopa comida delicia gostoso lamen miojo"
     },
+    "gloop_tunnels": {
+      "text": "Vamos aos túneis de gosma!",
+      "search": "gosmas famintas alimentar lanches bueiro labirinto"
+    },
+    "how_feed_blobs": {
+      "text": "Como a gente alimenta as gosmas?",
+      "search": "tuneis gosma lanche jogar boca aberta fome"
+    },
+    "blob_hungry": { "text": "Aquela gosma está com fome!", "search": "agora lanche jogar boca aberta tuneis gosma" },
+    "blob_lands": {
+      "text": "Cuidado, uma gosma vai pousar ali!",
+      "search": "manchas aviso pular desviar tuneis gosma"
+    },
+    "all_fed": { "text": "Alimentamos todas as gosmas!", "search": "conseguimos felizes tuneis gosma" },
+    "blob_bumped": { "text": "Uma gosma esbarrou em mim!", "search": "bateu ai tuneis gosma" },
+    "ladder_open": { "text": "Olha, a escada para a rua está aberta!", "search": "bueiro saida proximo tuneis gosma" },
+    "blobs_wobble": { "text": "As gosmas balançam tanto!", "search": "gelatina fofas transparentes tuneis gosma" },
     "make_song": { "text": "Vamos fazer uma música!", "search": "estudio bateria baixo batida melodia" },
     "my_song": { "text": "Eu fiz esta música!", "search": "estudio jukebox batida melodia ouve" },
     "love_beat": { "text": "Essa batida é boa demais!", "search": "musica estudio bateria dançar" },

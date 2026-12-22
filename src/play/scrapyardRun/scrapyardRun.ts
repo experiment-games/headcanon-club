@@ -132,6 +132,7 @@ const { activity, isMapReady } = createMazeActivity({
   countLabel: texts.activities.scrapyardRun.countLabel,
   home: inventorsYard,
   style: SCRAPYARD_STYLE,
+  homeGate: 'swirlGate',
   kind: ROBOTS,
   partIcon: 'cog',
   // Just above the cog on top of the swirl gate.

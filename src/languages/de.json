@@ -463,6 +463,24 @@
     "scrapGate": { "name": "Zahnradtor" },
     "scrapPanel": { "name": "Geflickte Wand" },
     "swirlGate": { "name": "Wirbeltor" },
+    "drainWall": { "name": "Tunnelmauer" },
+    "drainCorner": { "name": "Ecke einer Tunnelmauer" },
+    "brickStub": { "name": "Niedrige Ziegelmauer" },
+    "brickCorner": { "name": "Ecke einer niedrigen Ziegelmauer" },
+    "drainRail": { "name": "Geländer am Wasser" },
+    "railCorner": { "name": "Ecke eines Geländers am Wasser" },
+    "tunnelArch": { "name": "Tunneleingang" },
+    "drainGrate": { "name": "Tunnelgitter" },
+    "drainLadder": { "name": "Leiter zur Straße" },
+    "manhole": { "name": "Gully" },
+    "fallenSign": { "name": "Heruntergefallenes Neonschild" },
+    "roadBarrier": { "name": "Straßensperre" },
+    "lostUmbrella": { "name": "Verlorener Regenschirm" },
+    "drainPillar": { "name": "Tunnelsäule" },
+    "gloopLump": { "name": "Schwimmender Glibber" },
+    "floatingDuck": { "name": "Schwimmende Badeente" },
+    "lostBoots": { "name": "Verlorene Gummistiefel" },
+    "lostBall": { "name": "Verlorener Wasserball" },
     "crateStack": { "name": "Kistenstapel" },
     "tyreStack": { "name": "Reifenstapel" },
     "pipeRail": { "name": "Rohrgeländer" },
@@ -713,6 +731,11 @@
       "name": "Schrott|labyrinth",
       "hint": "Repariere Roboter, wenn ihnen schwindlig ist",
       "countLabel": "Geschaffte Labyrinthe"
+    },
+    "gloopTunnels": {
+      "name": "Glibber|tunnel",
+      "hint": "Füttere hungrige Glibber",
+      "countLabel": "Geschaffte Tunnel"
     }
   },
   "activityGroups": { "game": "Spiele", "help": "Helfen", "sport": "Sport", "work": "Arbeit" },
@@ -1263,6 +1286,29 @@
     "red_or_green": { "text": "Rote Suppe oder grüne Suppe?", "search": "nudeln nudelstand bestellen rot grün" },
     "extra_egg": { "text": "Mit Ei obendrauf, bitte!", "search": "nudeln suppe bestellen pilze fisch" },
     "noodles_yum": { "text": "Die Nudeln riechen so gut!", "search": "nudelstand suppe lecker" },
+    "gloop_tunnels": {
+      "text": "Komm, wir gehen in die Glibbertunnel!",
+      "search": "glibber hungrig füttern snacks gully kanal labyrinth"
+    },
+    "how_feed_blobs": {
+      "text": "Wie füttert man die Glibber?",
+      "search": "glibbertunnel snack werfen mund offen hungrig"
+    },
+    "blob_hungry": { "text": "Der Glibber hat Hunger!", "search": "jetzt snack werfen mund offen glibbertunnel" },
+    "blob_lands": {
+      "text": "Pass auf, da landet gleich ein Glibber!",
+      "search": "flecken warnung hüpfen ausweichen glibbertunnel"
+    },
+    "all_fed": { "text": "Wir haben alle Glibber gefüttert!", "search": "geschafft fertig froh glibbertunnel" },
+    "blob_bumped": { "text": "Ein Glibber hat mich angerempelt!", "search": "getroffen autsch glibbertunnel" },
+    "ladder_open": {
+      "text": "Schau, die Leiter zur Straße ist offen!",
+      "search": "gully ausgang weiter glibbertunnel"
+    },
+    "blobs_wobble": {
+      "text": "Die Glibber wackeln so schön!",
+      "search": "wackelpudding süß durchsichtig glibbertunnel"
+    },
     "make_song": { "text": "Komm, wir machen ein Lied!", "search": "musikstudio studio schlagzeug bass beat" },
     "my_song": { "text": "Das Lied ist von mir!", "search": "musikstudio jukebox beat selbst gemacht" },
     "love_beat": { "text": "Der Beat ist so gut!", "search": "musikstudio lied schlagzeug rhythmus" },

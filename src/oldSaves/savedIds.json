@@ -368,7 +368,8 @@
     "dragonNursery",
     "turtleBeach",
     "robotKennel",
-    "scrapyardRun"
+    "scrapyardRun",
+    "gloopTunnels"
   ],
   "levels": ["easy", "medium", "hard", "veryHard"],
   "languages": ["en", "de", "es", "nl", "pt-BR"],

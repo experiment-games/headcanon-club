@@ -28,6 +28,7 @@ export const GROUND_LETTERS: Record<string, GroundKind> = {
   r: 'road',
   p: 'pavement',
   m: 'plates',
+  q: 'quay',
 };
 
 function isFloor(tiles: string[], x: number, y: number): boolean {
@@ -80,7 +81,7 @@ export function isStepLevel(shape: RoomShape, first: Point, second: Point): bool
 
 /** Whether a kind of ground is water, where boats float and nobody can walk. */
 export function isWater(ground: GroundKind | WildGround | null | undefined): boolean {
-  return ground === 'water' || ground === 'sea';
+  return ground === 'water' || ground === 'sea' || ground === 'canal';
 }
 
 /** Whether a tile is a place where someone can be. */

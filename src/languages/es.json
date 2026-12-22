@@ -484,6 +484,24 @@
     "scrapGate": { "name": "Puerta del engranaje" },
     "scrapPanel": { "name": "Pared remendada" },
     "swirlGate": { "name": "Puerta remolino" },
+    "drainWall": { "name": "Muro del túnel" },
+    "drainCorner": { "name": "Esquina de un muro del túnel" },
+    "brickStub": { "name": "Muro bajo de ladrillo" },
+    "brickCorner": { "name": "Esquina de un muro bajo de ladrillo" },
+    "drainRail": { "name": "Barandilla junto al agua" },
+    "railCorner": { "name": "Esquina de una barandilla junto al agua" },
+    "tunnelArch": { "name": "Boca de túnel" },
+    "drainGrate": { "name": "Reja del túnel" },
+    "drainLadder": { "name": "Escalera a la calle" },
+    "manhole": { "name": "Alcantarilla" },
+    "fallenSign": { "name": "Letrero de neón caído" },
+    "roadBarrier": { "name": "Valla de obra" },
+    "lostUmbrella": { "name": "Paraguas perdido" },
+    "drainPillar": { "name": "Pilar del túnel" },
+    "gloopLump": { "name": "Gelatina flotante" },
+    "floatingDuck": { "name": "Patito de goma flotante" },
+    "lostBoots": { "name": "Botas de agua perdidas" },
+    "lostBall": { "name": "Pelota de playa perdida" },
     "crateStack": { "name": "Pila de cajas" },
     "tyreStack": { "name": "Pila de neumáticos" },
     "pipeRail": { "name": "Barandilla de tubos" },
@@ -729,6 +747,11 @@
       "name": "Laberinto de chatarra",
       "hint": "Arregla los robots mareados",
       "countLabel": "Laberintos superados"
+    },
+    "gloopTunnels": {
+      "name": "Túneles de gelatina",
+      "hint": "Alimenta a las gelatinas hambrientas",
+      "countLabel": "Túneles superados"
     }
   },
   "activityGroups": { "game": "Juegos", "help": "Ayudar", "sport": "Deporte", "work": "Trabajo" },
@@ -1315,6 +1338,29 @@
     "red_or_green": { "text": "¿Sopa roja o sopa verde?", "search": "fideos puesto pedir elegir" },
     "extra_egg": { "text": "¡Con huevo encima, por favor!", "search": "fideos sopa pedir champiñon pescado" },
     "noodles_yum": { "text": "¡Qué bien huelen esos fideos!", "search": "puesto sopa comida rico olor" },
+    "gloop_tunnels": {
+      "text": "¡Vamos a los túneles de gelatina!",
+      "search": "gelatinas hambrientas alimentar bocados alcantarilla laberinto"
+    },
+    "how_feed_blobs": {
+      "text": "¿Cómo se alimenta a las gelatinas?",
+      "search": "tuneles gelatina bocado lanzar boca abierta hambre"
+    },
+    "blob_hungry": {
+      "text": "¡Esa gelatina tiene hambre!",
+      "search": "ahora bocado lanzar boca abierta tuneles gelatina"
+    },
+    "blob_lands": {
+      "text": "¡Cuidado, ahí va a caer una gelatina!",
+      "search": "manchas aviso saltar esquivar tuneles gelatina"
+    },
+    "all_fed": { "text": "¡Alimentamos a todas las gelatinas!", "search": "lo logramos contentas tuneles gelatina" },
+    "blob_bumped": { "text": "¡Una gelatina me chocó!", "search": "golpe ay tuneles gelatina" },
+    "ladder_open": {
+      "text": "¡Mira, la escalera a la calle está abierta!",
+      "search": "alcantarilla salida siguiente tuneles gelatina"
+    },
+    "blobs_wobble": { "text": "¡Cómo tiemblan las gelatinas!", "search": "flan lindas transparentes tuneles gelatina" },
     "make_song": { "text": "¡Vamos a hacer una canción!", "search": "estudio musica bateria bajo ritmo melodia" },
     "my_song": { "text": "¡Esta canción la hice yo!", "search": "estudio musica ritmo melodia escucha" },
     "love_beat": { "text": "¡Qué buen ritmo!", "search": "estudio musica cancion tambor bateria baile" },

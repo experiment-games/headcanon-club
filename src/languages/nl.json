@@ -463,6 +463,24 @@
     "scrapGate": { "name": "Tandwielpoort" },
     "scrapPanel": { "name": "Opgelapte muur" },
     "swirlGate": { "name": "Wervelpoort" },
+    "drainWall": { "name": "Tunnelmuur" },
+    "drainCorner": { "name": "Hoek van een tunnelmuur" },
+    "brickStub": { "name": "Laag muurtje" },
+    "brickCorner": { "name": "Hoek van een laag muurtje" },
+    "drainRail": { "name": "Reling bij het water" },
+    "railCorner": { "name": "Hoek van een reling bij het water" },
+    "tunnelArch": { "name": "Tunnelmond" },
+    "drainGrate": { "name": "Tunnelrooster" },
+    "drainLadder": { "name": "Ladder naar de straat" },
+    "manhole": { "name": "Putdeksel" },
+    "fallenSign": { "name": "Gevallen neonbord" },
+    "roadBarrier": { "name": "Wegafzetting" },
+    "lostUmbrella": { "name": "Verloren paraplu" },
+    "drainPillar": { "name": "Tunnelpilaar" },
+    "gloopLump": { "name": "Drijvende blubber" },
+    "floatingDuck": { "name": "Drijvend badeendje" },
+    "lostBoots": { "name": "Verloren regenlaarzen" },
+    "lostBall": { "name": "Verloren strandbal" },
     "crateStack": { "name": "Stapel kratten" },
     "tyreStack": { "name": "Stapel banden" },
     "pipeRail": { "name": "Buizenhek" },
@@ -712,6 +730,11 @@
       "name": "Schroot|doolhof",
       "hint": "Repareer robots als ze duizelig zijn",
       "countLabel": "Doolhoven gehaald"
+    },
+    "gloopTunnels": {
+      "name": "Blubber|tunnels",
+      "hint": "Voer hongerige blubbers",
+      "countLabel": "Tunnels gehaald"
     }
   },
   "activityGroups": { "game": "Spelletjes", "help": "Helpen", "sport": "Sport", "work": "Werk" },
@@ -1277,6 +1300,26 @@
     "red_or_green": { "text": "Rode soep of groene soep?", "search": "noedels noedelkraam bestellen kiezen" },
     "extra_egg": { "text": "Met een eitje erop, alsjeblieft!", "search": "ei noedels soep bestellen paddenstoel vis" },
     "noodles_yum": { "text": "Wat ruiken die noedels lekker!", "search": "noedelkraam soep eten heerlijk" },
+    "gloop_tunnels": {
+      "text": "Kom, we gaan naar de blubbertunnels!",
+      "search": "blubbers hongerig voeren snacks putdeksel riool doolhof"
+    },
+    "how_feed_blobs": { "text": "Hoe voer je de blubbers?", "search": "blubbertunnels snack gooien mond open honger" },
+    "blob_hungry": { "text": "Die blubber heeft honger!", "search": "nu snack gooien mond open blubbertunnels" },
+    "blob_lands": {
+      "text": "Pas op, daar landt zo een blubber!",
+      "search": "vlekken waarschuwing stuiteren ontwijken blubbertunnels"
+    },
+    "all_fed": { "text": "We hebben alle blubbers gevoerd!", "search": "gelukt klaar blij blubbertunnels" },
+    "blob_bumped": { "text": "Een blubber botste tegen me aan!", "search": "geraakt au blubbertunnels" },
+    "ladder_open": {
+      "text": "Kijk, de ladder naar de straat is open!",
+      "search": "putdeksel uitgang verder blubbertunnels"
+    },
+    "blobs_wobble": {
+      "text": "Wat wiebelen die blubbers leuk!",
+      "search": "pudding schattig doorzichtig blubbertunnels"
+    },
     "make_song": { "text": "Kom, we maken een liedje!", "search": "muziekstudio drums bas beat melodie" },
     "my_song": { "text": "Dit liedje heb ik gemaakt!", "search": "muziekstudio jukebox beat melodie luister" },
     "love_beat": { "text": "Deze beat is zo goed!", "search": "muziekstudio liedje drums dansen ritme" },

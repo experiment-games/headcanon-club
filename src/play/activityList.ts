@@ -9,6 +9,7 @@ import { DANCE_STEPS } from './danceSteps';
 import { DRAGON_NURSERY } from './dragonNursery';
 import { FISHING } from './fishing/fishing';
 import { GARDEN } from './garden';
+import { GLOOP_TUNNELS } from './gloopTunnels/gloopTunnels';
 import { HURDLES } from './hurdles';
 import { JOBS } from './jobs/jobList';
 import { ODD_MACHINE } from './oddMachine/oddMachine';
@@ -39,6 +40,7 @@ export const ACTIVITIES: Activity[] = [
   CASES,
   ODD_MACHINE,
   SCRAPYARD_RUN,
+  GLOOP_TUNNELS,
   TREASURE_MAPS,
   GARDEN,
   ANIMAL_SHELTER,

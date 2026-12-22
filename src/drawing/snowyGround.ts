@@ -140,6 +140,8 @@ const SNOWY_GROUNDS: Record<GroundKind, GroundStyle> = {
   sand: { colour: SNOWY_SAND, edge: GROUNDS.sand.edge, draw: drawSnowySand },
   water: { colour: ICE, edge: shadeColour(ICE, -0.2), draw: drawIce },
   sea: GROUNDS.sea,
+  // It never snows under the streets.
+  quay: GROUNDS.quay,
   jetty: { colour: SNOWY_PLANK, edge: GROUNDS.jetty.edge, steps: SNOWY_PLANK, draw: drawSnowyJetty },
   road: { colour: SNOWY_ROAD, edge: GROUNDS.road.edge, steps: SNOWY_PAVEMENT, draw: drawSnowyRoad },
   pavement: { colour: SNOWY_PAVEMENT, edge: GROUNDS.pavement.edge, steps: SNOWY_PAVEMENT, draw: drawSnowyPavement },

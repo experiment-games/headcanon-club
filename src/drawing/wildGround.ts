@@ -1,7 +1,7 @@
 import type { Context2D, Vector, WildGround } from '../types';
 import { mixColours, shadeColour } from './colour';
 import type { FloorSurface } from './floors';
-import { drawLine } from './pixels';
+import { drawLine, fillEllipse } from './pixels';
 import { createTileRandom, type GroundStyle, GROUNDS, pickPixel } from './ground';
 import { SNOW } from './snow';
 import { getGroundStyles } from './snowyGround';
@@ -24,6 +24,11 @@ const ROAD = '#3b3564';
 
 /** The lamps and cars of the streets far below. */
 const CITY_LIGHTS = ['#ffd98a', '#ffd98a', '#ff8a7a', '#fffdf6', '#5ef2ff'];
+
+/** The water in the storm drains under the night city, which is dark and still. Lights and gloop shine in it. */
+const CANAL = '#1c3a50';
+const CANAL_GLINTS = ['#ff6fae', '#5ef2ff', '#b58cff'];
+const GLOOP = '#7df0b8';
 
 const BLADE_COUNT = 14;
 const SPECK_COUNT = 8;
@@ -157,6 +162,38 @@ function drawCity(surface: FloorSurface): void {
   }
 }
 
+/** Dark water with long ripples. Now and then a light of the city shines in it, or a bit of gloop drifts by. */
+function drawCanal(surface: FloorSurface): void {
+  const { context, fill } = surface;
+  const random = createTileRandom(surface, 41, 67, 23);
+  fill(0, CANAL);
+
+  for (let i = 0; i < 3; i++) {
+    const [x, y] = pickPixel(surface, random, 0.2);
+    context.fillStyle = shadeColour(CANAL, random() < 0.6 ? 0.2 : -0.25);
+    context.fillRect(x - 3, y, 4 + Math.floor(random() * 5), 1);
+  }
+
+  const chance = random();
+
+  if (chance < 0.14) {
+    const [x, y] = pickPixel(surface, random, 0.3);
+    const glint = CANAL_GLINTS[Math.floor(random() * CANAL_GLINTS.length)];
+    context.fillStyle = mixColours(CANAL, glint, 0.3);
+    context.fillRect(x - 2, y + 1, 5, 1);
+    context.fillStyle = mixColours(CANAL, glint, 0.65);
+    context.fillRect(x - 1, y, 3, 1);
+  } else if (chance < 0.24) {
+    const [x, y] = pickPixel(surface, random, 0.3);
+    fillEllipse(context, x, y, 3, 1, mixColours(CANAL, GLOOP, 0.35));
+    context.fillStyle = mixColours(CANAL, GLOOP, 0.8);
+    context.fillRect(x - 1, y, 2, 1);
+    context.fillRect(x + 3, y + 1, 1, 1);
+  }
+}
+
+const CANAL_STYLE: GroundStyle = { colour: CANAL, edge: shadeColour(CANAL, -0.3), draw: drawCanal };
+
 const WILD_GROUNDS: Record<WildGround, GroundStyle> = {
   meadow: { colour: MEADOW, edge: EARTH, draw: drawMeadow },
   woods: { colour: WOODS, edge: EARTH, draw: drawWoods },
@@ -165,6 +202,7 @@ const WILD_GROUNDS: Record<WildGround, GroundStyle> = {
   water: GROUNDS.water,
   sea: GROUNDS.sea,
   city: { colour: CITY, edge: CITY, draw: drawCity },
+  canal: CANAL_STYLE,
 };
 
 const SNOWY_WILD_GROUNDS: Record<WildGround, GroundStyle> = {
@@ -175,6 +213,7 @@ const SNOWY_WILD_GROUNDS: Record<WildGround, GroundStyle> = {
   water: getGroundStyles(true).water,
   sea: getGroundStyles(true).sea,
   city: { colour: CITY, edge: CITY, draw: drawCity },
+  canal: CANAL_STYLE,
 };
 
 export function getWildGroundStyles(hasSnow: boolean): Record<WildGround, GroundStyle> {

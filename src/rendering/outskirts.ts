@@ -33,6 +33,12 @@ const FADE_START = 5;
 /** Over how many tiles the land disappears, after it has become dark. */
 const VANISHING_WIDTH = 3;
 
+/**
+ * The water of the storm drains is only lit close to the quays: from where it gets darker, where it is dark, and where
+ * nothing is left of it, in tiles.
+ */
+const CANAL_FADE = { start: 1, dark: 8, end: 12 };
+
 const TINT_STEPS = 10;
 
 /** How much of its colour the city has lost, because it is far below. */
@@ -74,6 +80,10 @@ const SCENERY: Record<OuterTile['ground'], [type: string, share: number][]> = {
   ],
   water: [],
   sea: [],
+  canal: [
+    ['gloopLump', 0.05],
+    ['floatingDuck', 0.006],
+  ],
   city: [
     ['cityTower', 0.1],
     ['cityBlock', 0.42],
@@ -97,13 +107,16 @@ interface Fade {
 }
 
 export function getFade({ x, y, ground, distance }: OuterTile): Fade {
-  const darkDistance = OUTSKIRTS_REACH - VANISHING_WIDTH;
+  const isCanal = ground === 'canal';
+  const start = isCanal ? CANAL_FADE.start : FADE_START;
+  const end = isCanal ? CANAL_FADE.end : OUTSKIRTS_REACH;
+  const darkDistance = isCanal ? CANAL_FADE.dark : OUTSKIRTS_REACH - VANISHING_WIDTH;
 
   // Tiles differ a little, so that the dark has no sharp edge.
   const shownDistance = distance + getTileNumber(x, y, 2) - 0.5;
-  const farShare = Math.max(0, Math.min(1, (shownDistance - FADE_START) / (darkDistance - FADE_START)));
+  const farShare = Math.max(0, Math.min(1, (shownDistance - start) / (darkDistance - start)));
   const share = ground === 'city' ? CITY_TINT + (1 - CITY_TINT) * farShare : farShare;
-  const left = Math.max(0, Math.min(1, (OUTSKIRTS_REACH - shownDistance) / VANISHING_WIDTH));
+  const left = Math.max(0, Math.min(1, (end - shownDistance) / (end - darkDistance)));
 
   return { tint: Math.round(share * TINT_STEPS) / TINT_STEPS, alpha: left };
 }
@@ -122,8 +135,21 @@ function getSolidDefinition(type: string): SolidDefinition & { id: string } {
   return definition;
 }
 
+/** How far apart the pillars of the storm drains are, in tiles. They stand in rows, because they hold up the street. */
+const PILLAR_STEP = 6;
+
+function isPillarSpot({ x, y }: OuterTile): boolean {
+  const isOnRow = (place: number) => ((place % PILLAR_STEP) + PILLAR_STEP) % PILLAR_STEP === 2;
+
+  return isOnRow(x) && isOnRow(y);
+}
+
 function chooseType(tile: OuterTile, isAtShore: boolean): string | null {
   let chance = getTileNumber(tile.x, tile.y, 3);
+
+  if (tile.ground === 'canal' && isPillarSpot(tile)) {
+    return 'drainPillar';
+  }
 
   if (tile.ground === 'water' && isAtShore) {
     return chance < REEDS_SHARE ? 'reeds' : null;
@@ -145,8 +171,9 @@ function listScenery(shape: RoomShape): Scenery[] {
   const tiles = getOutskirts(shape);
   const tilesByKey = new Map(tiles.map((tile) => [getKey(tile.x, tile.y), tile]));
   const takenKeys = new Set<string>();
+  /** Whether something large can stand on a tile: on land, or in the water of the storm drains. */
   const isLand = (x: number, y: number) =>
-    ['meadow', 'woods', 'city'].includes(tilesByKey.get(getKey(x, y))?.ground ?? '');
+    ['meadow', 'woods', 'city', 'canal'].includes(tilesByKey.get(getKey(x, y))?.ground ?? '');
   const isUneven = (first: OuterTile, x: number, y: number) =>
     first.floor.height !== tilesByKey.get(getKey(x, y))?.floor.height;
   const isWaterAt = (x: number, y: number) => isWater(tilesByKey.get(getKey(x, y))?.ground ?? 'water');
@@ -247,10 +274,11 @@ export function findInnerLand(shape: RoomShape, x: number, y: number): Land | nu
     hasSteps,
     edge,
     earth:
-      ground === 'plaza' || ground === 'jetty' || isHighUp(ground) || isWater(ground)
+      ground === 'plaza' || ground === 'jetty' || ground === 'quay' || isHighUp(ground) || isWater(ground)
         ? undefined
         : { ...EARTH, overhang: hasSteps ? undefined : colour },
     isTower: isHighUp(ground),
+    isQuay: ground === 'quay',
     bank: isWater(ground) ? BANK_HEIGHT : 0,
   };
 }
