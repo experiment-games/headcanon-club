@@ -7,7 +7,7 @@ The game is for children from 6 and up, who play on their own. All guests are co
 ## Safety
 
 - No servers, accounts or other people. Nothing that a child does leaves the device.
-- No links to anything outside of the game, and nothing that loads from other companies, such as fonts. The website doesn't load from them either, and only links to our own repository on GitHub.
+- No links to anything outside of the game, and nothing that loads from other companies, such as fonts. The website doesn't load from them either, and only links to our own repository on GitHub and to our support page.
 - Nothing may flash quickly, also not when a player touches it over and over. Keep what moves over the whole screen calm. Some people get ill from flashes.
 - Nothing that is dangerous to copy: magic never comes from something that a character drinks, eats or breathes in.
 - No weapons, alcohol, drugs, gore or nudity, also not for pirates and robots.
