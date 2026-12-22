@@ -128,6 +128,7 @@ export const THEMES: Theme[] = [
       'pipeRail',
       'scrapGate',
       'scrapPanel',
+      'swirlGate',
       'tyreStack',
       'whirligig',
       'bigFan',

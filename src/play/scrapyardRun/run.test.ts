@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createRandom } from '../../random';
 import { createSaveData } from '../../save';
-import type { Point } from '../../types';
+import type { Furniture, Placement, Point } from '../../types';
 import { getCoins, isUnlocked, restoreWallet } from '../../unlocks';
 import { updateSparks } from '../../wires/sparks';
 import { getPosition, player, walkTo } from '../../world/characters';
@@ -11,6 +11,7 @@ import { goToRoom, travelTo } from '../../world/rooms';
 import { clock, clubhouse, inventorsYard, room } from '../../world/state';
 import { toggleHelp } from '../challenge';
 import { collection, findGoal, getProgress, getStepsPerGoal, listCollection } from '../collection';
+import { effects } from '../effects';
 import { type Level, LEVEL_NAMES } from '../level';
 import { play, restorePlay } from '../playState';
 import { startActivity, stopActivity } from '../runActivity';
@@ -129,6 +130,29 @@ function playUntil(isDone: () => boolean, seconds: number, isChosen: Choice = ()
   }
 
   return isDone();
+}
+
+/** The piece in the current room that was placed as a gate. */
+function findGate([type, x, y]: Placement): Furniture {
+  return room.furniture.find((piece) => piece.type === type && piece.x === x && piece.y === y)!;
+}
+
+/** How many steps the nearest walkable spot behind a spot is, in the columns of the screen that a piece there covers. */
+function measureClearance(tiles: string[], spot: Point): number {
+  let nearest = Infinity;
+
+  tiles.forEach((row, y) =>
+    [...row].forEach((letter, x) => {
+      const steps = spot.x + spot.y - x - y;
+      const isInColumn = Math.abs(spot.x - spot.y - (x - y)) <= 1;
+
+      if ((letter === 'm' || letter === '=') && isInColumn && steps > 0) {
+        nearest = Math.min(nearest, steps);
+      }
+    }),
+  );
+
+  return nearest;
 }
 
 /** Walks into the chamber that is next, through the corridor that just opened. */
@@ -271,6 +295,35 @@ describe('the maps of the scrapyard', () => {
     expect(counts[0]).toBeLessThan(3);
     expect(counts.at(-1)).toBeGreaterThan(3);
     expect(counts.at(-1)).toBeLessThanOrEqual(4);
+  });
+
+  it('have a swirl gate at the back of the first chamber and of the arena, where it hides nobody', () => {
+    for (const { shape, furniture, chambers, entryGate, exitGate, exit } of dungeons) {
+      const door = { x: shape.door[0], y: shape.door[1] };
+      const gates: [Placement, Point, Chamber][] = [
+        [entryGate, door, chambers[0]],
+        [exitGate, exit, chambers.at(-1)!],
+      ];
+
+      for (const [gate, front, chamber] of gates) {
+        const [, x, y, rotation] = gate;
+        const covered = [0, 1, 2].map((step) => (rotation === 0 ? { x, y: y + step } : { x: x + step, y }));
+
+        expect(furniture).toContain(gate);
+        // The gate is in the wall right behind the spot of the track in front of its middle.
+        expect(front.x - covered[1].x + front.y - covered[1].y).toBe(1);
+        expect(isOnEdge(front, chamber)).toBe(true);
+
+        for (const spot of covered) {
+          expect(shape.tiles[spot.y][spot.x]).toBe(',');
+          expect(measureClearance(shape.tiles, spot)).toBeGreaterThanOrEqual(6);
+        }
+      }
+
+      // The player comes out of the open one.
+      expect(entryGate[4]).toBe(1);
+      expect(exitGate[4]).toBe(0);
+    }
   });
 
   it('leave room around the big robot', () => {
@@ -504,9 +557,21 @@ describe('the scrapyard run', () => {
 
     expect(run.robots.filter(({ isBig, state }) => isBig && state !== 'asleep')).toHaveLength(1);
     expect(playUntil(() => run.isDone, 180)).toBe(true);
+    runFor(0.1);
+
+    const gate = findGate(run.dungeon!.exitGate);
+    const getGateMarker = () => SCRAPYARD_RUN.listMarkers!().find(({ target }) => target === gate);
+
+    expect(gate.state).toBe(1);
+    expect(getGateMarker()).toMatchObject({ kind: 'source', hasArrow: false });
+
+    // An arrow points at the gate when the player doesn't go there.
+    runFor(3.5);
+    expect(getGateMarker()?.hasArrow).toBe(true);
 
     const previousRoom = room;
-    walkTo(player, run.dungeon!.exit.x, run.dungeon!.exit.y);
+    expect(SCRAPYARD_RUN.clickFurniture!(gate)).toBe(true);
+    expect(getGateMarker()?.hasArrow).toBe(false);
     expect(runUntil(() => play.trip !== null, 30)).toBe(true);
     updateSparks();
     takeTrip();
@@ -515,6 +580,30 @@ describe('the scrapyard run', () => {
     // Every frame of the game does this, also right after the player went from one map of the run to the next.
     expect(updateSparks).not.toThrow();
     expect(room).not.toBe(previousRoom);
+  });
+
+  it('keeps the gate in the arena locked until the big robot is happy', () => {
+    begin('easy');
+    const gate = findGate(run.dungeon!.exitGate);
+    effects.length = 0;
+
+    expect(SCRAPYARD_RUN.clickFurniture!(gate)).toBe(true);
+    expect(gate.state).toBe(0);
+    expect(player.path).toEqual([]);
+    expect(effects.map(({ icon }) => icon)).toContain('padlock');
+    expect(SCRAPYARD_RUN.listMarkers!().some(({ target }) => target === gate)).toBe(false);
+  });
+
+  it('closes the gate that the player came out of behind them', () => {
+    begin('easy');
+    const gate = findGate(run.dungeon!.entryGate);
+
+    expect(gate.state).toBe(1);
+    expect(keyOf(getPlayerSpot())).toBe(keyOf({ x: run.dungeon!.shape.door[0], y: run.dungeon!.shape.door[1] }));
+
+    runFor(2);
+
+    expect(gate.state).toBe(0);
   });
 
   it('keeps the robots that were fixed on the track, out of the way, where taps go through them', () => {

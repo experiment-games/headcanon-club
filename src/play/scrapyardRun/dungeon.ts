@@ -8,7 +8,8 @@ import type { Placement, Point, ShapeData } from '../../types';
 // boxes with parts cut away at their corners or out of a side, which makes all kinds of shapes. A gate closes each
 // corridor until the chamber before it is done. Every chamber has a track along its edge, where the robots that were
 // fixed roll along without getting in the way. A wall of scrap stands around all of it. It is high at the back, and
-// low wherever someone could be behind it.
+// low wherever someone could be behind it. A swirl gate in the wall at the back of the first chamber is where the
+// player comes in, and one at the back of the arena is the way to the next map.
 
 /**
  * How large the box around a room may be, with its track. Its width and depth together are limited, so that the whole
@@ -51,6 +52,19 @@ const STRAIGHTNESSES = [0.3, 1, 4];
 const SHAPE_TRIES = 30;
 const ROOM_TRIES = 40;
 const LAYOUT_TRIES = 30;
+/**
+ * How often a map is laid out again to make room for both of its gates. After that, it is boxes in a line, which always
+ * have a free side at the back for a gate.
+ */
+const GATE_TRIES = 10;
+
+const GATE_TYPE = 'swirlGate';
+
+/** The sides of a room at the back, where something tall in the wall hides nobody. */
+const BACK_DIRECTIONS: Point[] = [
+  { x: -1, y: 0 },
+  { x: 0, y: -1 },
+];
 
 /** How many steps a robot starts at least from where the player comes into its chamber. */
 const ROBOT_START_DISTANCE = 3;
@@ -206,10 +220,14 @@ export interface Chamber extends Area {
 
 export interface Dungeon {
   shape: ShapeData;
-  /** Everything that stands in it, also the barricades. */
+  /** Everything that stands in it, also the barricades and the gates. */
   furniture: Placement[];
   chambers: Chamber[];
-  /** Where the next run starts, once the big robot is happy. */
+  /** The gate that the player comes out of, at the back of the first chamber. It is open. */
+  entryGate: Placement;
+  /** The gate at the back of the arena, which opens to the next map once the big robot is happy. It is closed. */
+  exitGate: Placement;
+  /** The spot in front of the exit gate, where the player goes through it. */
   exit: Point;
 }
 
@@ -609,11 +627,11 @@ function tryToLayOut(random: Random, chamberCount: number, isPlain: boolean): La
   return { areas, corridors };
 }
 
-/** Lays out the rooms, and moves them all so that the map starts at its margin. */
-function layOut(random: Random, chamberCount: number): Layout {
+/** Lays out the rooms, and moves them all so that the map starts at its margin. A plain map has boxes in a line. */
+function layOut(random: Random, chamberCount: number, isPlain: boolean): Layout {
   let layout: Layout | null = null;
 
-  for (let tries = 0; tries < LAYOUT_TRIES && !layout; tries++) {
+  for (let tries = 0; tries < LAYOUT_TRIES && !layout && !isPlain; tries++) {
     layout = tryToLayOut(random, chamberCount, false);
   }
 
@@ -821,10 +839,10 @@ function findFenceStretch(spots: Map<string, WallSpot>, start: WallSpot, used: S
  * Builds the wall around the map: a piece on every spot of its strip. The pieces are picked by how much they may hide,
  * so the wall is only high where nobody can be behind it.
  */
-function buildWall(random: Random, tiles: string[]): Placement[] {
+function buildWall(random: Random, tiles: string[], gates: Placement[]): Placement[] {
   const spots = listWallSpots(tiles);
   const spotsByKey = new Map(spots.map((spot) => [keyOf(spot), spot]));
-  const used = new Set<string>();
+  const used = new Set(gates.flatMap(listCovered).map(keyOf));
   const wall: Placement[] = [];
 
   for (const spot of spots) {
@@ -961,15 +979,38 @@ function listAround({ x, y }: Point): string[] {
   return keys;
 }
 
-/** The spot of the track of an area along a straight part of its edge that is furthest from a point. */
-function findFarEdge(area: Area, from: Point): Point {
-  const isStraightEdge = (spot: Point) =>
-    DIRECTIONS.filter((direction) => !isInArea(add(spot, direction), area)).length === 1;
-  const distance = ({ x, y }: Point) => Math.hypot(x - from.x, y - from.y);
+/** A swirl gate, and the spot in front of it. */
+interface GateSpot {
+  gate: Placement;
+  front: Point;
+}
 
-  return listSpots(area)
-    .filter(isStraightEdge)
-    .reduce((first, second) => (distance(second) > distance(first) ? second : first));
+/**
+ * Where a swirl gate can stand: in the wall behind a straight part of the edge of an area at the back, where it hides
+ * nobody, and as far from a point as it can be. Returns the gate, closed, and the spot of the track in front of its
+ * middle. Null if there is no such place. Only a gate that has to be there may hide someone.
+ */
+function findGate(tiles: string[], area: Area, from: Point, mayHide: boolean): GateSpot | null {
+  const distance = ({ x, y }: Point) => Math.hypot(x - from.x, y - from.y);
+  let best: GateSpot | null = null;
+
+  for (const direction of BACK_DIRECTIONS) {
+    const across = { x: Math.abs(direction.y), y: Math.abs(direction.x) };
+
+    for (const front of listDoorways(area, direction)) {
+      const covered = [-1, 0, 1].map((step) => add(add(front, direction), across, step));
+      const fits = covered.every(
+        (spot) => tiles[spot.y]?.[spot.x] === WALL_STRIP && (mayHide || getClearance(tiles, spot) >= CLEARANCES.high),
+      );
+
+      if (fits && (!best || distance(front) > distance(best.front))) {
+        // It looks into the map, like the pieces of the wall around it.
+        best = { gate: [GATE_TYPE, covered[0].x, covered[0].y, direction.x ? 0 : 1, 0], front };
+      }
+    }
+  }
+
+  return best;
 }
 
 /**
@@ -977,11 +1018,32 @@ function findFarEdge(area: Area, from: Point): Point {
  * asked for, and a smaller or larger one fewer or more.
  */
 export function createDungeon(random: Random, chamberCount: number, robotsPerChamber: number): Dungeon {
-  const { areas, corridors } = layOut(random, chamberCount);
-  const tiles = createTiles(areas, corridors);
-  const door = findFarEdge(areas[0], corridors[0].mouth[1]);
+  for (let tries = 0; tries <= GATE_TRIES; tries++) {
+    const isLast = tries === GATE_TRIES;
+    const layout = layOut(random, chamberCount, isLast);
+    const tiles = createTiles(layout.areas, layout.corridors);
+    const entry = findGate(tiles, layout.areas[0], layout.corridors[0].mouth[1], isLast);
+    const exit = findGate(tiles, layout.areas.at(-1)!, layout.corridors.at(-1)!.end, isLast);
+
+    if (entry && exit) {
+      return furnishDungeon(random, { ...layout, tiles }, entry, exit, robotsPerChamber);
+    }
+  }
+
+  throw new Error('Boxes in a line always have a free side at the back of the first and the last one.');
+}
+
+/** Puts robots, furniture, a wall and the gates in a map that is laid out. The player comes out of the entry gate. */
+function furnishDungeon(
+  random: Random,
+  { areas, corridors, tiles }: Layout & { tiles: string[] },
+  { gate: [type, x, y, rotation], front: door }: GateSpot,
+  { gate: exitGate, front: exit }: GateSpot,
+  robotsPerChamber: number,
+): Dungeon {
+  const entryGate: Placement = [type, x, y, rotation, 1];
+  const gates = [entryGate, exitGate];
   const entrances = [door, ...corridors.map(({ end }) => end)];
-  const exit = findFarEdge(areas.at(-1)!, entrances.at(-1)!);
   const isArena = (i: number) => i === areas.length - 1;
   // Robots get their spots before anything stands in the chambers, so that every chamber has room for them.
   const robotStarts = areas.map((area, i) =>
@@ -1022,8 +1084,10 @@ export function createDungeon(random: Random, chamberCount: number, robotsPerCha
       isAlwaysSummer: true,
       landmarks: placeLandmarks(random, tiles),
     },
-    furniture: [...furniture, ...buildWall(random, tiles), ...barricades.flat()],
+    furniture: [...furniture, ...buildWall(random, tiles, gates), ...barricades.flat(), ...gates],
     chambers,
+    entryGate,
+    exitGate,
     exit,
   };
 }

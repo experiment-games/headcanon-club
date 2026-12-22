@@ -462,6 +462,7 @@
     "scrapHeap": { "name": "Teilehaufen" },
     "scrapGate": { "name": "Zahnradtor" },
     "scrapPanel": { "name": "Geflickte Wand" },
+    "swirlGate": { "name": "Wirbeltor" },
     "crateStack": { "name": "Kistenstapel" },
     "tyreStack": { "name": "Reifenstapel" },
     "pipeRail": { "name": "Rohrgeländer" },
@@ -1330,6 +1331,10 @@
     "maze_changes": {
       "text": "Das Labyrinth ist jedes Mal anders!",
       "search": "schrottlabyrinth räume form neu anders"
+    },
+    "swirl_gate_open": {
+      "text": "Schau, das Wirbeltor ist offen!",
+      "search": "portal ausgang tür nächstes schrottlabyrinth"
     },
     "how_fix_robots": {
       "text": "Wie repariert man die Roboter?",

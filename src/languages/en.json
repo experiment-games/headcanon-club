@@ -1032,6 +1032,9 @@
     "scrapPanel": {
       "name": "Patched wall"
     },
+    "swirlGate": {
+      "name": "Swirl gate"
+    },
     "crateStack": {
       "name": "Pile of crates"
     },
@@ -3331,6 +3334,10 @@
     "maze_changes": {
       "text": "The maze is different every time!",
       "search": "scrapyard maze rooms shape new different"
+    },
+    "swirl_gate_open": {
+      "text": "Look, the swirl gate is open!",
+      "search": "portal exit door next maze way out scrapyard"
     },
     "how_fix_robots": { "text": "How do you fix the robots?", "search": "scrapyard maze bolts tighten dizzy" },
     "robot_dizzy": { "text": "That robot is dizzy!", "search": "now bolt tighten scrapyard maze" },

@@ -671,6 +671,7 @@ export const TOPICS: Record<string, Topic> = {
         reply: 'invitation',
       },
       { id: 'maze_changes', reply: 'admiration' },
+      { id: 'swirl_gate_open', reply: 'admiration' },
       { id: 'how_fix_robots', reply: 'wondering' },
       { id: 'robot_dizzy' },
       { id: 'robot_lands' },

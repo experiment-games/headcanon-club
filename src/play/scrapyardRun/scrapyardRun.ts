@@ -1,12 +1,15 @@
 import { texts } from '../../languages/texts';
 import { createRandom, randomBelow } from '../../random';
-import type { Point3D, Room } from '../../types';
-import { player } from '../../world/characters';
+import { playBlip, playErrorBlip, playSlide } from '../../sound';
+import type { Furniture, Placement, Point3D, Room } from '../../types';
+import { player, walkTo } from '../../world/characters';
+import { getFacing } from '../../world/pathfinding';
 import { createFurniture } from '../../world/room';
 import { createShape } from '../../world/roomShapes';
 import { clock, createRoom, inventorsYard, room } from '../../world/state';
 import type { Activity, Figure, Marker } from '../activity';
 import { findGoal, getProgress } from '../collection';
+import { showEffect } from '../effects';
 import { play } from '../playState';
 import { BIG_FRAME_COUNTS, type BigPose, MOST_BIG_LOOSE_BOLTS } from './bigRobot';
 import { createDungeon, type Dungeon } from './dungeon';
@@ -38,6 +41,8 @@ import { drawWarningSpot } from './warnings';
 
 // A run through a map of the scrapyard that is new every time: a few chambers with little robots, and then an arena
 // with a big robot, after which a new run starts on a new map. The maps belong to the run alone, so it goes on there.
+// The player comes out of a swirl gate, which closes behind them. The gate in the arena opens once the big robot is
+// happy, and a click on it or on the spot in front of it takes the player through to the next map.
 
 /** How many frames the robots show each second. */
 const FRAMES_PER_SECOND = 6;
@@ -51,11 +56,26 @@ const BIG_BAR_HEIGHT = 66;
 /** How long the progress of the blueprint shows above the player after they caught a part, in seconds. */
 const PROGRESS_SECONDS = 1.6;
 
+/** How long the gate that the player came out of stays open, in seconds. */
+const ENTRY_GATE_SECONDS = 1.2;
+
+/** How long the exit gate is open before an arrow points at it, for a player who doesn't see what to do, in seconds. */
+const EXIT_HINT_SECONDS = 3;
+
+/** How high the marker above a swirl gate is, in pixels: just above the cog on top. */
+const GATE_MARKER_HEIGHT = 88;
+
 /** The map that the player is in or on the way to, and whether its robots are there yet. */
 interface RunMap {
   room: Room;
   dungeon: Dungeon;
   isStarted: boolean;
+  /** When the player came out of the entry gate, in the time of the clock. */
+  arrivedAt: number;
+  /** When the exit gate opened, or null while it is closed. */
+  exitOpenedAt: number | null;
+  /** Whether the player clicked the open exit gate, so it needs no arrow any more. */
+  isLeaving: boolean;
 }
 
 let current: RunMap | null = null;
@@ -72,14 +92,68 @@ function createRunMap(): RunMap {
   newRoom.furniture = dungeon.furniture.map(createFurniture);
   runRooms.add(newRoom);
 
-  return { room: newRoom, dungeon, isStarted: false };
+  return { room: newRoom, dungeon, isStarted: false, arrivedAt: 0, exitOpenedAt: null, isLeaving: false };
 }
 
-/** Makes a new map and takes the player to its door. */
+/** Makes a new map and takes the player to its door, looking away from the gate that they come out of. */
 function goToNewMap(): void {
   current = createRunMap();
   const [x, y] = current.dungeon.shape.door;
-  play.trip = { room: current.room, tile: { x, y }, facing: 0 };
+  const [, gateX, gateY, rotation] = current.dungeon.entryGate;
+  // The middle of the gate is one spot along the wall from its corner.
+  const middle = rotation === 0 ? { x: gateX, y: gateY + 1 } : { x: gateX + 1, y: gateY };
+  play.trip = { room: current.room, tile: { x, y }, facing: getFacing(x - middle.x, y - middle.y) };
+}
+
+/** The piece in the current map that was placed as a gate. */
+function findGate(map: RunMap, [type, x, y]: Placement): Furniture | undefined {
+  return map.room.furniture.find((piece) => piece.type === type && piece.x === x && piece.y === y);
+}
+
+function isOpen(gate: Furniture | undefined): boolean {
+  return gate?.state === 1;
+}
+
+/** Closes the gate that the player came out of, a moment after they came out. */
+function closeEntryGate(map: RunMap): void {
+  const gate = findGate(map, map.dungeon.entryGate);
+
+  if (gate && isOpen(gate) && clock.now - map.arrivedAt > ENTRY_GATE_SECONDS) {
+    gate.state = 0;
+    showEffect(gate, 'puff');
+    playBlip(196, 0.12);
+  }
+}
+
+/** Opens the exit gate once the big robot is happy, with a swirl and a sound that goes up. */
+function openExitGate(map: RunMap): void {
+  const gate = findGate(map, map.dungeon.exitGate);
+
+  if (gate && !isOpen(gate) && run.isDone) {
+    gate.state = 1;
+    map.exitOpenedAt = clock.now;
+    showEffect(gate, 'star', 3);
+    playSlide(330, 990, 0.7, 0.08);
+  }
+}
+
+/** Walks through the exit gate if it is open, or shows that a gate is locked. Returns whether a gate was clicked. */
+function useGate(map: RunMap, furniture: Furniture): boolean {
+  const exitGate = findGate(map, map.dungeon.exitGate);
+
+  if (furniture !== exitGate && furniture !== findGate(map, map.dungeon.entryGate)) {
+    return false;
+  }
+
+  if (furniture === exitGate && isOpen(exitGate)) {
+    const { exit } = map.dungeon;
+    map.isLeaving = walkTo(player, exit.x, exit.y);
+  } else {
+    showEffect(furniture, 'padlock');
+    playErrorBlip();
+  }
+
+  return true;
 }
 
 function getFrame(robot: Robot, count: number): number {
@@ -219,13 +293,19 @@ export const SCRAPYARD_RUN: Activity = {
 
     if (!current.isStarted) {
       current.isStarted = true;
+      current.arrivedAt = clock.now;
       startDungeon(current.dungeon);
+      showEffect(player, 'star');
+      playSlide(990, 440, 0.35, 0.06);
     }
 
     updateRun(seconds);
+    closeEntryGate(current);
+    openExitGate(current);
 
     // The helpers stay behind, and a new run starts.
     if (isAtExit()) {
+      playSlide(440, 1320, 0.35, 0.08);
       resetRun();
       goToNewMap();
     }
@@ -242,6 +322,8 @@ export const SCRAPYARD_RUN: Activity = {
   },
 
   clickFigure: (id) => isInRun() && tapRobot(id),
+
+  clickFurniture: (furniture) => isInRun() && current !== null && useGate(current, furniture),
 
   clickTile(tile) {
     const robot = listAwakeRobots().find(({ x, y }) => Math.round(x) === tile.x && Math.round(y) === tile.y);
@@ -260,20 +342,11 @@ export const SCRAPYARD_RUN: Activity = {
   },
 
   listMarkers(): Marker[] {
-    if (isInRun() && isStunned()) {
-      // The player is dizzy and can't tighten bolts, and sees how long that lasts.
-      return [{ target: player, icon: 'spiral', kind: 'source', progress: getStunShare(), staysInPlace: true }];
-    }
-
-    const isRecent = clock.now - run.lastCatchAt < PROGRESS_SECONDS;
-
-    if (!isInRun() || !isRecent || !findGoal(SCRAPYARD_RUN)) {
+    if (!isInRun() || !current) {
       return [];
     }
 
-    const progress = Math.min(1, (getProgress(SCRAPYARD_RUN) + run.heldParts) / PARTS_PER_PIECE);
-
-    return [{ target: player, icon: 'cog', kind: 'source', progress, staysInPlace: true }];
+    return [...listGateMarkers(current), ...listPlayerMarkers()];
   },
 
   listLitTiles: () => (isInRun() && run.isDone && current ? [{ tile: current.dungeon.exit, colour: EXIT_COLOUR }] : []),
@@ -289,6 +362,40 @@ export const SCRAPYARD_RUN: Activity = {
     return run.isDone ? [...robots, { x: exit.x + 0.5, y: exit.y + 0.5, z: 0 }] : robots;
   },
 };
+
+/**
+ * The open exit gate, which can be clicked from anywhere: its marker waits at the edge of the screen. An arrow points at
+ * it if the player doesn't go there for a while.
+ */
+function listGateMarkers(map: RunMap): Marker[] {
+  const gate = findGate(map, map.dungeon.exitGate);
+
+  if (!gate || !isOpen(gate) || map.exitOpenedAt === null) {
+    return [];
+  }
+
+  const hasArrow = !map.isLeaving && clock.now - map.exitOpenedAt > EXIT_HINT_SECONDS;
+
+  return [{ target: gate, icon: 'swirlGate', kind: 'source', height: GATE_MARKER_HEIGHT, hasArrow }];
+}
+
+/** How long the player is dizzy, or else how far the blueprint is for a moment after they caught a part. */
+function listPlayerMarkers(): Marker[] {
+  if (isStunned()) {
+    // The player is dizzy and can't tighten bolts, and sees how long that lasts.
+    return [{ target: player, icon: 'spiral', kind: 'source', progress: getStunShare(), staysInPlace: true }];
+  }
+
+  const isRecent = clock.now - run.lastCatchAt < PROGRESS_SECONDS;
+
+  if (!isRecent || !findGoal(SCRAPYARD_RUN)) {
+    return [];
+  }
+
+  const progress = Math.min(1, (getProgress(SCRAPYARD_RUN) + run.heldParts) / PARTS_PER_PIECE);
+
+  return [{ target: player, icon: 'cog', kind: 'source', progress, staysInPlace: true }];
+}
 
 /** For tests: whether the robots of the map that the player is in are there. */
 export function isMapReady(): boolean {

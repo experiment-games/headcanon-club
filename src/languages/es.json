@@ -483,6 +483,7 @@
     "scrapHeap": { "name": "Montón de piezas" },
     "scrapGate": { "name": "Puerta del engranaje" },
     "scrapPanel": { "name": "Pared remendada" },
+    "swirlGate": { "name": "Puerta remolino" },
     "crateStack": { "name": "Pila de cajas" },
     "tyreStack": { "name": "Pila de neumáticos" },
     "pipeRail": { "name": "Barandilla de tubos" },
@@ -1379,6 +1380,10 @@
     "maze_changes": {
       "text": "¡El laberinto es diferente cada vez!",
       "search": "laberinto chatarra salas forma nuevo distinto"
+    },
+    "swirl_gate_open": {
+      "text": "¡Mira, la puerta remolino está abierta!",
+      "search": "portal salida siguiente laberinto chatarra"
     },
     "how_fix_robots": {
       "text": "¿Cómo se arreglan los robots?",

@@ -462,6 +462,7 @@
     "scrapHeap": { "name": "Berg onderdelen" },
     "scrapGate": { "name": "Tandwielpoort" },
     "scrapPanel": { "name": "Opgelapte muur" },
+    "swirlGate": { "name": "Wervelpoort" },
     "crateStack": { "name": "Stapel kratten" },
     "tyreStack": { "name": "Stapel banden" },
     "pipeRail": { "name": "Buizenhek" },
@@ -1339,6 +1340,10 @@
       "search": "robots duizelig bouten kamers repareren uitvinders"
     },
     "maze_changes": { "text": "Het doolhof is elke keer anders!", "search": "schrootdoolhof kamers vorm nieuw" },
+    "swirl_gate_open": {
+      "text": "Kijk, de wervelpoort is open!",
+      "search": "portaal uitgang deur volgende schrootdoolhof"
+    },
     "how_fix_robots": { "text": "Hoe repareer je de robots?", "search": "schrootdoolhof bouten vastdraaien duizelig" },
     "robot_dizzy": { "text": "Die robot is duizelig!", "search": "nu bout vastdraaien schrootdoolhof" },
     "robot_lands": {

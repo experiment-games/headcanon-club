@@ -1021,6 +1021,17 @@ const ICONS = {
     '.oo...oo.',
     '..ooooo..',
   ],
+  swirlGate: [
+    '..nnynn..',
+    '.ntttttn.',
+    'nttwwwttn',
+    'ntwtttwtn',
+    'ytwtwtwty',
+    'ntwttwttn',
+    'nttwwtttn',
+    '.ntttttn.',
+    '..nnynn..',
+  ],
   spiral: [
     '.ppppppp.',
     '........p',

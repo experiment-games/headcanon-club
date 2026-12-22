@@ -475,6 +475,7 @@
     "scrapHeap": { "name": "Monte de peças" },
     "scrapGate": { "name": "Portão da engrenagem" },
     "scrapPanel": { "name": "Parede remendada" },
+    "swirlGate": { "name": "Portal de redemoinho" },
     "crateStack": { "name": "Pilha de caixotes" },
     "tyreStack": { "name": "Pilha de pneus" },
     "pipeRail": { "name": "Grade de canos" },
@@ -1316,6 +1317,10 @@
     "maze_changes": {
       "text": "O labirinto é diferente toda vez!",
       "search": "labirinto ferro-velho salas formato novo"
+    },
+    "swirl_gate_open": {
+      "text": "Olha, o portal de redemoinho está aberto!",
+      "search": "saida porta proximo labirinto ferro-velho"
     },
     "how_fix_robots": {
       "text": "Como a gente conserta os robôs?",
