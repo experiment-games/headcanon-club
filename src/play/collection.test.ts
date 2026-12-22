@@ -14,6 +14,7 @@ import {
   pickGoal,
   TASKS_PER_PIECE,
 } from './collection';
+import { GLOOP_TUNNELS } from './gloopTunnels/gloopTunnels';
 import { createPlaySave, restorePlay } from './playState';
 import { ROOFTOP_RUN } from './rooftopRun/rooftopRun';
 import { SCRAPYARD_RUN } from './scrapyardRun/scrapyardRun';
@@ -106,6 +107,22 @@ describe('an activity that counts its own steps', () => {
 
     expect(items.filter((item) => !isGarment(item))).toHaveLength(4);
     expect(items.filter(isGarment)).toHaveLength(4);
+  });
+
+  it('gives back four pieces of furniture and four of clothing in the gloop tunnels, one for every slot', () => {
+    const items = listCollection(GLOOP_TUNNELS);
+    const garments = items.filter(isGarment);
+
+    expect(items.filter((item) => !isGarment(item))).toHaveLength(4);
+    expect(garments.map(({ slot }) => slot).toSorted()).toEqual(['extra', 'hat', 'shoes', 'top']);
+    expect(getStepsPerGoal(GLOOP_TUNNELS)).toBeGreaterThan(TASKS_PER_PIECE);
+  });
+
+  it('keeps what the player goes for in the scrapyard apart from the gloop tunnels', () => {
+    const [first] = listCollection(GLOOP_TUNNELS);
+    countTowardsGoal(GLOOP_TUNNELS);
+
+    expect([findGoal(GLOOP_TUNNELS), getProgress(GLOOP_TUNNELS), getProgress(SCRAPYARD_RUN)]).toEqual([first, 1, 0]);
   });
 
   it('earns a piece with as many steps as it asks for, and finished tasks are not steps', () => {

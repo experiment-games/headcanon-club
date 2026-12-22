@@ -10,6 +10,11 @@ const FLOWER_COUNT = 8;
 const BRASS = '#e0a63c';
 const LAMP = '#ffe27a';
 
+/** The cloth of an umbrella hat: how many panels it has, how far it reaches in tiles, and how high it is in pixels. */
+const UMBRELLA_PANELS = 8;
+const UMBRELLA_REACH = 0.44;
+const UMBRELLA_RISE = 5;
+
 /** Where the rim of most hats is, as a part of the size of the head. */
 const RIM = 0.2;
 
@@ -314,6 +319,52 @@ export const HATS = {
         addCylinder(root.x, root.y, 0.07, root.z + 5.4, root.z + 7.8, LAMP, { isGlowing: true });
         addMark({ x: root.x + 0.095, y: root.y, z: root.z + 7.2 }, 1, 1, WHITE, [-1, -1]);
       });
+    },
+  },
+
+  umbrellaHat: {
+    firstColour: '#e2559a',
+    foundAt: 'activity',
+    collectedWith: 'gloopTunnels',
+    hairLimit: 1.2,
+
+    build(sculptor, head, colour) {
+      const { startShape, addPrism, addCylinder, addBall } = sculptor;
+      const x = head.x - 0.015;
+      const top = Math.round(head.z + HEAD_RADII.z);
+      const rim = top + 2;
+      const light = mixColours(colour, WHITE, 0.45);
+      const getPoint = (panel: number, reach: number): Vector => {
+        const angle = (panel / UMBRELLA_PANELS) * Math.PI * 2;
+
+        return [x + Math.cos(angle) * reach, head.y + Math.sin(angle) * reach];
+      };
+
+      addHeadCap(sculptor, head, shadeColour(colour, -0.3), 0.08, (height) =>
+        height >= 0 ? { minX: -0.05, maxX: 0.05 } : null,
+      );
+      startShape(BODY_LAYER);
+      addCylinder(x, head.y, 0.03, top, rim + UMBRELLA_RISE, '#8d96b3');
+
+      // The cloth, with a dent in the rim of every panel
+      startShape(BODY_LAYER);
+
+      for (let panel = 0; panel < UMBRELLA_PANELS; panel++) {
+        addPrism(
+          [
+            getPoint(panel, UMBRELLA_REACH),
+            getPoint(panel + 0.5, UMBRELLA_REACH * 0.93),
+            getPoint(panel + 1, UMBRELLA_REACH),
+          ],
+          [getPoint(panel, 0.03), getPoint(panel + 0.5, 0.03), getPoint(panel + 1, 0.03)],
+          rim,
+          rim + UMBRELLA_RISE,
+          panel % 2 ? colour : light,
+        );
+      }
+
+      startShape(BODY_LAYER);
+      addBall({ x, y: head.y, z: rim + UMBRELLA_RISE + 1 }, { x: 0.05, y: 0.05, z: 1.4 }, '#ffc94d');
     },
   },
 

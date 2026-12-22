@@ -860,6 +860,13 @@
       "name": "Robot buddy",
       "searchWords": "friend helper wave blink pet scrapyard"
     },
+    "jellySeat": { "name": "Jelly seat", "searchWords": "blob gloop chair sit wobbly pink see-through tunnels" },
+    "blobLamp": { "name": "Blob lamp", "searchWords": "light glow jelly gloop bulb night tunnels" },
+    "manholeTable": { "name": "Manhole table", "searchWords": "lid cover drain pipe snacks gloop tunnels" },
+    "lostAndFound": {
+      "name": "Lost-and-found shelf",
+      "searchWords": "lost things duck sock mitten key marble boots rack tunnels"
+    },
     "strawNest": {
       "name": "Straw nest",
       "searchWords": "animal dragon bed sleep hay"
@@ -1287,6 +1294,7 @@
       "name": "Antenna headband",
       "searchWords": "robot bulb glow light spring inventor"
     },
+    "umbrellaHat": { "name": "Umbrella hat", "searchWords": "rain funny brolly dry tunnels" },
     "catEars": {
       "name": "Cat ears",
       "searchWords": "kitten animal"
@@ -1400,6 +1408,7 @@
       "name": "Rivet jacket",
       "searchWords": "work coat robot lamp bolts brass inventor"
     },
+    "raincoat": { "name": "Raincoat", "searchWords": "rain jacket mac hood yellow wet tunnels" },
     "robe": {
       "name": "Robe",
       "searchWords": "wizard witch magic gown"
@@ -1450,6 +1459,7 @@
       "name": "Spring boots",
       "searchWords": "bounce jump coil shoes inventor"
     },
+    "rainBoots": { "name": "Rain boots", "searchWords": "wellies rubber puddle splash shoes tunnels" },
     "lightUpShoes": {
       "name": "Light-up shoes",
       "searchWords": "glow trainers"
@@ -1488,6 +1498,7 @@
       "name": "Wind-up key",
       "searchWords": "robot toy turn back clockwork inventor"
     },
+    "blobBackpack": { "name": "Blob backpack", "searchWords": "jelly gloop bag buddy friend back see-through tunnels" },
     "cape": {
       "name": "Cape",
       "searchWords": "cloak"
@@ -3232,6 +3243,17 @@
       "search": "manhole exit way out next gloop tunnels"
     },
     "blobs_wobble": { "text": "The blobs are so wobbly!", "search": "jelly gloop cute see-through tunnels" },
+    "collecting_lost_things": {
+      "text": "I'm collecting the lost things from the blobs!",
+      "search": "gloop tunnels duck sock mitten key marble button collect"
+    },
+    "new_from_tunnels": {
+      "text": "I got something new in the gloop tunnels!",
+      "search": "collected jelly seat blob lamp manhole table lost-and-found shelf"
+    },
+    "rain_boots": { "text": "Your rain boots are made for puddles!", "search": "boots shoes wellies clothes splash" },
+    "blob_backpack": { "text": "I love the blob on your back!", "search": "backpack bag jelly clothes buddy" },
+    "rain_outfit": { "text": "You're ready for the rain!", "search": "umbrella hat raincoat clothes" },
     "make_song": {
       "text": "Let's make a song!",
       "search": "music studio drums bass beat tune"

@@ -422,6 +422,16 @@
     "cogClock": { "name": "Relógio de engrenagens", "searchWords": "hora tempo girar tique-taque alto inventor" },
     "springChair": { "name": "Poltrona de molas", "searchWords": "cadeira sentar pular mola inventor" },
     "helperBot": { "name": "Robô amigo", "searchWords": "ajudante acena pisca bichinho ferro-velho" },
+    "jellySeat": {
+      "name": "Poltrona de gosma",
+      "searchWords": "gelatina cadeira sentar balançar rosa transparente tuneis"
+    },
+    "blobLamp": { "name": "Abajur de gosma", "searchWords": "luz brilhar gelatina lampada luminaria noite tuneis" },
+    "manholeTable": { "name": "Mesa de bueiro", "searchWords": "tampa esgoto cano lanches gosma tuneis" },
+    "lostAndFound": {
+      "name": "Estante de achados e perdidos",
+      "searchWords": "patinho meia luva chave bolinha galochas prateleira tuneis"
+    },
     "strawNest": { "name": "Ninho de palha", "searchWords": "animal dragao cama dormir feno" },
     "toyBasket": { "name": "Cesta de brinquedos", "searchWords": "animal bola brincar gato cachorro" },
     "bunting": { "name": "Bandeirinhas", "searchWords": "festa junina varal enfeite" },
@@ -607,6 +617,7 @@
     "studioHeadphones": { "name": "Fones de estúdio", "searchWords": "grande musica brilho ouvido" },
     "propellerHat": { "name": "Boné de hélice", "searchWords": "inventor voar girar helicoptero chapeu engraçado" },
     "antennaBand": { "name": "Tiara com antena", "searchWords": "robo lampada luz brilho mola inventor" },
+    "umbrellaHat": { "name": "Chapéu guarda-chuva", "searchWords": "chuva engraçado sombrinha seco tuneis" },
     "catEars": { "name": "Orelhas de gato", "searchWords": "gatinho orelhinhas animal" },
     "flowerWreath": { "name": "Coroa de flores", "searchWords": "tiara primavera" },
     "partyHat": { "name": "Chapéu de festa", "searchWords": "aniversario cone chapeuzinho" },
@@ -637,6 +648,7 @@
     "longCoat": { "name": "Sobretudo", "searchWords": "casaco detetive misterio pista" },
     "dragonJacket": { "name": "Jaqueta de dragão", "searchWords": "casaco dourado cidade macarrao" },
     "rivetJacket": { "name": "Jaqueta de rebites", "searchWords": "trabalho casaco robo luz parafusos inventor" },
+    "raincoat": { "name": "Capa de chuva", "searchWords": "casaco capuz amarelo molhado tuneis" },
     "robe": { "name": "Túnica", "searchWords": "mago bruxa magia manto vestes" },
     "trousers": { "name": "Calça" },
     "shorts": { "name": "Short" },
@@ -651,6 +663,7 @@
     "seaBoots": { "name": "Botas do mar", "searchWords": "pirata altas" },
     "highTops": { "name": "Tênis de cano alto", "searchWords": "brilho cidade patins botinha" },
     "springBoots": { "name": "Botas de mola", "searchWords": "pular saltar sapato inventor" },
+    "rainBoots": { "name": "Galochas", "searchWords": "botas chuva borracha poça pular sapatos tuneis" },
     "lightUpShoes": { "name": "Tênis de luzinha", "searchWords": "brilho brilhante led" },
     "scarf": { "name": "Cachecol" },
     "backpack": { "name": "Mochila" },
@@ -661,6 +674,7 @@
     "toolBelt": { "name": "Cinto de ferra|mentas", "searchWords": "inventor conserto chave martelo bolso" },
     "mechanicalWings": { "name": "Asas mecânicas", "searchWords": "inventor voar dourado metal maquina engrenagem" },
     "windUpKey": { "name": "Chave de corda", "searchWords": "robo brinquedo girar costas inventor" },
+    "blobBackpack": { "name": "Mochila de gosma", "searchWords": "gelatina bolsa amiga costas transparente tuneis" },
     "cape": { "name": "Capa", "searchWords": "manto heroi" },
     "butterflyWings": { "name": "Asas de borboleta", "searchWords": "fada inseto" }
   },
@@ -1304,6 +1318,17 @@
     "blob_bumped": { "text": "Uma gosma esbarrou em mim!", "search": "bateu ai tuneis gosma" },
     "ladder_open": { "text": "Olha, a escada para a rua está aberta!", "search": "bueiro saida proximo tuneis gosma" },
     "blobs_wobble": { "text": "As gosmas balançam tanto!", "search": "gelatina fofas transparentes tuneis gosma" },
+    "collecting_lost_things": {
+      "text": "Estou juntando as coisas perdidas das gosmas!",
+      "search": "tuneis gosma patinho meia luva chave bolinha botao colecionar"
+    },
+    "new_from_tunnels": {
+      "text": "Tenho uma coisa nova dos túneis de gosma!",
+      "search": "colecao poltrona abajur mesa bueiro estante achados perdidos"
+    },
+    "rain_boots": { "text": "Com essas galochas dá para pisar em toda poça!", "search": "botas sapatos chuva roupa" },
+    "blob_backpack": { "text": "Adorei a gosma nas suas costas!", "search": "mochila bolsa roupa" },
+    "rain_outfit": { "text": "Com isso a chuva não te molha!", "search": "chapeu guarda-chuva capa roupa" },
     "make_song": { "text": "Vamos fazer uma música!", "search": "estudio bateria baixo batida melodia" },
     "my_song": { "text": "Eu fiz esta música!", "search": "estudio jukebox batida melodia ouve" },
     "love_beat": { "text": "Essa batida é boa demais!", "search": "musica estudio bateria dançar" },

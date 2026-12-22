@@ -56,6 +56,12 @@
         "warning": "Listras vermelhas no chão mostram onde um robô vai pousar.",
         "fixing": "Um robô tonto fica parado, e assim dá para apertar os parafusos dele.",
         "bigRobot": "No final, um robô grande espera com um monte de parafusos soltos."
+      },
+      "gloopTunnels": {
+        "text": "Nos esgotos debaixo da Cidade da Noite moram gosmas rabugentas, com coisas perdidas presas dentro delas. Desça pelo bueiro, saia do caminho delas e jogue um lanchinho quando estiverem de boca aberta. Cada lanchinho faz sair uma coisa perdida, e as coisas perdidas viram móveis e roupas.",
+        "warning": "Listras vermelhas no chão mostram onde uma gosma vai pousar.",
+        "feeding": "Logo depois de um pulo, a gosma abre bem a boca para um lanchinho.",
+        "bigGloop": "No final, uma gosma grande espera com um monte de coisas perdidas."
       }
     },
     "looks": {

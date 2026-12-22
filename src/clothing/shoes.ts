@@ -1,3 +1,4 @@
+import { mixColours } from '../drawing/colour';
 import type { BoxShape, Sculptor } from '../drawing/solids';
 import type { ShoesDefinition, ShoeSpace } from './definition';
 import { getContrast, WHITE } from './patterns';
@@ -14,6 +15,9 @@ const SPRING_HEIGHT = 3;
 const SPRING = '#dfe5f4';
 const SPRING_GAP = '#4b4866';
 const BRASS = '#e0a63c';
+
+/** How far a rain boot comes up the leg above the ankle, in pixels. */
+const RAIN_BOOT_HEIGHT = 5;
 
 /** Adds the wheels of a skate, and puts the shoe on top of them. Skates go under every kind of shoe. */
 export function addSkate(sculptor: Sculptor, space: ShoeSpace, addShoeOn: (space: ShoeSpace) => void): void {
@@ -116,6 +120,42 @@ export const SHOES = {
       sculptor.addBox(minX, minY, sole + 1, maxX, maxY, top, colour, SHOE_SHAPE);
       sculptor.addBox(minX - 0.02, minY - 0.02, top, back, maxY + 0.02, top + 2, colour, SHOE_SHAPE);
       sculptor.addBox(minX - 0.03, minY - 0.03, top + 1, back + 0.015, maxY + 0.03, top + 2, BRASS, SHOE_SHAPE);
+    },
+  },
+
+  rainBoots: {
+    firstColour: '#ee5a5a',
+    foundAt: 'activity',
+    collectedWith: 'gloopTunnels',
+
+    build(sculptor, space, colour) {
+      const { minX, minY, maxX, maxY, bottom, ankle } = space;
+      const back = maxX - TOE_ROOM;
+      const top = ankle + RAIN_BOOT_HEIGHT;
+
+      // A thick sole with a round toe, and a wide shaft with a lighter rim
+      sculptor.addBox(
+        minX - 0.01,
+        minY - 0.01,
+        bottom,
+        maxX + 0.02,
+        maxY + 0.01,
+        bottom + 1,
+        getContrast(colour),
+        SHOE_SHAPE,
+      );
+      sculptor.addBox(minX, minY, bottom + 1, maxX + 0.01, maxY, ankle, colour, { ...SHOE_SHAPE, bevel: 0.03 });
+      sculptor.addBox(minX - 0.025, minY - 0.025, ankle, back, maxY + 0.025, top, colour, SHOE_SHAPE);
+      sculptor.addBox(
+        minX - 0.04,
+        minY - 0.04,
+        top - 1,
+        back + 0.015,
+        maxY + 0.04,
+        top,
+        mixColours(colour, WHITE, 0.4),
+        SHOE_SHAPE,
+      );
     },
   },
 

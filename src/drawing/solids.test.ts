@@ -48,6 +48,15 @@ describe('the sculptor', () => {
     expect(Math.max(...edge.top.map(([x]) => x))).toBeCloseTo(0.9);
   });
 
+  it('adds jelly as see-through slices of a ball, and not as something solid', () => {
+    const { model, sculptor } = createSculptor();
+    sculptor.addJelly(CENTRE, RADII, '#ffffff', 0.6, { minZ: 10 });
+
+    expect(model.solids).toEqual([]);
+    expect(model.glasses.map(({ minZ }) => minZ)).toEqual([10, 11, 12, 13]);
+    expect(model.glasses.every(({ opacity, curve }) => opacity === 0.6 && curve?.centre === CENTRE)).toBe(true);
+  });
+
   it('leaves out the parts of a ball that are cut off', () => {
     const { model, sculptor } = createSculptor();
     sculptor.addBall(CENTRE, RADII, '#ffffff', { minZ: 10, getLimits: (z) => (z < 12 ? { maxX: 0.5 } : null) });

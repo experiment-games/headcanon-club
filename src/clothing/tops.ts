@@ -1,5 +1,5 @@
 import { COLOURS } from '../drawing/palette';
-import { mixColours } from '../drawing/colour';
+import { mixColours, shadeColour } from '../drawing/colour';
 import type { TopDefinition } from './definition';
 import { drapeCloth } from './drape';
 import { addChestPicture, addHood, BODY_LAYER, getContrast, WHITE } from './patterns';
@@ -305,6 +305,66 @@ export const TOPS = {
 
       startShape(BODY_LAYER);
       addCylinder(x, y, 0.22, top - 1, top + 1, trim);
+    },
+  },
+
+  raincoat: {
+    firstColour: '#ffc94d',
+    firstTrim: '#2f376b',
+    foundAt: 'activity',
+    collectedWith: 'gloopTunnels',
+    hasLongSleeves: true,
+
+    addDetails({ startShape, addBox, addMark }, torso, colour, trim) {
+      const { x, y, front, back, shoulderWidth, bottom, top } = torso;
+      const fold = shadeColour(colour, -0.14);
+
+      // The flap over the zip, with a toggle on it at three heights
+      addBox(x, y - 0.045, bottom, front + 0.014, y + 0.045, top - 1, fold);
+
+      for (const height of [1.5, 4.5, 7.5]) {
+        addMark({ x: front + 0.014, y, z: bottom + height }, 2, 1, trim);
+      }
+
+      for (const side of [-1, 1]) {
+        const pocket = y + side * (shoulderWidth - 0.08);
+        addBox(x, pocket - 0.05, bottom + 1, front + 0.02, pocket + 0.05, bottom + 2.4, fold);
+
+        // The cords of the hood
+        addMark({ x: front, y: y + side * 0.09, z: top - 2 }, 1, 2, trim);
+      }
+
+      // The pleat down the back
+      addBox(back - 0.014, y - 0.02, bottom, x, y + 0.02, top - 5, fold);
+
+      // The hood hangs open on the back, so its lining shows
+      startShape(BODY_LAYER);
+      addBox(back - 0.14, y - 0.19, top - 5, x - 0.08, y + 0.19, top + 1, colour, { chamfer: 0.07 });
+      addBox(back - 0.11, y - 0.14, top + 1, x - 0.1, y + 0.14, top + 1.6, trim, { chamfer: 0.05 });
+      startShape(BODY_LAYER);
+      addBox(back - 0.02, y - 0.19, top - 1, front - 0.05, y + 0.19, top + 1, colour, { chamfer: 0.06 });
+    },
+
+    addSkirt({ startShape, addBox, addPrism }, space, colour) {
+      const { x, y, z, width, depth, legEdges, highestAnkle, isSeated } = space;
+      const fold = shadeColour(colour, -0.14);
+      startShape(BODY_LAYER);
+
+      if (isSeated) {
+        const front = x + 0.3;
+        addBox(x - depth, y - width - 0.03, z, front, y + width + 0.03, z + 4, colour, { chamfer: 0.05, bevel: 0.03 });
+        addBox(front - 0.05, y - width - 0.04, z, front + 0.01, y + width + 0.04, z + 1, fold);
+
+        return;
+      }
+
+      // It flares out, so that the rain drips past the boots
+      const hem = { z: Math.max(z - COAT_LENGTH, Math.ceil(highestAnkle)), width: width + 0.1, depth: depth + 0.1 };
+      const waist = { z: z + 3, width: width + 0.01, depth: depth + 0.01 };
+
+      for (const slice of drapeCloth({ x, y, hem, waist, chamfer: 0.08 }, legEdges)) {
+        addPrism(slice.bottom, slice.top, slice.minZ, slice.maxZ, slice.minZ < hem.z + 1 ? fold : colour);
+      }
     },
   },
 

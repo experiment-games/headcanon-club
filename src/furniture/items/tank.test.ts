@@ -39,6 +39,7 @@ function buildTank(frame: number): { glass: BoxBounds; contents: BoxBounds[] } {
     addCylinder() {},
     addPrism() {},
     addBall() {},
+    addJelly() {},
     addLeaf() {},
     addMark() {},
   };

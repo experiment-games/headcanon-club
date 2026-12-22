@@ -56,6 +56,12 @@
         "warning": "Rote Streifen auf dem Boden zeigen, wo gleich ein Roboter landet.",
         "fixing": "Wenn einem Roboter schwindlig ist, steht er still. Dann kannst du seine Schrauben festziehen.",
         "bigRobot": "Am Ende wartet ein großer Roboter mit vielen losen Schrauben."
+      },
+      "gloopTunnels": {
+        "text": "In den Kanälen unter der Nachtstadt wohnen grummelige Glibber, in denen verlorene Sachen feststecken. Steig durch den Kanaldeckel hinunter, geh ihnen aus dem Weg, und wirf ihnen einen Snack zu, solange ihr Mund offen ist. Jeder Snack lässt eine verlorene Sache herausploppen, und aus den verlorenen Sachen entstehen Möbel und Kleidung.",
+        "warning": "Rote Streifen auf dem Boden zeigen, wo gleich ein Glibber landet.",
+        "feeding": "Gleich nach einem Sprung macht ein Glibber den Mund weit auf, für einen Snack.",
+        "bigGloop": "Am Ende wartet ein großer Glibber mit vielen verlorenen Sachen."
       }
     },
     "looks": {

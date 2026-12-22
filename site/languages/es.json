@@ -56,6 +56,12 @@
         "warning": "Las rayas rojas en el suelo muestran dónde va a caer un robot.",
         "fixing": "Un robot mareado se queda quieto, y así puedes apretarle los tornillos.",
         "bigRobot": "Al final espera un robot grande con muchos tornillos sueltos."
+      },
+      "gloopTunnels": {
+        "text": "En los desagües bajo la ciudad nocturna viven unas gelatinas gruñonas con cosas perdidas atrapadas dentro. Baja por la alcantarilla, apártate de su camino y lánzales algo de comer cuando tengan la boca abierta. Cada bocado hace salir una cosa perdida, y con las cosas perdidas se construyen muebles y ropa.",
+        "warning": "Las rayas rojas en el suelo muestran dónde va a caer una gelatina.",
+        "feeding": "Justo después de un salto, una gelatina abre mucho la boca para comer algo.",
+        "bigGloop": "Al final espera una gelatina grande con muchas cosas perdidas."
       }
     },
     "looks": {

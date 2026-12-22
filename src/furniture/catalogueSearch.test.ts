@@ -45,7 +45,7 @@ describe('searchItems', () => {
   });
 
   it('only looks for typos when nothing else fits', () => {
-    expect(search('lamp').toSorted()).toEqual(['lamp', 'lavaLamp', 'lightColumn', 'robotLamp']);
+    expect(search('lamp').toSorted()).toEqual(['blobLamp', 'lamp', 'lavaLamp', 'lightColumn', 'robotLamp']);
   });
 
   it.each(['xyzzy', 'sofa xyzzy', 'q'])('finds nothing for "%s"', (text) => {

@@ -60,6 +60,12 @@
         "warning": "Red stripes on the ground show where a robot is going to land.",
         "fixing": "A dizzy robot stands still, so you can tighten its bolts.",
         "bigRobot": "At the end, a big robot is waiting with lots of loose bolts."
+      },
+      "gloopTunnels": {
+        "text": "Grumpy blobs live in the storm drains under the Night City, with lost things stuck in their jelly. Climb down the manhole, stay out of their way, and toss them a snack while their mouth is open. Every snack pops out a lost thing, and the lost things build furniture and clothing.",
+        "warning": "Red stripes on the ground show where a blob is going to land.",
+        "feeding": "Right after a bounce, a blob opens its mouth wide for a snack.",
+        "bigGloop": "At the end, a big blob is waiting with lots of lost things."
       }
     },
     "looks": {

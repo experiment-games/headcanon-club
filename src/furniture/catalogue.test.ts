@@ -34,6 +34,7 @@ function createPartCounter(): { shapes: ShapeBuilder; getCount: () => number } {
       },
       addPrism: addPart,
       addBall: addPart,
+      addJelly: addPart,
       addLeaf: addPart,
       addMark: addPart,
     },

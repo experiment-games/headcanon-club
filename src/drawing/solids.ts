@@ -53,7 +53,7 @@ export interface Solid extends Part {
 }
 
 export interface Glass extends Solid {
-  /** From 0 (invisible) to 1. */
+  /** From 0 (invisible) to 1. For jelly, which has a curve, this is its middle: its rim hides more. */
   opacity: number;
 }
 
@@ -183,6 +183,11 @@ export interface Sculptor {
     shape?: CylinderShape,
   ) => void;
   addBall: (centre: Point3D, radii: Point3D, colour: string, cut?: BallCut, form?: BallForm) => void;
+  /**
+   * Adds a ball of see-through jelly, which tints everything behind and inside it. It hides the most at its rim, where
+   * the eye looks along it, and shines where the light falls on it. Marks can be painted on it.
+   */
+  addJelly: (centre: Point3D, radii: Point3D, colour: string, opacity: number, cut?: BallCut, form?: BallForm) => void;
   /** Adds a pointed leaf that is folded along the middle. */
   addLeaf: (stem: Point3D, tip: Point3D, width: number, colour: string) => void;
   /**
@@ -392,6 +397,40 @@ export function createSculptor(): { model: Model; sculptor: Sculptor } {
     return createSolid(bottom, top, minZ, maxZ, { colour, isGlowing, isOpen, isHollow });
   }
 
+  /** The slices of a ball, each a pixel high. A ball moves along with turnParts(), but doesn't turn itself. */
+  function createBallSlices(
+    middlePoint: Point3D,
+    radii: Point3D,
+    colour: string,
+    { minZ = -Infinity, maxZ = Infinity, getLimits }: BallCut,
+    form: BallForm,
+  ): Solid[] {
+    const centre = turnPoint ? turnPoint(middlePoint) : middlePoint;
+    const bottom = Math.max(Math.floor(centre.z - radii.z), minZ);
+    const top = Math.min(Math.ceil(centre.z + radii.z), maxZ);
+    const slices: Solid[] = [];
+
+    for (let z = bottom; z < top; z++) {
+      const middle = z + 0.5;
+      const width = getBallWidth(form, (middle - centre.z) / radii.z);
+      const limits = getLimits ? getLimits(middle) : {};
+
+      if (!width || !limits) {
+        continue;
+      }
+
+      const sliceRadii: Vector = [radii.x * width, radii.y * width];
+      const slice = createEllipse([centre.x, centre.y], sliceRadii, BALL_SIDES, form.squareness);
+      const outline = limitOutline(slice, limits);
+
+      if (outline.length >= 3) {
+        slices.push(createSolid(outline, outline, z, z + 1, { colour, curve: { centre, radii, form } }));
+      }
+    }
+
+    return slices;
+  }
+
   const sculptor: Sculptor = {
     startShape(shapeLayer = 0) {
       group += 1;
@@ -431,27 +470,13 @@ export function createSculptor(): { model: Model; sculptor: Sculptor } {
       }
     },
 
-    addBall(middlePoint, radii, colour, { minZ = -Infinity, maxZ = Infinity, getLimits } = {}, form = ROUND) {
-      const centre = turnPoint ? turnPoint(middlePoint) : middlePoint;
-      const bottom = Math.max(Math.floor(centre.z - radii.z), minZ);
-      const top = Math.min(Math.ceil(centre.z + radii.z), maxZ);
+    addBall(middlePoint, radii, colour, cut = {}, form = ROUND) {
+      model.solids.push(...createBallSlices(middlePoint, radii, colour, cut, form));
+    },
 
-      for (let z = bottom; z < top; z++) {
-        const middle = z + 0.5;
-        const width = getBallWidth(form, (middle - centre.z) / radii.z);
-        const limits = getLimits ? getLimits(middle) : {};
-
-        if (!width || !limits) {
-          continue;
-        }
-
-        const sliceRadii: Vector = [radii.x * width, radii.y * width];
-        const slice = createEllipse([centre.x, centre.y], sliceRadii, BALL_SIDES, form.squareness);
-        const outline = limitOutline(slice, limits);
-
-        if (outline.length >= 3) {
-          model.solids.push(createSolid(outline, outline, z, z + 1, { colour, curve: { centre, radii, form } }));
-        }
+    addJelly(middlePoint, radii, colour, opacity, cut = {}, form = ROUND) {
+      for (const slice of createBallSlices(middlePoint, radii, colour, cut, form)) {
+        model.glasses.push({ ...slice, opacity });
       }
     },
 

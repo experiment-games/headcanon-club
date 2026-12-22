@@ -11,6 +11,9 @@ const WING_FEATHERS = [
   { angle: 51, length: 10 },
 ];
 
+/** How much the jelly of a blob on a back hides of what is behind it. */
+const BLOB_OPACITY = 0.8;
+
 export const EXTRAS = {
   scarf: {
     build({ startShape, addBox, addCylinder }, { x, y, front, top }, colour) {
@@ -260,6 +263,39 @@ export const EXTRAS = {
 
       for (const side of [-0.13, 0.13]) {
         addBox(x, y + side - 0.025, bottom + 2, front + 0.02, y + side + 0.025, top, '#6b4a2f');
+      }
+    },
+  },
+
+  blobBackpack: {
+    firstColour: '#6cc873',
+    foundAt: 'activity',
+    collectedWith: 'gloopTunnels',
+    pictureFacing: 4,
+
+    build({ startShape, addBox, addJelly, addMark }, { x, y, front, back, bottom, top }, colour) {
+      const jelly = mixColours(colour, WHITE, 0.3);
+      const dark = shadeColour(colour, -0.3);
+      const middle = { x: back - 0.17, y, z: bottom + 3 };
+      const radii = { x: 0.19, y: 0.21, z: top - bottom - 1 };
+      const face = middle.x - radii.x * 0.9;
+
+      // A blob of jelly that rides along, and looks at whoever walks behind
+      startShape(BODY_LAYER);
+      addJelly(middle, radii, jelly, BLOB_OPACITY, { minZ: bottom - 1 }, { squareness: 2.3 });
+      addJelly({ x: middle.x, y: y + 0.05, z: top + 2.5 }, { x: 0.07, y: 0.08, z: 2.4 }, jelly, BLOB_OPACITY);
+
+      for (const side of [-1, 1]) {
+        addMark({ x: face, y: y + side * 0.08, z: middle.z + 3 }, 1, 2, '#2a2740');
+        addMark({ x: face + 0.03, y: y + side * 0.15, z: middle.z + 1 }, 1, 1, '#ff8fb8');
+      }
+
+      addMark({ x: face, y, z: middle.z + 0.5 }, 2, 1, '#2a2740');
+
+      startShape(BODY_LAYER);
+
+      for (const side of [-0.13, 0.13]) {
+        addBox(x, y + side - 0.03, bottom + 2, front + 0.02, y + side + 0.03, top, dark);
       }
     },
   },

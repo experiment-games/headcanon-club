@@ -409,6 +409,16 @@
     "cogClock": { "name": "Zahnraduhr", "searchWords": "zeit zahnräder drehen ticken standuhr erfinder" },
     "springChair": { "name": "Sprung|feder|sessel", "searchWords": "stuhl sitzen hüpfen feder erfinder" },
     "helperBot": { "name": "Roboterkumpel", "searchWords": "freund helfer winken blinzeln schrottplatz" },
+    "jellySeat": {
+      "name": "Glibber|sessel",
+      "searchWords": "wackelpudding stuhl sitzen wackeln rosa durchsichtig tunnel"
+    },
+    "blobLamp": { "name": "Glibber|lampe", "searchWords": "licht leuchten wackelpudding glühbirne nacht tunnel" },
+    "manholeTable": { "name": "Gullydeckel|tisch", "searchWords": "deckel kanal rohr snacks glibber tunnel" },
+    "lostAndFound": {
+      "name": "Fundsachen|regal",
+      "searchWords": "verloren ente socke handschuh schlüssel murmel stiefel tunnel"
+    },
     "strawNest": { "name": "Strohnest", "searchWords": "tier drache bett schlafen heu" },
     "toyBasket": { "name": "Spielzeugkorb", "searchWords": "tier ball spielen katze hund" },
     "bunting": { "name": "Wimpelkette", "searchWords": "fahne party girlande" },
@@ -594,6 +604,7 @@
     "studioHeadphones": { "name": "Studiokopfhörer", "searchWords": "groß musik leuchten lied" },
     "propellerHat": { "name": "Propellermütze", "searchWords": "erfinder fliegen drehen hubschrauber lustig" },
     "antennaBand": { "name": "Antennen|reif", "searchWords": "haarreif roboter lämpchen leuchten feder erfinder" },
+    "umbrellaHat": { "name": "Regenschirm|hut", "searchWords": "regen lustig trocken schirm tunnel" },
     "catEars": { "name": "Katzenohren", "searchWords": "kätzchen tier" },
     "flowerWreath": { "name": "Blumenkranz", "searchWords": "blüten frühling" },
     "partyHat": { "name": "Partyhut", "searchWords": "geburtstag" },
@@ -624,6 +635,7 @@
     "longCoat": { "name": "Langer Mantel", "searchWords": "detektiv trenchcoat rätsel hinweis" },
     "dragonJacket": { "name": "Drachenjacke", "searchWords": "gold stadt nudeln" },
     "rivetJacket": { "name": "Nietenjacke", "searchWords": "arbeitsjacke roboter lampe schrauben messing erfinder" },
+    "raincoat": { "name": "Regenjacke", "searchWords": "regen mantel kapuze gelb nass tunnel" },
     "robe": { "name": "Zauberumhang", "searchWords": "zauberer hexe magie robe" },
     "trousers": { "name": "Hose" },
     "shorts": { "name": "Kurze Hose" },
@@ -638,6 +650,7 @@
     "seaBoots": { "name": "Seestiefel", "searchWords": "pirat hoch" },
     "highTops": { "name": "Hohe Turnschuhe", "searchWords": "leuchten sneaker stadt rollschuhe" },
     "springBoots": { "name": "Sprung|feder|stiefel", "searchWords": "hüpfen springen feder schuhe erfinder" },
+    "rainBoots": { "name": "Gummistiefel", "searchWords": "regen pfütze platschen schuhe tunnel" },
     "lightUpShoes": { "name": "Leuchtschuhe", "searchWords": "blinken turnschuhe sneaker" },
     "scarf": { "name": "Schal" },
     "backpack": { "name": "Rucksack" },
@@ -648,6 +661,10 @@
     "toolBelt": { "name": "Werk|zeug|gürtel", "searchWords": "erfinder reparieren schraubenschlüssel hammer tasche" },
     "mechanicalWings": { "name": "Mechanische Flügel", "searchWords": "erfinder fliegen gold maschine zahnrad" },
     "windUpKey": { "name": "Aufzieh|schlüssel", "searchWords": "roboter spielzeug drehen rücken uhrwerk erfinder" },
+    "blobBackpack": {
+      "name": "Glibber|rucksack",
+      "searchWords": "wackelpudding tasche kumpel freund rücken durchsichtig tunnel"
+    },
     "cape": { "name": "Cape", "searchWords": "umhang held" },
     "butterflyWings": { "name": "Schmetter|lings|flügel", "searchWords": "flügel fee insekt" }
   },
@@ -1309,6 +1326,23 @@
       "text": "Die Glibber wackeln so schön!",
       "search": "wackelpudding süß durchsichtig glibbertunnel"
     },
+    "collecting_lost_things": {
+      "text": "Ich sammle die verlorenen Sachen aus den Glibbern!",
+      "search": "glibbertunnel ente socke handschuh schlüssel murmel knopf sammeln"
+    },
+    "new_from_tunnels": {
+      "text": "Ich habe etwas Neues aus den Glibbertunneln!",
+      "search": "gesammelt glibbersessel glibberlampe gullydeckeltisch fundsachenregal"
+    },
+    "rain_boots": {
+      "text": "Mit den Gummistiefeln kommst du durch jede Pfütze!",
+      "search": "stiefel schuhe regenstiefel kleidung"
+    },
+    "blob_backpack": {
+      "text": "Der Glibber auf deinem Rücken ist toll!",
+      "search": "glibberrucksack rucksack tasche kleidung"
+    },
+    "rain_outfit": { "text": "Du bist bereit für den Regen!", "search": "regenschirmhut regenjacke kleidung" },
     "make_song": { "text": "Komm, wir machen ein Lied!", "search": "musikstudio studio schlagzeug bass beat" },
     "my_song": { "text": "Das Lied ist von mir!", "search": "musikstudio jukebox beat selbst gemacht" },
     "love_beat": { "text": "Der Beat ist so gut!", "search": "musikstudio lied schlagzeug rhythmus" },

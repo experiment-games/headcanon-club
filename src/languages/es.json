@@ -430,6 +430,13 @@
     "cogClock": { "name": "Reloj de engranajes", "searchWords": "hora tiempo girar tictac alto inventos" },
     "springChair": { "name": "Sillón de resortes", "searchWords": "butaca silla sentar rebotar muelle inventos" },
     "helperBot": { "name": "Robot amigo", "searchWords": "ayudante saluda parpadea mascota chatarra" },
+    "jellySeat": { "name": "Sillón de gelatina", "searchWords": "silla sentar temblar rosa transparente tuneles" },
+    "blobLamp": { "name": "Lámpara de gelatina", "searchWords": "luz brillar bombilla foco noche tuneles" },
+    "manholeTable": { "name": "Mesa de alcantarilla", "searchWords": "tapa desague tubo bocados gelatina tuneles" },
+    "lostAndFound": {
+      "name": "Estante de objetos perdidos",
+      "searchWords": "patito calcetin guante llave canica botas repisa tuneles"
+    },
     "strawNest": { "name": "Nido de heno", "searchWords": "animal dragon cama dormir" },
     "toyBasket": { "name": "Cesta de juguetes", "searchWords": "animal pelota jugar gato perro canasta" },
     "bunting": { "name": "Banderines", "searchWords": "bandera fiesta guirnalda" },
@@ -618,6 +625,7 @@
     },
     "propellerHat": { "name": "Gorra con hélice", "searchWords": "inventos volar girar helicoptero gracioso sombrero" },
     "antennaBand": { "name": "Diadema con antena", "searchWords": "robot bombilla luz brillo resorte inventos" },
+    "umbrellaHat": { "name": "Sombrero paraguas", "searchWords": "lluvia gracioso sombrilla seco tuneles" },
     "catEars": { "name": "Orejas de gato", "searchWords": "gatito animal" },
     "flowerWreath": { "name": "Corona de flores", "searchWords": "guirnalda primavera" },
     "partyHat": { "name": "Gorro de fiesta", "searchWords": "cumpleaños cono sombrero" },
@@ -648,6 +656,7 @@
     "longCoat": { "name": "Abrigo largo", "searchWords": "detective gabardina misterio pista" },
     "dragonJacket": { "name": "Abrigo dragón", "searchWords": "chaqueta dorado oro ciudad fideos" },
     "rivetJacket": { "name": "Chaqueta con remaches", "searchWords": "trabajo abrigo robot luz tornillos inventos" },
+    "raincoat": { "name": "Impermeable", "searchWords": "lluvia chubasquero abrigo capucha amarillo tuneles" },
     "robe": { "name": "Túnica", "searchWords": "mago maga bruja brujo magia capa" },
     "trousers": { "name": "Pantalones" },
     "shorts": { "name": "Pantalones cortos" },
@@ -662,6 +671,7 @@
     "seaBoots": { "name": "Botas de mar", "searchWords": "pirata altas" },
     "highTops": { "name": "Zapatillas altas", "searchWords": "brillo tenis ciudad patinar" },
     "springBoots": { "name": "Botas con resortes", "searchWords": "saltar rebotar muelle zapatos inventos" },
+    "rainBoots": { "name": "Botas de agua", "searchWords": "lluvia goma charco saltar zapatos tuneles" },
     "lightUpShoes": { "name": "Zapatos con luces", "searchWords": "brillo zapatillas tenis" },
     "scarf": { "name": "Bufanda" },
     "backpack": { "name": "Mochila" },
@@ -672,6 +682,7 @@
     "toolBelt": { "name": "Cinturón de herra|mientas", "searchWords": "inventos reparar llave martillo bolsillo" },
     "mechanicalWings": { "name": "Alas mecánicas", "searchWords": "inventos volar doradas metal maquina engranaje" },
     "windUpKey": { "name": "Llave de cuerda", "searchWords": "robot juguete girar espalda inventos" },
+    "blobBackpack": { "name": "Mochila de gelatina", "searchWords": "bolsa amiga espalda transparente tuneles" },
     "cape": { "name": "Capa", "searchWords": "manto" },
     "butterflyWings": { "name": "Alas de mariposa", "searchWords": "hada insecto" }
   },
@@ -1361,6 +1372,20 @@
       "search": "alcantarilla salida siguiente tuneles gelatina"
     },
     "blobs_wobble": { "text": "¡Cómo tiemblan las gelatinas!", "search": "flan lindas transparentes tuneles gelatina" },
+    "collecting_lost_things": {
+      "text": "¡Estoy juntando las cosas perdidas de las gelatinas!",
+      "search": "tuneles gelatina patito calcetin guante llave canica boton coleccionar"
+    },
+    "new_from_tunnels": {
+      "text": "¡Tengo algo nuevo de los túneles de gelatina!",
+      "search": "coleccion sillon lampara mesa alcantarilla estante objetos perdidos"
+    },
+    "rain_boots": {
+      "text": "¡Con esas botas de agua puedes pisar todos los charcos!",
+      "search": "botas zapatos lluvia ropa"
+    },
+    "blob_backpack": { "text": "¡Me encanta la gelatina que llevas en la espalda!", "search": "mochila bolsa ropa" },
+    "rain_outfit": { "text": "¡Con eso la lluvia no te moja!", "search": "sombrero paraguas impermeable ropa" },
     "make_song": { "text": "¡Vamos a hacer una canción!", "search": "estudio musica bateria bajo ritmo melodia" },
     "my_song": { "text": "¡Esta canción la hice yo!", "search": "estudio musica ritmo melodia escucha" },
     "love_beat": { "text": "¡Qué buen ritmo!", "search": "estudio musica cancion tambor bateria baile" },

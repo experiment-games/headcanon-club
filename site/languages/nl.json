@@ -56,6 +56,12 @@
         "warning": "Rode strepen op de grond laten zien waar zo een robot landt.",
         "fixing": "Een duizelige robot staat stil, zodat je zijn bouten kunt vastdraaien.",
         "bigRobot": "Aan het eind wacht een grote robot met een heleboel losse bouten."
+      },
+      "gloopTunnels": {
+        "text": "In de riolen onder de nachtstad wonen chagrijnige blubbers, met verloren spullen vast in hun gelei. Klim door het putdeksel naar beneden, ga ze uit de weg, en gooi ze een hapje toe als hun mond open is. Elk hapje laat een verloren ding eruit ploppen, en van de verloren spullen bouw je meubels en kleren.",
+        "warning": "Rode strepen op de grond laten zien waar zo een blubber landt.",
+        "feeding": "Meteen na een sprong doet een blubber zijn mond wijd open voor een hapje.",
+        "bigGloop": "Aan het eind wacht een grote blubber met een heleboel verloren spullen."
       }
     },
     "looks": {

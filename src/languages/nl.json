@@ -409,6 +409,13 @@
     "cogClock": { "name": "Tandwielklok", "searchWords": "tijd tandwielen draaien tikken staande klok uitvinder" },
     "springChair": { "name": "Spring|veer|stoel", "searchWords": "luie stoel zitten stuiteren veren uitvinder" },
     "helperBot": { "name": "Robotmaatje", "searchWords": "vriend hulpje zwaaien knipperen schroot" },
+    "jellySeat": { "name": "Blubber|stoel", "searchWords": "blubber gelei zitten wiebelen roze doorzichtig tunnels" },
+    "blobLamp": { "name": "Blubber|lamp", "searchWords": "licht gloeien gelei peertje nacht tunnels" },
+    "manholeTable": { "name": "Putdeksel|tafel", "searchWords": "deksel riool buis snacks blubber tunnels" },
+    "lostAndFound": {
+      "name": "Kast met gevonden spullen",
+      "searchWords": "verloren badeend sok want sleutel knikker laarzen rek tunnels"
+    },
     "strawNest": { "name": "Nest van stro", "searchWords": "dier draak bed slapen hooi" },
     "toyBasket": { "name": "Speelgoed|mand", "searchWords": "dier bal spelen kat hond" },
     "bunting": { "name": "Vlaggetjes", "searchWords": "vlag feest slinger vlaggenlijn" },
@@ -594,6 +601,7 @@
     "studioHeadphones": { "name": "Grote koptelefoon", "searchWords": "studio muziek licht liedje" },
     "propellerHat": { "name": "Propellerpet", "searchWords": "uitvinder vliegen draaien helikopter grappig hoed" },
     "antennaBand": { "name": "Antenne|haarband", "searchWords": "robot lampje licht veer diadeem uitvinder" },
+    "umbrellaHat": { "name": "Paraplu|hoed", "searchWords": "regen grappig droog plu tunnels" },
     "catEars": { "name": "Kattenoren", "searchWords": "kat poes kitten dier oortjes" },
     "flowerWreath": { "name": "Bloemenkrans", "searchWords": "bloemen krans lente" },
     "partyHat": { "name": "Feesthoed", "searchWords": "verjaardag feestmuts jarig" },
@@ -624,6 +632,7 @@
     "longCoat": { "name": "Lange jas", "searchWords": "detective regenjas raadsel aanwijzing" },
     "dragonJacket": { "name": "Drakenjas", "searchWords": "draak bomberjack goud stad noedels" },
     "rivetJacket": { "name": "Klink|nagel|jas", "searchWords": "werkjas robot lampje bouten koper uitvinder" },
+    "raincoat": { "name": "Regenjas", "searchWords": "regen jas capuchon geel nat tunnels" },
     "robe": { "name": "Mantel", "searchWords": "tovenaar heks magie gewaad jurk" },
     "trousers": { "name": "Broek" },
     "shorts": { "name": "Korte broek" },
@@ -638,6 +647,7 @@
     "seaBoots": { "name": "Zeelaarzen", "searchWords": "piraat piraten hoog hoge" },
     "highTops": { "name": "Hoge sneakers", "searchWords": "licht gympen stad skate schoenen" },
     "springBoots": { "name": "Spring|veer|laarzen", "searchWords": "stuiteren springen veren schoenen uitvinder" },
+    "rainBoots": { "name": "Regenlaarzen", "searchWords": "kaplaarzen rubber plas stampen schoenen tunnels" },
     "lightUpShoes": { "name": "Schoenen met lichtjes", "searchWords": "lampjes gympen sneakers" },
     "scarf": { "name": "Sjaal" },
     "backpack": { "name": "Rugzak" },
@@ -651,6 +661,7 @@
     },
     "mechanicalWings": { "name": "Metalen vleugels", "searchWords": "uitvinder vliegen goud koper machine tandwiel" },
     "windUpKey": { "name": "Opwind|sleutel", "searchWords": "robot speelgoed draaien rug uurwerk uitvinder" },
+    "blobBackpack": { "name": "Blubber|rugzak", "searchWords": "gelei tas maatje vriendje rug doorzichtig tunnels" },
     "cape": { "name": "Cape", "searchWords": "held superheld" },
     "butterflyWings": { "name": "Vlindervleugels", "searchWords": "fee elfje insect" }
   },
@@ -1320,6 +1331,20 @@
       "text": "Wat wiebelen die blubbers leuk!",
       "search": "pudding schattig doorzichtig blubbertunnels"
     },
+    "collecting_lost_things": {
+      "text": "Ik verzamel de verloren spullen uit de blubbers!",
+      "search": "blubbertunnels badeend sok want sleutel knikker knoop verzamelen"
+    },
+    "new_from_tunnels": {
+      "text": "Ik heb iets nieuws uit de blubbertunnels!",
+      "search": "verzameld blubberstoel blubberlamp putdekseltafel kast gevonden spullen"
+    },
+    "rain_boots": {
+      "text": "Met die regenlaarzen kun je door elke plas!",
+      "search": "laarzen schoenen kaplaarzen kleren jouw"
+    },
+    "blob_backpack": { "text": "Wat een leuke blubber op je rug!", "search": "blubberrugzak rugzak tas kleren jouw" },
+    "rain_outfit": { "text": "Jij bent klaar voor de regen!", "search": "parapluhoed regenjas kleren" },
     "make_song": { "text": "Kom, we maken een liedje!", "search": "muziekstudio drums bas beat melodie" },
     "my_song": { "text": "Dit liedje heb ik gemaakt!", "search": "muziekstudio jukebox beat melodie luister" },
     "love_beat": { "text": "Deze beat is zo goed!", "search": "muziekstudio liedje drums dansen ritme" },

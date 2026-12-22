@@ -64,6 +64,38 @@ const GLASS_EDGE_LIGHT = 0.45;
 /** Round surfaces get bands of one tone instead of a smooth gradient. This is the difference between two bands. */
 const BAND_SHADE = 0.08;
 
+/**
+ * Directions for the light on jelly, in tiles: straight at the eye, up and to the left of that where the lamp of the
+ * room shines on it, and down and to the right where that light comes out again.
+ */
+const TO_CAMERA = getUnit({ x: 1, y: 1, z: (2 * TILE_HALF_HEIGHT) / TILE_LENGTH });
+const TO_SHINE = getUnit({ x: 0.22, y: 0.78, z: 1.02 });
+const TO_GLOW = getUnit({ x: 1, y: -0.4, z: -0.3 });
+
+/** How much the surface of jelly has to face the lamp for its shine, for its light side, and to not be dark. */
+const JELLY_SHINE = 0.985;
+const JELLY_LIGHT_SIDE = 0.8;
+const JELLY_DARK_SIDE = 0.4;
+
+/** How much white is in the light side of jelly, and how much ink in its dark side and in its rim on top of that. */
+const JELLY_LIGHT = 0.4;
+const JELLY_DARK = 0.14;
+
+/** How much the surface of jelly faces the eye at its rim, and where it is as clear as it gets. */
+const JELLY_RIM = 0.3;
+const JELLY_MIDDLE = 0.55;
+
+/** How much the rim of jelly hides, and its shine. */
+const JELLY_RIM_OPACITY = 0.95;
+
+/** How much the rim of jelly has to face the way that light comes out of it, how white it is there, and what it hides. */
+const JELLY_GLOW = 0.6;
+const JELLY_GLOW_LIGHT = 0.5;
+const JELLY_GLOW_OPACITY = 0.85;
+
+/** How much is left of what jelly hides in front of a thing. */
+const JELLY_COVER = 0.6;
+
 const UP: Point3D = { x: 0, y: 0, z: 1 };
 
 /** A surface that faces this way has exactly the colour of its part. */
@@ -88,6 +120,16 @@ function mix(from: Colour, to: Colour, amount: number): Colour {
     from[1] + (to[1] - from[1]) * amount,
     from[2] + (to[2] - from[2]) * amount,
   ];
+}
+
+function getDot(one: Point3D, other: Point3D): number {
+  return one.x * other.x + one.y * other.y + one.z * other.z;
+}
+
+function getUnit(direction: Point3D): Point3D {
+  const size = Math.hypot(direction.x, direction.y, direction.z);
+
+  return { x: direction.x / size, y: direction.y / size, z: direction.z / size };
 }
 
 function getColour(colours: Float32Array, index: number): Colour {
@@ -161,7 +203,7 @@ function drawHull(raster: Raster<Surface>, hull: Hull, frame: Frame): void {
 }
 
 /** Paints a mark over the pixels of its shape, unless something is in front of it. Snow covers it. */
-function drawMark({ raster, snow }: Picture, mark: Mark, { origin, toScene }: Frame): void {
+function drawMark(raster: Raster<Surface>, snow: Uint8Array | null, mark: Mark, { origin, toScene }: Frame): void {
   const { point, width, height, colour, offset, group } = mark;
   const [x, y] = toScene([point.x, point.y]);
   const [screenX, screenY] = projectPoint(origin, x, y, point.z);
@@ -274,17 +316,92 @@ function findSpriteIndex(frame: Frame, { part }: Surface, pixelX: number, pixelY
   return frame.getSpriteIndex(part.layer, x, y);
 }
 
-/** Tints everything behind glass. Of glass behind other glass, only the one in front is visible. */
+/** A colour, and how much it hides of what is behind it. */
+interface Paint {
+  colour: Colour;
+  opacity: number;
+}
+
+/** Whether a pixel is next to one of another shape that is in front of it. */
+function isBehindOtherShape(raster: Raster<Surface>, surface: Surface, i: number, x: number, y: number): boolean {
+  return NEIGHBOURS.some(([stepX, stepY]) => {
+    const j = raster.getIndex(x + stepX, y + stepY);
+    const other = raster.surfaces[j];
+
+    return other && other.part.group !== surface.part.group && raster.depths[j] - raster.depths[i] > OVERLAP_DISTANCE;
+  });
+}
+
+/** Glass is flat, so only the edge of its top catches the light. */
+function getGlassPaint(glassRaster: Raster<Surface>, surface: Surface, colour: Colour, x: number, y: number): Paint {
+  const below = glassRaster.surfaces[glassRaster.getIndex(x, y + 1)];
+  const isEdge = surface.isTop && below && !below.isTop && !surface.part.isGlowing;
+  const edgeLight = isEdge ? GLASS_EDGE_LIGHT : 0;
+
+  return { colour: mix(colour, WHITE, edgeLight), opacity: Math.min(1, (surface.part as Glass).opacity + edgeLight) };
+}
+
+/**
+ * Jelly hides more the further its surface turns away from the eye, in a few steps. It is lighter towards the lamp of
+ * the room, which shines on it, and the light comes out again at the rim on the other side. Where another lump of it is
+ * in front, it has a soft line.
+ */
+function getJellyPaint(surface: Surface, point: Point3D, frame: Frame, isCovering: boolean, isCreased: boolean): Paint {
+  const normal = getNormalAt(surface, point, frame);
+  const size = Math.hypot(normal.x, normal.y, normal.z) || 1;
+  const facing = getDot(normal, TO_CAMERA) / size;
+  const light = getDot(normal, TO_SHINE) / size;
+  const { colour: partColour, opacity } = surface.part as Glass;
+  const colour = parseColour(partColour);
+
+  if (light > JELLY_SHINE) {
+    return { colour: WHITE, opacity: JELLY_RIM_OPACITY };
+  }
+
+  const toned =
+    light > JELLY_LIGHT_SIDE
+      ? mix(colour, WHITE, JELLY_LIGHT)
+      : light > JELLY_DARK_SIDE
+        ? mix(colour, WHITE, JELLY_LIGHT / 4)
+        : mix(colour, INK, JELLY_DARK);
+
+  if (facing < JELLY_RIM) {
+    return getDot(normal, TO_GLOW) / size > JELLY_GLOW
+      ? { colour: mix(colour, WHITE, JELLY_GLOW_LIGHT), opacity: JELLY_GLOW_OPACITY }
+      : { colour: mix(toned, INK, JELLY_DARK), opacity: JELLY_RIM_OPACITY };
+  }
+
+  // What is stuck in the jelly shows through more than what is behind it.
+  const depthOpacity = facing < JELLY_MIDDLE || isCreased ? (opacity + JELLY_RIM_OPACITY) / 2 : opacity;
+
+  return {
+    colour: isCreased ? mix(toned, INK, CREASE_INK) : toned,
+    opacity: isCovering ? depthOpacity * JELLY_COVER : depthOpacity,
+  };
+}
+
+/**
+ * Tints everything behind glass and jelly. Of glass behind other glass, only the one in front is visible. Marks on
+ * jelly hide what is behind them.
+ */
 function drawGlasses(
   { raster, glassRaster, colours, opacities, separateGlass }: Picture,
   glasses: Glass[],
+  marks: Mark[],
   frame: Frame,
 ): void {
   for (const glass of glasses) {
     drawSolid(glassRaster, glass, frame);
   }
 
-  const opacityOfPart = new Map<Part, number>(glasses.map((glass) => [glass, glass.opacity]));
+  const glassParts = new Set<Part>(glasses);
+  const jellyShapes = new Set(glasses.filter(({ curve }) => curve).map(({ group }) => group));
+
+  for (const mark of marks) {
+    if (jellyShapes.has(mark.group)) {
+      drawMark(glassRaster, null, mark, frame);
+    }
+  }
 
   glassRaster.forEachSurface((surface, i, x, y) => {
     const depth = glassRaster.depths[i];
@@ -293,13 +410,13 @@ function drawGlasses(
       return;
     }
 
-    const below = glassRaster.surfaces[glassRaster.getIndex(x, y + 1)];
-    const isEdge = surface.isTop && below && !below.isTop && !surface.part.isGlowing;
-    const edgeLight = isEdge ? GLASS_EDGE_LIGHT : 0;
-    const colour = mix(getSurfaceColour(surface, frame, x, y, depth), WHITE, edgeLight);
-    const opacity = Math.min(1, (opacityOfPart.get(surface.part) ?? 0) + edgeLight);
-
     const behind = raster.surfaces[i];
+    const isCreased = isBehindOtherShape(glassRaster, surface, i, x, y);
+    const { colour, opacity } = !glassParts.has(surface.part)
+      ? { colour: getSurfaceColour(surface, frame, x, y, depth), opacity: 1 }
+      : surface.curve
+        ? getJellyPaint(surface, getScenePoint(frame, x, y, depth), frame, behind !== undefined, isCreased)
+        : getGlassPaint(glassRaster, surface, getSurfaceColour(surface, frame, x, y, depth), x, y);
     const spriteIndex = findSpriteIndex(frame, surface, x, y, depth);
 
     if (behind && spriteIndex > findSpriteIndex(frame, behind, x, y, raster.depths[i])) {
@@ -464,12 +581,12 @@ export function createModelSprites(model: Model, frame: Frame): ModelSprite[] {
     picture.snow = findSnow(picture.raster, model, frame);
   }
 
-  marks.forEach((mark) => drawMark(picture, mark, frame));
+  marks.forEach((mark) => drawMark(picture.raster, picture.snow, mark, frame));
   shadePixels(picture, frame);
   inkPixels(picture);
 
   if (glasses.length) {
-    drawGlasses(picture, glasses, frame);
+    drawGlasses(picture, glasses, marks, frame);
   }
 
   return splitIntoSprites(picture, frame);
