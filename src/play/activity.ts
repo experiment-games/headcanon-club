@@ -10,6 +10,7 @@ import type { Level } from './level';
 export const ACTIVITY_GROUPS = {
   game: texts.activityGroups.game,
   help: texts.activityGroups.help,
+  maze: texts.activityGroups.maze,
   sport: texts.activityGroups.sport,
   work: texts.activityGroups.work,
 };

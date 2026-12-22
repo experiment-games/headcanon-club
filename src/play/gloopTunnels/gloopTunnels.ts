@@ -92,16 +92,17 @@ function createBlobFigure(blob: Creature, ignoresClicks: boolean): Figure {
 const { activity, isMapReady } = createMazeActivity({
   id: 'gloopTunnels',
   name: texts.activities.gloopTunnels.name,
-  icon: 'noodles',
+  icon: 'blob',
   hint: texts.activities.gloopTunnels.hint,
-  countIcon: 'happy',
+  countIcon: 'blob',
   countLabel: texts.activities.gloopTunnels.countLabel,
   home: nightCity,
   style: TUNNEL_STYLE,
   homeGate: 'manhole',
   kind: BLOBS,
   partIcon: 'heart',
-  gateMarker: { icon: 'swirlGate', height: 88 },
+  // Just above the top of the shaft of the ladder.
+  gateMarker: { icon: 'ladder', height: 96 },
   createCreatureFigure: createBlobFigure,
   getPartLook: (part, frame) => ({
     sprite: getLostThingSprite(LOST_THINGS[part], frame),

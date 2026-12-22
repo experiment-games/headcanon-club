@@ -751,7 +751,13 @@
       "countLabel": "Túneis concluídos"
     }
   },
-  "activityGroups": { "game": "Jogos", "help": "Ajudar", "sport": "Esportes", "work": "Trabalho" },
+  "activityGroups": {
+    "game": "Jogos",
+    "help": "Ajudar",
+    "maze": "Labirintos",
+    "sport": "Esportes",
+    "work": "Trabalho"
+  },
   "levels": { "easy": "Fácil", "medium": "Médio", "hard": "Difícil", "veryHard": "Muito difícil" },
   "quests": {
     "dustyParty": {

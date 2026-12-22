@@ -1657,6 +1657,7 @@
   "activityGroups": {
     "game": "Games",
     "help": "Help",
+    "maze": "Mazes",
     "sport": "Sport",
     "work": "Work"
   },

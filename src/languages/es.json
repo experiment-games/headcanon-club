@@ -754,7 +754,7 @@
       "countLabel": "Túneles superados"
     }
   },
-  "activityGroups": { "game": "Juegos", "help": "Ayudar", "sport": "Deporte", "work": "Trabajo" },
+  "activityGroups": { "game": "Juegos", "help": "Ayudar", "maze": "Laberintos", "sport": "Deporte", "work": "Trabajo" },
   "levels": { "easy": "Fácil", "medium": "Medio", "hard": "Difícil", "veryHard": "Muy difícil" },
   "quests": {
     "dustyParty": {

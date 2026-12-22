@@ -737,7 +737,7 @@
       "countLabel": "Tunnels gehaald"
     }
   },
-  "activityGroups": { "game": "Spelletjes", "help": "Helpen", "sport": "Sport", "work": "Werk" },
+  "activityGroups": { "game": "Spelletjes", "help": "Helpen", "maze": "Doolhoven", "sport": "Sport", "work": "Werk" },
   "levels": { "easy": "Makkelijk", "medium": "Gemiddeld", "hard": "Moeilijk", "veryHard": "Heel moeilijk" },
   "quests": {
     "dustyParty": {

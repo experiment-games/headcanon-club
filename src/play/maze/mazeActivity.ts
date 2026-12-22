@@ -250,7 +250,7 @@ export function createMazeActivity(maze: MazeDefinition): { activity: Activity; 
     id,
     name: maze.name,
     icon: maze.icon,
-    group: 'game',
+    group: 'maze',
     hint: maze.hint,
     countIcon: maze.countIcon,
     countLabel: maze.countLabel,

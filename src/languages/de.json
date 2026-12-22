@@ -738,7 +738,7 @@
       "countLabel": "Geschaffte Tunnel"
     }
   },
-  "activityGroups": { "game": "Spiele", "help": "Helfen", "sport": "Sport", "work": "Arbeit" },
+  "activityGroups": { "game": "Spiele", "help": "Helfen", "maze": "Labyrinthe", "sport": "Sport", "work": "Arbeit" },
   "levels": { "easy": "Leicht", "medium": "Mittel", "hard": "Schwer", "veryHard": "Sehr schwer" },
   "quests": {
     "dustyParty": {
