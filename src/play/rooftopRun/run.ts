@@ -96,12 +96,19 @@ export function getSpeed(ease: number): number {
   return pickByEase(SPEED, ease);
 }
 
+/** How long a jump to a higher roof lasts until the skater is back at the height of that roof. */
+function getJumpSecondsUp(rise: number): number {
+  return (JUMP_SPEED + Math.sqrt(JUMP_SPEED ** 2 - 2 * GRAVITY * Math.max(0, rise))) / GRAVITY;
+}
+
 function createRoof(previous: Roof, ease: number): Roof {
   const speed = getSpeed(ease);
-  const gap = speed * JUMP_SECONDS * pickByEase(GAP_SHARE, ease) * (0.72 + Math.random() * 0.28);
   const step = pickByEase(HEIGHT_STEP, ease) * (Math.random() * 2 - 1);
-  const start = previous.end + gap;
   const height = Math.round(Math.max(LOWEST_ROOF, Math.min(HIGHEST_ROOF, previous.height + step)));
+  // The longest jump is shorter to a higher roof, so the gap to one is narrower too.
+  const longestJump = speed * getJumpSecondsUp(height - previous.height);
+  const gap = longestJump * pickByEase(GAP_SHARE, ease) * (0.72 + Math.random() * 0.28);
+  const start = previous.end + gap;
   const roof = { start, height, seed: Math.floor(Math.random() * 1000), rail: null, box: null };
   const chance = Math.random();
 
