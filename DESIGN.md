@@ -77,7 +77,7 @@ Every child should be able to make someone that they feel good about.
 - Helping has no time limit, and never makes a child feel guilty. Nothing wilts, gets sad or suffers while they are away.
 - No stock or money to manage.
 - A game waits until the player starts it, with a button that shows how.
-- A level is equally hard on every screen. Never make someone turn their phone, only offer it.
+- A level is about as hard on every screen. Never make someone turn their phone, only offer it.
 - A finger only tells how far to move, because a hand would cover the game. Only where nothing moves can it pick what it touches.
 
 ### Work, sport and games
