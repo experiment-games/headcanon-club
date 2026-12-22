@@ -162,6 +162,11 @@
         "text": "The game has no end, and there is always something left to do.",
         "help": "agree on a time together. You can also set how long your child can play each day. The game warns them ten minutes before the time is up, and everything is saved."
       },
+      "limit": {
+        "title": "A child can get around the time limit",
+        "text": "The time limit works in the game on this device. A child who knows a lot about computers or phones may find a way to play longer anyway.",
+        "help": "agree on the time together, so that the limit is something your child keeps to, and not something to beat."
+      },
       "friends": {
         "title": "Your child may see a guest as a real friend",
         "text": "The guests are kind, but they are not real people. They don't notice when your child is sad or needs help.",

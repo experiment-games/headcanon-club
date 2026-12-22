@@ -152,6 +152,11 @@
         "text": "O jogo não tem fim, e sempre sobra alguma coisa para fazer.",
         "help": "combinar um tempo com a criança. Você também pode definir quanto ela pode jogar por dia. O jogo avisa dez minutos antes de o tempo acabar, e tudo fica salvo."
       },
+      "limit": {
+        "title": "A criança pode dar um jeito de burlar o limite de tempo",
+        "text": "O limite de tempo vale no jogo deste aparelho. Uma criança que entende bastante de computadores ou celulares pode achar um jeito de jogar mais tempo mesmo assim.",
+        "help": "combinar o tempo com a criança, para que o limite seja algo que ela respeita, e não um desafio para vencer."
+      },
       "friends": {
         "title": "A criança pode ver um personagem como um amigo de verdade",
         "text": "Os personagens são gentis, mas não são pessoas de verdade. Eles não percebem quando a criança está triste ou precisa de ajuda.",

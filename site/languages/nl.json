@@ -155,6 +155,11 @@
         "text": "Het spel heeft geen einde, en er is altijd nog iets te doen.",
         "help": "spreek samen een tijd af. Je kunt ook instellen hoelang je kind per dag kan spelen. Het spel waarschuwt tien minuten voordat de tijd om is, en alles wordt bewaard."
       },
+      "limit": {
+        "title": "Een kind kan de tijdslimiet omzeilen",
+        "text": "De tijdslimiet werkt in het spel op dit apparaat. Een kind dat veel weet van computers of telefoons, vindt misschien toch een manier om langer te spelen.",
+        "help": "spreek de tijd samen af, zodat je kind zich aan de limiet wil houden, in plaats van eromheen te werken."
+      },
       "friends": {
         "title": "Je kind kan een gast als een echte vriend zien",
         "text": "De gasten zijn aardig, maar het zijn geen echte mensen. Ze merken het niet als je kind verdrietig is of hulp nodig heeft.",

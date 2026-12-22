@@ -155,6 +155,11 @@
         "text": "Das Spiel hat kein Ende, und es gibt immer noch etwas zu tun.",
         "help": "Macht zusammen eine Zeit aus. Du kannst auch einstellen, wie lange dein Kind am Tag spielen kann. Das Spiel sagt zehn Minuten vorher Bescheid, und alles wird gespeichert."
       },
+      "limit": {
+        "title": "Ein Kind kann das Zeitlimit umgehen",
+        "text": "Das Zeitlimit gilt im Spiel auf diesem Gerät. Ein Kind, das sich gut mit Computern oder Handys auskennt, findet vielleicht trotzdem einen Weg, länger zu spielen.",
+        "help": "Macht die Zeit zusammen aus, damit sich dein Kind an das Limit hält, statt es auszutricksen."
+      },
       "friends": {
         "title": "Dein Kind sieht einen Gast vielleicht als echten Freund",
         "text": "Die Gäste sind nett, aber sie sind keine echten Menschen. Sie merken nicht, wenn dein Kind traurig ist oder Hilfe braucht.",

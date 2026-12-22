@@ -152,6 +152,11 @@
         "text": "El juego no tiene final, y siempre queda algo por hacer.",
         "help": "acordar un tiempo en familia. También puedes fijar cuánto puede jugar cada día. El juego avisa diez minutos antes de que se acabe el tiempo, y todo queda guardado."
       },
+      "limit": {
+        "title": "Un peque puede saltarse el límite de tiempo",
+        "text": "El límite de tiempo funciona en el juego de este dispositivo. Un peque que sabe mucho de ordenadores o móviles puede encontrar la forma de jugar más tiempo igualmente.",
+        "help": "acordar el tiempo en familia, para que el límite sea algo que tu peque respeta, y no algo que burlar."
+      },
       "friends": {
         "title": "Tu peque puede ver a un invitado como un amigo real",
         "text": "Los invitados son amables, pero no son personas reales. No se dan cuenta si tu peque está triste o necesita ayuda.",
