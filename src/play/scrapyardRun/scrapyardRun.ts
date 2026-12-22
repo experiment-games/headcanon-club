@@ -8,6 +8,7 @@ import { createFurniture } from '../../world/room';
 import { createShape } from '../../world/roomShapes';
 import { clock, createRoom, inventorsYard, room } from '../../world/state';
 import type { Activity, Figure, Marker } from '../activity';
+import { walkToStation } from '../carrying';
 import { findGoal, getProgress } from '../collection';
 import { showEffect } from '../effects';
 import { play } from '../playState';
@@ -41,7 +42,7 @@ import { drawWarningSpot } from './warnings';
 
 // A run through a map of the scrapyard that is new every time: a few chambers with little robots, and then an arena
 // with a big robot, after which a new run starts on a new map. The maps belong to the run alone, so it goes on there.
-// The player comes out of a swirl gate, which closes behind them. The gate in the arena opens once the big robot is
+// A swirl gate in the inventors yard leads into the maze. The player comes out of a swirl gate, which closes behind them. The gate in the arena opens once the big robot is
 // happy, and a click on it or on the spot in front of it takes the player through to the next map.
 
 /** How many frames the robots show each second. */
@@ -64,6 +65,8 @@ const EXIT_HINT_SECONDS = 3;
 
 /** How high the marker above a swirl gate is, in pixels: just above the cog on top. */
 const GATE_MARKER_HEIGHT = 88;
+
+const GATE_TYPE = 'swirlGate';
 
 /** The map that the player is in or on the way to, and whether its robots are there yet. */
 interface RunMap {
@@ -103,6 +106,25 @@ function goToNewMap(): void {
   // The middle of the gate is one spot along the wall from its corner.
   const middle = rotation === 0 ? { x: gateX, y: gateY + 1 } : { x: gateX + 1, y: gateY };
   play.trip = { room: current.room, tile: { x, y }, facing: getFacing(x - middle.x, y - middle.y) };
+}
+
+/** Walks into the swirl gate of the inventors yard and through it to a new map, or goes there right away without one. */
+function enterMaze(): void {
+  const gate = room === inventorsYard ? room.furniture.find(({ type }) => type === GATE_TYPE) : undefined;
+
+  if (!gate) {
+    goToNewMap();
+
+    return;
+  }
+
+  walkToStation(gate, () => {
+    if (play.activity === SCRAPYARD_RUN && !current) {
+      showEffect(player, 'star');
+      playSlide(440, 1320, 0.35, 0.08);
+      goToNewMap();
+    }
+  });
 }
 
 /** The piece in the current map that was placed as a gate. */
@@ -271,9 +293,11 @@ export const SCRAPYARD_RUN: Activity = {
   home: inventorsYard,
   stepsPerGoal: PARTS_PER_PIECE,
 
+  startsAt: GATE_TYPE,
+
   start() {
     resetRun();
-    goToNewMap();
+    enterMaze();
   },
 
   stop() {
@@ -323,7 +347,20 @@ export const SCRAPYARD_RUN: Activity = {
 
   clickFigure: (id) => isInRun() && tapRobot(id),
 
-  clickFurniture: (furniture) => isInRun() && current !== null && useGate(current, furniture),
+  clickFurniture(furniture) {
+    if (current) {
+      return isInRun() && useGate(current, furniture);
+    }
+
+    // The player went somewhere else on the way to the gate in the yard.
+    if (furniture.type === GATE_TYPE && room === inventorsYard) {
+      enterMaze();
+
+      return true;
+    }
+
+    return false;
+  },
 
   clickTile(tile) {
     const robot = listAwakeRobots().find(({ x, y }) => Math.round(x) === tile.x && Math.round(y) === tile.y);

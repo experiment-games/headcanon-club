@@ -14,7 +14,7 @@ import { collection, findGoal, getProgress, getStepsPerGoal, listCollection } fr
 import { effects } from '../effects';
 import { type Level, LEVEL_NAMES } from '../level';
 import { play, restorePlay } from '../playState';
-import { startActivity, stopActivity } from '../runActivity';
+import { findActivityAt, startActivity, stopActivity } from '../runActivity';
 import { runFor, runUntil } from '../simulate';
 import {
   type Chamber,
@@ -74,6 +74,8 @@ function begin(level: Level, hasHelp = false): void {
     toggleHelp();
   }
 
+  // The player walks into the gate in the yard first.
+  runUntil(() => play.trip !== null, 30);
   takeTrip();
   runUntil(isMapReady, 1);
 }
@@ -351,6 +353,21 @@ describe('a warning', () => {
 });
 
 describe('the scrapyard run', () => {
+  it('starts at the swirl gate in the inventors yard, which the player walks through', () => {
+    goToRoom(inventorsYard);
+    const gate = room.furniture.find(({ type }) => type === 'swirlGate')!;
+
+    expect(gate.state).toBe(1);
+    expect(findActivityAt(gate)).toBe(SCRAPYARD_RUN);
+
+    startActivity(SCRAPYARD_RUN, 'easy');
+
+    expect(play.trip).toBeNull();
+    expect(runUntil(() => play.trip !== null, 30)).toBe(true);
+    // The spot in front of the middle of the gate.
+    expect(getPlayerSpot()).toEqual({ x: gate.x + 1, y: gate.y + 1 });
+  });
+
   it('takes the player into a map of its own, and keeps going there', () => {
     begin('medium');
 

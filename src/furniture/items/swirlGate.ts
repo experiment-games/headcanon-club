@@ -175,6 +175,8 @@ export default {
   width: 1,
   depth: LENGTH,
   stateCount: 2,
+  /** People go through it from the spot in front of its middle. */
+  useTile: [1, 1],
   frameCount: FRAME_COUNT,
   framesPerSecond: 6,
   getLight: ({ state }) =>
