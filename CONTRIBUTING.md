@@ -11,6 +11,7 @@ How to work on the code. Read [DESIGN.md](DESIGN.md) first if a change is someth
 - `npm run build` builds the game and the website into `dist`.
 - `npm run desktop` builds the game and opens it as a desktop app.
 - `npm run desktop:build` makes the file that people download for the system that you are on, in `dist-desktop`.
+- `npm run picture -- tools/pictures/welcome.js` takes a picture of a scene, in `screenshots`. See "Pictures".
 
 Everything that is pushed to `main` goes online, once the checks pass. The same checks run on every pull request.
 
@@ -32,6 +33,16 @@ These only work with `npm run dev`, and aren't in the built game.
 - `debug.setHour(21)` stops the clock at an hour, and `debug.pauseTime()` at the time that it is. `debug.resumeTime()` goes back to the local time.
 - `debug.showIds()` shows the id of what the mouse is on while you hold Control, until `debug.hideIds()`.
 - `debug.edit()` opens the editor, like F2.
+
+### Pictures
+
+A scene in `tools/pictures/` sets up a moment exactly, and `npm run picture` takes a picture of it. The game starts in a new browser with nothing of yours, with held frames, the same chances every time and a fixed date. So a scene always gives the same picture. The first time, run `npx playwright install chromium`.
+
+- A scene runs the commands of `src/debugScene.ts`, such as `debug.go('castle')`, `debug.put('Poppy', 18, 41, 2)`, `debug.sit('Mika', 'sofa')`, `debug.say(...)` and `debug.step(0.5)`. The options of a scene are at the top of `tools/picture.js`.
+- `--run "await debug.go('castle'); debug.step(1)"` takes a picture without a file for it. `--room --trim` takes only the room, with each of its pixels as one pixel, like the pictures of the website.
+- `--url http://localhost:5173/` uses the game of `npm run dev`, which is faster.
+- After each picture, `debug.check()` says who is out of view or mostly behind something, and what stands between people who are close together. `debug.who()` lists everyone with where they are and what covers them.
+- The same commands work in the console of the browser, with `debug.hold()` and `debug.release()` for the frames.
 
 ### The editor of the public rooms
 

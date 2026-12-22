@@ -125,7 +125,7 @@ function showName(top: number): void {
   }
 }
 
-function removeName(): void {
+export function removePlaceName(): void {
   nameLabel.classList.remove('shown', 'leaving');
   nameSecondsLeft = 0;
 }
@@ -186,7 +186,7 @@ export function startTrip(destination: Room): void {
     arrivedAt: null,
   });
   setPhase(trip, trip.phase);
-  removeName();
+  removePlaceName();
   nameLabel.textContent = getRoomName(destination);
 }
 
@@ -197,6 +197,11 @@ export function afterTrip(action: () => void): void {
   } else {
     action();
   }
+}
+
+/** Whether anything of a trip is still on the screen, until the last of the ripple is gone. */
+export function isTraveling(): boolean {
+  return trip !== null;
 }
 
 /** Walks on as far as the room is ready, but never faster than a person can. */
@@ -274,7 +279,7 @@ function openRoom(currentTrip: Trip): void {
     showName(Infinity);
     nameSecondsLeft = NAME_SECONDS;
   } else {
-    removeName();
+    removePlaceName();
   }
 
   currentTrip.ripple = createRipple(canvas.width, canvas.height, getPlayerPosition(scale), true);
@@ -320,7 +325,7 @@ function refit(currentTrip: Trip): void {
 
   fitCanvas(currentTrip.scale);
   currentTrip.floor = createRippleFloor(canvas.width, canvas.height);
-  removeName();
+  removePlaceName();
   setPhase(currentTrip, 'covered');
 }
 

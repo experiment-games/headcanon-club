@@ -9,6 +9,7 @@ Headcanon Club is a browser game in TypeScript: an isometric pixel graphics holi
 - `npm test` runs the tests once.
 - `npm run format` fixes lint problems and formatting.
 - `npm run check` runs the type checker, linter, formatting check and tests. It must pass before work is done.
+- `npm run picture -- <scene>` takes a picture of an exact moment in the game. Use it instead of playing to the moment, and read what `debug.check()` says about the picture. See "Pictures" in CONTRIBUTING.md.
 
 ## Working here
 

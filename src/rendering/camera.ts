@@ -1,6 +1,6 @@
 import { projectPoint } from '../drawing/pixels';
 import { play } from '../play/playState';
-import type { Point3D, Vector } from '../types';
+import type { Point, Point3D, Vector } from '../types';
 import { getFloorUnder, getPosition, player } from '../world/characters';
 import { getFloorHeight } from '../world/roomShapes';
 import { clock, room } from '../world/state';
@@ -77,6 +77,11 @@ export function panBy([x, y]: Vector): void {
 /** Shows everything at another scale. The canvas has to be resized after this. */
 export function setZoom(scale: number | null): void {
   zoom = scale;
+}
+
+/** Looks at the middle of a tile of the current room, until stopPanning(). */
+export function lookAtTile({ x, y }: Point): void {
+  pannedFocus = projectPoint([0, 0], x + 0.5, y + 0.5, getFloorHeight(room.shape, x + 0.5, y + 0.5));
 }
 
 /** Goes back to the player. */

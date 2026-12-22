@@ -56,6 +56,9 @@ const MAXIMUM_FRAME_SECONDS = 0.05;
 
 let lastTimestamp = 0;
 
+/** Developers can stop the frames from coming by themselves, and then make them one by one. See debug.ts. */
+const frames = { isHeld: false };
+
 /** Moves everything forward in time that happens in the room. */
 function updateWorld(seconds: number): void {
   updateActivities(seconds);
@@ -92,25 +95,16 @@ function updateWorld(seconds: number): void {
   updateSparks();
 }
 
-function runFrame(timestamp: number): void {
-  if (uiState.isRestarting) {
-    return;
-  }
-
-  const realSeconds = (timestamp - lastTimestamp) / 1000;
+/** Moves the game on by the time since the last frame, and draws it. */
+function advanceFrame(realSeconds: number): void {
   const seconds = Math.min(MAXIMUM_FRAME_SECONDS, realSeconds);
-  lastTimestamp = timestamp;
 
   if (updateClosingTime(realSeconds)) {
-    requestAnimationFrame(runFrame);
-
     return;
   }
 
   // Nothing happens in a room before the player can see it.
   if (updateTravelScreen(seconds)) {
-    requestAnimationFrame(runFrame);
-
     return;
   }
 
@@ -138,6 +132,20 @@ function runFrame(timestamp: number): void {
   updateQuestNews();
   updateCloseUp(seconds);
   updateUnlockShop();
+}
+
+function runFrame(timestamp: number): void {
+  if (uiState.isRestarting) {
+    return;
+  }
+
+  const realSeconds = (timestamp - lastTimestamp) / 1000;
+  lastTimestamp = timestamp;
+
+  if (!frames.isHeld) {
+    advanceFrame(realSeconds);
+  }
+
   requestAnimationFrame(runFrame);
 }
 
@@ -192,7 +200,12 @@ function startGame(): void {
   ]);
 
   if (import.meta.env.DEV) {
-    setUpDebugCommands();
+    setUpDebugCommands({
+      advance: advanceFrame,
+      hold(isHeld) {
+        frames.isHeld = isHeld;
+      },
+    });
   }
 
   afterTrip(welcomePlayer);

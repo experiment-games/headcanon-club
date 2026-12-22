@@ -397,6 +397,11 @@ export function findItemAt(screenX: number, screenY: number): DrawItem | null {
   );
 }
 
+/** What stood in the view of the current room in the last frame, from back to front. */
+export function listDrawnItems(): readonly DrawItem[] {
+  return lastDrawList;
+}
+
 /** Whether the furniture that is being placed is at a screen position, also behind something else. */
 export function isPreviewAt(screenX: number, screenY: number): boolean {
   return lastDrawList.some((item) => item.isPreview && isDrawnAt(item, screenX, screenY));

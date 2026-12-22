@@ -1,3 +1,4 @@
+import { createSceneCommands, type FrameControl } from './debugScene';
 import { uiState } from './ui/uiState';
 import { findOnFloor, findOnWall } from './world/room';
 import { clock } from './world/state';
@@ -103,15 +104,17 @@ const DEBUG_COMMANDS = {
   },
 };
 
+export type DebugCommands = typeof DEBUG_COMMANDS & ReturnType<typeof createSceneCommands>;
+
 declare global {
   interface Window {
     /** Only there in development. */
-    debug?: typeof DEBUG_COMMANDS;
+    debug?: DebugCommands;
   }
 }
 
-export function setUpDebugCommands(): void {
-  window.debug = DEBUG_COMMANDS;
+export function setUpDebugCommands(frames: FrameControl): void {
+  window.debug = { ...DEBUG_COMMANDS, ...createSceneCommands(frames) };
   setUpIdTag();
 
   addEventListener('keydown', (event) => {
