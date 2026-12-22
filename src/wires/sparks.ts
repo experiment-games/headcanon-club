@@ -1,8 +1,11 @@
+import { projectPoint } from '../drawing/pixels';
 import { CATALOGUE } from '../furniture/catalogue';
+import type { Surroundings } from '../furniture/definition';
 import { getCoveredTiles } from '../furniture/geometry';
 import { getMiddle } from '../furniture/middle';
+import { getSurroundings } from '../rendering/surroundings';
 import { BEAT_SECONDS } from '../sound';
-import type { Character, Furniture, Room, Wire } from '../types';
+import type { Character, Furniture, Room, Vector, Wire } from '../types';
 import { player } from '../world/characters';
 import { useFurniture } from '../world/furnitureActions';
 import { findPublicRoom } from '../world/publicRooms';
@@ -37,6 +40,16 @@ export interface Spark {
   passed: number;
 }
 
+/** How a piece made it lighter or darker somewhere. */
+interface LightChange {
+  /** In pixels on the screen, from the corner of the room. Null for the music, which changes the light of the whole room. */
+  middle: Vector | null;
+  /** In pixels. */
+  reach: number;
+  isBrighter: boolean;
+  at: number;
+}
+
 /** A spark that stays in a piece for a moment, such as an hourglass. */
 interface HeldSpark {
   furniture: Furniture;
@@ -47,6 +60,8 @@ interface HeldSpark {
 
 let sparks: Spark[] = [];
 let heldSparks: HeldSpark[] = [];
+/** Those of the last moment, while the pieces nearby rest. */
+let lightChanges: LightChange[] = [];
 let sparksRoom: Room | null = null;
 let lastBeat = 0;
 
@@ -97,6 +112,73 @@ function isResting(furniture: Furniture, restSeconds: number): boolean {
   return clock.now - (lastUses.get(furniture) ?? -Infinity) < restSeconds;
 }
 
+function isLit(furniture: Furniture, surroundings: Surroundings): boolean {
+  return Boolean(CATALOGUE[furniture.type].getLight?.(furniture, surroundings));
+}
+
+/** Where a piece is on the screen, in pixels, from the corner of the room. */
+function getScreenMiddle(furniture: Furniture): Vector {
+  const { x, y } = getMiddle(furniture);
+
+  return projectPoint([0, 0], x, y);
+}
+
+/** How far the light of a piece can reach, in whichever state, and with or without music. */
+function getReach(furniture: Furniture): number {
+  const { getLight, stateCount = 1 } = CATALOGUE[furniture.type];
+  const surroundings = getSurroundings();
+  const radii = Array.from({ length: stateCount }, (_state, state) =>
+    [false, true].map((musicOn) => getLight?.({ ...furniture, state }, { ...surroundings, musicOn })?.radius ?? 0),
+  );
+
+  return Math.max(0, ...radii.flat());
+}
+
+/**
+ * Whether a piece would undo the light that another one just changed in the same place. Each piece rests on its own, so
+ * without this, pieces that take turns could flash quickly together, such as jukeboxes that all switch the same music.
+ * What changes at the same moment never shows in between.
+ */
+function wouldFlash(furniture: Furniture): boolean {
+  if (!CATALOGUE[furniture.type].getLight) {
+    return false;
+  }
+
+  const isBrighter = !isLit(furniture, getSurroundings());
+  const middle = getScreenMiddle(furniture);
+  const reach = getReach(furniture);
+
+  return lightChanges.some(
+    (change) =>
+      change.isBrighter !== isBrighter &&
+      change.at < clock.now &&
+      clock.now - change.at < REST_SECONDS &&
+      (change.middle === null ||
+        Math.hypot(change.middle[0] - middle[0], change.middle[1] - middle[1]) < change.reach + reach),
+  );
+}
+
+/** Uses a piece, and remembers how that changed the light. Returns false if the piece does nothing. */
+function use(furniture: Furniture): boolean {
+  const wasMusicOn = room.musicOn;
+  const wasLit = isLit(furniture, getSurroundings());
+
+  if (!useFurniture(furniture, player)) {
+    return false;
+  }
+
+  lastUses.set(furniture, clock.now);
+
+  if (room.musicOn !== wasMusicOn) {
+    lightChanges.push({ middle: null, reach: 0, isBrighter: room.musicOn, at: clock.now });
+  } else if (isLit(furniture, getSurroundings()) !== wasLit) {
+    const [middle, reach] = [getScreenMiddle(furniture), getReach(furniture)];
+    lightChanges.push({ middle, reach, isBrighter: !wasLit, at: clock.now });
+  }
+
+  return true;
+}
+
 /**
  * Has the player touch a piece, and sends sparks from it, unless a touch only sets what it does with them. Only what gives
  * light has to rest in between, so that a hand can quickly go through the notes of a chime. Returns false if the piece does
@@ -105,15 +187,13 @@ function isResting(furniture: Furniture, restSeconds: number): boolean {
 export function touchByHand(furniture: Furniture): boolean {
   const { getLight, onSpark } = CATALOGUE[furniture.type];
 
-  if (getLight && isResting(furniture, REST_SECONDS)) {
+  if (getLight && (isResting(furniture, REST_SECONDS) || wouldFlash(furniture))) {
     return true;
   }
 
-  if (!useFurniture(furniture, player)) {
+  if (!use(furniture)) {
     return false;
   }
-
-  lastUses.set(furniture, clock.now);
 
   if (!onSpark) {
     sendSparksFrom(furniture);
@@ -126,9 +206,8 @@ export function touchByHand(furniture: Furniture): boolean {
 function touchBySpark(furniture: Furniture): void {
   const { interaction, isQuick } = CATALOGUE[furniture.type];
 
-  if (interaction && !isResting(furniture, isQuick ? QUICK_REST_SECONDS : REST_SECONDS)) {
-    lastUses.set(furniture, clock.now);
-    useFurniture(furniture, player);
+  if (interaction && !isResting(furniture, isQuick ? QUICK_REST_SECONDS : REST_SECONDS) && !wouldFlash(furniture)) {
+    use(furniture);
   }
 }
 
@@ -209,6 +288,7 @@ function enterRoom(): void {
   sparksRoom = room;
   sparks = [];
   heldSparks = [];
+  lightChanges = [];
   lastBeat = clock.beat;
   busyPieces = new Set([...listPressedPlates(), ...room.characters.flatMap(({ seat }) => seat?.furniture ?? [])]);
 }
@@ -224,6 +304,7 @@ export function updateSparks(): void {
     enterRoom();
   }
 
+  lightChanges = lightChanges.filter(({ at }) => clock.now - at < REST_SECONDS);
   updatePeople();
   updateClocks();
 

@@ -26,6 +26,27 @@ function addWires(...pieces: Furniture[]): void {
   pieces.slice(1).forEach((piece, i) => expect(toggleWire(pieces[i], piece)).toBe(true));
 }
 
+/** When something changed, while the time runs on. A hand can touch something before each frame. */
+function listChangeTimes(read: () => unknown, seconds: number, touch?: (frame: number) => void): number[] {
+  const times: number[] = [];
+
+  for (let frame = 0; frame * FRAME_SECONDS < seconds; frame++) {
+    const before = read();
+    touch?.(frame);
+    runFor(FRAME_SECONDS);
+
+    if (read() !== before) {
+      times.push(clock.now);
+    }
+  }
+
+  return times;
+}
+
+function findShortestGap(times: number[]): number {
+  return Math.min(...times.slice(1).map((time, i) => time - times[i]));
+}
+
 beforeEach(() => {
   movePlayerTo(grounds);
   updateSparks();
@@ -129,6 +150,18 @@ describe('a hand', () => {
     expect(lamp.state).toBe(1);
   });
 
+  it('never has the music flash quickly, also with several jukeboxes', () => {
+    const jukeboxes = [addFurniture('jukebox', 2, 2), addFurniture('jukebox', 4, 2), addFurniture('jukebox', 6, 2)];
+    const times = listChangeTimes(
+      () => room.musicOn,
+      3,
+      (frame) => touchByHand(jukeboxes[frame % jukeboxes.length]),
+    );
+
+    expect(times.length).toBeGreaterThan(1);
+    expect(findShortestGap(times)).toBeGreaterThanOrEqual(REST_SECONDS);
+  });
+
   it('goes through the notes of a chime as quickly as it likes', () => {
     const chime = addFurniture('chime', 5, 2);
     touchByHand(chime);
@@ -174,6 +207,47 @@ describe('a spark', () => {
 
     expect(changes).toBeGreaterThan(1);
     expect(changes).toBeLessThanOrEqual(Math.ceil(3 / REST_SECONDS) + 1);
+  });
+
+  it('never has the music flash quickly, also through several jukeboxes', () => {
+    const lever = addFurniture('lever', 1, 2);
+    const jukeboxes = Array.from({ length: 4 }, (_jukebox, i) => addFurniture('jukebox', 2 + i, 4));
+    addWires(lever, ...jukeboxes, jukeboxes[0]);
+    touchByHand(lever);
+    const times = listChangeTimes(() => room.musicOn, 5);
+
+    expect(times.length).toBeGreaterThan(1);
+    expect(findShortestGap(times)).toBeGreaterThanOrEqual(REST_SECONDS);
+  });
+
+  it('never has lights in the same place take turns quickly', () => {
+    const lever = addFurniture('lever', 1, 2);
+    const lights = [1, 0, 1, 0].map((state, i) => Object.assign(addFurniture('floodlight', 2 + i, 4), { state }));
+    addWires(lever, ...lights);
+    touchByHand(lever);
+    runFor(2);
+
+    expect(lights.map(({ state }) => state)).toEqual([0, 0, 0, 0]);
+  });
+
+  it('still lights up one lamp after the other', () => {
+    const lever = addFurniture('lever', 1, 2);
+    const lamps = [3, 4, 5].map((x) => Object.assign(addFurniture('lamp', x, 2), { state: 0 }));
+    addWires(lever, ...lamps);
+    touchByHand(lever);
+    runFor(2);
+
+    expect(lamps.map(({ state }) => state)).toEqual([1, 1, 1]);
+  });
+
+  it('still switches one lamp on and another off at the same moment', () => {
+    const lever = addFurniture('lever', 4, 2);
+    const lamps = [3, 5].map((x, i) => Object.assign(addFurniture('lamp', x, 4), { state: i }));
+    lamps.forEach((lamp) => addWires(lever, lamp));
+    touchByHand(lever);
+    runFor(2);
+
+    expect(lamps.map(({ state }) => state)).toEqual([1, 0]);
   });
 
   it('doesn’t go around in a circle forever', () => {
