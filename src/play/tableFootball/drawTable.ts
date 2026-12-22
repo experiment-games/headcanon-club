@@ -23,6 +23,9 @@ const OPPONENT_FACING = 1;
 /** Where the feet of the opponent are. The table hides them, and there is enough space for the highest hair. */
 const OPPONENT_FEET = -3;
 
+/** How often the lamp of a new goal goes out and on again. Slow, because quick blinks are flashes. */
+const GOAL_BLINKS_PER_SECOND = 1;
+
 const BLINK_CYCLE_SECONDS = 3.7;
 const BLINK_SECONDS = 0.13;
 
@@ -61,7 +64,7 @@ function drawScore(context: Context2D, match: Match, colours: TableLook['colours
     for (let i = 0; i < GOALS_TO_WIN; i++) {
       const x = firstX + i * LAMP_DISTANCE * direction;
       const isNewest = i === goals - 1 && match.phase === 'goal' && match.nextTeam !== team;
-      const isLit = i < goals && !(isNewest && Math.floor(match.seconds * 8) % 2);
+      const isLit = i < goals && !(isNewest && Math.floor(match.seconds * GOAL_BLINKS_PER_SECOND * 2) % 2);
       const colour = isLit ? shadeColour(colours[team], 0.15) : '#3d3557';
 
       if (isLit) {

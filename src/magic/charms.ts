@@ -1,3 +1,4 @@
+import { mixColours } from '../drawing/colour';
 import type { Character } from '../types';
 import { clock } from '../world/state';
 import type { IngredientId } from './ingredients';
@@ -21,7 +22,10 @@ const BOUNCES_PER_SECOND = 1.9;
 const LEAP_HEIGHT = 7;
 
 const RAINBOW = ['#ee5a5a', '#ee8a3c', '#ffc94d', '#6cc873', '#4fd1b8', '#5c8fd6', '#b079d8', '#e2559a'];
-const COLOURS_PER_SECOND = 4;
+/** Slow, and blended, because quick changes of colour are flashes. */
+const COLOURS_PER_SECOND = 1;
+/** Each colour is a picture of its own, so there are only a few in between. */
+const STEPS_BETWEEN_COLOURS = 4;
 
 export interface Charm {
   ingredients: ReadonlySet<IngredientId>;
@@ -92,9 +96,16 @@ export function isJingling(character: Character): boolean {
 
 /** The colour that someone has right now, or null for their own. */
 export function getCharmColour(character: Character): string | null {
-  return hasIngredient(character, 'rainbow')
-    ? RAINBOW[Math.floor(clock.now * COLOURS_PER_SECOND) % RAINBOW.length]
-    : null;
+  if (!hasIngredient(character, 'rainbow')) {
+    return null;
+  }
+
+  const position = clock.now * COLOURS_PER_SECOND;
+  const i = Math.floor(position);
+
+  const step = Math.floor((position - i) * STEPS_BETWEEN_COLOURS) / STEPS_BETWEEN_COLOURS;
+
+  return mixColours(RAINBOW[i % RAINBOW.length], RAINBOW[(i + 1) % RAINBOW.length], step);
 }
 
 /** How much higher than normal someone is, in pixels. */

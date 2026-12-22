@@ -12,6 +12,9 @@ import { getVisitorPosition, isDizzy, isSafe, PUFF_SECONDS, ROCKET, ROCKET_Y, SC
 
 const SLIME = '#b9cf3a';
 
+/** How much of the rocket shows while nothing can hit it. */
+const SAFE_ROCKET_OPACITY = 0.45;
+
 /** How far the corners of the glass are rounded: how much of each of the first rows is missing. */
 const CORNER_INSETS = [5, 3, 2, 1, 1];
 
@@ -167,20 +170,19 @@ function drawShots(context: Context2D, { shots, blobs }: Visit): void {
   }
 }
 
-/** It shakes while it is dizzy, with stars around it, and blinks for as long as nothing can hit it. */
+/** It shakes while it is dizzy, with stars around it, and is see-through for as long as nothing can hit it. */
 function drawRocket(context: Context2D, visit: Visit): void {
   const { rocketX, seconds, secondsSinceHit } = visit;
-  const isBlinking = isSafe(visit) && Math.floor(secondsSinceHit * 10) % 2 === 1;
   const isRocketDizzy = isDizzy(visit);
-
-  if (!isBlinking) {
-    const x = rocketX + (isRocketDizzy ? Math.round(Math.sin(secondsSinceHit * 40) * 2) : 0);
-    const flameLength = 2 + (Math.floor(seconds * 10) % 3);
-    const flameTop = ROCKET_Y + ROCKET.height / 2 - 1;
-    fill(context, x - 1.5, flameTop, 3, flameLength, '#ff9d4d');
-    fill(context, x - 0.5, flameTop, 1, flameLength - 1, '#fff3c4');
-    drawRocketShape(context, { x, y: ROCKET_Y });
-  }
+  const x = rocketX + (isRocketDizzy ? Math.round(Math.sin(secondsSinceHit * 40) * 2) : 0);
+  const flameLength = 2 + (Math.floor(seconds * 10) % 3);
+  const flameTop = ROCKET_Y + ROCKET.height / 2 - 1;
+  context.save();
+  context.globalAlpha = isSafe(visit) ? SAFE_ROCKET_OPACITY : 1;
+  fill(context, x - 1.5, flameTop, 3, flameLength, '#ff9d4d');
+  fill(context, x - 0.5, flameTop, 1, flameLength - 1, '#fff3c4');
+  drawRocketShape(context, { x, y: ROCKET_Y });
+  context.restore();
 
   if (isRocketDizzy) {
     for (let i = 0; i < 3; i++) {
